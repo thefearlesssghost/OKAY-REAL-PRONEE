@@ -309,12 +309,21 @@ public class ClientEvents {
         }
         state.prevSlide = state.slide;
         if (state.pose == Pose.PRONE) {
-            state.slide += (PoseSpace.proneSlide(player) - state.slide) * 0.5F;
-            // How wide each arm can sweep without reaching a wall; opening up eases in, closing in is immediate
-            float right = PoseSpace.crawlSweep(player, state.slide, 1);
-            float left = PoseSpace.crawlSweep(player, state.slide, -1);
-            state.sweepRight = right < state.sweepRight ? right : state.sweepRight + (right - state.sweepRight) * 0.3F;
-            state.sweepLeft = left < state.sweepLeft ? left : state.sweepLeft + (left - state.sweepLeft) * 0.3F;
+            // Wall probes: skip them for prone players too far away to see the detail
+            Entity viewer = Minecraft.getMinecraft().getRenderViewEntity();
+            if (viewer == null || viewer == player || viewer.getDistanceSqToEntity(player) < 48.0D * 48.0D) {
+                state.slide += (PoseSpace.proneSlide(player) - state.slide) * 0.5F;
+                // How wide each arm can sweep without reaching a wall (only matters while crawling);
+                // opening up eases in, closing in is immediate
+                double mx = player.posX - player.prevPosX;
+                double mz = player.posZ - player.prevPosZ;
+                if (mx * mx + mz * mz >= 1.0E-4D) {
+                    float right = PoseSpace.crawlSweep(player, state.slide, 1);
+                    float left = PoseSpace.crawlSweep(player, state.slide, -1);
+                    state.sweepRight = right < state.sweepRight ? right : state.sweepRight + (right - state.sweepRight) * 0.3F;
+                    state.sweepLeft = left < state.sweepLeft ? left : state.sweepLeft + (left - state.sweepLeft) * 0.3F;
+                }
+            }
         } else {
             state.slide = 0.0F;
             state.prevSlide = 0.0F;
