@@ -6,15 +6,21 @@ import com.pronemod.PoseLogic;
 import com.pronemod.PoseState;
 import com.pronemod.ProneMod;
 import com.pronemod.SeatLogic;
+import com.pronemod.VillagerChat;
 import com.pronemod.network.MessageHello;
 import com.pronemod.network.MessageSetPose;
 import com.pronemod.network.MessageSit;
+import com.pronemod.network.MessageTalk;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.entity.EntityPlayerSP;
 import net.minecraft.client.resources.I18n;
 import net.minecraft.client.settings.KeyBinding;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.passive.EntityVillager;
 import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.util.AxisAlignedBB;
+import net.minecraft.util.MovingObjectPosition;
+import net.minecraft.util.Vec3;
 import net.minecraftforge.event.entity.player.PlayerInteractEvent;
 import net.minecraftforge.fml.client.registry.ClientRegistry;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
@@ -33,6 +39,8 @@ public class ClientEvents {
     public static KeyBinding sitKey;
     public static KeyBinding lieKey;
     public static KeyBinding waveKey;
+    public static KeyBinding greetKey;
+    public static KeyBinding antagonizeKey;
 
     /** Set once the server says it has the mod. Poses stay off until then. */
     public static boolean serverHasMod = false;
@@ -75,6 +83,11 @@ public class ClientEvents {
         ClientRegistry.registerKeyBinding(sitKey);
         ClientRegistry.registerKeyBinding(lieKey);
         ClientRegistry.registerKeyBinding(waveKey);
+        // Greet and Antagonize: look at a villager and press one
+        greetKey = new KeyBinding("key.pronemod.greet", Keyboard.KEY_G, CATEGORY);
+        antagonizeKey = new KeyBinding("key.pronemod.antagonize", Keyboard.KEY_H, CATEGORY);
+        ClientRegistry.registerKeyBinding(greetKey);
+        ClientRegistry.registerKeyBinding(antagonizeKey);
     }
 
     /** Whether the wheel key is physically held (works for mouse buttons too). */
@@ -131,6 +144,12 @@ public class ClientEvents {
             }
             while (waveKey.isPressed()) {
                 choose(Pose.WAVING);
+            }
+            while (greetKey.isPressed()) {
+                talk(false);
+            }
+            while (antagonizeKey.isPressed()) {
+                talk(true);
             }
 
             // Jump gets you up from any pose or seat; sneak also gets you up from sitting or lying
@@ -225,9 +244,13 @@ public class ClientEvents {
             }
             return;
         }
-        if (event.action != PlayerInteractEvent.Action.RIGHT_CLICK_BLOCK || !serverHasMod || !serverSeats
-                || player.isSneaking() || player.isRiding() || player.isPlayerSleeping() || player.isSpectator()
-                || (serverSeatsNeedEmptyHand && player.getHeldItem() != null)) {
+        if (event.action != PlayerInteractEvent.Action.RIGHT_CLICK_BLOCK || !serverHasMod
+                || player.isSneaking() || player.isRiding() || player.isPlayerSleeping() || player.isSpectator()) {
+            return;
+        }
+        // Log benches are always seats; stairs and slabs follow the server's settings
+        if (!SeatLogic.isBench(player.worldObj, event.pos)
+                && (!serverSeats || (serverSeatsNeedEmptyHand && player.getHeldItem() != null))) {
             return;
         }
         SeatLogic.Seat seat = SeatLogic.find(player.worldObj, event.pos, player);
@@ -243,6 +266,55 @@ public class ClientEvents {
         } else {
             ProneMod.network.sendToServer(MessageSit.sit(event.pos));
         }
+    }
+
+    /** Greet or antagonize the villager you're looking at. */
+    private static void talk(boolean antagonize) {
+        Minecraft mc = Minecraft.getMinecraft();
+        if (!checkServer()) {
+            return;
+        }
+        EntityVillager villager = lookedAtVillager(mc.thePlayer);
+        if (villager == null) {
+            status("talk.pronemod.nobody");
+            return;
+        }
+        mc.thePlayer.swingItem();
+        ProneMod.network.sendToServer(new MessageTalk(villager.getEntityId(), antagonize));
+    }
+
+    /** The nearest villager your crosshair is on, within talking range, with nothing solid in between. */
+    private static EntityVillager lookedAtVillager(EntityPlayerSP player) {
+        double range = VillagerChat.TALK_RANGE;
+        Vec3 eye = player.getPositionEyes(1.0F);
+        Vec3 look = player.getLook(1.0F);
+        Vec3 end = eye.addVector(look.xCoord * range, look.yCoord * range, look.zCoord * range);
+        AxisAlignedBB sweep = player.getEntityBoundingBox()
+                .addCoord(look.xCoord * range, look.yCoord * range, look.zCoord * range).expand(1.0D, 1.0D, 1.0D);
+        EntityVillager best = null;
+        double bestDist = range + 1.0D;
+        for (Entity e : player.worldObj.getEntitiesWithinAABBExcludingEntity(player, sweep)) {
+            if (!(e instanceof EntityVillager) || !e.isEntityAlive()) {
+                continue;
+            }
+            // A little bigger than the villager, so you don't have to aim at its exact pixels
+            AxisAlignedBB box = e.getEntityBoundingBox().expand(0.3D, 0.3D, 0.3D);
+            MovingObjectPosition hit = box.calculateIntercept(eye, end);
+            Vec3 at = box.isVecInside(eye) ? eye : hit == null ? null : hit.hitVec;
+            if (at == null) {
+                continue;
+            }
+            double dist = eye.distanceTo(at);
+            if (dist >= bestDist) {
+                continue;
+            }
+            MovingObjectPosition wall = player.worldObj.rayTraceBlocks(eye, at, false, true, false);
+            if (wall == null || wall.typeOfHit != MovingObjectPosition.MovingObjectType.BLOCK) {
+                best = (EntityVillager) e;
+                bestDist = dist;
+            }
+        }
+        return best;
     }
 
     private static boolean checkServer() {

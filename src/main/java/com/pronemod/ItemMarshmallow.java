@@ -1,175 +1,143 @@
 package com.pronemod;
 
-import net.minecraft.block.state.IBlockState;
-import net.minecraft.creativetab.CreativeTabs;
+import net.minecraft.entity.item.EntityItem;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.EnumAction;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
-import net.minecraft.potion.Potion;
-import net.minecraft.potion.PotionEffect;
+import net.minecraft.util.BlockPos;
 import net.minecraft.util.EnumChatFormatting;
-import net.minecraft.util.EnumParticleTypes;
-import net.minecraft.util.MovingObjectPosition;
 import net.minecraft.util.StatCollector;
-import net.minecraft.util.Vec3;
 import net.minecraft.world.World;
 
 import java.util.List;
 
 /**
- * A marshmallow on a stick. Hold right-click while pointing it at a lit campfire, and let go when it's golden:
- * it starts to smoke when it's ready, and catches fire if you leave it in too long. Roasted ones are eaten
- * like any other food; a golden one gives a short sugar rush.
- *
- * Damage values: 0 raw, 1 golden, 2 burnt. Nothing about the stack changes while you're holding it out (a
- * changing stack would cancel the hold on the client); the result is decided when you let go.
+ * A marshmallow on a stick. Stand (or sit) by a lit campfire and hold right-click to roast it; let go to pull it
+ * out. Too early and it's still raw, in the golden window it comes out golden brown, and hold on too long and
+ * it catches fire. While you roast, a meter above the hotbar shows how it's going (see ClientProxy#roasting).
  */
 public class ItemMarshmallow extends Item {
-    public static final int RAW = 0;
-    public static final int GOLDEN = 1;
-    public static final int BURNT = 2;
-    private static final String[] SUFFIX = {"", "_golden", "_burnt"};
+    /** Ticks over the fire before it turns golden, and before it catches fire. */
+    public static final int GOLDEN_AT = 80;
+    public static final int BURNS_AT = 140;
+    /** How close (blocks, across) the campfire has to be to roast over it. */
+    public static final double REACH = 3.0D;
 
-    /** Ticks over the fire before it's golden, and before it catches fire. */
-    private static final int GOLDEN_AT = 60;
-    private static final int BURNS_AT = 110;
-    private static final int HOLD = 72000;
-    private static final double REACH = 3.5D;
+    private static final int USE_TICKS = 72000;
 
     public ItemMarshmallow() {
-        setHasSubtypes(true);
-        setMaxDamage(0);
         setMaxStackSize(16);
     }
 
-    private static int kind(ItemStack stack) {
-        int meta = stack.getMetadata();
-        return meta >= 0 && meta < SUFFIX.length ? meta : RAW;
-    }
-
-    @Override
-    public String getUnlocalizedName(ItemStack stack) {
-        return super.getUnlocalizedName() + SUFFIX[kind(stack)];
-    }
-
-    @Override
-    public void getSubItems(Item item, CreativeTabs tab, List<ItemStack> items) {
-        for (int i = 0; i < SUFFIX.length; i++) {
-            items.add(new ItemStack(item, 1, i));
-        }
-    }
-
-    @Override
-    public EnumAction getItemUseAction(ItemStack stack) {
-        // Raw: just hold it out over the fire
-        return kind(stack) == RAW ? EnumAction.NONE : EnumAction.EAT;
+    public static int roastTicks(int useTicksLeft) {
+        return USE_TICKS - useTicksLeft;
     }
 
     @Override
     public int getMaxItemUseDuration(ItemStack stack) {
-        return kind(stack) == RAW ? HOLD : 24;
+        return USE_TICKS;
     }
 
+    /** No eating or blocking animation: you just hold it out. */
+    @Override
+    public EnumAction getItemUseAction(ItemStack stack) {
+        return EnumAction.NONE;
+    }
+
+    /** Hold it over the fire. */
     @Override
     public ItemStack onItemRightClick(ItemStack stack, World world, EntityPlayer player) {
-        if (kind(stack) == RAW) {
-            if (overLitFire(world, player)) {
-                player.setItemInUse(stack, getMaxItemUseDuration(stack));
-            } else if (!world.isRemote) {
-                ProneMod.status(player, "item.pronemod.marshmallow.needfire");
-            }
-        } else if (player.canEat(kind(stack) == GOLDEN)) {
+        PoseState state = PoseState.get(player);
+        if (state != null && world.getTotalWorldTime() < state.roastBlockedUntil) {
+            return stack; // one just went up in flames: give them a moment to let go of the button
+        }
+        if (nearFire(player)) {
             player.setItemInUse(stack, getMaxItemUseDuration(stack));
+        } else if (!world.isRemote) {
+            ProneMod.status(player, "item.pronemod.marshmallow.nofire");
         }
         return stack;
     }
 
-    private boolean overLitFire(World world, EntityPlayer player) {
-        MovingObjectPosition hit = getMovingObjectPositionFromPlayer(world, player, false);
-        if (hit == null || hit.typeOfHit != MovingObjectPosition.MovingObjectType.BLOCK) {
+    public static boolean nearFire(EntityPlayer player) {
+        BlockPos fire = CampfireWarmth.nearestLitFire(player.worldObj, player.posX, player.posY, player.posZ);
+        if (fire == null) {
             return false;
         }
-        IBlockState state = world.getBlockState(hit.getBlockPos());
-        return state.getBlock() == ProneMod.campfire && BlockCampfire.isLit(state)
-                && player.getDistanceSq(hit.getBlockPos().getX() + 0.5D, hit.getBlockPos().getY() + 0.5D,
-                hit.getBlockPos().getZ() + 0.5D) <= REACH * REACH;
+        double dx = player.posX - (fire.getX() + 0.5D);
+        double dz = player.posZ - (fire.getZ() + 0.5D);
+        return dx * dx + dz * dz <= REACH * REACH;
     }
 
-    /** Client: smoke once it's ready, flames once it's burning. */
+    /** Every tick over the fire: the client shows the meter; the server watches for it catching fire. */
     @Override
     public void onUsingTick(ItemStack stack, EntityPlayer player, int count) {
-        World world = player.worldObj;
-        if (!world.isRemote || kind(stack) != RAW) {
+        int ticks = roastTicks(count);
+        boolean away = ticks % 5 == 0 && !nearFire(player);
+        if (ticks >= BURNS_AT) {
+            blockRoasting(player);
+        }
+        if (player.worldObj.isRemote) {
+            ProneMod.proxy.roasting(player, ticks, away);
             return;
         }
-        int ticks = HOLD - count;
-        Vec3 look = player.getLook(1.0F);
-        double x = player.posX + look.xCoord * 1.1D;
-        double y = player.posY + player.getEyeHeight() + look.yCoord * 1.1D - 0.1D;
-        double z = player.posZ + look.zCoord * 1.1D;
-        if (ticks == GOLDEN_AT) {
-            world.playSound(x, y, z, "random.orb", 0.25F, 1.8F, false);
-        }
-        if (ticks >= BURNS_AT) {
-            world.spawnParticle(EnumParticleTypes.FLAME, x, y, z, 0.0D, 0.02D, 0.0D);
-            if (world.rand.nextInt(3) == 0) {
-                world.spawnParticle(EnumParticleTypes.SMOKE_LARGE, x, y + 0.1D, z, 0.0D, 0.03D, 0.0D);
-            }
-        } else if (ticks >= GOLDEN_AT && world.rand.nextInt(4) == 0) {
-            world.spawnParticle(EnumParticleTypes.SMOKE_NORMAL, x, y + 0.05D, z, 0.0D, 0.02D, 0.0D);
+        // Walked away from the fire, or held on too long: either way it comes off the fire now
+        if (ticks >= BURNS_AT || away) {
+            player.stopUsingItem();
         }
     }
 
-    /** Let go: golden if your timing was right, burnt if you left it in too long, still raw if you pulled it early. */
+    /** Let go (or it caught fire, or you walked off): swap one marshmallow for however it turned out. */
     @Override
     public void onPlayerStoppedUsing(ItemStack stack, World world, EntityPlayer player, int timeLeft) {
-        if (world.isRemote || kind(stack) != RAW) {
+        if (world.isRemote) {
             return;
         }
-        int ticks = HOLD - timeLeft;
-        if (ticks < GOLDEN_AT) {
-            ProneMod.status(player, "item.pronemod.marshmallow.early");
-            return;
-        }
-        boolean golden = ticks < BURNS_AT;
-        ItemStack roasted = new ItemStack(this, 1, golden ? GOLDEN : BURNT);
-        if (golden) {
-            world.playSoundAtEntity(player, "random.pop", 0.4F, 1.4F);
+        int ticks = roastTicks(timeLeft);
+        Item result;
+        if (ticks >= BURNS_AT) {
+            result = ProneMod.marshmallowBurnt;
+            world.playSoundAtEntity(player, "fire.ignite", 0.8F, 0.9F + world.rand.nextFloat() * 0.2F);
+            ProneMod.status(player, "item.pronemod.marshmallow.burnt");
+        } else if (ticks >= GOLDEN_AT) {
+            result = ProneMod.marshmallowGolden;
+            world.playSoundAtEntity(player, "random.orb", 0.4F, 1.6F);
             player.triggerAchievement(ProneAchievements.goldenBrown);
+            ProneMod.status(player, "item.pronemod.marshmallow.golden");
         } else {
-            world.playSoundAtEntity(player, "random.fizz", 0.5F, 1.0F);
+            return; // not done yet: still raw, try again
         }
-        if (!player.capabilities.isCreativeMode) {
-            stack.stackSize--;
-        }
-        if (stack.stackSize <= 0) {
-            player.inventory.setInventorySlotContents(player.inventory.currentItem, roasted);
-        } else if (!player.inventory.addItemStackToInventory(roasted)) {
-            player.dropPlayerItemWithRandomChoice(roasted, false);
+        give(player, stack, new ItemStack(result));
+    }
+
+    /** After one catches fire, a second's pause before the next goes on (both sides keep their own). */
+    private static void blockRoasting(EntityPlayer player) {
+        PoseState state = PoseState.get(player);
+        if (state != null) {
+            state.roastBlockedUntil = player.worldObj.getTotalWorldTime() + 20L;
         }
     }
 
-    @Override
-    public ItemStack onItemUseFinish(ItemStack stack, World world, EntityPlayer player) {
-        int kind = kind(stack);
-        if (kind == RAW) {
-            return stack;
-        }
+    /** Takes one of the held stack and hands over the replacement (into the same slot if that was the last one). */
+    static void give(EntityPlayer player, ItemStack held, ItemStack replacement) {
         if (!player.capabilities.isCreativeMode) {
-            stack.stackSize--;
+            --held.stackSize;
         }
-        player.getFoodStats().addStats(kind == GOLDEN ? 4 : 2, kind == GOLDEN ? 0.6F : 0.1F);
-        world.playSoundAtEntity(player, "random.burp", 0.5F, world.rand.nextFloat() * 0.1F + 0.9F);
-        if (kind == GOLDEN && !world.isRemote) {
-            player.addPotionEffect(new PotionEffect(Potion.moveSpeed.id, 15 * 20, 0));
+        int slot = player.inventory.currentItem;
+        if (held.stackSize <= 0 && player.inventory.getStackInSlot(slot) == held) {
+            player.inventory.setInventorySlotContents(slot, replacement);
+        } else if (!player.inventory.addItemStackToInventory(replacement)) {
+            EntityItem drop = player.dropPlayerItemWithRandomChoice(replacement, false);
+            if (drop != null) {
+                drop.setNoPickupDelay();
+            }
         }
-        return stack;
+        player.inventoryContainer.detectAndSendChanges();
     }
 
     @Override
     public void addInformation(ItemStack stack, EntityPlayer player, List<String> tooltip, boolean advanced) {
-        tooltip.add(EnumChatFormatting.GRAY
-                + StatCollector.translateToLocal("item.pronemod.marshmallow" + SUFFIX[kind(stack)] + ".tip"));
+        tooltip.add(EnumChatFormatting.GRAY + StatCollector.translateToLocal("item.pronemod.marshmallow.tip"));
     }
 }

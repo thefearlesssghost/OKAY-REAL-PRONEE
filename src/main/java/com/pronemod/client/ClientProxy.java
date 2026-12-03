@@ -3,16 +3,22 @@ package com.pronemod.client;
 import com.pronemod.BlockCampfire;
 import com.pronemod.CommonProxy;
 import com.pronemod.EntitySeat;
+import com.pronemod.ItemMarshmallow;
 import com.pronemod.ProneConfig;
 import com.pronemod.ProneMod;
 import com.pronemod.TileEntityCampfire;
 import com.pronemod.network.MessageHello;
 import com.pronemod.network.MessageSyncPose;
+import net.minecraft.block.BlockPlanks;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.resources.I18n;
 import net.minecraft.client.resources.model.ModelResourceLocation;
+import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.Item;
 import net.minecraft.util.BlockPos;
+import net.minecraft.util.EnumChatFormatting;
 import net.minecraft.util.EnumParticleTypes;
+import net.minecraft.util.Vec3;
 import net.minecraft.world.World;
 import net.minecraftforge.client.model.ModelLoader;
 import net.minecraftforge.common.MinecraftForge;
@@ -21,23 +27,25 @@ import net.minecraftforge.fml.client.registry.ClientRegistry;
 import net.minecraftforge.fml.client.registry.RenderingRegistry;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 
+
 import java.util.Random;
 
 public class ClientProxy extends CommonProxy {
     @Override
     public void preInit() {
-        Item[] items = {ProneMod.burger, ProneMod.baconBurger, ProneMod.kitchenKnife, ProneMod.rawBacon, ProneMod.cookedBacon};
+        Item[] items = {ProneMod.burger, ProneMod.baconBurger, ProneMod.kitchenKnife, ProneMod.rawBacon, ProneMod.cookedBacon,
+                ProneMod.marshmallow, ProneMod.marshmallowGolden, ProneMod.marshmallowBurnt};
         for (int i = 0; i < items.length; i++) {
             ModelLoader.setCustomModelResourceLocation(items[i], 0,
                     new ModelResourceLocation(ProneMod.MODID + ":" + ProneMod.ITEM_NAMES[i], "inventory"));
         }
-        String[] marshmallows = {"marshmallow", "marshmallow_golden", "marshmallow_burnt"};
-        for (int i = 0; i < marshmallows.length; i++) {
-            ModelLoader.setCustomModelResourceLocation(ProneMod.marshmallow, i,
-                    new ModelResourceLocation(ProneMod.MODID + ":" + marshmallows[i], "inventory"));
-        }
         ModelLoader.setCustomModelResourceLocation(Item.getItemFromBlock(ProneMod.campfire), 0,
                 new ModelResourceLocation(ProneMod.MODID + ":campfire", "inventory"));
+        Item bench = Item.getItemFromBlock(ProneMod.logSeat);
+        for (BlockPlanks.EnumType wood : BlockPlanks.EnumType.values()) {
+            ModelLoader.setCustomModelResourceLocation(bench, wood.getMetadata(),
+                    new ModelResourceLocation(ProneMod.MODID + ":log_seat_" + wood.getName(), "inventory"));
+        }
         RenderingRegistry.registerEntityRenderingHandler(EntitySeat.class, manager -> new RenderSeat(manager));
     }
 
@@ -75,6 +83,43 @@ public class ClientProxy extends CommonProxy {
         Minecraft.getMinecraft().addScheduledTask(() -> {
             ClientEvents.onHello(message);
         });
+    }
+
+    /**
+     * The roasting meter above the hotbar while you hold a marshmallow over the fire: it fills up as it toasts,
+     * the golden part is when to pull it out, and past that it catches fire. A wisp of smoke near the end.
+     */
+    @Override
+    public void roasting(EntityPlayer player, int ticks, boolean awayFromFire) {
+        Minecraft mc = Minecraft.getMinecraft();
+        if (player != mc.thePlayer) {
+            return;
+        }
+        if (awayFromFire) {
+            mc.playerController.onStoppedUsingItem(player);
+            return;
+        }
+        final int bars = 28;
+        StringBuilder meter = new StringBuilder();
+        for (int i = 0; i < bars; i++) {
+            int at = (i * ItemMarshmallow.BURNS_AT) / bars;
+            boolean done = at < ticks;
+            boolean golden = at >= ItemMarshmallow.GOLDEN_AT;
+            EnumChatFormatting color = golden ? (done ? EnumChatFormatting.YELLOW : EnumChatFormatting.GOLD)
+                    : (done ? EnumChatFormatting.WHITE : EnumChatFormatting.DARK_GRAY);
+            meter.append(color).append('|');
+        }
+        String key = ticks >= ItemMarshmallow.BURNS_AT ? "item.pronemod.marshmallow.burning"
+                : ticks >= ItemMarshmallow.GOLDEN_AT ? "item.pronemod.marshmallow.ready"
+                : "item.pronemod.marshmallow.roasting";
+        mc.ingameGUI.setRecordPlaying(I18n.format(key) + "  " + meter, false);
+
+        if (ticks > ItemMarshmallow.BURNS_AT - 25 && player.worldObj.rand.nextInt(3) == 0) {
+            Vec3 look = player.getLookVec();
+            player.worldObj.spawnParticle(EnumParticleTypes.SMOKE_NORMAL,
+                    player.posX + look.xCoord * 1.2D, player.posY + player.getEyeHeight() - 0.3D + look.yCoord * 1.2D,
+                    player.posZ + look.zCoord * 1.2D, 0.0D, 0.03D, 0.0D);
+        }
     }
 
     /**

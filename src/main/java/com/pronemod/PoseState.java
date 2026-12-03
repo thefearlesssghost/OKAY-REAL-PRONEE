@@ -36,6 +36,20 @@ public class PoseState implements IExtendedEntityProperties {
     /** Server side: blocks crawled this session, for the "Army Crawl" achievement. */
     public double crawled;
 
+    /** World time until which you can't start roasting another marshmallow (one just caught fire). */
+    public long roastBlockedUntil;
+
+    /** Server side: when you last greeted or antagonized a villager, and what you said lately (to vary it). */
+    public long lastTalk = Long.MIN_VALUE / 2;
+    public final java.util.ArrayDeque<Integer> recentLines = new java.util.ArrayDeque<Integer>();
+
+    public void rememberLine(int id) {
+        recentLines.addLast(id);
+        while (recentLines.size() > 6) {
+            recentLines.removeFirst();
+        }
+    }
+
     public static PoseState get(EntityPlayer player) {
         return (PoseState) player.getExtendedProperties(KEY);
     }

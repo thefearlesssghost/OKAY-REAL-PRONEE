@@ -146,10 +146,8 @@ public class PoseRenderer {
         if (preview) {
             pose = previewPose;
         } else {
-            // The inventory screen draws your player at 0,0,0 with shadows switched off; keep that one standing.
-            // (Your own body in third person is also drawn at 0,0,0, but with shadows on.)
-            if (state == null || (event.x == 0.0D && event.y == 0.0D && event.z == 0.0D
-                    && !Minecraft.getMinecraft().getRenderManager().isRenderShadow())) {
+            // The inventory screen draws your player at exactly 0,0,0; keep that one standing
+            if (state == null || (event.x == 0.0D && event.y == 0.0D && event.z == 0.0D)) {
                 return;
             }
             pose = state.pose;

@@ -42,7 +42,8 @@ public class ConfigGuiFactory implements IModGuiFactory {
 
         private static List<IConfigElement> elements() {
             List<IConfigElement> list = new ArrayList<IConfigElement>();
-            for (String category : new String[]{ProneConfig.GENERAL, ProneConfig.FOOD, ProneConfig.CAMPFIRE}) {
+            for (String category : new String[]{ProneConfig.GENERAL, ProneConfig.FOOD, ProneConfig.CAMPFIRE,
+                    ProneConfig.VILLAGERS}) {
                 ProneConfig.config.setCategoryLanguageKey(category, "pronemod.config.category." + category);
                 list.add(new ConfigElement(ProneConfig.config.getCategory(category)));
             }

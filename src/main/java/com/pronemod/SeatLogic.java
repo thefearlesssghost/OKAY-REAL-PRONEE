@@ -68,8 +68,21 @@ public final class SeatLogic {
      * corner, there's no room for your legs) or a bottom slab.
      */
     public static Seat find(World world, BlockPos pos, EntityPlayer player) {
+        return find(world, pos, player, true);
+    }
+
+    /**
+     * As above. Benches and slabs turn you to face a campfire close by (a scan of the blocks around),
+     * which only matters when you sit down: the once-a-tick "is my seat still there?" check skips it.
+     */
+    private static Seat find(World world, BlockPos pos, EntityPlayer player, boolean faceFire) {
         IBlockState state = world.getBlockState(pos);
         Block block = state.getBlock();
+        if (block instanceof BlockLogSeat) {
+            // No backrest: sit in the middle of the log
+            float yaw = faceFire ? BlockLogSeat.seatYaw(world, pos, state, player) : 0.0F;
+            return new Seat(pos, pos.getX() + 0.5D, pos.getY() + 0.5D, pos.getZ() + 0.5D, yaw, false);
+        }
         if (block instanceof BlockStairs) {
             // Other mods' stairs and slabs extend vanilla's but may not keep its properties: check before reading
             if (!has(state, BlockStairs.HALF) || !has(state, BlockStairs.FACING)
@@ -98,11 +111,26 @@ public final class SeatLogic {
                     || state.getValue(BlockSlab.HALF) != BlockSlab.EnumBlockHalf.BOTTOM) {
                 return null;
             }
-            // No backrest: sit in the middle, facing the way you were looking (to the nearest eighth of a turn)
-            float yaw = Math.round(MathHelper.wrapAngleTo180_float(player.rotationYaw) / 45.0F) * 45.0F;
+            // No backrest: sit in the middle, facing a campfire close by, or else the way you were looking
+            // (to the nearest eighth of a turn)
+            BlockPos fire = faceFire ? BlockLogSeat.nearestCampfire(world, pos) : null;
+            float yaw = fire != null ? yawToward(pos, fire)
+                    : Math.round(MathHelper.wrapAngleTo180_float(player.rotationYaw) / 45.0F) * 45.0F;
             return new Seat(pos, pos.getX() + 0.5D, pos.getY() + 0.5D, pos.getZ() + 0.5D, yaw, false);
         }
         return null;
+    }
+
+    /** The yaw that faces from the middle of one block to the middle of another. */
+    public static float yawToward(BlockPos from, BlockPos to) {
+        double dx = to.getX() - from.getX();
+        double dz = to.getZ() - from.getZ();
+        return (float) (Math.atan2(-dx, dz) * 180.0D / Math.PI);
+    }
+
+    /** Log benches are made for sitting: they work even with stair and slab seats turned off. */
+    public static boolean isBench(World world, BlockPos pos) {
+        return world.getBlockState(pos).getBlock() instanceof BlockLogSeat;
     }
 
     private static boolean has(IBlockState state, IProperty<?> property) {
@@ -111,7 +139,7 @@ public final class SeatLogic {
 
     /** Whether the block is still the same kind of seat (it might have been broken or turned over). */
     public static boolean stillThere(World world, BlockPos pos, EntityPlayer rider) {
-        return find(world, pos, rider) != null;
+        return find(world, pos, rider, false) != null;
     }
 
     /** Room for the seated body (above the seat) and the legs (out in front, just above it). */
@@ -157,9 +185,10 @@ public final class SeatLogic {
     /** Server: a client asked to sit on this block. */
     public static void sit(EntityPlayer player, BlockPos pos) {
         World world = player.worldObj;
-        if (!ProneConfig.seats || player.isRiding() || player.isPlayerSleeping() || !player.isEntityAlive()
-                || player.isSpectator() || player.isSneaking()
-                || (ProneConfig.seatsNeedEmptyHand && player.getHeldItem() != null)) {
+        boolean bench = isBench(world, pos);
+        if ((!bench && (!ProneConfig.seats || (ProneConfig.seatsNeedEmptyHand && player.getHeldItem() != null)))
+                || player.isRiding() || player.isPlayerSleeping() || !player.isEntityAlive()
+                || player.isSpectator() || player.isSneaking()) {
             return;
         }
         Seat seat = find(world, pos, player);
@@ -197,10 +226,6 @@ public final class SeatLogic {
         }
         EntitySeat seat = (EntitySeat) rider.ridingEntity;
         rider.mountEntity(null);
-        // Like vanilla's sneak-dismount: clear the sneak flag the seat ride set. If shift is still held the client
-        // re-sends it; if it was let go while the dismount was in flight, the server would otherwise never hear it
-        // (it ignores sneak input from players who aren't riding) and you'd stay "sneaking" until you pressed it again.
-        rider.setSneaking(false);
         if (rider instanceof EntityPlayer) {
             placeStanding((EntityPlayer) rider, seat);
         }
