@@ -90,7 +90,8 @@ public final class DialogueSim {
         VOCAB.put("group", set("pair", "trio", "quad"));
         VOCAB.put("cause", set("player", "monster"));
         VOCAB.put("personality", set("cheerful", "grumpy", "shy", "chatty", "proud"));
-        VOCAB.put("last", set("greet", "antagonize"));
+        VOCAB.put("last", set("greet", "antagonize", "none"));
+        VOCAB.put("humor", set("dry"));
         VOCAB.put("awkward", set("mild", "very"));
         VOCAB.put("chase", set("you", "it"));
         VOCAB.put("dealer", set("smooth", "twitchy", "showman"));
@@ -324,6 +325,9 @@ public final class DialogueSim {
             String age = baby ? "baby" : "adult";
             String dealer = job.equals("shady") ? new String[] {"smooth", "twitchy", "showman"}[world.nextInt(3)] : null;
             String personality = PERSONALITIES[world.nextInt(PERSONALITIES.length)];
+            int wit = personality.equals("grumpy") ? 40 : personality.equals("proud") ? 30
+                    : personality.equals("chatty") ? 25 : personality.equals("cheerful") ? 15 : 8;
+            boolean humorous = world.nextInt(100) < wit;
             // some conversations happen mid-chase: you after it, or it after you
             // a quarter of conversations are with a villager standing in a group
             String groupKind = job.equals("shady") || world.nextDouble() >= 0.25 ? null
@@ -352,6 +356,9 @@ public final class DialogueSim {
                 now.get("mood").clear();
                 now.add("mood", mood(score[0]));
                 now.add("personality", personality);
+                if (humorous) {
+                    now.add("humor", "dry");
+                }
                 if (dealer != null) {
                     now.add("dealer", dealer);
                 }
@@ -361,9 +368,7 @@ public final class DialogueSim {
                 if (chaseKind != null && !job.equals("shady")) {
                     now.add("chase", chaseKind);
                 }
-                if (last != null) {
-                    now.add("last", last);
-                }
+                now.add("last", last != null ? last : "none");
                 if (story != null) {
                     now.add("story", story);
                 }

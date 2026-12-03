@@ -3656,3 +3656,46 @@ reply | route_curious | held=fishing_rod,fish | Catch anything? Liar. Show me.
 reply | route_curious | state=prone | Why are you down there? Is there something on the ground?
 reply | route_curious | personality=shy | ...Sorry. I was curious. I'll go.
 reply | route_curious | route=busybody | Just checking on everyone. You're on my list.
+
+# =====================================================================================================
+# DRY WITS: sarcastic replies, only ever from villagers with a dry sense of humor (humor=dry, about one
+# in four, more of the grumpy and proud). last=none means the very first words of a conversation.
+# =====================================================================================================
+
+# first words (first greeting of a conversation, a stranger)
+reply | hello | humor=dry history=first_meeting last=none mood=friendly,neutral | Your presence has been noted. Filed. And promptly buried.
+reply | hello | humor=dry history=first_meeting last=none mood=friendly,neutral | Every village needs someone like you. Preferably in the next village.
+reply | hello | humor=dry history=first_meeting last=none mood=friendly,neutral | My mother said I'd meet people like you. She was being generous.
+reply | hello | humor=dry last=antagonize mood=friendly,neutral | Perfect. Just what I needed. Slightly more of you.
+
+# small talk and manners
+reply | how_are_you | humor=dry mood=friendly,neutral | It's fine. I've been ignored by professionals.
+reply | weather | humor=dry mood=friendly,neutral | You say nothing so passionately. It's a gift.
+reply | news | humor=dry mood=friendly,neutral | Some villagers gossip. Me, I just narrate quietly in my head. Currently: ugh.
+reply | night_chat | humor=dry mood=friendly,neutral time=night | You'd be a lot of fun at a funeral. Zombie ones.
+reply | compliment | humor=dry mood=friendly,neutral | Your charm is a lot like my crops. Slow and occasionally edible.
+reply | compliment | humor=dry mood=friendly,neutral | Keep that up and we'll be friends. I'll hate it, but we'll be friends.
+reply | compliment | humor=dry mood=friendly,neutral | Thanks. I'll treasure it right next to my unpaid emeralds.
+reply | business | humor=dry mood=friendly,neutral | My calendar is full. My calendar is also blank. Either way, no.
+reply | business | humor=dry mood=friendly,neutral | I'd love to help. I'd love a lot of things.
+reply | business | humor=dry mood=friendly,neutral | I get paid in emeralds, not in feelings. Keep that in mind.
+
+# when you keep going
+reply | @greet | humor=dry awkward=mild mood=friendly,neutral | Let's not do this. Let's do it anyway, so I can regret it.
+reply | @greet | humor=dry awkward=mild mood=friendly,neutral | I thought about replying, and then I thought about my afternoon.
+reply | @greet | humor=dry job=fisherman last=greet mood=friendly,neutral | My workstation is more interesting than this conversation. And it's a barrel.
+reply | @greet | humor=dry state=low_health mood=friendly,neutral | Yes, yes. Very tragic. Meanwhile, my bread's burning.
+reply | @open | humor=dry job=librarian,cartographer mood=friendly,neutral | Please continue. I'm taking notes. They're mostly doodles.
+reply | @open | humor=dry mood=friendly,neutral last=greet | I'm only half listening. It's the better half.
+
+# when you needle them (light banter, never when they're furious)
+reply | @antagonize | humor=dry mood=friendly,neutral | I'd call you a menace, but that implies you're organized.
+reply | @antagonize | humor=dry mood=friendly,neutral,annoyed | You must be fun at parties. For the people who leave early.
+reply | @antagonize | humor=dry mood=friendly,neutral | I would say I'm surprised, but I'm out of surprise. It went with the last raid.
+reply | @antagonize | humor=dry last=greet mood=neutral,annoyed | I've changed my mind about you. Slightly. In the wrong direction.
+reply | @antagonize | humor=dry time=night mood=neutral,annoyed | You're the reason the doors are locked at night. Metaphorically. I don't have a key.
+reply | show_off | humor=dry mood=friendly,neutral | That was almost a good idea. Almost is doing a lot of work there.
+reply | show_off | humor=dry mood=friendly,neutral | Excellent point. Terrible delivery. A solid three.
+reply | @antagonize | humor=dry mood=friendly,neutral | Sure, I'll take that under advisement. Right under the pile of other things.
+reply | jab | humor=dry mood=friendly,neutral,annoyed | If I had a nugget for every time I've heard that, I'd still be poor.
+reply | @antagonize | humor=dry mood=neutral,annoyed | I've seen golems with more tact. They throw people. That's still more tact.

@@ -241,7 +241,7 @@ public final class DialogueSelector {
      */
     public static boolean isSituational(DialogueLine line) {
         for (String key : line.conditions.keySet()) {
-            if (!key.equals("job") && !key.equals("age") && !key.equals("personality") && !key.equals("dealer")) {
+            if (!key.equals("job") && !key.equals("age") && !key.equals("personality") && !key.equals("humor") && !key.equals("dealer")) {
                 return true;
             }
         }
@@ -487,7 +487,7 @@ public final class DialogueSelector {
             } else if (key.equals("awkward") || key.equals("dealer") || key.equals("chase")
                     || key.equals("group") || key.equals("cause")) {
                 score += 3;
-            } else if (key.equals("personality") || key.equals("lean") || key.equals("last")) {
+            } else if (key.equals("personality") || key.equals("humor") || key.equals("lean") || key.equals("last")) {
                 score += 2;
             } else if (key.equals("job")) {
                 score += 1;

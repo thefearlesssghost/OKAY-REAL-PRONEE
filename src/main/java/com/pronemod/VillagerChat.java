@@ -765,6 +765,9 @@ public class VillagerChat {
         Facts f = new Facts();
         f.add("mood", "neutral");
         f.add("personality", VillagerMemory.personality(v));
+        if (VillagerMemory.humorous(v)) {
+            f.add("humor", "dry");
+        }
         f.add("age", v.isBaby() ? "baby" : "adult");
         f.add("job", job(v));
         f.add("time", level.isDay() ? "day" : "night");
@@ -1294,7 +1297,13 @@ public class VillagerChat {
             f.add("lean", lean);
         }
         f.add("personality", personality);
+        if (VillagerMemory.humorous(villager)) {
+            f.add("humor", "dry");
+        }
         if (convo != null) {
+            if (convo.last == null) {
+                f.add("last", "none"); // nothing said yet this conversation: the very first words
+            }
             String awkward = convo.awkward(now);
             if (awkward != null) {
                 f.add("awkward", awkward);

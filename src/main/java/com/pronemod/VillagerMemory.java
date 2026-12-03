@@ -188,6 +188,25 @@ public class VillagerMemory {
         return roll < 25 ? "cheerful" : roll < 45 ? "grumpy" : roll < 60 ? "shy" : roll < 80 ? "chatty" : "proud";
     }
 
+    /**
+     * Whether this villager has a dry sense of humor. A separate trait from personality (it never changes either),
+     * so the sarcastic lines only ever come from the villagers who are wits. About one in four, more often among
+     * the grumpy and the proud, rarely the shy.
+     */
+    public static boolean humorous(Villager villager) {
+        long bits = villager.getUUID().getMostSignificantBits() * 0x9E3779B97F4A7C15L
+                ^ villager.getUUID().getLeastSignificantBits();
+        int roll = (int) Math.floorMod(Long.rotateLeft(bits, 23) ^ (bits >>> 11), 100L);
+        int chance = switch (personality(villager)) {
+            case "grumpy" -> 40;
+            case "proud" -> 30;
+            case "chatty" -> 25;
+            case "cheerful" -> 15;
+            default -> 8;
+        };
+        return roll < chance;
+    }
+
     /** How many exchanges they'll put up with before ending the conversation. */
     public static int patience(String personality, String mood) {
         int p = switch (personality) {
