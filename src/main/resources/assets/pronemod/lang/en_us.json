@@ -15,15 +15,13 @@
   "shady.pronemod.level.3": "Sketchy",
   "shady.pronemod.level.4": "Very Shady",
   "shady.pronemod.level.5": "Wanted In Several Villages",
-  "key.pronemod.greet": "Greet Villager",
-  "key.pronemod.antagonize": "Antagonize Villager",
   "talk.pronemod.greet": "Greet",
   "talk.pronemod.antagonize": "Antagonize",
   "talk.pronemod.mood.friendly": "Friendly",
   "talk.pronemod.mood.neutral": "Neutral",
   "talk.pronemod.mood.annoyed": "Annoyed",
   "talk.pronemod.mood.furious": "Furious",
-  "talk.pronemod.nobody": "Face a villager and tap shift to talk",
+  "talk.pronemod.nobody": "Face a villager and hold %s to talk",
   "key.pronemod.pull": "Toggle Look Pull",
   "talk.pronemod.pull.on": "Look pull on",
   "talk.pronemod.pull.off": "Look pull off",
@@ -35,5 +33,8 @@
   "talk.pronemod.personality.grumpy": "Grumpy",
   "talk.pronemod.personality.shy": "Shy",
   "talk.pronemod.personality.chatty": "Chatty",
-  "talk.pronemod.personality.proud": "Proud"
+  "talk.pronemod.personality.proud": "Proud",
+  "key.pronemod.talk": "Talk to Villager (hold)",
+  "key.pronemod.hello": "Greet Villager",
+  "key.pronemod.insult": "Antagonize Villager"
 }

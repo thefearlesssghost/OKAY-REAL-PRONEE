@@ -26,11 +26,10 @@ import net.minecraft.world.phys.Vec3;
 import org.lwjgl.glfw.GLFW;
 
 /**
- * The Greet (G) and Antagonize (H) keys, and the talk popup.
- *
- * Face a villager within your normal entity reach (the same reach as trading with it) and tap shift: the talk
- * menu opens in the bottom-right corner. Tap shift again, or walk out of reach, and it goes away. While you're
- * talking, your view is gently pulled toward the villager.
+ * Talking: face a villager within your normal entity reach (the same reach as trading with it) and hold the Talk
+ * key (G). A key prompt floats beside the villager and a thin ring fills as you hold it; when it completes, the
+ * talk menu opens in the bottom-right corner, with the Greet (H) and Antagonize (J) keys. Hold Talk again, or
+ * walk out of reach, and it goes away. While you're talking, your view is gently pulled toward the villager.
  */
 public class ProneModClient implements ClientModInitializer {
     private static final String CATEGORY = "key.categories.pronemod";
@@ -38,7 +37,7 @@ public class ProneModClient implements ClientModInitializer {
     public static final double HINT_RANGE = 15.0D;
     /** How often (ticks) to ask the server how the villager you're looking at feels about you. */
     private static final int MOOD_REFRESH = 40;
-    /** How squarely you must face a villager to open its menu (cosine of the angle). */
+    /** How squarely you must face a villager to talk to it (cosine of the angle). */
     private static final double FACE_COS = Math.cos(Math.toRadians(30.0D));
     /** Extra reach (blocks) before an open menu closes because you walked away. */
     private static final double KEEP_REACH = 1.0D;
@@ -48,6 +47,10 @@ public class ProneModClient implements ClientModInitializer {
     private static final float PULL_MAX = 1.2F;
     private static final float PULL_DEAD_ZONE = 1.5F;
 
+    /** How long (ticks) you hold the Talk key to open the menu. */
+    static final int HOLD_TICKS = 14;
+
+    private static KeyMapping talkKey;
     private static KeyMapping greetKey;
     private static KeyMapping antagonizeKey;
     private static KeyMapping goodbyeKey;
@@ -56,7 +59,12 @@ public class ProneModClient implements ClientModInitializer {
     private static boolean warnedNoServerMod;
     /** The villager whose talk menu is open (null = no menu), and whether shift was down last tick. */
     private static Villager menuTarget;
-    private static boolean wasShift;
+    /** Holding the Talk key: on whom, for how many ticks, and whether this hold already did its job. */
+    private static Villager holdTarget;
+    private static int holdTicks;
+    private static boolean holdSpent;
+    /** The villager the key prompt floats beside right now (null = none). */
+    private static Villager prompt;
     /** Until this game tick, you count as mid-conversation even before the server's mood update says so. */
     private static long engagedUntil;
 
@@ -72,10 +80,12 @@ public class ProneModClient implements ClientModInitializer {
 
     @Override
     public void onInitializeClient() {
+        talkKey = KeyBindingHelper.registerKeyBinding(
+                new KeyMapping("key.pronemod.talk", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_G, CATEGORY));
         greetKey = KeyBindingHelper.registerKeyBinding(
-                new KeyMapping("key.pronemod.greet", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_G, CATEGORY));
+                new KeyMapping("key.pronemod.hello", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_H, CATEGORY));
         antagonizeKey = KeyBindingHelper.registerKeyBinding(
-                new KeyMapping("key.pronemod.antagonize", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_H, CATEGORY));
+                new KeyMapping("key.pronemod.insult", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_J, CATEGORY));
         goodbyeKey = KeyBindingHelper.registerKeyBinding(
                 new KeyMapping("key.pronemod.goodbye", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_B, CATEGORY));
         // Unbound by default: turns the gentle look pull on or off.
@@ -102,6 +112,10 @@ public class ProneModClient implements ClientModInitializer {
         ClientTickEvents.END_CLIENT_TICK.register(mc -> {
             Villager target = updateMenu(mc);
             TalkHud.tick(target);
+            TalkPrompt.tick(prompt, holdProgress());
+            while (talkKey.consumeClick()) {
+                // the hold is read from the key's state; the clicks just need draining
+            }
             if (target != null) {
                 askMood(mc, target);
                 pull(mc, target);
@@ -129,6 +143,7 @@ public class ProneModClient implements ClientModInitializer {
         });
 
         HudRenderCallback.EVENT.register(TalkHud::render);
+        HudRenderCallback.EVENT.register(TalkPrompt::render);
     }
 
     /** Greet, antagonize or say goodbye to the villager you're looking at. */
@@ -147,7 +162,8 @@ public class ProneModClient implements ClientModInitializer {
         if (target == null) {
             // Only bother you about it when there's actually a villager around (within 15 blocks).
             if (villagerNearby(mc, player)) {
-                player.displayClientMessage(Component.translatable("talk.pronemod.nobody"), true);
+                player.displayClientMessage(
+                        Component.translatable("talk.pronemod.nobody", talkKey.getTranslatedKeyMessage()), true);
             }
             return;
         }
@@ -173,27 +189,54 @@ public class ProneModClient implements ClientModInitializer {
     }
 
     /**
-     * Tapping shift opens the talk menu for the villager you're facing, and tapping it again closes it. The menu
-     * also closes if the villager goes away or you walk out of reach. Returns the villager whose menu is open.
+     * Holding the Talk key while facing a villager fills a ring beside it; when it's full the talk menu opens (or
+     * closes, if it was open). The menu also closes if the villager goes away or you walk out of reach.
+     * Returns the villager whose menu is open.
      */
     private static Villager updateMenu(Minecraft mc) {
         LocalPlayer player = mc.player;
         if (player == null || mc.level == null || mc.screen != null || player.isSpectator()) {
             menuTarget = null;
-            wasShift = player != null && player.isShiftKeyDown();
+            prompt = null;
+            holdTarget = null;
+            holdTicks = 0;
+            holdSpent = player != null && talkKey.isDown();
             return null;
         }
-        boolean shift = player.isShiftKeyDown();
-        boolean tapped = shift && !wasShift;
-        wasShift = shift;
         if (menuTarget != null && (!menuTarget.isAlive() || menuTarget.isRemoved()
                 || !player.canInteractWithEntity(menuTarget, KEEP_REACH))) {
             menuTarget = null; // walked away
         }
-        if (tapped) {
-            menuTarget = menuTarget != null ? null : facing(mc);
+        boolean down = talkKey.isDown();
+        Villager aim = menuTarget != null ? menuTarget : facing(mc);
+        if (down && !holdSpent && aim != null) {
+            if (holdTarget != aim) {
+                holdTarget = aim;
+                holdTicks = 0;
+            }
+            holdTicks++;
+            if (holdTicks >= HOLD_TICKS) {
+                menuTarget = menuTarget != null ? null : aim;
+                holdSpent = true; // let go before holding again
+                holdTicks = 0;
+                holdTarget = null;
+            }
+        } else {
+            if (!down) {
+                holdSpent = false;
+            }
+            holdTicks = Math.max(0, holdTicks - 3);
+            if (holdTicks == 0) {
+                holdTarget = null;
+            }
         }
+        // The prompt floats beside whoever you could talk to; once the menu is open it only shows while you hold.
+        prompt = menuTarget == null ? aim : (holdTicks > 0 ? menuTarget : null);
         return menuTarget;
+    }
+
+    private static float holdProgress() {
+        return Math.min(1.0F, holdTicks / (float) HOLD_TICKS);
     }
 
     /** The villager you're facing most squarely, within your entity reach and in sight, or null. */
@@ -267,6 +310,10 @@ public class ProneModClient implements ClientModInitializer {
     }
 
     // ---- for the popup ----------------------------------------------------------------------------
+
+    static KeyMapping talkKey() {
+        return talkKey;
+    }
 
     static KeyMapping greetKey() {
         return greetKey;

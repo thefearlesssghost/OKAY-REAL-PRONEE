@@ -19,7 +19,13 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.ai.behavior.EntityTracker;
@@ -53,10 +59,12 @@ import java.io.InputStream;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
+import java.util.Set;
 import java.util.UUID;
 
 /**
@@ -172,7 +180,8 @@ public class VillagerChat {
             if (entity instanceof Villager victim && source.getEntity() instanceof Player player) {
                 onHit(victim, player);
             }
-            return true;
+            // Zombies, skeletons and the like leave the Shady Villager alone.
+            return !(entity instanceof ShadyVillager && source.getEntity() instanceof Enemy);
         });
     }
 
@@ -502,9 +511,16 @@ public class VillagerChat {
                 sendMood(p.player, p.villager);
             }
         }
-        // Villagers run from players they're furious with.
+        // Monsters that have picked the Shady Villager as a target forget about him.
+        if (server.getTickCount() % 4 == 0) {
+            for (ServerLevel level : server.getAllLevels()) {
+                ignoreShady(level);
+            }
+        }
+        // Villagers run from players they're furious with, and shove whatever threatens them.
         if (server.getTickCount() % 10 == 0) {
             for (ServerLevel level : server.getAllLevels()) {
+                shoveThreats(level);
                 for (ServerPlayer player : level.players()) {
                     flee(level, player);
                 }
@@ -593,6 +609,89 @@ public class VillagerChat {
         }
         VillagerMemory.shopped(memory.opinion(player, now), now);
         return InteractionResult.PASS;
+    }
+
+    // ---- shoving ---------------------------------------------------------------------------------
+
+    /** How close a threat has to be to get shoved, and how long a villager waits between shoves (ticks). */
+    private static final double SHOVE_RANGE = 2.6D;
+    private static final long SHOVE_COOLDOWN = 50L;
+    private static final Map<UUID, Long> shoveAt = new HashMap<>();
+
+    /**
+     * Villagers shove what threatens them: a monster right next to them, or a player they're furious with.
+     * With several in reach, they go for the most dangerous one (hits harder, is after them, closer).
+     */
+    private static void shoveThreats(ServerLevel level) {
+        long now = level.getGameTime();
+        shoveAt.values().removeIf(t -> now - t > 400L);
+        Set<Villager> seen = new HashSet<>();
+        for (ServerPlayer player : level.players()) {
+            for (Villager v : level.getEntitiesOfClass(Villager.class, player.getBoundingBox().inflate(24.0D),
+                    Entity::isAlive)) {
+                if (!(v instanceof ShadyVillager) && !v.isBaby() && seen.add(v)) {
+                    shove(level, v, now);
+                }
+            }
+        }
+    }
+
+    private static void shove(ServerLevel level, Villager v, long now) {
+        Long last = shoveAt.get(v.getUUID());
+        if (last != null && now - last < SHOVE_COOLDOWN) {
+            return;
+        }
+        VillagerMemory memory = VillagerMemory.get(v);
+        LivingEntity target = null;
+        double best = 0.0D;
+        for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, v.getBoundingBox().inflate(SHOVE_RANGE),
+                x -> x != v && x.isAlive())) {
+            double near = SHOVE_RANGE - e.distanceTo(v);
+            double danger;
+            if (e instanceof ServerPlayer p) {
+                if (p.isCreative() || p.isSpectator() || !memory.moodToward(p, now).equals("furious")) {
+                    continue;
+                }
+                danger = 6.0D + near;
+            } else if (e instanceof Enemy) {
+                double hit = e.getAttributes().hasAttribute(Attributes.ATTACK_DAMAGE)
+                        ? e.getAttributeValue(Attributes.ATTACK_DAMAGE) : 2.0D;
+                danger = hit + (e instanceof Mob m && m.getTarget() == v ? 3.0D : 0.0D) + near;
+            } else {
+                continue;
+            }
+            if (danger > best) {
+                best = danger;
+                target = e;
+            }
+        }
+        if (target == null) {
+            return;
+        }
+        shoveAt.put(v.getUUID(), now);
+        v.getNavigation().stop();
+        v.getLookControl().setLookAt(target, 30.0F, 30.0F);
+        v.swing(InteractionHand.MAIN_HAND);
+        target.knockback(target instanceof Player ? 0.9D : 0.7D, v.getX() - target.getX(), v.getZ() - target.getZ());
+        target.hurtMarked = true;
+        level.sendParticles(ParticleTypes.POOF, (v.getX() + target.getX()) / 2.0D, v.getY() + 1.0D,
+                (v.getZ() + target.getZ()) / 2.0D, 6, 0.15D, 0.2D, 0.15D, 0.01D);
+        level.playSound(null, v.getX(), v.getY(), v.getZ(), SoundEvents.PLAYER_ATTACK_KNOCKBACK, SoundSource.NEUTRAL,
+                1.0F, 0.8F + RAND.nextFloat() * 0.2F);
+    }
+
+    /** Monsters never go for the Shady Villager: anything that picked him as a target drops it. */
+    private static void ignoreShady(ServerLevel level) {
+        for (ServerPlayer player : level.players()) {
+            for (ShadyVillager shady : level.getEntitiesOfClass(ShadyVillager.class,
+                    player.getBoundingBox().inflate(64.0D), Entity::isAlive)) {
+                for (Mob m : level.getEntitiesOfClass(Mob.class, shady.getBoundingBox().inflate(32.0D),
+                        x -> x instanceof Enemy && x.getTarget() == shady)) {
+                    m.setTarget(null);
+                    m.getNavigation().stop();
+                }
+            }
+        }
     }
 
     /** Furious villagers near this player walk away from them. */

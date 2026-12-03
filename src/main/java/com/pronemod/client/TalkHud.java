@@ -10,7 +10,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.npc.Villager;
 
 /**
- * The talk popup: a dark stone plate in the bottom-right corner, shown while its menu is open (tap shift facing a villager)
+ * The talk popup: a dark stone plate in the bottom-right corner, shown while its menu is open (hold the Talk key facing a villager)
  * within reach. Villager's name, how it feels about you, and the Greet / Antagonize keys. It eases in slowly and
  * hangs around a moment after you look away, so it never flickers.
  */
