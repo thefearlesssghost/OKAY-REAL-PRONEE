@@ -11,7 +11,7 @@ import org.joml.Vector3f;
 
 /**
  * The floating "hold G" prompt: a little key button hovering beside the villager you could talk to, with a thin
- * ring around it that fills as you hold the key. It fades in and out and follows the villager on screen.
+ * square ring around it that fills as you hold the key. It fades in and out and follows the villager on screen.
  */
 public final class TalkPrompt {
     private static final int FACE = 0xFF8B8B8B;
@@ -19,8 +19,8 @@ public final class TalkPrompt {
     private static final int DARK = 0xFF4A4A4A;
     private static final int RING_BACK = 0x66FFFFFF;
     private static final int RING_FILL = 0xFFFFFFFF;
-    private static final int RING_RADIUS = 11;
-    private static final int RING_STEPS = 120;
+    /** Gap (pixels) between the key and the square ring around it. */
+    private static final int RING_MARGIN = 3;
     /** How far (blocks) to the player's right of the villager the prompt hovers, and the fade speed per tick. */
     private static final double SIDE = 0.55D;
     private static final float FADE_STEP = 0.2F;
@@ -93,14 +93,35 @@ public final class TalkPrompt {
             g.drawString(mc.font, key, sx - mc.font.width(key) / 2, y + 3, alpha(0xFFFFFFFF, f), true);
         }
 
-        // The ring: faint all the way round, bright up to how long you've held (clockwise from the top)
+        // The ring: a square just outside the key. Faint all the way round, bright up to how long you've held
+        // (clockwise from the top middle).
         float p = prevProgress + (progress - prevProgress) * partial;
-        int radius = RING_RADIUS + Math.max(0, (w - 13) / 2);
-        for (int i = 0; i < RING_STEPS; i++) {
-            double angle = -Math.PI / 2.0D + i * (2.0D * Math.PI / RING_STEPS);
-            int px = sx + (int) Math.round(Math.cos(angle) * radius);
-            int py = sy + (int) Math.round(Math.sin(angle) * radius);
-            g.fill(px, py, px + 1, py + 1, alpha(i < p * RING_STEPS ? RING_FILL : RING_BACK, f));
+        int m = RING_MARGIN;
+        int rx0 = x - m;
+        int ry0 = y - m;
+        int rx1 = x + w + m - 1;
+        int ry1 = y + h + m - 1;
+        int mid = (rx0 + rx1) / 2;
+        java.util.List<int[]> path = new java.util.ArrayList<>();
+        for (int px = mid; px <= rx1; px++) {
+            path.add(new int[] {px, ry0});
+        }
+        for (int py = ry0 + 1; py <= ry1; py++) {
+            path.add(new int[] {rx1, py});
+        }
+        for (int px = rx1 - 1; px >= rx0; px--) {
+            path.add(new int[] {px, ry1});
+        }
+        for (int py = ry1 - 1; py >= ry0; py--) {
+            path.add(new int[] {rx0, py});
+        }
+        for (int px = rx0 + 1; px < mid; px++) {
+            path.add(new int[] {px, ry0});
+        }
+        int lit = Math.round(p * path.size());
+        for (int i = 0; i < path.size(); i++) {
+            int[] dot = path.get(i);
+            g.fill(dot[0], dot[1], dot[0] + 1, dot[1] + 1, alpha(i < lit ? RING_FILL : RING_BACK, f));
         }
     }
 }

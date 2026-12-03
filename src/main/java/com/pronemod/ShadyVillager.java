@@ -53,12 +53,6 @@ public class ShadyVillager extends Villager {
     /** Walking over to someone he's pitching: who, and for how much longer. */
     private UUID approaching;
     private int approachTicks;
-    /** What each player just bought from him (for the follow-up chat), by player. */
-    private final Map<UUID, ShadyDeals.Purchase> purchases = new HashMap<>();
-
-    public Map<UUID, ShadyDeals.Purchase> purchases() {
-        return purchases;
-    }
     /** Per player: [stage, next tick]. Stage 0 = not pitched yet, 1 = introduced, 2 and 3 = nudged. */
     private final Map<UUID, int[]> pitched = new HashMap<>();
 

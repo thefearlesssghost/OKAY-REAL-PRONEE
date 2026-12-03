@@ -511,6 +511,11 @@ public class VillagerChat {
                 sendMood(p.player, p.villager);
             }
         }
+        if (server.getTickCount() % 5 == 0) {
+            for (ServerLevel level : server.getAllLevels()) {
+                trackChases(level);
+            }
+        }
         // Monsters that have picked the Shady Villager as a target forget about him.
         if (server.getTickCount() % 4 == 0) {
             for (ServerLevel level : server.getAllLevels()) {
@@ -609,6 +614,114 @@ public class VillagerChat {
         }
         VillagerMemory.shopped(memory.opinion(player, now), now);
         return InteractionResult.PASS;
+    }
+
+    // ---- chasing ---------------------------------------------------------------------------------
+
+    /** One player and one villager nearby: is one running after the other? */
+    private static final class Chase {
+        Vec3 lastPlayer;
+        Vec3 lastVillager;
+        int you;
+        int it;
+        boolean youOn;
+        boolean itOn;
+        long seen;
+        long spokeYou = Long.MIN_VALUE / 2;
+        long spokeIt = Long.MIN_VALUE / 2;
+    }
+
+    private static final Map<String, Chase> chases = new HashMap<>();
+    private static final long CHASE_SPEAK_GAP = 700L;
+
+    private static String chaseKey(Player player, Villager v) {
+        return player.getUUID() + "/" + v.getUUID();
+    }
+
+    /** "you" if you're chasing this villager, "it" if it's following you, or null. */
+    private static String chaseOf(Player player, Villager v, long now) {
+        Chase c = chases.get(chaseKey(player, v));
+        if (c == null || now - c.seen > 20L) {
+            return null;
+        }
+        return c.youOn ? "you" : c.itOn ? "it" : null;
+    }
+
+    /**
+     * Every few ticks, compare where each nearby player and villager were: you're chasing it if you're closing in
+     * while it moves away, and it's following you if it closes in while you move away. Held for a few samples
+     * so a single step doesn't count. When a chase starts the villager says something about it.
+     */
+    private static void trackChases(ServerLevel level) {
+        long now = level.getGameTime();
+        chases.values().removeIf(c -> now - c.seen > 100L);
+        for (ServerPlayer player : level.players()) {
+            if (player.isSpectator()) {
+                continue;
+            }
+            for (Villager v : level.getEntitiesOfClass(Villager.class, player.getBoundingBox().inflate(10.0D),
+                    Entity::isAlive)) {
+                if (v instanceof ShadyVillager) {
+                    continue;
+                }
+                Chase c = chases.computeIfAbsent(chaseKey(player, v), k -> new Chase());
+                Vec3 pp = player.position();
+                Vec3 pv = v.position();
+                if (c.lastPlayer != null && now - c.seen <= 20L) {
+                    double dx = pv.x - pp.x;
+                    double dz = pv.z - pp.z;
+                    double dist = Math.sqrt(dx * dx + dz * dz);
+                    if (dist > 1.2D && dist < 9.0D) {
+                        dx /= dist;
+                        dz /= dist;
+                        // blocks moved since the last sample, along the line from you to it
+                        double playerToward = (pp.x - c.lastPlayer.x) * dx + (pp.z - c.lastPlayer.z) * dz;
+                        double villagerAway = (pv.x - c.lastVillager.x) * dx + (pv.z - c.lastVillager.z) * dz;
+                        boolean you = playerToward > 0.5D && villagerAway > 0.25D;
+                        boolean it = villagerAway < -0.25D && playerToward < -0.4D;
+                        c.you = you ? Math.min(c.you + 1, 8) : Math.max(0, c.you - 1);
+                        c.it = it ? Math.min(c.it + 1, 8) : Math.max(0, c.it - 1);
+                    } else {
+                        c.you = Math.max(0, c.you - 1);
+                        c.it = Math.max(0, c.it - 1);
+                    }
+                    boolean wasYou = c.youOn;
+                    boolean wasIt = c.itOn;
+                    c.youOn = c.you >= 5 || (c.youOn && c.you > 1);
+                    c.itOn = c.it >= 5 || (c.itOn && c.it > 1);
+                    if (c.youOn && !wasYou && now - c.spokeYou > CHASE_SPEAK_GAP) {
+                        c.spokeYou = now;
+                        chaseShout(player, v, "chased", now);
+                    } else if (c.itOn && !wasIt && now - c.spokeIt > CHASE_SPEAK_GAP) {
+                        c.spokeIt = now;
+                        chaseShout(player, v, "following", now);
+                    }
+                }
+                c.lastPlayer = pp;
+                c.lastVillager = pv;
+                c.seen = now;
+            }
+        }
+    }
+
+    /** The villager says something about being chased ("chased"), or about following you ("following"). */
+    private static void chaseShout(ServerPlayer player, Villager v, String topic, long now) {
+        if (selector == null) {
+            return;
+        }
+        VillagerMemory memory = VillagerMemory.get(v);
+        VillagerMemory.Opinion opinion = memory.opinion(player, now);
+        String mood = VillagerMemory.mood(opinion.score);
+        if (mood.equals("furious") || memory.conversation(player, now).ignoring(now)) {
+            return;
+        }
+        Facts f = facts(player, v, opinion, !memory.knows(player), now, VillagerMemory.personality(v),
+                memory.conversation(player, now));
+        DialogueLine line = selector.pickTopic(f, topic, RAND, memory.recentLines);
+        if (line != null) {
+            memory.remember(line.id);
+            pending.add(new Pending(v, player, fill(line.text, player), mood, false, 4));
+        }
     }
 
     // ---- shoving ---------------------------------------------------------------------------------
@@ -765,6 +878,10 @@ public class VillagerChat {
         f.add("job", job(villager));
         if (villager instanceof ShadyVillager shady) {
             f.add("dealer", shady.typeName());
+        }
+        String chase = chaseOf(player, villager, now);
+        if (chase != null) {
+            f.add("chase", chase);
         }
         for (String tag : held(player.getMainHandItem())) {
             f.add("held", tag);

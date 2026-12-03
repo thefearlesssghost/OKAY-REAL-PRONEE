@@ -25,6 +25,7 @@
 #   time     day, night            weather  clear, rain, thunder
 #   near     zombie, golem         history  first_meeting, shopped, witnessed
 #   personality  cheerful, grumpy, shy, chatty, proud   (each villager has one for life)
+#   chase    you, it              (you're running after the villager / the villager is following you)
 #   last     greet, antagonize    (the last thing you said in this conversation: goodbyes, mixed signals)
 #   awkward  mild, very           (you keep greeting: 4th greeting in a row, 6th and on)
 #   lean     warm, cool           (neutral, but nearly friendly / nearly annoyed)
@@ -34,10 +35,10 @@
 # Replies without a mood are never used by a furious villager (they only run). {player} is your name.
 # The picker and its scoring are in DialogueSelector.java; tools/DialogueSim.java tests this file.
 
-topics greet      | hello* how_are_you compliment weather business news offer_food night_chat apology followup
-topics antagonize | jab* insult_looks insult_smell insult_prices insult_brains insult_village mock_voice threat show_off tease_food night_taunt followup
+topics greet      | hello* how_are_you compliment weather business news offer_food night_chat apology followup chase_call chase_back
+topics antagonize | jab* insult_looks insult_smell insult_prices insult_brains insult_village mock_voice threat show_off tease_food night_taunt followup chase_taunt chase_shoo
 topics goodbye    | goodbye
-topics villager   | dismiss ignoring help
+topics villager   | dismiss ignoring help chased following
 
 # =====================================================================================================
 # WHAT YOU SAY: GREET
@@ -2683,3 +2684,120 @@ reply | @antagonize | job=shady dealer=showman mood=annoyed | Silence! You are a
 reply | @antagonize | job=shady dealer=showman mood=annoyed | This will be remembered! In my memoir! Under "Villains"!
 reply | threat | job=shady dealer=showman mood=friendly,neutral,annoyed | A threat! How dramatic! I'd applaud, but I'm too busy being terrified!
 reply | jab | job=shady dealer=showman mood=friendly,neutral | Ha! Pointed! I'll use that in the act!
+
+# =====================================================================================================
+# CHASING (chase=you: you're running after the villager; chase=it: the villager is following you)
+#   chased / following are said on their own when a chase starts; the rest are what you and they say mid-chase
+# =====================================================================================================
+
+# ---- YOU CHASE THEM: what you say (greet side) ----
+greet | chase_call | chase=you | Hey! Wait up!
+greet | chase_call | chase=you | Hold on, I just want to talk!
+greet | chase_call | chase=you | Friend! Slow down a second!
+greet | chase_call | chase=you | I'm not going to hurt you! Probably! Just stop!
+greet | chase_call | chase=you | Don't run! I come in peace!
+greet | chase_call | chase=you | Hey, you dropped something! ...Okay, I lied, please stop.
+# ---- YOU CHASE THEM: what you say (antagonize side) ----
+antagonize | chase_taunt | chase=you | Get back here!
+antagonize | chase_taunt | chase=you | You can't run forever!
+antagonize | chase_taunt | chase=you | Run all you like, I'm faster!
+antagonize | chase_taunt | chase=you | Come on, I've seen faster zombies!
+antagonize | chase_taunt | chase=you | Nowhere to hide, big nose!
+antagonize | chase_taunt | chase=you | Keep running! It makes this more fun!
+
+# ---- YOU CHASE THEM: what they say back (to your greet) ----
+reply | chase_call | chase=you mood=friendly | Oh! It's you! Why are we running? Is this a game?
+reply | chase_call | chase=you mood=friendly | Okay, okay, I'm slowing down! You were so fast!
+reply | chase_call | chase=you mood=friendly | I thought you were a zombie for a second! Sorry!
+reply | chase_call | chase=you mood=friendly | Talk? Sure! Just... stop chasing me while we do it?
+reply | chase_call | chase=you mood=neutral | Wait up? You're the one sprinting at me! That's the opposite of calm!
+reply | chase_call | chase=you mood=neutral | A friendly chase? Is that a thing? That doesn't sound like a thing.
+reply | chase_call | chase=you mood=neutral | If you wanted to talk, why the running? I'm confused. And out of breath.
+reply | chase_call | chase=you mood=neutral | I'd stop, but my legs have decided otherwise.
+reply | chase_call | chase=you mood=annoyed | Peace? You're chasing me across the village! That's not peace!
+reply | chase_call | chase=you mood=annoyed | Don't tell me to stop when you're the one running after me!
+reply | chase_call | chase=you mood=annoyed | Oh sure. Stop. So you can catch me. Nice try.
+reply | chase_call | chase=you mood=annoyed | I don't trust anyone who says 'I come in peace' while sprinting.
+# ---- YOU CHASE THEM: what they say back (to your taunt) ----
+reply | chase_taunt | chase=you mood=friendly | Ha! You're not even trying! Race you to the well!
+reply | chase_taunt | chase=you mood=friendly | Okay, that was rude, but you're fast, so I'll allow it!
+reply | chase_taunt | chase=you mood=friendly | You're only chasing me because you love me, I know it!
+reply | chase_taunt | chase=you mood=friendly | I'm slower than a zombie? That's... fair, actually!
+reply | chase_taunt | chase=you mood=neutral | Faster? I'm a farmer! I'm not built for this!
+reply | chase_taunt | chase=you mood=neutral | Bold of you to insult me while I'm running away from you.
+reply | chase_taunt | chase=you mood=neutral | I'm not hiding! I'm... strategically relocating!
+reply | chase_taunt | chase=you mood=neutral | You'd be insulting too if you had a rude person on your tail!
+reply | chase_taunt | chase=you mood=annoyed | Chase me and insult me? Pick one, please!
+reply | chase_taunt | chase=you mood=annoyed | You're the worst! I'm telling the golem if you don't stop!
+reply | chase_taunt | chase=you mood=annoyed | Leave me alone! I have places to be! Away from you!
+reply | chase_taunt | chase=you mood=annoyed | You'd better hope I never get a head start.
+
+# ---- YOU CHASE THEM: what they shout when it starts (said on their own) ----
+reply | chased | chase=you mood=friendly | Wait, are you chasing me? Is this tag? I love tag!
+reply | chased | chase=you mood=friendly | Ha ha! You're after me! Come on, catch me if you can!
+reply | chased | chase=you mood=friendly | Hmm, why are you running at me? Did I forget something?
+reply | chased | chase=you mood=neutral | Hey! Why are you following me?
+reply | chased | chase=you mood=neutral | Uh. Are you chasing me? Please say no.
+reply | chased | chase=you mood=neutral | Okay, that's a lot of running at me. Stop that.
+reply | chased | chase=you mood=neutral | I don't like this! Why are you coming straight for me?
+reply | chased | chase=you mood=annoyed | Back off! I know you're chasing me!
+reply | chased | chase=you mood=annoyed | Don't you dare! Stay away from me!
+reply | chased | chase=you mood=annoyed | You again? Follow someone else!
+reply | chased | chase=you mood=annoyed | If you're after me, I'm calling the golem!
+reply | chased | chase=you mood=annoyed | I'm going as fast as I can! Please go away!
+
+# ---- THEY FOLLOW YOU: what you say (greet side) ----
+greet | chase_back | chase=it | Hey! Why are you following me?
+greet | chase_back | chase=it | You've been behind me for a while. Can I help you?
+greet | chase_back | chase=it | I'm flattered, but what do you need?
+greet | chase_back | chase=it | Do you want something? You keep tagging along.
+greet | chase_back | chase=it | Having fun back there?
+greet | chase_back | chase=it | Okay, you can walk with me. Just don't be weird about it.
+# ---- THEY FOLLOW YOU: what you say (antagonize side) ----
+antagonize | chase_shoo | chase=it | Stop following me!
+antagonize | chase_shoo | chase=it | Go away! Go on, shoo!
+antagonize | chase_shoo | chase=it | Are you a villager or my shadow?
+antagonize | chase_shoo | chase=it | Do you have no hobbies? Quit trailing me!
+antagonize | chase_shoo | chase=it | Be honest, you're stalking me, aren't you?
+antagonize | chase_shoo | chase=it | Back off, I need some personal space!
+
+# ---- THEY FOLLOW YOU: what they say back (to your greet) ----
+reply | chase_back | chase=it mood=friendly | I like you! You're nice! Can I stay close?
+reply | chase_back | chase=it mood=friendly | I just don't want you to go! We were having a nice time!
+reply | chase_back | chase=it mood=friendly | Following? Oh! I was just... walking the same way. For ten minutes.
+reply | chase_back | chase=it mood=friendly | You're interesting. And the village was getting boring.
+reply | chase_back | chase=it mood=neutral | Following you? No! I just happen to be going exactly where you are.
+reply | chase_back | chase=it mood=neutral | I wanted to say something. I forgot what. Keep walking, it'll come to me.
+reply | chase_back | chase=it mood=neutral | Is it a problem? The path is public. Mostly.
+reply | chase_back | chase=it mood=neutral | I was told to keep an eye on you. By myself.
+reply | chase_back | chase=it mood=annoyed | I'm making sure you don't touch anything. Keep walking.
+reply | chase_back | chase=it mood=annoyed | You're on my route. I'm not following you. You're in my way.
+reply | chase_back | chase=it mood=annoyed | I'm watching you. That's all. Just watching.
+reply | chase_back | chase=it mood=annoyed | Don't flatter yourself. I just don't trust you out of my sight.
+# ---- THEY FOLLOW YOU: what they say back (to your shoo) ----
+reply | chase_shoo | chase=it mood=friendly | Aww, don't be like that! I'm trying to be your friend!
+reply | chase_shoo | chase=it mood=friendly | Fine, fine. I'll give you a few steps of space. Just a few.
+reply | chase_shoo | chase=it mood=friendly | Shadow? That's the nicest thing anyone's said to me today!
+reply | chase_shoo | chase=it mood=friendly | I'll back off a bit. But I'm not leaving. You're too much fun.
+reply | chase_shoo | chase=it mood=neutral | I'm not stalking you! I'm... admiring from a close distance.
+reply | chase_shoo | chase=it mood=neutral | It's a free village. I'm free to walk exactly where you walk.
+reply | chase_shoo | chase=it mood=neutral | Hobbies? Yes. This is one of them. Following. It's relaxing.
+reply | chase_shoo | chase=it mood=neutral | You're not very welcoming. Noted. Still following.
+reply | chase_shoo | chase=it mood=annoyed | You can't tell me where to walk! I'll walk where I like!
+reply | chase_shoo | chase=it mood=annoyed | Ha! Make me. You can't.
+reply | chase_shoo | chase=it mood=annoyed | Personal space? Not my problem. I'm not leaving.
+reply | chase_shoo | chase=it mood=annoyed | If you didn't want to be followed, you shouldn't have been so suspicious.
+
+# ---- THEY FOLLOW YOU: what they shout when it starts (said on their own) ----
+reply | following | chase=it mood=friendly | Wait for me! Don't walk so fast!
+reply | following | chase=it mood=friendly | Hey! Where are we going? Can I come?
+reply | following | chase=it mood=friendly | Oh, are you leaving? Mind if I tag along?
+reply | following | chase=it mood=neutral | Hey, hold on. I have something to ask you!
+reply | following | chase=it mood=neutral | Wait up! I forgot to tell you something. I think.
+reply | following | chase=it mood=neutral | I'll just walk with you. You won't even notice.
+reply | following | chase=it mood=neutral | Hmm. Where are you going? I'll come along. To check.
+reply | following | chase=it mood=annoyed | You're not going anywhere. I'm coming with you!
+reply | following | chase=it mood=annoyed | Don't think I've forgotten about you! I'm right behind you!
+reply | following | chase=it mood=annoyed | Not so fast! We're not done here!
+reply | following | chase=it mood=annoyed | I'll be right behind you. Watching. Always watching.
+reply | following | chase=it mood=annoyed | Stop right there! I'm talking to you! Stop! Stop!

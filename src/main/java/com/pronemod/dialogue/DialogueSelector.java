@@ -166,6 +166,17 @@ public final class DialogueSelector {
             general = followUps;
             situational = new ArrayList<DialogueLine>();
         }
+        // Mid-chase, what you say is mostly about the chase.
+        List<DialogueLine> chase = new ArrayList<DialogueLine>();
+        for (DialogueLine line : situational) {
+            if (line.conditions.containsKey("chase")) {
+                chase.add(line);
+            }
+        }
+        if (!chase.isEmpty() && rand.nextFloat() < 0.7F && !allRecent(chase, recent)) {
+            situational = chase;
+            general = new ArrayList<DialogueLine>();
+        }
         boolean useSituation = !situational.isEmpty()
                 && (general.isEmpty() || (rand.nextFloat() < tuning.contextChance && !allRecent(situational, recent)));
         List<DialogueLine> pool = useSituation ? situational : general;
@@ -433,7 +444,7 @@ public final class DialogueSelector {
                 score += 2;
             } else if (key.equals("story") || key.equals("ask")) {
                 score += 3;
-            } else if (key.equals("awkward") || key.equals("dealer")) {
+            } else if (key.equals("awkward") || key.equals("dealer") || key.equals("chase")) {
                 score += 3;
             } else if (key.equals("personality") || key.equals("lean") || key.equals("last")) {
                 score += 2;

@@ -90,6 +90,7 @@ public final class DialogueSim {
         VOCAB.put("personality", set("cheerful", "grumpy", "shy", "chatty", "proud"));
         VOCAB.put("last", set("greet", "antagonize"));
         VOCAB.put("awkward", set("mild", "very"));
+        VOCAB.put("chase", set("you", "it"));
         VOCAB.put("dealer", set("smooth", "twitchy", "showman"));
         VOCAB.put("lean", set("warm", "cool"));
     }
@@ -293,6 +294,8 @@ public final class DialogueSim {
             String age = baby ? "baby" : "adult";
             String dealer = job.equals("shady") ? new String[] {"smooth", "twitchy", "showman"}[world.nextInt(3)] : null;
             String personality = PERSONALITIES[world.nextInt(PERSONALITIES.length)];
+            // some conversations happen mid-chase: you after it, or it after you
+            String chaseKind = world.nextDouble() < 0.12 ? (world.nextBoolean() ? "you" : "it") : null;
             int[] score = {pickScore(world)};
             ArrayDeque<Integer> villagerRecent = new ArrayDeque<Integer>();
             ArrayDeque<Integer> playerRecent = new ArrayDeque<Integer>();
@@ -318,6 +321,9 @@ public final class DialogueSim {
                 now.add("personality", personality);
                 if (dealer != null) {
                     now.add("dealer", dealer);
+                }
+                if (chaseKind != null && !job.equals("shady")) {
+                    now.add("chase", chaseKind);
                 }
                 if (last != null) {
                     now.add("last", last);
@@ -938,7 +944,7 @@ public final class DialogueSim {
             }
             boolean reachable = false;
             // Lines the villager says on its own (ending a conversation, brushing you off) just need to fit.
-            if (reply.topics.contains("dismiss") || reply.topics.contains("ignoring") || reply.topics.contains("help")) {
+            if (reply.topics.contains("dismiss") || reply.topics.contains("ignoring") || reply.topics.contains("help") || reply.topics.contains("chased") || reply.topics.contains("following")) {
                 for (String mood : moodsFor(reply)) {
                     Facts f = new Facts();
                     merge(f, reply);

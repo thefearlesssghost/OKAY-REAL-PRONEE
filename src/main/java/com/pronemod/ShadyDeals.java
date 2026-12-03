@@ -20,6 +20,7 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.ChatFormatting;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
@@ -31,6 +32,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.MapItem;
+import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.level.saveddata.maps.MapDecorationTypes;
 import net.minecraft.world.level.saveddata.maps.MapItemSavedData;
@@ -153,22 +155,10 @@ public final class ShadyDeals {
 
     // ---- talking about what you just bought ----------------------------------------------------------
 
-    /** How long after buying (and after each follow-up) you can keep chatting about it, in ticks. */
-    private static final long CHAT_TICKS = 1200L;
-    private static final long CHAT_KEEP = 600L;
-
-    /** What a player just bought from one dealer, and how far along the two chains of follow-ups they are. */
-    public static final class Purchase {
-        final String key;
-        long until;
-        int greets;
-        int insults;
-
-        Purchase(String key, long until) {
-            this.key = key;
-            this.until = until;
-        }
-    }
+    /** What's written on an item bought from him: its deal, and how far each chain of follow-ups has got. */
+    private static final String TAG_DEAL = "pronemod_deal";
+    private static final String TAG_GREETS = "pronemod_g";
+    private static final String TAG_INSULTS = "pronemod_a";
 
     /** deal key -> "g" (friendly) or "a" (accusing) -> the chain of [what you say, what he answers]. */
     private static final Map<String, Map<String, List<String[]>>> ITEM_CHATS = new HashMap<>();
@@ -215,23 +205,29 @@ public final class ShadyDeals {
         }
     }
 
+    /** The item in your hands that you bought from him (main hand first), or empty. */
+    private static ItemStack boughtItem(ServerPlayer player) {
+        for (ItemStack held : new ItemStack[] {player.getMainHandItem(), player.getOffhandItem()}) {
+            CustomData data = held.get(DataComponents.CUSTOM_DATA);
+            if (!held.isEmpty() && data != null && data.copyTag().contains(TAG_DEAL)) {
+                return held;
+            }
+        }
+        return ItemStack.EMPTY;
+    }
+
     /**
-     * Greet or Antagonize while it's fresh: you say something about what you bought, and he answers it.
-     * Each side is a chain (the 1st greet gets the 1st pair, the next greet the 2nd...). Insulting him over
-     * a purchase costs nothing: it's part of the deal. Returns false when the normal conversation should run.
+     * Greet or Antagonize him while holding something you bought from him: you say something about that item, and
+     * he answers it. Each side is a chain (the 1st greet gets the 1st pair, the next greet the 2nd...), and the
+     * progress is written on the item itself, so it follows the item. Insulting him over a purchase costs nothing:
+     * it's part of the deal. Returns false when the normal conversation should run.
      */
     static boolean followUp(ServerPlayer player, ShadyVillager shady, int action) {
         if (action != TalkPayload.GREET && action != TalkPayload.ANTAGONIZE) {
             return false;
         }
-        Map<java.util.UUID, Purchase> mine = shady.purchases();
-        Purchase p = mine.get(player.getUUID());
-        if (p == null) {
-            return false;
-        }
-        long now = player.level().getGameTime();
-        if (now > p.until) {
-            mine.remove(player.getUUID());
+        ItemStack held = boughtItem(player);
+        if (held.isEmpty()) {
             return false;
         }
         String mood = moodOf(player, shady);
@@ -239,32 +235,20 @@ public final class ShadyDeals {
             return false;
         }
         boolean insult = action == TalkPayload.ANTAGONIZE;
-        Map<String, List<String[]>> chats = ITEM_CHATS.get(p.key);
+        String field = insult ? TAG_INSULTS : TAG_GREETS;
+        CompoundTag tag = held.get(DataComponents.CUSTOM_DATA).copyTag();
+        Map<String, List<String[]>> chats = ITEM_CHATS.get(tag.getString(TAG_DEAL));
         List<String[]> chain = chats == null ? null : chats.get(insult ? "a" : "g");
-        int step = insult ? p.insults : p.greets;
+        int step = tag.getInt(field);
         if (chain == null || step >= chain.size()) {
             return false;
         }
         String[] pair = chain.get(step);
-        if (insult) {
-            p.insults++;
-        } else {
-            p.greets++;
-        }
-        p.until = Math.max(p.until, now + CHAT_KEEP);
-        VillagerChat.playerSay(player, pair[0].replace("{player}", player.getName().getString()));
-        VillagerChat.queueSay(shady, player, pair[1].replace("{player}", player.getName().getString()), mood, insult);
+        CustomData.update(DataComponents.CUSTOM_DATA, held, t -> t.putInt(field, step + 1));
+        String name = player.getName().getString();
+        VillagerChat.playerSay(player, pair[0].replace("{player}", name));
+        VillagerChat.queueSay(shady, player, pair[1].replace("{player}", name), mood, insult);
         return true;
-    }
-
-    private static List<String> split(String text) {
-        List<String> out = new ArrayList<>();
-        for (String s : text.split("~")) {
-            if (!s.trim().isEmpty()) {
-                out.add(s.trim());
-            }
-        }
-        return out;
     }
 
     // ---- who he is and what he has ---------------------------------------------------------------
@@ -545,11 +529,11 @@ public final class ShadyDeals {
         player.getInventory().clearOrCountMatchingItems(s -> s.is(pay), price, player.inventoryMenu.getCraftSlots());
         player.containerMenu.broadcastChanges();
         ItemStack goods = build(player, d);
+        CustomData.update(DataComponents.CUSTOM_DATA, goods, t -> t.putString(TAG_DEAL, d.key));
         if (!player.getInventory().add(goods)) {
             player.drop(goods, false);
         }
         shady.stock[index]--;
-        shady.purchases().put(player.getUUID(), new Purchase(d.key, player.level().getGameTime() + CHAT_TICKS));
         player.sendSystemMessage(Component.literal("You bought ").append(goods.getHoverName())
                 .append(goods.getCount() > 1 ? " x" + goods.getCount() : "").withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC));
         if (!d.solds.isEmpty() && RAND.nextInt(10) < 7) {
