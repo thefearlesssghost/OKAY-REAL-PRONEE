@@ -121,6 +121,13 @@ public class ConfigScreen extends Screen {
         slider("maxHangouts", 0, 12, "", () -> cfg.maxHangouts, v -> cfg.maxHangouts = v);
         toggle("events", () -> cfg.events, v -> cfg.events = v);
         toggle("customDialogue", () -> cfg.customDialogue, v -> cfg.customDialogue = v);
+        adders.add(() -> {
+            int i = rowIndex++;
+            addRenderableWidget(Button.builder(Component.translatable("config.pronemod.import"), b -> importFiles(null))
+                    .bounds(colX(i), rowY(i), 150, 20)
+                    .tooltip(net.minecraft.client.gui.components.Tooltip.create(
+                            Component.translatable("config.pronemod.import.tip"))).build());
+        });
         slider("maxEvents", 0, 6, "", () -> cfg.maxEvents, v -> cfg.maxEvents = v);
         slider("eventGap", 1, 30, " min", () -> cfg.eventGap, v -> cfg.eventGap = v);
         toggle("performanceMode", () -> cfg.performanceMode, v -> cfg.performanceMode = v);
@@ -138,10 +145,28 @@ public class ConfigScreen extends Screen {
                 .bounds(width / 2 - 100, height - 28, 200, 20).build());
     }
 
+    private Component status = Component.empty();
+
+    private void importFiles(List<java.nio.file.Path> files) {
+        String[] r = com.pronemod.DialogueImport.run(files).split("\\|", -1);
+        status = switch (r[0]) {
+            case "ok" -> Component.translatable("config.pronemod.import.done", r[1], r[2], r[3]);
+            case "none" -> Component.translatable("config.pronemod.import.none", r[1]);
+            default -> Component.translatable("config.pronemod.import.error", r.length > 1 ? r[1] : "?");
+        };
+    }
+
+    /** Drop plain-sentence .txt files onto the settings screen to import them. */
+    @Override
+    public void onFilesDrop(List<java.nio.file.Path> paths) {
+        importFiles(paths);
+    }
+
     @Override
     public void render(GuiGraphics g, int mouseX, int mouseY, float partial) {
         super.render(g, mouseX, mouseY, partial);
         g.drawCenteredString(font, title, width / 2, 14, 0xFFFFFFFF);
+        g.drawCenteredString(font, status, width / 2, height - 42, 0xFFFFFF55);
     }
 
     @Override

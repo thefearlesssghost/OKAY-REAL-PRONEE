@@ -54,12 +54,18 @@ A bad row never stops the rest of the file, and a bad file never stops the game.
 
 ## Importing plain sentences
 
-`tools/ImportTool.java` turns a text file of plain sentences (one per line, optionally prefixed `greet:`,
-`antagonize:`, `goodbye:` or `reply:`) into rows. Keyword rules in `tools/import_rules.txt` add conditions (edit that
-file to add your own); the closest existing topic is chosen by shared words. Low-confidence guesses (mood, wit,
-personality) are only noted in comments above each row unless you pass `--loose`. The result is checked with the same
-rules the game uses.
+Press **Import Dialogue...** in the Prone settings, or drop a `.txt` onto that screen. Put one sentence per line
+(optionally prefixed `greet:`, `antagonize:`, `goodbye:` or `reply:`; the default is a reply) in
+`config/pronemod/import/`. Each file becomes `config/pronemod/dialogue/imported_<name>.txt` and the dialogue reloads.
 
-    javac -d out src/main/java/com/pronemod/dialogue/*.java tools/ImportTool.java
-    java -cp out ImportTool my_sentences.txt config/pronemod/dialogue/mine.txt \
-        src/main/resources/assets/pronemod/dialogue/lines.txt tools/import_rules.txt
+Tags are chosen two ways that have to agree on what a word means:
+- **Learned from the built-in bank.** For each tag (`weather=rain`, `held=bread`, `job=farmer`...) the importer counts
+  which words appear in its lines far more than by chance. A sentence gets the tag when one of its words belongs to it
+  almost exclusively (at least 4 lines, 78% precision, 3x over the tag's base rate). Weaker matches are only noted.
+- **A small rule table**, `assets/pronemod/dialogue/import_rules.txt`, for what the bank is too thin to teach.
+
+Mood, wit and personality are weak signals, so they are only suggested in the comment above each row. The closest
+existing topic is picked by shared words. Review the comments before keeping a file.
+
+Command line, same code: `java -cp out ImportTool in.txt out.txt lines.txt import_rules.txt [--loose]`
+(compile with `javac -d out src/main/java/com/pronemod/dialogue/*.java tools/ImportTool.java`).
