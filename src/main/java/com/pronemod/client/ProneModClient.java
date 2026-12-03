@@ -14,17 +14,19 @@ import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.network.chat.Component;
+import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.npc.Villager;
 import net.minecraft.world.phys.AABB;
-import net.minecraft.world.phys.EntityHitResult;
+import net.minecraft.world.phys.Vec3;
 import org.lwjgl.glfw.GLFW;
 
 /**
  * The Greet (G) and Antagonize (H) keys, and the talk popup.
  *
- * You talk to the villager your crosshair is on, as long as it's within your normal entity reach (the same reach
- * as trading with it). While you're looking at one, the popup shows in the bottom-right corner.
+ * Hold crouch and face a villager within your normal entity reach (the same reach as trading with it) to talk to
+ * it. The popup shows in the bottom-right corner, and once you're talking your view is gently pulled toward it.
  */
 public class ProneModClient implements ClientModInitializer {
     private static final String CATEGORY = "key.categories.pronemod";
@@ -32,11 +34,26 @@ public class ProneModClient implements ClientModInitializer {
     public static final double HINT_RANGE = 15.0D;
     /** How often (ticks) to ask the server how the villager you're looking at feels about you. */
     private static final int MOOD_REFRESH = 40;
+    /** How squarely you must face a villager to pick it (cosine of the angle), and to keep it once picked. */
+    private static final double FACE_COS = Math.cos(Math.toRadians(30.0D));
+    private static final double KEEP_COS = Math.cos(Math.toRadians(50.0D));
+    /** Extra reach (blocks) for keeping the villager you're already talking to. */
+    private static final double KEEP_REACH = 1.0D;
+    /** The look pull: fraction of the gap closed per tick, with a cap (degrees per tick) and a dead zone. */
+    private static final float PULL_YAW = 0.06F;
+    private static final float PULL_PITCH = 0.04F;
+    private static final float PULL_MAX = 1.2F;
+    private static final float PULL_DEAD_ZONE = 1.5F;
 
     private static KeyMapping greetKey;
     private static KeyMapping antagonizeKey;
     private static KeyMapping goodbyeKey;
+    private static KeyMapping pullKey;
+    private static boolean pullEnabled = true;
     private static boolean warnedNoServerMod;
+    private static Villager current;
+    /** Until this game tick, you count as mid-conversation even before the server's mood update says so. */
+    private static long engagedUntil;
 
     private static long lastPress = Long.MIN_VALUE / 2;
     private static int lastPressAction;
@@ -56,6 +73,9 @@ public class ProneModClient implements ClientModInitializer {
                 new KeyMapping("key.pronemod.antagonize", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_H, CATEGORY));
         goodbyeKey = KeyBindingHelper.registerKeyBinding(
                 new KeyMapping("key.pronemod.goodbye", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_B, CATEGORY));
+        // Unbound by default: turns the gentle look pull on or off.
+        pullKey = KeyBindingHelper.registerKeyBinding(
+                new KeyMapping("key.pronemod.pull", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_UNKNOWN, CATEGORY));
 
         ClientPlayNetworking.registerGlobalReceiver(MoodPayload.TYPE, (payload, context) -> {
             moodFor = payload.entityId();
@@ -69,6 +89,15 @@ public class ProneModClient implements ClientModInitializer {
             TalkHud.tick(target);
             if (target != null) {
                 askMood(mc, target);
+                pull(mc, target);
+            }
+            while (pullKey.consumeClick()) {
+                pullEnabled = !pullEnabled;
+                if (mc.player != null) {
+                    mc.player.displayClientMessage(
+                            Component.translatable(pullEnabled ? "talk.pronemod.pull.on" : "talk.pronemod.pull.off"),
+                            true);
+                }
             }
             while (greetKey.consumeClick()) {
                 talk(mc, target, TalkPayload.GREET);
@@ -113,22 +142,87 @@ public class ProneModClient implements ClientModInitializer {
         }
         lastPress = now;
         lastPressAction = action;
+        if (action == TalkPayload.GOODBYE) {
+            // Done talking: let go of the view right away, don't wait for the server's update.
+            engagedUntil = 0L;
+            if (target.getId() == moodFor) {
+                state = MoodPayload.IDLE;
+            }
+        } else {
+            engagedUntil = now + VillagerChat.REPLY_DELAY + 40L;
+        }
         player.swing(InteractionHand.MAIN_HAND);
         ClientPlayNetworking.send(new TalkPayload(target.getId(), action));
         // Their mood may change once they answer: ask again shortly after.
         queriedAt = now - MOOD_REFRESH + VillagerChat.REPLY_DELAY + 5;
     }
 
-    /** The villager under your crosshair, if it's within your entity reach (vanilla already limits this). */
+    /**
+     * The villager you're facing while crouched, if it's within your entity reach and you can see it. You pick the
+     * one you're facing most squarely; once you're talking to it, you keep it through a wider angle and a little
+     * extra reach, so it doesn't drop out while you shuffle around.
+     */
     private static Villager targetVillager(Minecraft mc) {
-        if (mc.player == null || mc.level == null) {
+        LocalPlayer player = mc.player;
+        if (player == null || mc.level == null || mc.screen != null || player.isSpectator()
+                || !(player.isShiftKeyDown() || player.isCrouching())) {
+            current = null;
             return null;
         }
-        if (mc.hitResult instanceof EntityHitResult hit && hit.getEntity() instanceof Villager v && v.isAlive()
-                && mc.player.canInteractWithEntity(v, 0.0D)) {
-            return v;
+        Vec3 eye = player.getEyePosition();
+        Vec3 look = player.getLookAngle();
+        Villager best = null;
+        double bestCos = -2.0D;
+        AABB around = player.getBoundingBox().inflate(8.0D);
+        for (Villager v : mc.level.getEntitiesOfClass(Villager.class, around, Entity::isAlive)) {
+            boolean engaged = v == current || inConversation(v);
+            if (!player.canInteractWithEntity(v, engaged ? KEEP_REACH : 0.0D)) {
+                continue;
+            }
+            Vec3 to = v.position().add(0.0D, v.getBbHeight() * 0.6D, 0.0D).subtract(eye);
+            double len = to.length();
+            if (len < 1.0E-3D) {
+                continue;
+            }
+            double cos = look.dot(to) / len;
+            if (cos < (engaged ? KEEP_COS : FACE_COS) || !player.hasLineOfSight(v)) {
+                continue;
+            }
+            if (v == current) {
+                cos += 0.05D;
+            }
+            if (cos > bestCos) {
+                bestCos = cos;
+                best = v;
+            }
         }
-        return null;
+        current = best;
+        return best;
+    }
+
+    /**
+     * While you're crouched and talking to a villager, your view drifts gently toward it. It's a nudge, not a lock:
+     * a small dead zone leaves you free to look around, and turning well away drops the villager and the pull.
+     */
+    private static void pull(Minecraft mc, Villager target) {
+        LocalPlayer player = mc.player;
+        if (!pullEnabled || player == null || mc.level == null
+                || !(inConversation(target) || mc.level.getGameTime() < engagedUntil)) {
+            return;
+        }
+        Vec3 d = target.position().add(0.0D, target.getBbHeight() * 0.75D, 0.0D).subtract(player.getEyePosition());
+        double flat = Math.sqrt(d.x * d.x + d.z * d.z);
+        float wantYaw = (float) (Mth.atan2(d.z, d.x) * 180.0D / Math.PI) - 90.0F;
+        float wantPitch = (float) -(Mth.atan2(d.y, flat) * 180.0D / Math.PI);
+        float dyaw = Mth.wrapDegrees(wantYaw - player.getYRot());
+        float dpitch = wantPitch - player.getXRot();
+        if (Math.abs(dyaw) > PULL_DEAD_ZONE) {
+            player.setYRot(player.getYRot() + Mth.clamp(dyaw * PULL_YAW, -PULL_MAX, PULL_MAX));
+        }
+        if (Math.abs(dpitch) > PULL_DEAD_ZONE) {
+            player.setXRot(Mth.clamp(player.getXRot() + Mth.clamp(dpitch * PULL_PITCH, -PULL_MAX, PULL_MAX),
+                    -90.0F, 90.0F));
+        }
     }
 
     private static void askMood(Minecraft mc, Villager target) {

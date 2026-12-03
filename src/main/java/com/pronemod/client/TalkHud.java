@@ -10,8 +10,9 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.npc.Villager;
 
 /**
- * The talk popup: a dark stone plate in the bottom-right corner, shown while your crosshair is on a villager
- * within reach. Villager's name, how it feels about you, and the Greet / Antagonize keys.
+ * The talk popup: a dark stone plate in the bottom-right corner, shown while you crouch facing a villager
+ * within reach. Villager's name, how it feels about you, and the Greet / Antagonize keys. It eases in slowly and
+ * hangs around a moment after you look away, so it never flickers.
  */
 public final class TalkHud {
     // Colors (ARGB), matching the mockup
@@ -29,28 +30,42 @@ public final class TalkHud {
     private static final int KEY_DARK = 0xFF4A4A4A;
 
     private static final int MARGIN = 6;
-    private static final int SLIDE_TICKS = 4;
+    /** Ticks to slide fully in, and to slide back out. */
+    private static final int SLIDE_IN_TICKS = 12;
+    private static final int SLIDE_OUT_TICKS = 14;
+    /** Ticks it stays fully shown after you stop facing the villager. */
+    private static final int LINGER_TICKS = 24;
 
-    /** 0 = hidden, SLIDE_TICKS = fully in. Moves one step a tick. */
-    private static int shown;
+    /** 0 = hidden, 1 = fully in. Eased when drawn. */
+    private static float shown;
+    private static float prevShown;
+    private static int linger;
     private static Villager lastTarget;
 
     private TalkHud() {
     }
 
-    /** Called every client tick with the villager in reach under your crosshair (or null). */
+    /** Called every client tick with the villager you're crouching toward (or null). */
     static void tick(Villager target) {
+        prevShown = shown;
         if (target != null) {
             lastTarget = target;
-            shown = Math.min(SLIDE_TICKS, shown + 1);
+            linger = LINGER_TICKS;
+            shown = Math.min(1F, shown + 1F / SLIDE_IN_TICKS);
+        } else if (linger > 0) {
+            linger--;
         } else {
-            shown = Math.max(0, shown - 1);
+            shown = Math.max(0F, shown - 1F / SLIDE_OUT_TICKS);
         }
+    }
+
+    private static float ease(float t) {
+        return t * t * (3F - 2F * t);
     }
 
     static void render(GuiGraphics g, DeltaTracker delta) {
         Minecraft mc = Minecraft.getInstance();
-        if (shown == 0 || lastTarget == null || mc.options.hideGui || mc.screen != null || mc.player == null) {
+        if ((shown <= 0F && prevShown <= 0F) || lastTarget == null || mc.options.hideGui || mc.screen != null || mc.player == null) {
             return;
         }
         Font font = mc.font;
@@ -80,8 +95,8 @@ public final class TalkHud {
         int h = innerH + 4;
 
         // Slide in from the right
-        float t = Math.min(1F, (shown + (shown < SLIDE_TICKS ? delta.getGameTimeDeltaPartialTick(false) : 0F))
-                / SLIDE_TICKS);
+        float partial = delta.getGameTimeDeltaPartialTick(false);
+        float t = ease(Math.max(0F, Math.min(1F, prevShown + (shown - prevShown) * partial)));
         int slide = Math.round((1F - t) * (w + MARGIN));
         int x = g.guiWidth() - w - MARGIN + slide;
         int y = g.guiHeight() - h - MARGIN;

@@ -232,6 +232,7 @@ public class VillagerChat {
         // Keep track of the conversation.
         if (goodbye || mood.equals("furious")) {
             convo.end();
+            holding.remove(villager.getUUID());
             return;
         }
         convo.exchanges++;
@@ -265,6 +266,11 @@ public class VillagerChat {
             convo.end();
             convo.ignoreUntil = now + (mood.equals("annoyed") ? 400L : mood.equals("friendly") ? 80L : 160L);
         }
+        if (convo.active(now)) {
+            holding.put(villager.getUUID(), new Hold(villager, player));
+        } else {
+            holding.remove(villager.getUUID());
+        }
     }
 
     /** Tells the player how this villager feels about them, for the talk popup. */
@@ -278,7 +284,54 @@ public class VillagerChat {
                 VillagerMemory.personality(villager), state));
     }
 
+    /** A villager in the middle of a conversation with a player: it stays close and faces them. */
+    private static final class Hold {
+        final Villager villager;
+        final ServerPlayer player;
+
+        Hold(Villager villager, ServerPlayer player) {
+            this.villager = villager;
+            this.player = player;
+        }
+    }
+
+    private static final java.util.Map<java.util.UUID, Hold> holding = new java.util.HashMap<>();
+    /** A talking villager walks over if you're farther than this, and lets you go beyond HOLD_GIVE_UP. */
+    private static final double HOLD_NEAR = 3.0D;
+    private static final double HOLD_GIVE_UP = 12.0D;
+
+    private static void holdVillagers() {
+        Iterator<Hold> it = holding.values().iterator();
+        while (it.hasNext()) {
+            Hold h = it.next();
+            Villager v = h.villager;
+            ServerPlayer p = h.player;
+            if (!v.isAlive() || v.isRemoved() || !p.isAlive() || p.isRemoved() || v.level() != p.level()) {
+                it.remove();
+                continue;
+            }
+            long now = v.level().getGameTime();
+            VillagerMemory memory = VillagerMemory.get(v);
+            if (!memory.conversation(p, now).active(now) || memory.moodToward(p, now).equals("furious")
+                    || v.distanceToSqr(p) > HOLD_GIVE_UP * HOLD_GIVE_UP) {
+                it.remove();
+                continue;
+            }
+            lookAt(v, p);
+            if (v.distanceToSqr(p) > HOLD_NEAR * HOLD_NEAR) {
+                v.getBrain().setMemory(MemoryModuleType.WALK_TARGET, new WalkTarget(new EntityTracker(p, false),
+                        0.5F, 2));
+            } else {
+                v.getNavigation().stop();
+                v.getBrain().eraseMemory(MemoryModuleType.WALK_TARGET);
+            }
+        }
+    }
+
     private static void onServerTick(MinecraftServer server) {
+        if (server.getTickCount() % 2 == 0 && !holding.isEmpty()) {
+            holdVillagers();
+        }
         // Villagers whose turn it is answer.
         Iterator<Pending> it = pending.iterator();
         while (it.hasNext()) {
