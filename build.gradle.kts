@@ -10,7 +10,7 @@ plugins {
 
 val modid = "pronemod"
 group = "com.pronemod"
-version = "1.4.1"
+version = "1.6.0"
 
 // Minecraft 1.8.9 runs on Java 8, so compile for Java 8
 java {
