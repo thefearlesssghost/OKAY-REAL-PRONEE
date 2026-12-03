@@ -131,13 +131,29 @@ public class ShadyScreen extends Screen {
         return false;
     }
 
+    /**
+     * The background: a plain dim (no blur) and the plate with its row panels. Screen.render draws this first,
+     * then the buttons; the item icons, text and tooltip go on top of everything in render(). (Vanilla's
+     * renderBackground blurs everything drawn before it, which is what made this screen look blurry.)
+     */
     @Override
-    public void render(GuiGraphics g, int mx, int my, float partial) {
-        this.renderBackground(g, mx, my, partial);
-        // The plate: dark edge, stone border, dark face, cut corners (same as the talk popup)
+    public void renderBackground(GuiGraphics g, int mx, int my, float partial) {
+        this.renderTransparentBackground(g);
         chamfer(g, left, top, left + W, top + plateH, 3, EDGE);
         chamfer(g, left + 1, top + 1, left + W - 1, top + plateH - 1, 2, STONE);
         chamfer(g, left + 2, top + 2, left + W - 2, top + plateH - 2, 2, PLATE);
+        for (int i = 0; i < data.offers().size(); i++) {
+            int y = rowTop(i);
+            boolean over = mx >= left + 6 && mx < left + W - 6 && my >= y && my < y + ROW_H - 2;
+            g.fill(left + 6, y, left + W - 6, y + ROW_H - 2, over ? ROW_HOVER : ROW);
+        }
+        int sy = top + plateH - PAD - 36;
+        g.fill(left + 6, sy - 2, left + W - 6, sy + 36 - 2, 0xFF101010);
+    }
+
+    @Override
+    public void render(GuiGraphics g, int mx, int my, float partial) {
+        super.render(g, mx, my, partial);
 
         g.drawString(font, this.title, left + PAD, top + PAD, NAME, true);
         Component level = Component.translatable("shady.pronemod.level." + data.shadiness());
@@ -149,31 +165,26 @@ public class ShadyScreen extends Screen {
         for (int i = 0; i < offers.size(); i++) {
             ShadyOpenPayload.Entry e = offers.get(i);
             int y = rowTop(i);
-            boolean over = mx >= left + 6 && mx < left + W - 6 && my >= y && my < y + ROW_H - 2;
-            g.fill(left + 6, y, left + W - 6, y + ROW_H - 2, over ? ROW_HOVER : ROW);
             boolean gone = e.stock() <= 0;
             g.renderItem(e.item(), left + 10, y + 3);
             g.renderItemDecorations(font, e.item(), left + 10, y + 3);
             Component name = gone ? Component.translatable("shady.pronemod.soldout") : e.item().getHoverName();
             String shown = font.plainSubstrByWidth(name.getString(), 104);
             g.drawString(font, shown, left + 32, y + 8, gone ? DIM : NAME, true);
-            // Price
             int px = left + W - 150;
             g.renderItem(e.price(), px, y + 3);
-            Component cost = Component.literal("x" + e.price().getCount());
-            g.drawString(font, cost, px + 18, y + 8, canAfford(e.price()) ? NAME : BROKE, true);
+            g.drawString(font, "x" + e.price().getCount(), px + 18, y + 8, canAfford(e.price()) ? NAME : BROKE, true);
             if (mx >= left + 10 && mx < left + 26 && my >= y + 3 && my < y + 19) {
                 hovered = e.item();
+            } else if (mx >= px && mx < px + 16 && my >= y + 3 && my < y + 19) {
+                hovered = e.price();
             }
         }
-        // What he's saying
         int sy = top + plateH - PAD - 36;
-        g.fill(left + 6, sy - 2, left + W - 6, sy + 36 - 2, 0xFF101010);
         List<FormattedCharSequence> lines = font.split(FormattedText.of(data.line()), W - 2 * PAD - 4);
         for (int i = 0; i < Math.min(3, lines.size()); i++) {
             g.drawString(font, lines.get(i), left + PAD + 2, sy + 2 + i * 10, SPEECH, false);
         }
-        super.render(g, mx, my, partial);
         if (!hovered.isEmpty()) {
             g.renderTooltip(font, hovered.getHoverName(), mx, my);
         }

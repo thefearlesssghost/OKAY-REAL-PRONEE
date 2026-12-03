@@ -70,6 +70,16 @@ public class VillagerMemory {
 
     /** Ticks without a word before a conversation is over on its own. */
     public static final long CONVERSATION_TICKS = 300L;
+    /** A greeting streak is forgotten after this long without another greeting. */
+    public static final long AWKWARD_FORGET = 1200L;
+
+    /** Neutral, but close to an edge: "warm" (nearly friendly), "cool" (nearly annoyed), or null. */
+    public static String lean(int score) {
+        if (!mood(score).equals("neutral")) {
+            return null;
+        }
+        return score >= FRIENDLY - 2 ? "warm" : score <= ANNOYED + 2 ? "cool" : null;
+    }
 
     /** One conversation with one player. */
     public static final class Conversation {
@@ -84,6 +94,17 @@ public class VillagerMemory {
         public int followUps;
         /** They ended it: until then, they won't talk to you. */
         public long ignoreUntil = Long.MIN_VALUE / 2;
+        /** Greetings in a row (no insult or goodbye between), across conversations; it gets weird after a few. */
+        public int greetStreak;
+        public long greetStreakAt = Long.MIN_VALUE / 2;
+
+        /** "mild" from the 4th greeting in a row, "very" from the 6th, or null. Forgotten after a minute. */
+        public String awkward(long now) {
+            if (now - greetStreakAt > AWKWARD_FORGET) {
+                greetStreak = 0;
+            }
+            return greetStreak >= 5 ? "very" : greetStreak >= 3 ? "mild" : null;
+        }
 
         public boolean active(long now) {
             return exchanges > 0 && now - lastAt < CONVERSATION_TICKS && now >= ignoreUntil;

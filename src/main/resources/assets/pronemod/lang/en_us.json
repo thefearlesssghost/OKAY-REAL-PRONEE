@@ -1,6 +1,7 @@
 {
   "key.categories.pronemod": "Prone",
   "entity.pronemod.shady_villager": "Shady Villager",
+  "entity.pronemod.shady_villager.none": "Shady Villager",
   "shady.pronemod.title": "Shady Deals",
   "shady.pronemod.hint": "Click a deal to hear him pitch it.",
   "shady.pronemod.buy": "Buy",

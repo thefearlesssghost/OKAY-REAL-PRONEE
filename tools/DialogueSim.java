@@ -89,6 +89,8 @@ public final class DialogueSim {
         VOCAB.put("history", set("first_meeting", "shopped", "witnessed"));
         VOCAB.put("personality", set("cheerful", "grumpy", "shy", "chatty", "proud"));
         VOCAB.put("last", set("greet", "antagonize"));
+        VOCAB.put("awkward", set("mild", "very"));
+        VOCAB.put("lean", set("warm", "cool"));
     }
 
     static Set<String> set(String... values) {
@@ -263,6 +265,21 @@ public final class DialogueSim {
         return p;
     }
 
+    /** Like VillagerMemory.lean. */
+    static String lean(int score) {
+        if (!mood(score).equals("neutral")) {
+            return null;
+        }
+        return score >= 2 ? "warm" : score <= -1 ? "cool" : null;
+    }
+
+    static String awkward(int streak) {
+        return streak >= 5 ? "very" : streak >= 3 ? "mild" : null;
+    }
+
+    /** Greetings in a row before the current exchange (set by run, read by exchange). */
+    int greetStreak;
+
     /** One player talking to one villager for a while, with conversations, stories, goodbyes and brush-offs. */
     Stats run(DialogueSelector.Tuning tuning, long seed, int sessions, int perSession) {
         DialogueSelector selector = new DialogueSelector(bank, tuning);
@@ -284,12 +301,14 @@ public final class DialogueSim {
             String story = null;
             int followUps = 0;
             int ignoring = 0;
+            greetStreak = 0;
             for (int e = 0; e < perSession; e++) {
                 if (e > 0 && world.nextDouble() < 0.3) {
                     f = situation(world, job, age, mood(score[0]));
                 }
                 if (world.nextDouble() < 0.08) {
                     score[0] = pickScore(world); // time passes
+                    greetStreak = 0;
                 }
                 Facts now = f.copy();
                 now.get("mood").clear();
@@ -301,10 +320,17 @@ public final class DialogueSim {
                 if (story != null) {
                     now.add("story", story);
                 }
+                if (lean(score[0]) != null) {
+                    now.add("lean", lean(score[0]));
+                }
+                if (awkward(greetStreak) != null) {
+                    now.add("awkward", awkward(greetStreak));
+                }
                 double r = world.nextDouble();
                 String dir = exchanges >= 2 && r < 0.15 ? "goodbye" : r < 0.6 ? "greet" : "antagonize";
                 if (ignoring > 0) {
                     ignoring--;
+                    greetStreak = dir.equals("greet") ? greetStreak + 1 : 0;
                     if (!dir.equals("goodbye")) {
                         s.ignoredPresses++;
                         DialogueLine line = selector.pickTopic(now, "ignoring", picks, villagerRecent);
@@ -321,6 +347,7 @@ public final class DialogueSim {
                 String before = mood(score[0]);
                 DialogueLine[] out = exchange(selector, s, now, dir, picks, villagerRecent, playerRecent, score,
                         personality);
+                greetStreak = dir.equals("greet") ? greetStreak + 1 : 0;
                 if (out == null) {
                     continue;
                 }
@@ -414,11 +441,16 @@ public final class DialogueSim {
         int insult = personality.equals("proud") ? -3 : personality.equals("cheerful") ? -1 : -2;
         int apology = personality.equals("grumpy") ? 2 : personality.equals("cheerful") ? 4 : 3;
         int by = dir.equals("goodbye") ? 0 : dir.equals("antagonize") ? insult
-                : said.topic().equals("apology") ? apology : rand.nextDouble() < 0.5 ? 1 : 0;
+                : said.topic().equals("apology") ? apology : greetStreak >= 6 ? -1 : greetStreak >= 4 ? 0
+                : rand.nextDouble() < 0.5 ? 1 : 0;
         score[0] = Math.max(-10, Math.min(10, score[0] + by));
         f = f.copy();
         f.get("mood").clear();
         f.add("mood", mood(score[0]));
+        f.get("lean").clear();
+        if (lean(score[0]) != null) {
+            f.add("lean", lean(score[0]));
+        }
         for (Map.Entry<String, String> e : said.sets.entrySet()) {
             f.add(e.getKey(), e.getValue());
         }

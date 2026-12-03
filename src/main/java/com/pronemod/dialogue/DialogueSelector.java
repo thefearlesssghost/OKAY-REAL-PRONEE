@@ -433,9 +433,11 @@ public final class DialogueSelector {
                 score += 2;
             } else if (key.equals("story") || key.equals("ask")) {
                 score += 3;
-            } else if (key.equals("personality")) {
+            } else if (key.equals("awkward")) {
+                score += 3;
+            } else if (key.equals("personality") || key.equals("lean") || key.equals("last")) {
                 score += 2;
-            } else if (key.equals("job") || key.equals("last")) {
+            } else if (key.equals("job")) {
                 score += 1;
             }
         }
@@ -454,7 +456,9 @@ public final class DialogueSelector {
     public static boolean isUrgent(String key, Set<String> values) {
         return (key.equals("state") && values.contains("burning"))
                 || (key.equals("near") && values.contains("zombie"))
-                || (key.equals("history") && values.contains("witnessed"));
+                || (key.equals("history") && values.contains("witnessed"))
+                // the 6th greeting in a row: they always react to how weird this is getting
+                || (key.equals("awkward") && values.contains("very"));
     }
 
     /**

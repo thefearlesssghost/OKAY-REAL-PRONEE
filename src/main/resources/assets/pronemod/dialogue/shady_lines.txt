@@ -145,3 +145,22 @@ hit | I'm leaving! You're not good for business!
 hit | That's how it is? Fine. Take your business elsewhere. I'm taking mine away.
 hit | Help! Murder! Well, not yet, but soon! Running!
 hit | You're banned. From everything. Running away!
+# approach   you're hanging back, so he walks over to you        arrive   he's reached you
+approach | Fine. If the mountain won't come to the dealer, the dealer comes to the mountain. You're the mountain.
+approach | Hold still. I'm coming over. Act natural.
+approach | Don't run. I'm walking toward you in a completely normal, non-suspicious way.
+approach | You're shy, I get it. I'll come to you. Customer service.
+approach | Stay right there, {player}. I've got something you need to see.
+approach | Okay, I'm coming over. Nobody panic. Especially not you.
+approach | Wait up! My legs are short and my deals are long!
+approach | Here I come. Casually. Like a breeze. A breeze with merchandise.
+approach | Don't mind me, just a guy walking over to a stranger at an odd hour. Totally normal.
+approach | Ah, you're playing hard to get. I respect that. I'm coming anyway.
+arrive | There. Was that so hard? For me, yes. Now, right-click. Let's talk business.
+arrive | Made it. Hello. Don't look at the cloak, look at the deals.
+arrive | Phew. Right, here's the thing. I have things. You want things. Right-click me.
+arrive | Hi! I walked all this way. The least you can do is browse.
+arrive | Here we are. Two people. One deal. Right-click to find out which.
+arrive | Close enough to whisper. Psst. Diamonds. Right-click.
+arrive | I came to you, {player}. That's how much I believe in this sponge.
+arrive | There. Now we're practically business partners. Have a look.

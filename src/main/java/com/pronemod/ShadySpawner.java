@@ -22,17 +22,17 @@ import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Makes the Shady Villager turn up: now and then, at night, at the edge of a village near a player. Uncommon on
- * purpose (a few nights in ten), and never twice in quick succession. /shady summons one for testing.
+ * Makes the Shady Villager turn up: every village gets one roll a day (90%) the first time a player comes near it,
+ * and he waits just outside it. Never more than one per village. /shady summons one for testing.
  */
 public final class ShadySpawner {
     private static final Random RAND = new Random();
-    /** Check every this many ticks, each time with this chance (per player, at night, near a village). */
-    private static final int CHECK_TICKS = 200;
-    private static final double CHANCE = 0.006D;
-    /** After one turns up for a player, nothing for this long (ticks). */
-    private static final long COOLDOWN = 18000L;
-    private static final Map<UUID, Long> nextAllowed = new HashMap<>();
+    /** How often (ticks) to look for villages near players. */
+    private static final int CHECK_TICKS = 100;
+    /** Chance a village gets a dealer on a given day. */
+    private static final double CHANCE = 0.90D;
+    /** Villages already rolled today: key = village cell, value = the day it was rolled. */
+    private static final Map<Long, Long> rolled = new HashMap<>();
 
     private ShadySpawner() {
     }
@@ -78,33 +78,20 @@ public final class ShadySpawner {
             return;
         }
         ServerLevel level = server.overworld();
-        long time = level.getDayTime() % 24000L;
-        if (time < 12500L || time > 22500L) {
-            return;
-        }
+        long day = level.getDayTime() / 24000L;
         for (ServerPlayer player : level.players()) {
-            if (player.isSpectator() || RAND.nextDouble() >= CHANCE) {
-                continue;
-            }
-            Long allowed = nextAllowed.get(player.getUUID());
-            if (allowed != null && level.getGameTime() < allowed) {
-                continue;
-            }
-            if (tryAppear(level, player)) {
-                nextAllowed.put(player.getUUID(), level.getGameTime() + COOLDOWN);
+            if (!player.isSpectator()) {
+                checkVillage(level, player, day);
             }
         }
     }
 
-    /** Finds a village near the player (three or more villagers) and a quiet spot just outside it. */
-    private static boolean tryAppear(ServerLevel level, ServerPlayer player) {
-        if (!level.getEntitiesOfClass(ShadyVillager.class, player.getBoundingBox().inflate(128.0D)).isEmpty()) {
-            return false;
-        }
-        List<Villager> villagers = level.getEntitiesOfClass(Villager.class, player.getBoundingBox().inflate(48.0D, 24.0D,
-                48.0D), v -> v.isAlive() && !(v instanceof ShadyVillager));
+    /** If the player is near a village (three or more villagers) that hasn't rolled today, roll for it. */
+    private static void checkVillage(ServerLevel level, ServerPlayer player, long day) {
+        List<Villager> villagers = level.getEntitiesOfClass(Villager.class,
+                player.getBoundingBox().inflate(48.0D, 24.0D, 48.0D), v -> v.isAlive() && !(v instanceof ShadyVillager));
         if (villagers.size() < 3) {
-            return false;
+            return;
         }
         double cx = 0;
         double cz = 0;
@@ -118,25 +105,44 @@ public final class ShadySpawner {
         for (Villager v : villagers) {
             radius = Math.max(radius, Math.hypot(v.getX() - cx, v.getZ() - cz));
         }
-        for (int attempt = 0; attempt < 10; attempt++) {
+        long key = (((long) Math.floor(cx / 96.0D)) << 32) ^ (((long) Math.floor(cz / 96.0D)) & 0xFFFFFFFFL);
+        Long last = rolled.get(key);
+        if (last != null && last == day) {
+            return;
+        }
+        // One per village: someone already waiting around here counts.
+        double reach = radius + 48.0D;
+        if (!level.getEntitiesOfClass(ShadyVillager.class, new net.minecraft.world.phys.AABB(cx - reach, -64, cz - reach,
+                cx + reach, 320, cz + reach)).isEmpty()) {
+            rolled.put(key, day);
+            return;
+        }
+        if (RAND.nextDouble() >= CHANCE) {
+            rolled.put(key, day);
+            return;
+        }
+        // Somewhere just outside the village, not right on top of the player. Try again next check if no spot.
+        for (int attempt = 0; attempt < 16; attempt++) {
             double angle = RAND.nextDouble() * Math.PI * 2.0D;
-            double dist = radius + 8.0D + RAND.nextDouble() * 8.0D;
+            double dist = radius + 6.0D + RAND.nextDouble() * 10.0D;
             double x = cx + Math.cos(angle) * dist;
             double z = cz + Math.sin(angle) * dist;
-            double fromPlayer = Math.hypot(x - player.getX(), z - player.getZ());
-            if (fromPlayer < 18.0D || fromPlayer > 44.0D) {
+            if (Math.hypot(x - player.getX(), z - player.getZ()) < 14.0D) {
                 continue;
             }
-            BlockPos pos = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
-                    BlockPos.containing(x, 0, z));
-            if (!level.hasChunkAt(pos) || !level.getFluidState(pos).isEmpty()
+            BlockPos column = BlockPos.containing(x, 0, z);
+            if (!level.hasChunkAt(column)) {
+                continue;
+            }
+            BlockPos pos = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, column);
+            if (!level.getFluidState(pos).isEmpty() || !level.getFluidState(pos.below()).isEmpty()
                     || !level.getBlockState(pos.below()).isFaceSturdy(level, pos.below(), Direction.UP)) {
                 continue;
             }
             if (spawnAt(level, pos, 0) != null) {
-                return true;
+                rolled.put(key, day);
+                return;
             }
         }
-        return false;
     }
 }

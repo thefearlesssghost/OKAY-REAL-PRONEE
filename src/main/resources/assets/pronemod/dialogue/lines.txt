@@ -20,12 +20,14 @@
 #            clay stone_bricks shears wool compass composter lectern pumpkin
 #            pickaxe_diamond sword_diamond sword_netherite   (an item can give several: a diamond sword is
 #            sword + sword_diamond, an enchanted book is book + enchanted_book, a compass is map + compass)
-#   state    prone sitting seated by_campfire sneaking low_health hungry burning wet pumpkin_head
+#   state    prone sitting seated by_campfire low_health hungry burning wet pumpkin_head
 #            diamond_armor no_armor mounted
 #   time     day, night            weather  clear, rain, thunder
 #   near     zombie, golem         history  first_meeting, shopped, witnessed
 #   personality  cheerful, grumpy, shy, chatty, proud   (each villager has one for life)
-#   last     greet, antagonize    (the last thing you said in this conversation, for goodbyes)
+#   last     greet, antagonize    (the last thing you said in this conversation: goodbyes, mixed signals)
+#   awkward  mild, very           (you keep greeting: 4th greeting in a row, 6th and on)
+#   lean     warm, cool           (neutral, but nearly friendly / nearly annoyed)
 #   story    the story this villager just told you      ask  the question you just asked about it
 #   sets=key:value is not a condition: saying the line makes key=value true (opens a story, asks a question)
 #
@@ -631,9 +633,6 @@ reply | hello jab | state=seated | Hrmm. Sitting on our stairs again.
 reply | hello | state=by_campfire mood=friendly,neutral | Room for one more by the fire? No? I'll just stand here, then.
 reply | hello | state=by_campfire mood=friendly | Ahh, a campfire. Hrmm. That's nice. Got any marshmallows?
 reply | hello jab | state=by_campfire | Don't burn the village down with that fire.
-reply | hello jab | state=sneaking | I can still see you, you know.
-reply | hello jab | state=sneaking | Hrmm. Why are you creeping?
-reply | hello jab | state=sneaking | Sneaking around my house? Very suspicious.
 reply | hello jab | state=low_health | You look awful. Have you tried not getting hit?
 reply | hello | state=low_health mood=friendly,neutral | Hrmm! You're hurt! Go see the cleric. Or a bed. Or both.
 reply | hello jab | state=low_health | You're bleeding on my path.
@@ -1991,7 +1990,6 @@ reply | @greet | time=day mood=friendly,neutral | Morning, or afternoon, whichev
 reply | @greet | weather=rain mood=friendly,neutral | Hello, soaked friend. Come stand under the roof, will you?
 reply | @greet | state=hungry mood=friendly,neutral | Hello. I'm hungry, but I'm happy to see you. Mostly.
 reply | @greet | state=prone mood=friendly,neutral | Lying down, are we? Interesting way to say hello.
-reply | @greet | state=sneaking mood=friendly,neutral | Why are you sneaking? I'm the one who's friendly around here.
 reply | @greet | held=flower mood=friendly | A flower! For me? You're full of nice surprises.
 reply | @greet | held=cake mood=friendly | Is that cake? Come over here before you change your mind.
 reply | @greet | job=farmer mood=friendly,neutral | The fields are coming along nicely, if you were wondering.
@@ -2150,7 +2148,6 @@ reply | * | held=book mood=friendly,neutral | You've got a book with you. That's
 reply | * | held=potion mood=friendly,neutral | Potion, eh? Don't drink it all in one go.
 reply | * | held=emerald mood=friendly,neutral | Emeralds! Don't just wave them around, put them away.
 reply | * | state=prone mood=neutral | Lying in the dirt again? Get up, you'll ruin your clothes.
-reply | * | state=sneaking mood=neutral | You're trying to sneak up on me, aren't you? Nice try.
 reply | * | state=wet mood=annoyed | Get out of the water, you're dripping everywhere.
 reply | * | state=pumpkin_head mood=annoyed | Take that pumpkin off your head. It's unsettling.
 reply | * | time=night mood=neutral | Dark's coming. Let's keep this short, shall we?
@@ -2398,3 +2395,189 @@ reply | * | job=shady mood=friendly,neutral | Mm-hm. And have you considered dia
 reply | * | job=shady mood=friendly,neutral | Interesting. Shall we talk prices? Prices are my second favorite topic.
 reply | * | job=shady mood=neutral | Hm. A lot of talk. Not a lot of emeralds.
 reply | * | job=shady mood=annoyed | Words are cheap. I don't deal in those. Go.
+
+# =====================================================================================================
+# AWKWARD AND IN-BETWEEN
+#   awkward=mild / very   you've greeted this villager over and over (4th greeting in a row / 6th and on)
+#   lean=warm / cool      neutral, but warming up to you (almost friendly) / cooling off (almost annoyed)
+#   last=antagonize on a greeting, last=greet on an insult: mixed signals
+# =====================================================================================================
+# ---- you, greeting again (and again) ----------------------------------------------------------------
+greet | hello | awkward=mild | Hello! ...again.
+greet | hello | awkward=mild | Hi. Hey. Hello. I'm going to stop.
+greet | hello | awkward=mild | Oh, hi! Fancy seeing you here. Still. Where I left you.
+greet | hello | awkward=mild | Hello! I just wanted to make sure you were still there.
+greet | hello | awkward=mild | Hi again. I don't have a follow-up. I just said hi.
+greet | hello | awkward=mild | Hey! Hey. Yep. Hi.
+greet | hello | awkward=mild | Hello. Just checking in. On you. Again.
+greet | hello | awkward=mild | Hi! You look the same as thirty seconds ago. That's a compliment.
+greet | hello | awkward=mild | Hello! Don't mind me. I'm just very polite.
+greet | hello | awkward=mild | Howdy. Is "howdy" new? I feel like I haven't said howdy yet.
+greet | hello | awkward=very | Hello. I know. I know.
+greet | hello | awkward=very | Hi. I can't stop. Please help.
+greet | hello | awkward=very | Hello again! Ha. Ha ha. Okay.
+greet | hello | awkward=very | Greetings. This is a different word, so it doesn't count.
+greet | hello | awkward=very | Hi. This one's the last one. Probably.
+greet | hello | awkward=very | Hello. I've forgotten how to leave a conversation.
+greet | hello | awkward=very | Hey. So. We're friends now, right? That's why I keep doing this.
+greet | hello | awkward=very | Hi. I'm not lost. I'm just... here. Saying hi.
+greet | hello | awkward=very | Hello! I'm practicing. For a big hello. Later.
+greet | hello | awkward=very | Hi {player} here. You know that. I've said it. Several times.
+# ---- you, after insulting them --------------------------------------------------------------------
+greet | hello | last=antagonize | So... about what I just said.
+greet | hello | last=antagonize | Hi! New me. Forget the old me. He was rude.
+greet | hello | last=antagonize | Okay, let's start over. Hello!
+greet | hello | last=antagonize | Hey. That last thing? Didn't happen. Hello.
+greet | hello | last=antagonize | Hello! I was kidding. Mostly. Hello though.
+greet | hello | last=antagonize | Let's pretend I just walked up. Hi there!
+greet | hello | last=antagonize | Right, so, moving on. How's your day?
+greet | hello | last=antagonize | I take that back. Some of it. Hello.
+# ---- you, insulting them right after being nice ------------------------------------------------------
+antagonize | jab | last=greet | Actually, no. You know what? Your hat is stupid.
+antagonize | jab | last=greet | I was being nice. I've stopped. You look like a potato.
+antagonize | jab | last=greet | Hello was a trick. You've been tricked.
+antagonize | jab | last=greet | Good to see you. Not that good. Just okay. Below okay.
+antagonize | jab | last=greet | I lied about the hello. It was a mean hello.
+antagonize | jab | last=greet | We were getting along, and I couldn't handle it. You smell.
+antagonize | jab | awkward=mild,very | I've said hi so much I've run out. So: your nose is weird.
+antagonize | jab | awkward=very | I'm done greeting you. Now I'm insulting you. Variety.
+# ---- you, when it's almost friendly / almost annoyed ---------------------------------------------------
+greet | hello | mood=neutral lean=warm | Hey, you! I feel like we're getting somewhere.
+greet | hello | mood=neutral lean=warm | Hi! Don't look now, but I think we're almost friends.
+greet | hello | mood=neutral lean=warm | Hello, my almost-friend.
+greet | hello | mood=neutral lean=warm | Hey! I'm warming up to you. Are you warming up to me?
+greet | hello | mood=neutral lean=cool | Hi. Look, I know things have been a bit weird.
+greet | hello | mood=neutral lean=cool | Hello. We're still okay, right? Mostly okay?
+greet | hello | mood=neutral lean=cool | Hey. Truce? Small truce? Tiny one?
+greet | hello | mood=neutral lean=cool | Hi... we good?
+# ---- them, when you keep greeting --------------------------------------------------------------------
+reply | hello @greet | awkward=mild mood=friendly,neutral | Hello... again. Did you forget something?
+reply | hello @greet | awkward=mild mood=friendly,neutral | Yes, hi. Hello. We've done this part.
+reply | hello @greet | awkward=mild mood=friendly,neutral | Hrmm. Hi. Is everything all right at home?
+reply | hello @greet | awkward=mild mood=friendly,neutral | Hello. You just said that. I heard you the first time.
+reply | hello @greet | awkward=mild mood=friendly,neutral | Ha. Hello. You're very... thorough.
+reply | hello @greet | awkward=mild mood=friendly,neutral | Hello again. We've been saying hello for a while now. Is this a game?
+reply | hello @greet | awkward=mild mood=friendly | Hi! Again! Okay! I'm still happy to see you. Slightly less each time.
+reply | hello @greet | awkward=mild mood=friendly | Hello, yes. I'm still here. I live here.
+reply | hello @greet | awkward=mild mood=neutral | Hm. Hello. ...Hello. Was there more?
+reply | hello @greet | awkward=mild mood=neutral | Is this how they greet people where you're from? Repeatedly?
+reply | hello @greet | awkward=mild mood=annoyed | Stop saying hello. Say something else. Or nothing. Nothing is good.
+reply | hello @greet | awkward=mild mood=annoyed | Every hello makes me like you a little less. Just so you know.
+reply | hello @greet | awkward=very mood=friendly,neutral | Okay. This is getting strange.
+reply | hello @greet | awkward=very mood=friendly,neutral | Hrmm. Are you all right? Blink twice if a witch did this to you.
+reply | hello @greet | awkward=very mood=friendly,neutral | ...Hello. Please say literally anything else.
+reply | hello @greet | awkward=very mood=friendly,neutral | I'm starting to think you don't know any other words.
+reply | hello @greet | awkward=very mood=friendly,neutral | You've said hello more times today than my wife has in a year.
+reply | hello @greet | awkward=very mood=friendly,neutral | Hello. Hello. There, now we're even. Can we stop?
+reply | hello @greet | awkward=very mood=friendly,neutral | I'm going to need you to take three steps back and think about this.
+reply | hello @greet | awkward=very mood=friendly,neutral | Is this a prank? Is there a villager hiding in a bush somewhere laughing?
+reply | hello @greet | awkward=very mood=friendly | I like you. I do. But this is a lot of hello.
+reply | hello @greet | awkward=very mood=friendly | Hello! Friend! Person who won't stop greeting me! Hi!
+reply | hello @greet | awkward=very mood=neutral | I'm going to back away slowly now. Hello.
+reply | hello @greet | awkward=very mood=neutral | Hrmm. You're making the iron golem nervous. You're making ME nervous.
+reply | hello @greet | awkward=very mood=annoyed | That's it. I'm counting. That was the seventh. There will not be an eighth.
+reply | hello @greet | awkward=very mood=annoyed | Say hello one more time. I dare you. No. Don't.
+reply | hello @greet | awkward=very personality=cheerful mood=friendly,neutral | Hello again! Ha! I'm running out of ways to be delighted about it, though.
+reply | hello @greet | awkward=very personality=grumpy mood=friendly,neutral,annoyed | You are the most exhausting person I have ever met. Hello.
+reply | hello @greet | awkward=very personality=shy mood=friendly,neutral | Um. H-hello. Is... is this a test? Am I passing?
+reply | hello @greet | awkward=very personality=chatty mood=friendly,neutral | Okay, even I think this is too much talking, and I love talking.
+reply | hello @greet | awkward=very personality=proud mood=friendly,neutral,annoyed | You may stop announcing yourself. I am aware of your presence. Painfully.
+reply | hello @greet | awkward=mild personality=cheerful mood=friendly,neutral | Hello! Another hello! You're a hello machine!
+reply | hello @greet | awkward=mild personality=grumpy mood=friendly,neutral | Yes. Hello. Third time's the charm. It isn't.
+reply | hello @greet | awkward=mild personality=shy mood=friendly,neutral | Oh! Um, hi. Again. Did I do something wrong?
+reply | hello @greet | awkward=mild personality=chatty mood=friendly,neutral | Hello! Is this a new thing we're doing? I'll allow it. For now.
+reply | hello @greet | awkward=mild personality=proud mood=friendly,neutral | I acknowledge your greeting. Again. You may move on.
+reply | hello @greet | awkward=mild job=librarian mood=friendly,neutral | You know, there are books with other words in them.
+reply | hello @greet | awkward=very job=cleric mood=friendly,neutral | I'll pray for you. Specifically for your vocabulary.
+reply | hello @greet | awkward=very job=farmer mood=friendly,neutral | I've got crops to water, and you've got... whatever this is.
+reply | hello @greet | awkward=very job=cartographer mood=friendly,neutral | I could draw you a map away from here. Free of charge.
+reply | hello @greet | awkward=very job=nitwit mood=friendly,neutral | Hello! Hello! Hello! Wait, is this the game? I love this game!
+reply | hello @greet | awkward=mild,very age=baby | Hi! Hi! Hi! Hi!
+reply | hello @greet | awkward=very time=night mood=friendly,neutral | It's the middle of the night and you keep saying hello. Do you understand how that feels?
+reply | hello @greet | awkward=very held=sword mood=friendly,neutral,annoyed | Lots of hellos. Holding a sword. I'm going to need you to explain.
+reply | hello @greet | awkward=mild held=flower mood=friendly,neutral | Hello, and thank you for the... are you giving me that flower or just holding it at me?
+reply | dismiss | awkward=very mood=friendly,neutral | I need a minute. A minute without hello in it.
+reply | dismiss | awkward=very mood=friendly,neutral | Right, I'm going to go stand over there. Alone. Quietly.
+reply | dismiss | awkward=very mood=annoyed | No. No more hellos. We're done.
+reply | dismiss | awkward=mild,very personality=shy mood=friendly,neutral | I-I have to go. Somewhere. Anywhere.
+reply | ignoring | awkward=mild,very mood=friendly,neutral | ...I'm pretending I can't hear you.
+reply | ignoring | awkward=very mood=friendly,neutral,annoyed | Nope. Not falling for that hello again.
+# ---- them, when you insult them after greeting (or the other way round) ----------------------------
+reply | hello @greet | last=antagonize mood=friendly,neutral | Oh, so we're friends again? That was fast.
+reply | hello @greet | last=antagonize mood=friendly,neutral | Hello? A minute ago you were calling me names.
+reply | hello @greet | last=antagonize mood=friendly,neutral | Hm. Hot, then cold, then hot. Make up your mind.
+reply | hello @greet | last=antagonize mood=friendly,neutral | I'm going to need a moment to adjust to this new you.
+reply | hello @greet | last=antagonize mood=friendly,neutral | Ah, the apology hello. I know it well. I'm listening.
+reply | hello @greet | last=antagonize mood=neutral | Hello... I'm keeping one eye on you, though.
+reply | hello @greet | last=antagonize mood=neutral | Hrmm. Is this a nice hello or a trick hello?
+reply | hello @greet | last=antagonize mood=annoyed | Oh, NOW you're polite.
+reply | hello @greet | last=antagonize mood=annoyed | You don't get to just say hello after that.
+reply | hello @greet | last=antagonize mood=annoyed | Don't hello me. I'm still upset.
+reply | hello @greet | last=antagonize personality=cheerful mood=friendly,neutral | Okay! All forgiven! Mostly! Hello!
+reply | hello @greet | last=antagonize personality=grumpy mood=neutral,annoyed | No. You don't get to flip like a pancake.
+reply | hello @greet | last=antagonize personality=shy mood=friendly,neutral | Oh. Um. Hi. I'm still a little scared of you.
+reply | hello @greet | last=antagonize personality=proud mood=neutral,annoyed | You insult me, then greet me? I am not a door you can slam and reopen.
+reply | jab @antagonize | last=greet mood=friendly,neutral | Wait. We were having such a nice time.
+reply | jab @antagonize | last=greet mood=friendly,neutral | Oh. So that hello was a setup.
+reply | jab @antagonize | last=greet mood=friendly,neutral | Hrmm. That turned fast.
+reply | jab @antagonize | last=greet mood=friendly,neutral | Wow. One moment you're nice, the next you're... this.
+reply | jab @antagonize | last=greet mood=friendly,neutral | Did I miss something? I feel like I missed something.
+reply | jab @antagonize | last=greet mood=friendly,neutral | Whiplash. That's what this is. I have whiplash.
+reply | jab @antagonize | last=greet mood=annoyed | I knew the hello was too good to be true.
+reply | jab @antagonize | last=greet mood=annoyed | And there it is. I was waiting for it.
+reply | jab @antagonize | last=greet personality=cheerful mood=friendly,neutral | Ha! You had me going there. You're a tricky one.
+reply | jab @antagonize | last=greet personality=grumpy mood=friendly,neutral,annoyed | Of course. Nobody's nice for free.
+reply | jab @antagonize | last=greet personality=shy mood=friendly,neutral,annoyed | Oh. I-I thought you liked me.
+reply | jab @antagonize | last=greet personality=chatty mood=friendly,neutral | Wait, wait, back up. We were mid-conversation. You can't just do that.
+reply | jab @antagonize | last=greet personality=proud mood=friendly,neutral,annoyed | I extended my courtesy and THIS is my reward?
+reply | jab @antagonize | awkward=mild,very mood=friendly,neutral | Honestly? That's a relief. I was worried you only knew one word.
+reply | jab @antagonize | awkward=mild,very mood=friendly,neutral | Oh good, a new word. Not a nice one, but new.
+reply | jab @antagonize | awkward=very mood=annoyed | Ten hellos, then that. What is happening with you.
+# ---- them, almost friendly ------------------------------------------------------------------------
+reply | hello @greet | mood=neutral lean=warm | Oh, it's you. Hello. You're growing on me, you know.
+reply | hello @greet | mood=neutral lean=warm | Hrmm. Hello. I'm starting to look forward to these.
+reply | hello @greet | mood=neutral lean=warm | Hello! Don't tell anyone, but you're not so bad.
+reply | hello @greet | mood=neutral lean=warm | Ah, hello. I was half hoping you'd come by.
+reply | hello @greet | mood=neutral lean=warm | Hello. I'm warming up to you. Slowly. Like a furnace with bad coal.
+reply | hello @greet | mood=neutral lean=warm | You again. And I'm not even upset about it. Strange.
+reply | hello @greet | mood=neutral lean=warm | Hello. You're almost a friend. Almost. Keep at it.
+reply | hello @greet | mood=neutral lean=warm personality=grumpy | Hrmph. Hello. You're the least annoying person today. That's a compliment. Don't let it go to your head.
+reply | hello @greet | mood=neutral lean=warm personality=shy | Oh! Hi. I-I was hoping it would be you.
+reply | hello @greet | mood=neutral lean=warm personality=proud | Ah. You. I suppose you're tolerable. More than tolerable. Don't push it.
+reply | hello @greet | mood=neutral lean=warm personality=cheerful | Hi, you! I like you more every time. Is that weird? That's not weird.
+reply | hello @greet | mood=neutral lean=warm personality=chatty | Oh, finally, someone I actually want to talk to! Get over here.
+reply | @open | mood=neutral lean=warm | Go on. I like hearing from you. Sort of. Mostly.
+reply | @open | mood=neutral lean=warm | Huh. You know, I don't mind this.
+reply | * | mood=neutral lean=warm | You know, you're all right. I'm not saying more than that.
+reply | * | mood=neutral lean=warm | Hm. I almost smiled just then. Don't tell anyone.
+reply | jab @antagonize | mood=neutral lean=warm | Hey, we were almost friends. Don't spoil it.
+reply | jab @antagonize | mood=neutral lean=warm | Careful. I was just starting to like you.
+reply | jab @antagonize | mood=neutral lean=warm | Ouch. That set us back a bit.
+reply | goodbye | mood=neutral lean=warm | Bye. Come back. I mean it. Mostly.
+reply | goodbye | mood=neutral lean=warm | See you around. I'll... probably be glad to see you.
+reply | how_are_you | mood=neutral lean=warm | Better than usual, now that you mention it. You might have something to do with it.
+# ---- them, almost annoyed -------------------------------------------------------------------------
+reply | hello @greet | mood=neutral lean=cool | Hello. I'm still deciding about you.
+reply | hello @greet | mood=neutral lean=cool | Hrmm. Hello. Careful. You're on thin ice.
+reply | hello @greet | mood=neutral lean=cool | Hello. We're fine. We're FINE. Moving on.
+reply | hello @greet | mood=neutral lean=cool | Oh. Hi. I haven't forgotten, you know.
+reply | hello @greet | mood=neutral lean=cool | Hello. You're one bad day away from my bad list.
+reply | hello @greet | mood=neutral lean=cool | Hm. Hello. Let's keep this short and pleasant.
+reply | hello @greet | mood=neutral lean=cool | Hello. I'll be polite. That's all you're getting.
+reply | hello @greet | mood=neutral lean=cool personality=grumpy | Hrmph. Hello. I'm watching you. More than usual.
+reply | hello @greet | mood=neutral lean=cool personality=shy | Oh. H-hello. You're not going to be mean again, right?
+reply | hello @greet | mood=neutral lean=cool personality=proud | You may greet me. You may not do anything else. Yet.
+reply | hello @greet | mood=neutral lean=cool personality=cheerful | Hello! I'm still a little sore, but hello!
+reply | hello @greet | mood=neutral lean=cool personality=chatty | Hi. I'm only talking short sentences to you today. That's how upset I am. Very short.
+reply | @open | mood=neutral lean=cool | Mm. Go on. I'm listening. Warily.
+reply | @open | mood=neutral lean=cool | Fine. But I'm keeping my distance.
+reply | * | mood=neutral lean=cool | Hm. If you say so.
+reply | * | mood=neutral lean=cool | I'll take your word for it. Grudgingly.
+reply | jab @antagonize | mood=neutral lean=cool | One more and we have a problem.
+reply | jab @antagonize | mood=neutral lean=cool | I'm so close to being annoyed with you. So close.
+reply | jab @antagonize | mood=neutral lean=cool | You're really testing me today.
+reply | goodbye | mood=neutral lean=cool | Bye. Think about what you've done.
+reply | goodbye | mood=neutral lean=cool | Goodbye. Be nicer next time. Please.
+reply | how_are_you | mood=neutral lean=cool | I've been better. You know why.
+reply | apology | mood=neutral lean=cool | Hm. Thank you. That helps. A bit.
+reply | apology | mood=neutral lean=warm | Oh, you don't have to. But thank you. It's nice.

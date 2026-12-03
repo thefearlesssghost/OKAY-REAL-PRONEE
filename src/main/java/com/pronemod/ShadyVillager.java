@@ -6,6 +6,7 @@ import java.util.Map;
 import java.util.Random;
 import java.util.UUID;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.network.chat.Component;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -28,7 +29,7 @@ import net.minecraft.world.phys.Vec3;
  */
 public class ShadyVillager extends Villager {
     /** How long he hangs around (ticks) while nobody is close. */
-    public static final int LIFE_TICKS = 7200;
+    public static final int LIFE_TICKS = 12000;
     private static final double INTRO_RANGE = 14.0D;
     private static final Random RAND = new Random();
 
@@ -44,6 +45,11 @@ public class ShadyVillager extends Villager {
     private boolean leaving;
     private int leaveTicks;
     private Vec3 fleeFrom = Vec3.ZERO;
+    /** Walking over to someone he's pitching: who, and for how much longer. */
+    private UUID approaching;
+    private int approachTicks;
+    /** Some dealers are pushy: they come to you instead of waiting. */
+    private final boolean pushy = RAND.nextInt(100) < 40;
     /** Per player: [stage, next tick]. Stage 0 = not pitched yet, 1 = introduced, 2 and 3 = nudged. */
     private final Map<UUID, int[]> pitched = new HashMap<>();
 
@@ -75,6 +81,19 @@ public class ShadyVillager extends Villager {
             }
         }
         return offers;
+    }
+
+    /**
+     * Villager names itself "entity.<type>.<profession>", which for him would be the untranslated
+     * "entity.pronemod.shady_villager.none". He has no profession: just "Shady Villager".
+     */
+    @Override
+    protected Component getTypeName() {
+        return this.getType().getDescription();
+    }
+
+    public boolean isFleeing() {
+        return fleeTicks > 0 || leaving;
     }
 
     @Override
@@ -123,6 +142,33 @@ public class ShadyVillager extends Villager {
         if (tickCount % 10 == 0) {
             pitchNearby(server);
         }
+        if (approaching != null) {
+            approach(server);
+        }
+    }
+
+    /** Walks up to the player he's pitching, and stops a few blocks short. */
+    private void approach(ServerLevel server) {
+        Player target = server.getPlayerByUUID(approaching);
+        if (target == null || !target.isAlive() || --approachTicks <= 0 || target.distanceToSqr(this) > 400.0D) {
+            approaching = null;
+            getNavigation().stop();
+            return;
+        }
+        getLookControl().setLookAt(target, 30.0F, 30.0F);
+        if (target.distanceToSqr(this) <= 9.0D) {
+            approaching = null;
+            getNavigation().stop();
+            VillagerChat.shadySay(this, ShadyDialogue.pick("arrive", target.getName().getString()));
+        } else if (tickCount % 10 == 0) {
+            getNavigation().moveTo(target, 0.55D);
+        }
+    }
+
+    private void startApproach(ServerPlayer player) {
+        approaching = player.getUUID();
+        approachTicks = 300;
+        VillagerChat.shadySay(this, ShadyDialogue.pick("approach", player.getName().getString()));
     }
 
     /** Spots you, calls you over, and keeps at it (twice) if you hang back. */
@@ -149,9 +195,14 @@ public class ShadyVillager extends Villager {
         if (state[0] == 0) {
             VillagerChat.shadySay(this, ShadyDialogue.pick("intro", name));
             state[0] = 1;
-            state[1] = tickCount + 260;
-        } else if (state[0] < 3 && tickCount >= state[1] && best > 16.0D) {
-            VillagerChat.shadySay(this, ShadyDialogue.pick("nudge", name));
+            state[1] = tickCount + (pushy ? 140 : 260);
+        } else if (state[0] < 3 && tickCount >= state[1] && best > 25.0D && approaching == null) {
+            // You're hanging back. Pushy ones come over (and sometimes the others do too); else he calls again.
+            if (pushy || RAND.nextInt(100) < 35) {
+                startApproach(closest);
+            } else {
+                VillagerChat.shadySay(this, ShadyDialogue.pick("nudge", name));
+            }
             state[0]++;
             state[1] = tickCount + 500;
         }
@@ -164,6 +215,7 @@ public class ShadyVillager extends Villager {
         }
         fleeFrom = attacker.position();
         fleeTicks = 70;
+        approaching = null;
         VillagerChat.shadySay(this, ShadyDialogue.pick("hit", attacker.getName().getString()));
     }
 

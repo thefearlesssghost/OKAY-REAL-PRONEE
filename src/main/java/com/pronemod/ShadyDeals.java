@@ -341,6 +341,11 @@ public final class ShadyDeals {
             return InteractionResult.SUCCESS;
         }
         List<Offer> offers = shady.offers();
+        if (offers.isEmpty()) {
+            // shady_deals.txt didn't load: nothing to sell, so don't open an empty screen
+            VillagerChat.shadySay(shady, ShadyDialogue.pick("soldout", name));
+            return InteractionResult.SUCCESS;
+        }
         int feature = 0;
         for (int i = 0; i < offers.size(); i++) {
             if (shady.stock[i] > 0 && offers.get(i).deal.tier >= offers.get(feature).deal.tier) {

@@ -170,11 +170,13 @@ public class VillagerChat {
         boolean goodbye = action == TalkPayload.GOODBYE;
         boolean antagonize = action == TalkPayload.ANTAGONIZE;
 
+        convo.awkward(now); // forgets an old greeting streak
         // They've stopped talking to you: they just brush you off (and insults still sting a little).
         if (convo.ignoring(now)) {
             if (goodbye) {
                 return;
             }
+            countGreeting(convo, action, now);
             if (antagonize) {
                 VillagerMemory.change(opinion, -1);
             }
@@ -200,6 +202,8 @@ public class VillagerChat {
             return;
         }
         remember(mine, said.id);
+        int streak = convo.greetStreak;
+        countGreeting(convo, action, now);
 
         // ...and how they answer depends on how they feel after hearing it
         String before = VillagerMemory.mood(opinion.score);
@@ -208,12 +212,23 @@ public class VillagerChat {
         } else if (said.topic().equals("apology")) {
             VillagerMemory.apologized(opinion, now, personality);
         } else if (!goodbye) {
-            VillagerMemory.greeted(opinion, now, personality);
+            // Greeting the same villager over and over: it stops helping, then it gets weird.
+            if (streak >= 6) {
+                VillagerMemory.change(opinion, -1);
+            } else if (streak < 4) {
+                VillagerMemory.greeted(opinion, now, personality);
+            }
         }
         String mood = VillagerMemory.mood(opinion.score);
         facts = facts(player, villager, opinion, firstMeeting, now, personality, convo);
         facts.get("mood").clear();
         facts.add("mood", mood);
+        // (the streak counts this greeting now; the villager reacts to how many came before it)
+        facts.get("awkward").clear();
+        String awkwardBefore = streak >= 5 ? "very" : streak >= 3 ? "mild" : null;
+        if (awkwardBefore != null) {
+            facts.add("awkward", awkwardBefore);
+        }
         for (Map.Entry<String, String> e : said.sets.entrySet()) {
             facts.add(e.getKey(), e.getValue());
         }
@@ -273,6 +288,15 @@ public class VillagerChat {
         }
     }
 
+    private static void countGreeting(VillagerMemory.Conversation convo, int action, long now) {
+        if (action == TalkPayload.GREET) {
+            convo.greetStreak++;
+            convo.greetStreakAt = now;
+        } else {
+            convo.greetStreak = 0;
+        }
+    }
+
     /** Tells the player how this villager feels about them, for the talk popup. */
     public static void sendMood(ServerPlayer player, Villager villager) {
         long now = player.level().getGameTime();
@@ -313,6 +337,7 @@ public class VillagerChat {
             long now = v.level().getGameTime();
             VillagerMemory memory = VillagerMemory.get(v);
             if (!memory.conversation(p, now).active(now) || memory.moodToward(p, now).equals("furious")
+                    || (v instanceof ShadyVillager shady && shady.isFleeing())
                     || v.distanceToSqr(p) > HOLD_GIVE_UP * HOLD_GIVE_UP) {
                 it.remove();
                 continue;
@@ -507,8 +532,16 @@ public class VillagerChat {
         Level level = player.level();
         Facts f = new Facts();
         f.add("mood", VillagerMemory.mood(opinion.score));
+        String lean = VillagerMemory.lean(opinion.score);
+        if (lean != null) {
+            f.add("lean", lean);
+        }
         f.add("personality", personality);
         if (convo != null) {
+            String awkward = convo.awkward(now);
+            if (awkward != null) {
+                f.add("awkward", awkward);
+            }
             if (convo.last != null) {
                 f.add("last", convo.last);
             }
@@ -530,9 +563,7 @@ public class VillagerChat {
         if (vehicle instanceof AbstractHorse || vehicle instanceof Pig || vehicle instanceof Strider) {
             f.add("state", "mounted");
         }
-        if (player.isShiftKeyDown()) {
-            f.add("state", "sneaking");
-        }
+        // (No "sneaking": you crouch to talk, so every conversation would be about sneaking.)
         if (player.getHealth() <= 6.0F) {
             f.add("state", "low_health");
         }
