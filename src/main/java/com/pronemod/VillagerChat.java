@@ -262,7 +262,10 @@ public class VillagerChat {
         // ...and how they answer depends on how they feel after hearing it
         String before = VillagerMemory.mood(opinion.score);
         if (antagonize) {
-            VillagerMemory.change(opinion, VillagerMemory.insultCost(personality));
+            int cost = VillagerMemory.insultCost(personality);
+            VillagerMemory.change(opinion, cost);
+            opinion.insults++;
+            VillagerGroups.gossip(villager, player, cost, true, now);
         } else if (said.topic().equals("apology")) {
             VillagerMemory.apologized(opinion, now, personality);
         } else if (!goodbye) {
@@ -270,7 +273,11 @@ public class VillagerChat {
             if (streak >= 6) {
                 VillagerMemory.change(opinion, -1);
             } else if (streak < 4) {
+                int kind = opinion.kindness;
                 VillagerMemory.greeted(opinion, now, personality);
+                if (opinion.kindness > kind) {
+                    VillagerGroups.gossip(villager, player, 1, false, now);
+                }
             }
         }
         String mood = VillagerMemory.mood(opinion.score);
@@ -297,6 +304,8 @@ public class VillagerChat {
         villager.getNavigation().stop();
         lookAt(villager, player);
         pending.add(new Pending(villager, player, fill(reply.text, player), mood, antagonize, REPLY_DELAY));
+        // Not alone? A neighbour may chime in (backing them up if you were rude), or the group makes a decision.
+        VillagerGroups.afterReply(villager, player, antagonize, mood, now);
 
         // Keep track of the conversation.
         if (goodbye || mood.equals("furious")) {
@@ -365,7 +374,7 @@ public class VillagerChat {
     }
 
     /** Pushed too far: the villager shouts for the nearest iron golem, which comes for you. */
-    private static void callGolem(Villager villager, ServerPlayer player, VillagerMemory memory, Facts facts,
+    static void callGolem(Villager villager, ServerPlayer player, VillagerMemory memory, Facts facts,
                                   long now) {
         if (villager instanceof ShadyVillager || !ProneConfig.get().callGolem || player.isCreative()
                 || player.isSpectator() || now - memory.lastHelp < 600L) {
@@ -471,6 +480,70 @@ public class VillagerChat {
         }
     }
 
+    /**
+     * Has a villager say a line from a topic that isn't an answer to anything (a group's decision, hangout chatter).
+     * With a player the line can talk about them; without one ({@code player == null}) it's overheard chatter.
+     * Group decision topics ("g_...") ignore furiousness in the facts, since a furious villager's lines are rare.
+     */
+    static boolean speakTopic(Villager v, ServerPlayer player, String topic, String cause, int delay) {
+        if (selector == null) {
+            return false;
+        }
+        long now = v.level().getGameTime();
+        VillagerMemory memory = VillagerMemory.get(v);
+        Facts f;
+        String mood = "neutral";
+        if (player != null) {
+            VillagerMemory.Opinion o = memory.opinion(player, now);
+            mood = VillagerMemory.mood(o.score);
+            f = facts(player, v, o, !memory.knows(player), now, VillagerMemory.personality(v),
+                    memory.conversation(player, now));
+            if (mood.equals("furious") && topic.startsWith("g_")) {
+                f.get("mood").clear();
+                f.add("mood", "annoyed");
+            }
+        } else {
+            f = ambientFacts(v);
+        }
+        if (cause != null) {
+            f.add("cause", cause);
+        }
+        DialogueLine line = selector.pickTopic(f, topic, RAND, memory.recentLines);
+        if (line == null) {
+            return false;
+        }
+        memory.remember(line.id);
+        String text = player != null ? fill(line.text, player) : line.text.replace("{player}", "friend");
+        pending.add(new Pending(v, player, text, mood, false, delay));
+        return true;
+    }
+
+    /** What's true about a villager with nobody talking to it: for chatter between villagers. */
+    static Facts ambientFacts(Villager v) {
+        Level level = v.level();
+        Facts f = new Facts();
+        f.add("mood", "neutral");
+        f.add("personality", VillagerMemory.personality(v));
+        f.add("age", v.isBaby() ? "baby" : "adult");
+        f.add("job", job(v));
+        f.add("time", level.isDay() ? "day" : "night");
+        if (level.isThundering()) {
+            f.add("weather", "rain").add("weather", "thunder");
+        } else {
+            f.add("weather", level.isRaining() ? "rain" : "clear");
+        }
+        String group = VillagerGroups.sizeName(v);
+        if (group != null) {
+            f.add("group", group);
+        }
+        return f;
+    }
+
+    /** Whether a villager is in the middle of a conversation (it stays put and faces the player). */
+    static boolean talkingTo(Villager v) {
+        return holding.containsKey(v.getUUID());
+    }
+
     /** The player says something in chat (the same "<Name> text" form as every other line). */
     static void playerSay(ServerPlayer player, String text) {
         say(player.level(), player, player.getDisplayName(), text);
@@ -493,6 +566,7 @@ public class VillagerChat {
 
     private static void onServerTick(MinecraftServer server) {
         ShadySpawner.tick(server);
+        VillagerGroups.tick(server);
         tickNods();
         if (server.getTickCount() % 2 == 0 && !holding.isEmpty()) {
             holdVillagers();
@@ -505,7 +579,7 @@ public class VillagerChat {
                 it.remove();
                 continue;
             }
-            if (!p.mood.equals("furious")) {
+            if (p.player != null && !p.mood.equals("furious")) {
                 lookAt(p.villager, p.player);
             }
             if (--p.ticks > 0) {
@@ -513,7 +587,7 @@ public class VillagerChat {
             }
             it.remove();
             answer(p);
-            if (p.player.isAlive() && !p.player.isRemoved()) {
+            if (p.player != null && p.player.isAlive() && !p.player.isRemoved()) {
                 sendMood(p.player, p.villager);
             }
         }
@@ -853,9 +927,14 @@ public class VillagerChat {
             VillagerMemory.Opinion o = memory.opinion(player, now);
             VillagerMemory.change(o, v == victim ? -5 : -3);
             VillagerMemory.witnessed(o, now);
+            o.insults += v == victim ? 2 : 0;
             if (v == victim && player instanceof ServerPlayer sp && VillagerMemory.mood(o.score).equals("furious")) {
                 callGolem(v, sp, memory, facts(player, v, o, false, now, VillagerMemory.personality(v), null), now);
             }
+        }
+        if (player instanceof ServerPlayer sp) {
+            VillagerGroups.gossip(victim, player, -5, true, now);
+            VillagerGroups.decide(victim, sp, "player", true, now);
         }
     }
 
@@ -891,6 +970,10 @@ public class VillagerChat {
         String chase = chaseOf(player, villager, now);
         if (chase != null) {
             f.add("chase", chase);
+        }
+        String group = VillagerGroups.sizeName(villager);
+        if (group != null) {
+            f.add("group", group);
         }
         for (String tag : held(player.getMainHandItem())) {
             f.add("held", tag);
@@ -939,6 +1022,18 @@ public class VillagerChat {
         if (VillagerMemory.shoppedRecently(opinion, now)) {
             f.add("history", "shopped");
         }
+        if (VillagerMemory.rude(opinion)) {
+            f.add("history", "rude");
+        }
+        if (VillagerMemory.regular(opinion)) {
+            f.add("history", "regular");
+        }
+        if (VillagerMemory.heardBad(opinion, now)) {
+            f.add("history", "heard_bad");
+        }
+        if (VillagerMemory.heardGood(opinion, now)) {
+            f.add("history", "heard_good");
+        }
         if (VillagerMemory.witnessedRecently(opinion, now)) {
             f.add("history", "witnessed");
         }
@@ -946,7 +1041,7 @@ public class VillagerChat {
     }
 
     /** The villager's profession id: none, nitwit, armorer, librarian... */
-    private static String job(Villager v) {
+    static String job(Villager v) {
         if (v instanceof ShadyVillager) {
             return "shady";
         }

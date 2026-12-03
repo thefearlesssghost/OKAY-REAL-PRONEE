@@ -42,18 +42,32 @@ public class VillagerMemory {
         long lastApology = Long.MIN_VALUE / 2;
         long shoppedAt = Long.MIN_VALUE / 2;
         long witnessedAt = Long.MIN_VALUE / 2;
+        /** How often you've insulted this villager, and been kind to it, over time (saved). */
+        public int insults;
+        public int kindness;
+        /** When neighbours last told it something bad / good about you (saved). */
+        long heardBadAt = Long.MIN_VALUE / 2;
+        long heardGoodAt = Long.MIN_VALUE / 2;
 
         static final Codec<Opinion> CODEC = RecordCodecBuilder.create(i -> i.group(
                 Codec.INT.fieldOf("score").forGetter(o -> o.score),
                 Codec.LONG.fieldOf("updated").forGetter(o -> o.updated),
                 Codec.LONG.fieldOf("shopped").forGetter(o -> o.shoppedAt),
-                Codec.LONG.fieldOf("witnessed").forGetter(o -> o.witnessedAt)
-        ).apply(i, (score, updated, shopped, witnessed) -> {
+                Codec.LONG.fieldOf("witnessed").forGetter(o -> o.witnessedAt),
+                Codec.INT.optionalFieldOf("insults", 0).forGetter(o -> o.insults),
+                Codec.INT.optionalFieldOf("kindness", 0).forGetter(o -> o.kindness),
+                Codec.LONG.optionalFieldOf("heardBad", Long.MIN_VALUE / 2).forGetter(o -> o.heardBadAt),
+                Codec.LONG.optionalFieldOf("heardGood", Long.MIN_VALUE / 2).forGetter(o -> o.heardGoodAt)
+        ).apply(i, (score, updated, shopped, witnessed, insults, kindness, heardBad, heardGood) -> {
             Opinion o = new Opinion();
             o.score = score;
             o.updated = updated;
             o.shoppedAt = shopped;
             o.witnessedAt = witnessed;
+            o.insults = insults;
+            o.kindness = kindness;
+            o.heardBadAt = heardBad;
+            o.heardGoodAt = heardGood;
             return o;
         }));
     }
@@ -242,6 +256,7 @@ public class VillagerMemory {
         long wait = personality.equals("cheerful") ? 600L : personality.equals("grumpy") ? 2400L : 1200L;
         if (now - o.lastGreetGain >= wait) {
             change(o, 1);
+            o.kindness++;
             o.lastGreetGain = now;
         }
     }
@@ -260,6 +275,35 @@ public class VillagerMemory {
 
     public static boolean shoppedRecently(Opinion o, long now) {
         return now - o.shoppedAt < SHOPPED_TICKS;
+    }
+
+    /** How long neighbours' gossip about you is remembered. */
+    public static final long GOSSIP_TICKS = 12000L;
+
+    /** You're known for insulting this villager (3 times or more, ever). */
+    public static boolean rude(Opinion o) {
+        return o.insults >= 3;
+    }
+
+    /** A regular: kind to this villager 8 times or more. */
+    public static boolean regular(Opinion o) {
+        return o.kindness >= 8;
+    }
+
+    public static boolean heardBad(Opinion o, long now) {
+        return now - o.heardBadAt < GOSSIP_TICKS;
+    }
+
+    public static boolean heardGood(Opinion o, long now) {
+        return now - o.heardGoodAt < GOSSIP_TICKS;
+    }
+
+    public static void gossip(Opinion o, long now, boolean bad) {
+        if (bad) {
+            o.heardBadAt = now;
+        } else {
+            o.heardGoodAt = now;
+        }
     }
 
     public static void witnessed(Opinion o, long now) {

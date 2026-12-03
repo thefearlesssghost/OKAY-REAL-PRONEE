@@ -444,7 +444,8 @@ public final class DialogueSelector {
                 score += 2;
             } else if (key.equals("story") || key.equals("ask")) {
                 score += 3;
-            } else if (key.equals("awkward") || key.equals("dealer") || key.equals("chase")) {
+            } else if (key.equals("awkward") || key.equals("dealer") || key.equals("chase")
+                    || key.equals("group") || key.equals("cause")) {
                 score += 3;
             } else if (key.equals("personality") || key.equals("lean") || key.equals("last")) {
                 score += 2;
