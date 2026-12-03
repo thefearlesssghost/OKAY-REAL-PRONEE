@@ -1815,3 +1815,473 @@ reply | hello @greet | personality=proud mood=friendly,neutral | Hrmm. Yes, it's
 reply | hello @greet | personality=proud mood=friendly,neutral | Greetings. You're speaking to the finest villager in this village. Possibly the region.
 reply | jab @antagonize | personality=proud mood=friendly,neutral,annoyed | How DARE you. Do you know who I am? A villager. An important one.
 reply | jab @antagonize | personality=proud mood=friendly,neutral,annoyed | I shall pretend a creeper said that. A very small, very stupid creeper.
+
+reply | @open | mood=friendly,neutral | Go on, then. I've got all day. Well, most of it.
+reply | @open | mood=friendly,neutral | Right, what's next on your list?
+reply | @open | mood=friendly,neutral | Keep talking, I'm listening. Mostly.
+reply | @open | mood=friendly,neutral,annoyed | You've got my attention. Don't waste it.
+reply | @open | mood=friendly,neutral | Mm. Anything else on your mind?
+reply | @open | mood=friendly,neutral | So what brings you over this way?
+reply | @open | mood=friendly | Lovely. What else is new with you?
+reply | @open | mood=neutral,annoyed | Fine. What now?
+reply | @open | mood=annoyed | Get on with it.
+reply | @open | mood=friendly,neutral | Ah, I see. Tell me more about that.
+reply | @open | mood=friendly,neutral | Hm, that's a thought. Is there a point coming?
+reply | @open | mood=friendly,neutral | Sure, sure. Anything else?
+reply | @open | personality=chatty mood=friendly,neutral | Oh, don't stop there! Keep going, I love a good ramble.
+reply | @open | personality=grumpy mood=friendly,neutral,annoyed | Do you ever get to the point, or is that the whole point?
+reply | @open | personality=shy mood=friendly,neutral | Oh. Um, go on. I'm listening.
+reply | @open | personality=proud mood=friendly,neutral | Continue. I'm sure it's worth my time.
+reply | @open | personality=cheerful mood=friendly | Ha! You're full of surprises today, aren't you?
+reply | @open | personality=cheerful mood=friendly,neutral | Wonderful! Keep it coming.
+reply | @open | personality=grumpy mood=neutral,annoyed | Hm. Riveting. Truly.
+reply | @open | personality=shy mood=annoyed | ...I'd rather not, if that's all right.
+reply | @greet | mood=friendly | Good to hear it. How's the rest of your day going?
+reply | @greet | mood=friendly,neutral | You're in a good mood. I can tell. It's contagious.
+reply | @greet | mood=friendly,neutral | Oh, I do like talking to you. Anything new?
+reply | @greet | mood=friendly,neutral | Well, now you've got me curious. Go on.
+reply | @greet | mood=friendly,neutral | Pleasant company. Don't tell anyone I said that.
+reply | @greet | mood=friendly | Glad you dropped by. Stay as long as you like.
+reply | @greet | mood=neutral | Right. And?
+reply | @greet | mood=neutral | Mm-hm. Anything else?
+reply | @greet | mood=annoyed | Yes, yes, hello. What do you want?
+reply | @greet | mood=annoyed | You greeted me. Congratulations. Now go away.
+reply | @antagonize | mood=friendly,neutral | Ouch. Was that meant as a joke? I'll decide.
+reply | @antagonize | mood=friendly,neutral | Well, that's one way to start a conversation.
+reply | @antagonize | mood=friendly,neutral | Please, go on. I'm enjoying the show.
+reply | @antagonize | mood=friendly,neutral,annoyed | You're really committed to this, aren't you?
+reply | @antagonize | mood=annoyed | Say it again and I'll be done with you.
+reply | @antagonize | mood=annoyed | Remarkable. You've managed to be rude without even trying.
+reply | @antagonize | personality=proud mood=annoyed | I'll have you know I've been insulted by experts. You are no expert.
+reply | @antagonize | personality=cheerful mood=neutral,annoyed | Hah! Good one. Not really, but I'll give you points for effort.
+reply | @antagonize | personality=shy mood=annoyed | That wasn't very nice. I'm going to go over there now.
+reply | @antagonize | personality=grumpy mood=annoyed | Oh good, a comedian. Just what this village needed.
+reply | @antagonize | personality=chatty mood=neutral,annoyed | That's rude! But also kind of interesting. Tell me more about why.
+reply | * | mood=friendly,neutral | Hm, now there's a thing. Tell me more.
+reply | * | mood=friendly,neutral | Interesting. I hadn't thought of it that way.
+reply | * | mood=friendly,neutral | Mm, that sounds about right to me.
+reply | * | mood=friendly,neutral | Oh? Go on, I'm curious now.
+reply | * | mood=friendly | I like where this is going. Keep talking.
+reply | * | mood=neutral,annoyed | I suppose that's one way of looking at it.
+reply | * | mood=annoyed | Hm. Still don't care, but go on.
+reply | * | mood=friendly,neutral | You always have something to say, don't you?
+reply | * | mood=friendly,neutral | And then what happened?
+reply | * | mood=friendly,neutral | You know, I think you might be right about that.
+reply | * | mood=neutral | That's a lot to take in before breakfast.
+reply | * | mood=friendly,neutral | I'd never have guessed. Honestly.
+reply | * | mood=friendly,neutral | Now that's a fair point. I'll give you that one.
+reply | * | mood=annoyed | Fine, you've said your piece. Anything else?
+reply | how_are_you | mood=friendly,neutral | Doing fine. Busy, but fine. And you?
+reply | how_are_you | mood=friendly | Better now that you asked. Nobody asks around here.
+reply | how_are_you | mood=neutral | Same as always. Tired, hungry, and bored. The usual.
+reply | how_are_you | mood=annoyed | Terrible, and it's your fault for asking.
+reply | how_are_you | mood=friendly,neutral | Could be worse. The crops came in, so that's something.
+reply | how_are_you | personality=grumpy mood=neutral | Grumpy. Same as I've been for years. Thanks for asking though, I suppose.
+reply | how_are_you | personality=cheerful mood=friendly | Splendid! Absolutely splendid! Thanks for asking!
+reply | how_are_you | personality=shy mood=friendly,neutral | Oh, I'm all right. Thank you for asking. That was nice of you.
+reply | how_are_you | personality=proud mood=friendly,neutral | Superb, as always. Though I'm surprised you noticed.
+reply | weather | mood=friendly,neutral | Can't do much about the weather. Shall we talk about something else?
+reply | weather | mood=friendly,neutral | It'll pass. Things always do around here.
+reply | weather | mood=friendly,neutral | Hm, I hope it clears up before the harvest.
+reply | weather | mood=annoyed | Don't remind me. Nothing's worse than this weather.
+reply | weather | personality=cheerful mood=friendly | I love weather like this! Everything feels a bit more alive, doesn't it?
+reply | weather | personality=grumpy mood=neutral | It's always the weather with you people. Is there nothing else to talk about?
+reply | news | mood=friendly,neutral | Oh, the news. Do you want the honest version or the gossip version?
+reply | news | mood=friendly,neutral | I heard that too. Everyone's talking about it.
+reply | news | mood=friendly,neutral | Keep it quiet, but I think there's more to that story.
+reply | news | mood=annoyed | I don't care about the news. Tell me something useful.
+reply | news | personality=chatty mood=friendly,neutral | Oh, you've heard! Isn't it wild? I've got three more things to tell you.
+reply | business | mood=friendly,neutral | Business is business. I've got my trades to think about.
+reply | business | mood=friendly,neutral | Trade's been slow. Maybe you'd like to buy something?
+reply | business | mood=friendly | Good business is about knowing your customers. You seem like a fair one.
+reply | business | mood=annoyed | You want to trade? Not with that attitude.
+reply | business | personality=proud mood=friendly,neutral | My prices are fair. Everyone else is simply overcharging.
+reply | compliment | mood=friendly,neutral | Oh, you! That's sweet. Keep saying things like that.
+reply | compliment | mood=friendly | Flattery will get you everywhere with me, you know.
+reply | compliment | mood=friendly,neutral | Thank you. I try, though nobody notices.
+reply | compliment | personality=shy mood=friendly | Oh. Thank you. I... I don't know what to say.
+reply | compliment | personality=proud mood=friendly,neutral | Yes. I know. But it's nice to hear it said out loud.
+reply | compliment | personality=grumpy mood=neutral | Hm. Nice of you to say. Don't make it a habit.
+reply | offer_food | mood=friendly,neutral | Oh, you're offering food? I'd never say no to that.
+reply | offer_food | mood=friendly,neutral | Bread, berries, anything. Just don't drop it on the floor.
+reply | offer_food | personality=chatty mood=friendly | Ooh, food! Tell me what you've got. I'm starving.
+reply | offer_food | mood=annoyed | Keep your food. I know what you do with it.
+reply | night_chat | mood=friendly,neutral | It's a quiet night. I like the quiet.
+reply | night_chat | mood=friendly,neutral | Late chat, huh? Fine by me. Just keep your voice down.
+reply | night_chat | personality=shy mood=friendly | I'm not used to talking this late. But it's nice, I guess.
+reply | night_chat | mood=annoyed | Go to bed. Zombies don't care whether you're tired.
+reply | apology | mood=friendly,neutral | Apology accepted. Just don't do it again.
+reply | apology | mood=neutral | I'll think about it. Maybe.
+reply | apology | personality=proud mood=neutral,annoyed | An apology. Good. Now you're learning some manners.
+reply | apology | personality=grumpy mood=annoyed | Sorry doesn't fix it, but I'll take it. Barely.
+reply | threat | mood=annoyed | Careful. I've got friends in this village, and they don't like threats.
+reply | threat | mood=annoyed | Threats? Really? I'd like to see you try.
+reply | threat | personality=cheerful mood=neutral,annoyed | Oh, don't be silly. You wouldn't really do that, would you?
+reply | threat | personality=shy mood=annoyed | Please don't. I'll go get help. I'm going now.
+reply | jab | mood=annoyed | Wow. Did you practice that one, or does it come naturally?
+reply | jab | mood=annoyed | Keep going, I'm sure you'll find a good one eventually.
+reply | jab | mood=friendly,neutral | Ha! That one actually stung a little. Well done.
+reply | jab | personality=proud mood=annoyed | Your insults are beneath me, so I'll ignore them.
+reply | jab | personality=cheerful mood=friendly,neutral | Hah, you're mean! I like that about you, though.
+reply | jab | personality=grumpy mood=annoyed | Is that all you've got? I've heard better from a sheep.
+reply | dismiss | mood=friendly,neutral | Fine. Go on, then. I'll be here.
+reply | dismiss | mood=annoyed | Good. Leave me alone.
+reply | dismiss | personality=shy mood=friendly,neutral | Oh. Okay. Goodbye, then.
+reply | dismiss | personality=chatty mood=friendly | Already? Well, all right. Come back soon, though!
+reply | hello | mood=friendly | Hello again! Where have you been keeping yourself?
+reply | hello | mood=friendly,neutral | Hello, hello. Was there something you needed?
+reply | hello | mood=neutral | Hm. Hello. Go on.
+reply | hello | mood=annoyed | You again. Hello. Now what?
+reply | hello | personality=cheerful mood=friendly | Hello! Oh, what a pleasure. What's the news?
+reply | hello | personality=grumpy mood=neutral | Hello. What do you want?
+reply | hello | personality=shy mood=friendly,neutral | Hello... Um, nice to see you again.
+reply | hello | personality=proud mood=friendly,neutral | Hello. You may continue speaking.
+reply | hello jab | mood=annoyed | Hello and goodbye, it seems. Make it quick.
+reply | hello jab | mood=friendly,neutral | Hello to you too. You're going to be trouble, aren't you?
+reply | hello business | mood=friendly,neutral | Hello! Are you buying or just looking?
+reply | hello business | mood=friendly | Hello! Trading, is it? Show me what you've got.
+reply | how_are_you hello | mood=friendly,neutral | Hello, and I'm fine. You were about to ask me something?
+reply | goodbye | mood=friendly,neutral | Sure, catch you later. Mind the zombies.
+reply | goodbye | mood=friendly | Take care out there. Come back when you can.
+reply | goodbye | mood=annoyed | Good riddance. Don't let the door hit you.
+reply | goodbye | personality=chatty mood=friendly,neutral | Going already? I had about ten more things to tell you!
+reply | goodbye | personality=shy mood=friendly | Bye. Take care of yourself, okay?
+reply | night_taunt | mood=annoyed | Enjoy the dark, you coward. I'll be safe inside.
+reply | night_taunt | mood=friendly,neutral | Careful out there in the dark. Something always sneaks up at night.
+reply | insult_looks | mood=annoyed | Nice look for someone who's been out in the rain all day.
+reply | insult_looks | mood=annoyed | Well, I didn't ask you to look at me, so stop it.
+reply | insult_looks | personality=proud mood=annoyed | Looks are a matter of taste, and your taste is terrible.
+reply | insult_smell | mood=annoyed | Clean yourself up before you come near me again.
+reply | insult_smell | personality=grumpy mood=annoyed | Then stand upwind. Please. I'm begging you.
+reply | insult_prices | mood=annoyed | My prices are fair. Yours are the thing that's wrong.
+reply | insult_brains | mood=annoyed | Well, at least I've got enough brains to know you're full of it.
+reply | insult_village | mood=annoyed | This village is perfectly fine, thank you. Maybe you're the problem.
+reply | tease_food | mood=friendly,neutral | Oh, you're teasing me about food? Rude, but I'll allow it.
+reply | tease_food | personality=chatty mood=friendly,neutral | Hah, I'm not that hungry! Hm, maybe a little.
+reply | show_off | mood=friendly,neutral | Impressive. Truly. Now, can you do it again?
+reply | show_off | mood=annoyed | Congratulations. Show-offs always end up alone.
+reply | mock_voice | mood=annoyed | Stop imitating me. It's not funny. It's just embarrassing.
+reply | mock_voice | personality=cheerful mood=friendly,neutral | Ha! Your impression was pretty good, actually.
+reply | @open | time=night mood=friendly,neutral | It's late for a chat. You're lucky I'm awake.
+reply | @open | time=day mood=friendly,neutral | Good timing. The sun's out, which means the market's busy.
+reply | @open | weather=rain mood=friendly,neutral | Talk fast before the rain drives us both inside.
+reply | @open | weather=thunder mood=friendly,neutral,annoyed | Over that thunder? Speak up, or better yet, we go inside.
+reply | @open | weather=clear mood=friendly,neutral | Clear skies make for a good conversation. Go on.
+reply | @open | state=hungry mood=friendly,neutral | I'm hungry, so keep it short or bring me something to eat.
+reply | @open | state=low_health mood=friendly,neutral,annoyed | Give me a moment. I'm not in the best shape right now.
+reply | @open | state=wet mood=friendly,neutral,annoyed | Let me dry off first. Then I'm all ears.
+reply | @open | state=burning mood=friendly,neutral,annoyed | Hold on! Can we talk after I stop being on fire?
+reply | @open | state=sitting mood=friendly,neutral | Comfy seat, is it? Don't mind me, I'll stay right here.
+reply | @open | state=by_campfire mood=friendly,neutral | Warm spot by the fire. Talk away, I'm not going anywhere.
+reply | @open | state=mounted mood=friendly,neutral | Fancy ride. Is there a reason you're talking to me from up there?
+reply | @open | held=bread mood=friendly,neutral | Ooh, bread. Are we sharing, or is that for you?
+reply | @open | held=emerald mood=friendly | Emeralds? Now I'm listening properly.
+reply | @open | held=book mood=friendly,neutral | Reading material, I see. You don't look like the reading type.
+reply | @open | held=sword mood=annoyed | Put the sword down. We're just talking.
+reply | @open | held=torch mood=friendly,neutral | Keep that torch away from my crops, will you?
+reply | @open | near=zombie mood=friendly,neutral,annoyed | There's a zombie nearby. Can we finish this conversation after we deal with it?
+reply | @open | near=golem mood=friendly,neutral | The golem's keeping an eye on us. Good. I feel safer already.
+reply | @open | history=first_meeting mood=friendly,neutral | Still remember the first time we met. You were a mess.
+reply | @open | history=shopped mood=friendly,neutral | Back for more trades? You're getting to be a regular.
+reply | @open | history=witnessed mood=annoyed | Oh, you're the one who was spotted doing that. Keep talking, I'm waiting.
+reply | @open | personality=chatty mood=friendly,neutral | Oh, we're doing this! Here, let me tell you about my week.
+reply | @greet | time=night mood=friendly,neutral | Good evening to you. Lovely night for a walk, isn't it?
+reply | @greet | time=day mood=friendly,neutral | Morning, or afternoon, whichever you like. What's new?
+reply | @greet | weather=rain mood=friendly,neutral | Hello, soaked friend. Come stand under the roof, will you?
+reply | @greet | state=hungry mood=friendly,neutral | Hello. I'm hungry, but I'm happy to see you. Mostly.
+reply | @greet | state=prone mood=friendly,neutral | Lying down, are we? Interesting way to say hello.
+reply | @greet | state=sneaking mood=friendly,neutral | Why are you sneaking? I'm the one who's friendly around here.
+reply | @greet | held=flower mood=friendly | A flower! For me? You're full of nice surprises.
+reply | @greet | held=cake mood=friendly | Is that cake? Come over here before you change your mind.
+reply | @greet | job=farmer mood=friendly,neutral | The fields are coming along nicely, if you were wondering.
+reply | @greet | job=librarian mood=friendly,neutral | Good to see a fellow reader. Did you finish that book?
+reply | @greet | job=cleric mood=friendly,neutral | Peace be with you. Anything weighing on your mind?
+reply | @greet | job=armorer mood=friendly,neutral | Hello. If you need a repair, you know where to find me.
+reply | @greet | job=cartographer mood=friendly,neutral | Hello! I've been drawing maps all day. Want to see one?
+reply | @greet | job=butcher mood=friendly,neutral | Hello! Fresh meat today, if you're interested.
+reply | @greet | job=none mood=friendly,neutral | Hello. I've got nothing to do today, so you're a welcome distraction.
+reply | @greet | job=mason mood=friendly,neutral | Hello. The walls are looking good today. Took me all morning.
+reply | @greet | job=shepherd mood=friendly,neutral | Hello! The sheep are being difficult again. Anything you'd like to hear about?
+reply | @greet | job=weaponsmith mood=friendly,neutral | Hello. Need a blade sharpened, or just here to chat?
+reply | @greet | job=toolsmith mood=friendly,neutral | Hello. Mind the anvil on your way over, it's hot.
+reply | @greet | job=fletcher mood=friendly,neutral | Hello! I've been fletching arrows all morning. My fingers are sore.
+reply | @greet | job=leatherworker mood=friendly,neutral | Hello. Leather's been good this week. Anything you need?
+reply | @greet | job=nitwit mood=friendly,neutral | Hello! I'm just happy to be here, you know? Hm, maybe not.
+reply | @greet | job=fisherman mood=friendly,neutral | Hail, friend. Caught anything interesting lately?
+reply | @greet | near=zombie mood=neutral,annoyed | Hello, sort of. Let's keep an eye on that zombie first.
+reply | @greet | personality=cheerful mood=friendly | Hi there, my favorite person! Come on, tell me all about it!
+reply | @greet | personality=grumpy mood=neutral | Hm. Hello. You've got my attention, unfortunately.
+reply | @greet | personality=shy mood=friendly | Oh, hello. I... I was hoping you'd come by.
+reply | @greet | personality=proud mood=neutral | Hello. Speak, and be brief.
+reply | @greet | personality=chatty mood=friendly,neutral | Hello, hello! Oh, you'll never guess what happened this morning!
+reply | @antagonize | time=night mood=neutral,annoyed | You're picking a fight in the dark? Brave, or stupid. I'll pick later.
+reply | @antagonize | weather=rain mood=annoyed | Being insulted in the rain. Wonderful. Thank you so much.
+reply | @antagonize | state=burning mood=annoyed | Insult me while I'm on fire? Real class.
+reply | @antagonize | held=sword mood=annoyed | Oh, you want a fight? With that sword? Come on, then.
+reply | @antagonize | held=bread mood=friendly,neutral | Insult me all you like, but the bread's mine now.
+reply | @antagonize | near=zombie mood=annoyed | Not now! Deal with the zombie first, then we'll have words.
+reply | @antagonize | job=armorer mood=annoyed | You'd insult the one person who can fix your armor? Brilliant.
+reply | @antagonize | job=cleric mood=annoyed | I'll pray for you, since you clearly need it.
+reply | @antagonize | job=farmer mood=annoyed | Your insults are about as useful as a dead crop.
+reply | @antagonize | job=librarian mood=annoyed | Big words from someone who clearly never opened a book.
+reply | @antagonize | job=butcher mood=annoyed | I've butchered tougher opinions than yours before breakfast.
+reply | @antagonize | job=fisherman mood=annoyed | You're as slippery as the fish I catch. Just as hard to hold on to.
+reply | @antagonize | job=mason mood=annoyed | Insults don't last, like a sandstone wall. Mine will last longer.
+reply | @antagonize | personality=cheerful mood=neutral | Hah, you're a riot! Keep it going, I'm having fun.
+reply | @antagonize | personality=grumpy mood=annoyed | Insulting me is the one thing you've done right all week.
+reply | @antagonize | personality=shy mood=annoyed | That's not kind. I'm going to find someone else to talk to.
+reply | @antagonize | personality=proud mood=annoyed | I shall overlook that. Barely. Don't press your luck.
+reply | @antagonize | personality=chatty mood=annoyed | Oh, insults! Let me see, I have a few good ones for you too.
+reply | jab @antagonize | personality=cheerful mood=neutral,annoyed | Heh, cute one. I'll save my best for later.
+reply | jab @antagonize | personality=grumpy mood=furious | Enough.
+reply | * | time=night mood=friendly,neutral | It's dark out, so mind your steps. The zombies are restless tonight.
+reply | * | time=day mood=friendly,neutral | Plenty of daylight left. Let's make the most of it.
+reply | * | weather=rain mood=friendly,neutral | The rain's relentless. Maybe we should move somewhere dry.
+reply | * | weather=thunder mood=friendly,neutral | Thunder always makes me jumpy. Keep talking, it helps.
+reply | * | state=hungry mood=friendly,neutral | Talk is cheap, but I'd rather have bread.
+reply | * | state=low_health mood=friendly,neutral | Keep it brief, I'm not feeling so good.
+reply | * | state=pumpkin_head mood=friendly,neutral | Why's your head a pumpkin? Don't answer, I don't want to know.
+reply | * | state=diamond_armor mood=friendly,neutral | That's a lot of diamond you're wearing. Going somewhere important?
+reply | * | state=no_armor mood=friendly,neutral | No armor? Bold. Hope there's no zombie around.
+reply | * | held=torch mood=friendly,neutral | Careful with that torch near the hay, please.
+reply | * | held=meat_cooked mood=friendly,neutral | Cooked meat, is it? Smells wonderful.
+reply | * | held=bow mood=annoyed | Watch where you point that bow. I'm right here.
+reply | * | history=shopped mood=friendly | You remember the last trade we made? Good. We'll do another.
+reply | * | personality=cheerful mood=friendly,neutral | Whatever you're saying, I'm happy to hear it. Go on!
+reply | * | personality=grumpy mood=neutral,annoyed | Everything's a hassle today. Is that what you're telling me?
+reply | * | personality=shy mood=friendly,neutral | Mm. I think I agree with you. Probably.
+reply | * | personality=chatty mood=friendly,neutral | Oh! And that reminds me of the time I saw a cow fall in a river.
+reply | * | personality=proud mood=friendly,neutral | Naturally, I already knew that. But carry on.
+reply | * | job=none mood=neutral | Nothing much happens to me around here. You're the most interesting thing today.
+reply | * | job=librarian mood=friendly,neutral | Ah, now that's worth writing down. I'll file it away.
+reply | * | job=cleric mood=friendly,neutral | Hm. I'll keep that in mind during my prayers tonight.
+reply | * | job=shepherd mood=friendly,neutral | My sheep would have an opinion about that. Probably a rude one.
+reply | * | job=cartographer mood=friendly,neutral | I'll map that out later. Keep going, the details matter.
+reply | * | job=fletcher mood=friendly,neutral | Ha, that's the kind of thing I'd say while fletching. Keep talking.
+reply | how_are_you | state=low_health mood=neutral,annoyed | Not great. Nearly died twice today. Ask me again tomorrow.
+reply | how_are_you | state=hungry mood=neutral | Starving, honestly. Ask me again after I've eaten.
+reply | how_are_you | weather=rain mood=neutral | Soggy, and I'd rather be inside. But I'm alive.
+reply | how_are_you | time=night mood=friendly,neutral | Tired, but still standing. Ready for bed, though.
+reply | how_are_you | personality=cheerful mood=friendly | Wonderful! The crops are up, the sun's out, and you're here!
+reply | how_are_you | job=farmer mood=friendly,neutral | The crops are coming in nicely. Could be better. Could be worse.
+reply | how_are_you | job=none mood=neutral | Restless. Nothing to do and nowhere to go. You?
+reply | weather | time=night mood=friendly,neutral | Clear night. The stars are out. Good for sleeping, bad for sleeping. Ha.
+reply | weather | weather=thunder mood=neutral,annoyed | Thunder's loud. Let's make it quick before the lightning comes.
+reply | weather | weather=clear mood=friendly | Beautiful day, really. Shame I'm stuck talking to you.
+reply | news | time=night mood=friendly,neutral | News at night? Usually that means someone got eaten.
+reply | news | near=zombie mood=neutral,annoyed | Hm, bad news, with a zombie right here. Tell me another time.
+reply | business | job=farmer mood=friendly,neutral | Wheat's been selling well. Bring me something to trade.
+reply | business | job=butcher mood=friendly,neutral | Meat's on sale. Or it was. Maybe still is.
+reply | business | job=librarian mood=friendly | I'll trade you a book for your best story. Deal?
+reply | business | job=none mood=annoyed | I've got nothing to sell. Thanks to you, probably.
+reply | compliment | job=mason mood=friendly | You're kind. Not many people appreciate a good wall.
+reply | compliment | job=cleric mood=friendly,neutral | That's kind of you. I'll say a prayer for you tonight.
+reply | compliment | held=flower mood=friendly | And a flower too? I'll put it on my table.
+reply | compliment | personality=cheerful mood=friendly | Oh, thank you! You make my whole day!
+reply | apology | state=prone mood=neutral | Well, I'll forgive you, but only because you're lying down.
+reply | apology | state=burning mood=neutral | Sorry about the fire, then? Fine, I'll accept that.
+reply | apology | personality=chatty mood=neutral | Sorry? Well, thanks. Now, where was I? Oh, yes, the cow story.
+reply | threat | near=golem mood=annoyed | Threaten me with the golem right here? Oh, I don't think so.
+reply | threat | state=hungry mood=annoyed | Threats don't work on a hungry man. Bring me food and we'll talk.
+reply | jab | held=sword mood=annoyed | With a sword in your hand, you're one insult away from a fight.
+reply | jab | job=armorer mood=annoyed | You're hardly one to talk, and I've seen your armor.
+reply | jab | state=no_armor mood=annoyed | Coming from someone with no armor, that's rich.
+reply | dismiss | time=night mood=friendly,neutral | Good night, then. Stay safe out there.
+reply | dismiss | weather=rain mood=neutral | Off you go into the rain. Hope you find shelter.
+reply | dismiss | personality=grumpy mood=annoyed | Fine. Don't come back. Not that I'm counting.
+reply | dismiss | personality=proud mood=neutral | Very well. I have far more important things to do.
+reply | dismiss | personality=chatty mood=friendly,neutral | Already? We were just getting to the good part! See you soon.
+reply | hello | time=night mood=friendly,neutral | Hello, night owl. Can't sleep either?
+reply | hello | time=day mood=friendly,neutral | Hello! Lovely day for it. What's the plan?
+reply | hello | job=farmer mood=friendly | Hello! Come see the harvest, it's looking good this year.
+reply | hello | job=nitwit mood=friendly | Hello! Did you know I can't do anything useful? I'm great at chatting though.
+reply | hello | held=bread mood=friendly,neutral | Hello, and is that bread for me? I'd love a bite.
+reply | hello jab | personality=grumpy mood=annoyed | Hello, and before you start, I don't want to hear it.
+reply | hello business | job=librarian mood=friendly | Hello! Looking for a book, or just here to talk?
+reply | goodbye | state=sitting mood=friendly,neutral | Enjoy your seat. Goodbye, and safe travels.
+reply | goodbye | time=night mood=friendly,neutral | Goodbye, and watch out for the dark. Good luck.
+reply | goodbye | weather=rain mood=friendly,neutral | Go on, get out of the rain. I'll see you when it stops.
+reply | goodbye | personality=shy mood=neutral | Bye. Um, see you around, I hope.
+reply | goodbye | personality=proud mood=friendly | Farewell. You may return when you've learned some manners.
+reply | goodbye | personality=cheerful mood=friendly | Bye, bye! Come back soon, and bring a story!
+reply | night_chat | time=night mood=friendly,neutral | Lovely night. The moon's almost full, did you notice?
+reply | night_chat | state=hungry mood=neutral | I'd chat longer if you had some bread. Just saying.
+reply | night_chat | personality=chatty mood=friendly | Night chats are my favorite! The whole village is asleep and it's just us!
+reply | night_taunt | personality=cheerful mood=friendly,neutral | Ha, the dark's not so scary when you're with me. Sort of.
+reply | insult_smell | state=wet mood=annoyed | Yes, you smell like a wet sheep. Also, you're dripping on my floor.
+reply | insult_looks | personality=grumpy mood=annoyed | You look like you've been dragged through a swamp. Possibly by a zombie.
+reply | insult_brains | personality=proud mood=annoyed | Brains? I have more than you could ever fit in your head.
+reply | insult_village | job=cartographer mood=annoyed | I drew this village myself. Don't you dare insult it.
+reply | tease_food | state=hungry mood=friendly,neutral | Teasing me about food while I'm starving? You're brave.
+reply | show_off | held=diamond mood=friendly,neutral | Diamonds, huh? Show off all you like. I'm impressed.
+reply | show_off | personality=chatty mood=friendly,neutral | Oh, you've got to show me that again! Let me see it up close!
+reply | mock_voice | personality=grumpy mood=annoyed | Stop it, you sound like a sick chicken.
+reply | mock_voice | personality=shy mood=annoyed | Please don't do that. It makes me want to hide.
+reply | @open | personality=proud mood=annoyed | I suppose you may continue, though I can't imagine why I'd bother.
+reply | @open | personality=shy mood=friendly | I don't mind. Honestly, I don't get many people to talk to.
+reply | @open | personality=chatty mood=annoyed | Oh, but you're interrupting my own stories! Anyway. Go on.
+reply | @open | personality=cheerful mood=annoyed | Come on, cheer up! Things will get better, I promise.
+reply | @open | personality=grumpy mood=friendly | Oh, you're talking? Fine. Let's hear it. Quickly.
+reply | @open | time=night mood=neutral,annoyed | At this hour? Make it quick, I'm tired.
+reply | @open | weather=rain mood=neutral | Make it quick. The rain's getting in my hood.
+reply | @open | job=shepherd mood=friendly,neutral | Sure. Just keep an eye on the sheep while we talk.
+reply | @open | job=mason mood=neutral | Talk to me while I'm laying bricks, then. Don't distract me too much.
+reply | @open | job=librarian mood=friendly,neutral | Ah, a conversation! Better than a book, most days.
+reply | @open | held=map mood=friendly,neutral | A map? Is that where you're headed, or just wandering?
+reply | @open | held=bow mood=annoyed | Put the bow down and tell me what you want.
+reply | @open | held=gold mood=friendly | Gold! Now I'm really listening. Go on, go on.
+reply | @open | state=mounted mood=annoyed | Get off that animal before you speak to me.
+reply | @open | state=seated mood=friendly,neutral | Sit down, have a rest. Talk all you want, I'm going nowhere.
+reply | @open | state=by_campfire mood=annoyed | Stop hogging the campfire and tell me what you need.
+reply | * | personality=shy mood=annoyed | I'm sorry, I'll just stay quiet, if that's all right.
+reply | * | personality=chatty mood=annoyed | Oh, that reminds me! No wait, you're annoying me. Never mind.
+reply | * | job=cleric mood=annoyed | I'll pray for your patience, because you're going to need it.
+reply | * | job=none mood=friendly | I've got time for you. Nobody else seems to want to talk.
+reply | * | held=stone_bricks mood=friendly,neutral | Stone bricks, nice. Are you building something, or just carrying it around?
+reply | * | held=wheat mood=friendly,neutral | Wheat? Keep it in your pack, the crows get in if you leave it out.
+reply | * | held=milk mood=friendly,neutral | Milk, is it? Good. I'll drink to that.
+reply | * | held=fish mood=friendly,neutral | Fish! Did you catch that yourself, or did someone give it to you?
+reply | * | held=fishing_rod mood=friendly,neutral | Going fishing? Bring me back something, please.
+reply | * | held=pickaxe mood=neutral,annoyed | Mining, huh? Be careful, I don't want a cave-in on the village.
+reply | * | held=axe mood=annoyed | Put that axe away. We're talking, not chopping.
+reply | * | held=egg mood=friendly,neutral | Careful with that egg. It might have a chick in it.
+reply | * | held=book mood=friendly,neutral | You've got a book with you. That's a good sign.
+reply | * | held=potion mood=friendly,neutral | Potion, eh? Don't drink it all in one go.
+reply | * | held=emerald mood=friendly,neutral | Emeralds! Don't just wave them around, put them away.
+reply | * | state=prone mood=neutral | Lying in the dirt again? Get up, you'll ruin your clothes.
+reply | * | state=sneaking mood=neutral | You're trying to sneak up on me, aren't you? Nice try.
+reply | * | state=wet mood=annoyed | Get out of the water, you're dripping everywhere.
+reply | * | state=pumpkin_head mood=annoyed | Take that pumpkin off your head. It's unsettling.
+reply | * | time=night mood=neutral | Dark's coming. Let's keep this short, shall we?
+reply | * | time=day mood=neutral | Daytime. The crops won't tend themselves, you know.
+reply | * | weather=thunder mood=annoyed | Stop that! The thunder's bad enough without you adding to it.
+reply | * | weather=clear mood=friendly,neutral | Clear weather for once. Enjoy it while it lasts.
+reply | * | near=zombie mood=annoyed | Nice of you to talk when there's a zombie about to eat us.
+reply | * | near=golem mood=friendly,neutral | The golem's watching. Keep your voice polite.
+reply | * | history=first_meeting mood=friendly,neutral | Still the same person I first met. Still a little odd. Go on.
+reply | * | history=witnessed mood=annoyed | You were seen doing something you shouldn't. Don't pretend otherwise.
+reply | * | history=shopped mood=friendly,neutral | You're a regular now. I'll give you the good prices.
+reply | * | personality=proud mood=annoyed | Speak to me as you would to royalty. Or don't speak at all.
+reply | * | personality=grumpy mood=annoyed | You're still here? I'd have thought you'd have run off by now.
+reply | * | personality=cheerful mood=neutral | Oh, I'm sure that's interesting! Tell me more, I'm all ears.
+reply | * | personality=chatty mood=neutral | Ooh, and then? Keep going!
+reply | @open | mood=friendly,neutral | Oh, I don't think I've told you this before. Want to hear it?
+reply | @open | mood=friendly,neutral | Right, you've got me thinking now. Keep going.
+reply | @open | mood=friendly,neutral | Fair enough. So, what's the next thing you want to say?
+reply | @open | mood=friendly | I could talk to you all day. Don't tempt me to.
+reply | @open | mood=neutral | Hm. Interesting. Anything more, or was that the lot?
+reply | @open | mood=neutral,annoyed | Get to the point. I've heard enough preamble for one day.
+reply | @open | mood=friendly,neutral | Tell me, did something good happen to you recently?
+reply | @open | mood=friendly,neutral | Ah, I think I know the feeling. Go on.
+reply | @open | mood=friendly,neutral | Can't say I've thought about that before. Tell me more.
+reply | @open | mood=annoyed | Ugh. Fine. Talk.
+reply | @greet | mood=friendly,neutral | You seem like you've got something on your mind. Out with it.
+reply | @greet | mood=friendly,neutral | Good to see you. Did you bring any news?
+reply | @greet | mood=friendly | I was just thinking about you, funnily enough. Strange, isn't it?
+reply | @greet | mood=neutral | Hello. Any particular reason you're bothering me today?
+reply | @greet | mood=annoyed | Hmph. I suppose you want something. Go on, say it.
+reply | @antagonize | mood=friendly,neutral | Careful. I might decide to like you anyway.
+reply | @antagonize | mood=friendly,neutral | Bold of you. Most people wouldn't say that to my face.
+reply | @antagonize | mood=annoyed | Hm. Keep this up and I'll remember you for a long time.
+reply | @antagonize | mood=annoyed | You've been waiting all day to say that, haven't you?
+reply | * | mood=friendly,neutral | Makes sense to me. Keep going, I want to hear the rest.
+reply | * | mood=friendly,neutral | Ha, you've got a point there. A small one, but still.
+reply | * | mood=friendly,neutral | Go on, I'm following you so far.
+reply | * | mood=neutral | Mm. I'll think about that.
+reply | * | mood=neutral,annoyed | Hm. You're making less sense the longer you go on.
+reply | * | mood=annoyed | Enough with the chatter. Say something worth hearing.
+reply | * | mood=friendly | You've made my afternoon. Keep talking, please.
+reply | * | personality=shy mood=neutral | I... I don't really know what to say to that. Sorry.
+reply | * | personality=chatty mood=friendly | Oh, that's a story! Wait, let me tell you one that's even better!
+reply | * | personality=cheerful mood=neutral,annoyed | Oh, don't be so gloomy about it! Look on the bright side!
+reply | * | personality=proud mood=neutral | A reasonable opinion. For someone of your standing.
+reply | * | personality=grumpy mood=friendly | Hm. That's not terrible. Don't get used to me saying that.
+reply | how_are_you | mood=friendly,neutral | Not bad at all, actually. You?
+reply | how_are_you | mood=friendly | Pretty good today. Things are looking up in the village.
+reply | how_are_you | mood=neutral | Could use a good sleep. Don't we all?
+reply | how_are_you | mood=annoyed | Don't ask me that. You don't actually care.
+reply | how_are_you | personality=shy mood=neutral | I'm all right, I think. Thanks for asking.
+reply | how_are_you | personality=grumpy mood=annoyed | Oh, lovely, thank you, I'm absolutely delighted, can't you tell?
+reply | weather | mood=friendly,neutral | Nice to talk about something that doesn't involve zombies.
+reply | weather | mood=friendly,neutral | Could be better, could be worse. Typical weather, really.
+reply | weather | mood=annoyed | You want to talk about the weather? Honestly.
+reply | news | mood=friendly,neutral | Have you heard the latest? Everyone's talking about it at the well.
+reply | news | mood=neutral | Oh, that old thing. I'm sick of hearing about it.
+reply | business | mood=friendly,neutral | Let's talk business. What are you after?
+reply | business | mood=neutral | Business is slow. Probably your fault, but I'll let it slide.
+reply | business | personality=proud mood=friendly,neutral | I only do business with people of quality. Let's see where you stand.
+reply | compliment | mood=friendly | You've got good taste, I'll say that much for you.
+reply | compliment | mood=neutral | Hm. Thanks, I suppose. Not sure I believe you.
+reply | apology | mood=neutral,annoyed | You're sorry? Well, that's new. Try to keep it that way.
+reply | hello | mood=friendly,neutral | Hello, and welcome back. The village has been quiet without you.
+reply | hello | mood=friendly | Ah, hello there! Nice to have company.
+reply | hello | mood=annoyed | Hello. Don't expect a warm welcome.
+reply | jab | mood=friendly,neutral | Ha, I'd laugh, but that's a bit much. Still, good try.
+reply | jab | mood=annoyed | Careful, or I'll stop listening entirely.
+reply | threat | mood=neutral | A threat? That's a bit dramatic, don't you think?
+reply | goodbye | mood=friendly,neutral | Off you go, then. Good luck with whatever you're doing.
+reply | goodbye | mood=friendly | Goodbye for now, friend. Come back soon.
+reply | goodbye | mood=neutral | Right, goodbye. Don't let the zombies get you.
+reply | night_taunt | mood=annoyed | You'll be back before the sun is up, mark my words.
+reply | night_chat | mood=friendly | Let's keep chatting. I don't mind the late hour at all.
+reply | night_chat | mood=neutral | It's a bit late for this, but go on.
+reply | offer_food | mood=neutral | Food? Hm. Let me see what you've got first.
+reply | offer_food | mood=friendly | Oh, thank you! That's very generous of you.
+reply | tease_food | mood=annoyed | Teasing me about food? Fine. Two can play at that.
+reply | mock_voice | mood=neutral | Hm. You do sound silly when you talk like that.
+reply | show_off | mood=neutral | Nice trick. I could do that once, a long time ago.
+reply | insult_prices | mood=friendly,neutral | Fair point, my prices are a bit high. Don't tell the others.
+reply | insult_brains | mood=friendly,neutral | Ha! You're not wrong, I'm not the sharpest. But I'm not the dullest either.
+reply | insult_smell | mood=friendly,neutral | Oh, is it that obvious? I'll go wash off later. Probably.
+reply | insult_village | mood=neutral | Hm. This village has its faults, I'll grant you that.
+reply | insult_looks | mood=friendly,neutral | Well, nobody's perfect. Not even you, I'd wager.
+reply | night_taunt | mood=friendly,neutral | Watch yourself in the dark. Something always sneaks up on the careless.
+reply | hello business | mood=neutral | Hello. Buying something, or only browsing?
+reply | hello jab | mood=friendly | Hello! You're too clever for your own good, you know that?
+reply | @open | personality=chatty mood=neutral | Hm? Sorry, I was thinking about lunch. What were you saying?
+reply | @open | personality=shy mood=neutral | Um. Okay. Go on, if you want to.
+reply | @open | personality=grumpy mood=neutral | Hm. Fine. Keep going, I'm still listening.
+reply | @open | personality=cheerful mood=neutral | Hmm, that's a good one! Keep it coming, please!
+reply | @open | personality=proud mood=neutral | Very well, I'll listen. For a moment.
+reply | @open | held=torch mood=neutral | Hold that torch somewhere safe while we talk.
+reply | @open | held=fish mood=friendly,neutral | Fresh fish? You're making me hungry. Keep talking, though.
+reply | @open | state=pumpkin_head mood=friendly,neutral | I can barely see you through that thing. Go on, I'm listening.
+reply | @open | state=diamond_armor mood=friendly | That diamond armor is impressive. Go on, I'd love to hear more.
+reply | @open | time=day mood=neutral | I've got work to do soon, so make it quick.
+reply | @open | weather=rain mood=friendly | Rainy days are nice for talking. Keep it going.
+reply | @greet | personality=cheerful mood=neutral | Oh, it's you! You're always full of surprises, aren't you?
+reply | @greet | personality=shy mood=neutral | Oh. Hi. Um, do you want to say something?
+reply | @greet | weather=clear mood=friendly | Lovely clear day to say hello, isn't it?
+reply | @greet | time=night mood=neutral | Hello, but it's late. What's the matter?
+reply | @antagonize | personality=cheerful mood=friendly | Oh, you're funny! I'll allow it this time.
+reply | @antagonize | personality=grumpy mood=neutral | Insults at this hour? Go to bed, you're making no sense.
+reply | @antagonize | personality=chatty mood=neutral | Oooh, rude! Do it again, I want to see what you come up with.
+reply | @antagonize | personality=proud mood=neutral | Remarkably uninspired. But I'll pretend I didn't hear that.
+reply | * | weather=thunder mood=friendly,neutral | Keep your voice up, I can barely hear you over the storm.
+reply | * | time=night mood=annoyed | It's the middle of the night. Please, be quiet and let me sleep.
+reply | * | state=wet mood=friendly | You're soaked, poor thing. Come sit by me for a bit.
+reply | * | state=low_health mood=neutral | You don't look well. Maybe sit down before we keep talking.
+reply | * | held=wheat mood=friendly | Wheat! I've got plenty of that, if you want to trade.
+reply | * | held=stick mood=neutral | A stick? Ha. Don't go poking anyone with it.
+reply | * | held=coal mood=neutral | Coal? Keep that away from the hay bales, please.
+reply | * | held=iron mood=friendly,neutral | Iron, is it? Bring it to me if you want a decent tool made.
+reply | * | held=leather mood=friendly,neutral | Good leather. Let me know if you want it turned into something useful.
+reply | * | held=saddle mood=friendly,neutral | Going for a ride? Mind the paths, they're muddy this time of year.
+reply | * | held=clay mood=friendly,neutral | Clay! Got a project going, or just carrying it around for fun?
+reply | * | held=shears mood=neutral,annoyed | Careful with those shears. I'm not a sheep.
+reply | * | held=enchanted_book mood=friendly,neutral | An enchanted book! You're going places, aren't you?
+reply | * | job=farmer mood=friendly,neutral | I'll tell you, the carrots are doing well this season. Keep an eye on them.
+reply | * | job=fisherman mood=friendly,neutral | Fish always bite better in the morning. Remember that.
+reply | * | job=butcher mood=neutral | Meat's cheap today, if you're hungry. Otherwise, talk away.
+reply | * | job=armorer mood=friendly,neutral | Your gear looks like it's wearing thin. Come by when you need a repair.
+reply | * | personality=grumpy mood=neutral | Everybody wants to chat today. Fine. What is it?
+reply | * | personality=shy mood=friendly | Oh, um, thanks. I like talking to you more than I thought I would.
+reply | * | personality=chatty mood=annoyed | Oh, you're not interested in my story? Fine. But I'm telling it anyway!
+reply | * | personality=cheerful mood=annoyed | Come on, don't be grumpy with me! We're having a nice time, aren't we?
+reply | * | personality=proud mood=annoyed | You're trying my patience. Careful.
+reply | * | state=no_armor mood=neutral | No armor? Hope you're not planning on fighting anything.
+reply | * | state=mounted mood=neutral | Riding around while talking to me? Show a little respect.
+reply | * | near=golem mood=neutral | The golem's here, so you'd better keep it civil.
+reply | * | history=first_meeting mood=neutral | I haven't forgotten our first meeting, you know. Still a mess, though.
+reply | * | history=shopped mood=neutral | Want to make another trade? Or just here to talk?
+reply | * | history=witnessed mood=neutral | I heard what happened. Let's not dwell on it.
