@@ -70,6 +70,7 @@
   "config.pronemod.overheard": "Overheard Chatter",
   "config.pronemod.activeRange": "Active Range",
   "config.pronemod.maxHangouts": "Max Hangouts",
+  "config.pronemod.villagerSpawnRate": "Villager Spawn Rate",
   "config.pronemod.performanceMode": "Performance Mode",
   "talk.pronemod.you": "You",
   "config.pronemod.events": "Random Events",

@@ -25,8 +25,14 @@ import org.joml.Vector3f;
  * them, like the game's own sound subtitles. Chat, subtitles or both is a setting.
  */
 public final class TalkCaptions {
-    private static final int MAX = 4;
+    /** The newest line plus at most three earlier ones stay up; older ones fade out instead of vanishing. */
+    private static final int MAX_ACTIVE = 4;
     private static final int MAX_WIDTH = 280;
+    private static final int FADE_IN = 6;
+    private static final int FADE_OUT = 14;
+    /** Past this many blocks from the speaker a line starts to fade; it's gone FADE_SPAN blocks later. */
+    private static final double HEAR_RANGE = 8.0D;
+    private static final double FADE_SPAN = 4.0D;
 
     private static final class Caption {
         final int entityId;
@@ -35,6 +41,10 @@ public final class TalkCaptions {
         final boolean mine;
         final int life;
         int age;
+        /** Ticks since pushed out by newer lines, or -1 while still one of the live ones. */
+        int bumped = -1;
+        float curY = Float.NaN;
+        float distFade = 1.0F;
         List<FormattedCharSequence> wrapped;
         int wrappedFor = -1;
 
@@ -81,8 +91,15 @@ public final class TalkCaptions {
         // long enough to read: about 2 seconds plus a bit per letter
         int life = Math.max(60, Math.min(220, 40 + p.text().length() * 2));
         shown.add(new Caption(p.entityId(), line, overheard, mine, life));
-        while (shown.size() > MAX) {
-            shown.remove(0);
+        int live = 0;
+        for (int i = shown.size() - 1; i >= 0; i--) {
+            Caption c = shown.get(i);
+            if (c.bumped >= 0) {
+                continue;
+            }
+            if (++live > MAX_ACTIVE) {
+                c.bumped = 0;
+            }
         }
     }
 
@@ -90,7 +107,11 @@ public final class TalkCaptions {
         Iterator<Caption> it = shown.iterator();
         while (it.hasNext()) {
             Caption c = it.next();
-            if (++c.age >= c.life) {
+            c.age++;
+            if (c.bumped >= 0) {
+                c.bumped++;
+            }
+            if (c.age >= c.life || c.bumped >= FADE_OUT) {
                 it.remove();
             }
         }
@@ -108,6 +129,8 @@ public final class TalkCaptions {
         g.pose().pushPose();
         g.pose().scale(scale, scale, 1.0F);
         float partial = delta.getGameTimeDeltaPartialTick(false);
+        float frame = Math.min(2.0F, delta.getRealtimeDeltaTicks());
+        float glide = 1.0F - (float) Math.pow(0.7D, frame * 2.0D);
         int bottom = h - 74;
         int y = bottom;
         Camera cam = mc.gameRenderer.getMainCamera();
@@ -117,29 +140,47 @@ public final class TalkCaptions {
                 c.wrapped = font.split(c.line, Math.min(MAX_WIDTH, w - 40));
                 c.wrappedFor = w;
             }
-            float age = c.age + partial;
-            float alpha = Math.min(1.0F, Math.min(age / 3.0F, (c.life - age) / 12.0F));
-            Entity speaker = mc.level.getEntity(c.entityId);
-            if (c.overheard && speaker != null) {
-                double d = speaker.distanceTo(mc.player);
-                alpha *= (float) Math.max(0.45D, Math.min(1.0D, 1.15D - d / 18.0D));
+            int blockH = c.wrapped.size() * 10;
+            int top = y - blockH;
+            // slide into place instead of jumping when lines above/below change
+            if (Float.isNaN(c.curY)) {
+                c.curY = top + 6;
+            } else {
+                c.curY += (top - c.curY) * glide;
             }
+            float drawTop = c.curY;
+            float age = c.age + partial;
+            float alpha = Math.min(1.0F, age / FADE_IN);
+            alpha = Math.min(alpha, (c.life - age) / 12.0F);
+            if (c.bumped >= 0) {
+                alpha *= Math.max(0.0F, 1.0F - (c.bumped + partial) / FADE_OUT);
+            }
+            Entity speaker = mc.level.getEntity(c.entityId);
+            float wantFade = 1.0F;
+            if (speaker != null && !c.mine) {
+                double d = speaker.distanceTo(mc.player);
+                if (c.overheard) {
+                    alpha *= (float) Math.max(0.45D, Math.min(1.0D, 1.15D - d / 18.0D));
+                }
+                wantFade = (float) Math.max(0.0D, Math.min(1.0D, 1.0D - (d - HEAR_RANGE) / FADE_SPAN));
+            }
+            c.distFade += (wantFade - c.distFade) * glide;
+            alpha *= c.distFade;
             if (alpha <= 0.03F) {
-                y -= c.wrapped.size() * 10 + 4;
+                y = top - 4;
                 continue;
             }
             int lineW = 0;
-            for (FormattedCharSequence s : c.wrapped) {
-                lineW = Math.max(lineW, font.width(s));
+            for (FormattedCharSequence sq : c.wrapped) {
+                lineW = Math.max(lineW, font.width(sq));
             }
-            int blockH = c.wrapped.size() * 10;
-            int top = y - blockH;
             int x = w / 2 - lineW / 2;
+            int ty = Math.round(drawTop);
             int bg = Math.round(alpha * (c.overheard ? 0x60 : 0x90)) << 24;
-            g.fill(x - 4, top - 2, x + lineW + 4, y + 1, bg);
+            rounded(g, x - 4, ty - 2, x + lineW + 4, ty + blockH + 1, bg);
             int a = Math.max(5, Math.round(alpha * 255)) << 24;
             for (int k = 0; k < c.wrapped.size(); k++) {
-                g.drawString(font, c.wrapped.get(k), x, top + k * 10, a | 0xFFFFFF, true);
+                g.drawString(font, c.wrapped.get(k), x, ty + k * 10, a | 0xFFFFFF, true);
             }
             // where the speaker is, if they're off to the side (not for your own lines)
             if (speaker != null && !c.mine) {
@@ -152,12 +193,21 @@ public final class TalkCaptions {
                 if (Math.abs(angle) > 35.0D) {
                     String arrow = angle > 0 ? "<" : ">";
                     int ax = angle > 0 ? x - 4 - font.width(arrow) - 3 : x + lineW + 7;
-                    g.drawString(font, arrow, ax, top + (blockH - 9) / 2, a | 0xFFFFFF, true);
+                    g.drawString(font, arrow, ax, ty + (blockH - 9) / 2, a | 0xFFFFFF, true);
                 }
             }
             y = top - 4;
         }
         g.pose().popPose();
+    }
+
+    /** A box with softly cut corners; the rows don't overlap, so translucent colours don't double up. */
+    private static void rounded(GuiGraphics g, int x1, int y1, int x2, int y2, int color) {
+        g.fill(x1 + 2, y1, x2 - 2, y1 + 1, color);
+        g.fill(x1 + 1, y1 + 1, x2 - 1, y1 + 2, color);
+        g.fill(x1, y1 + 2, x2, y2 - 2, color);
+        g.fill(x1 + 1, y2 - 2, x2 - 1, y2 - 1, color);
+        g.fill(x1 + 2, y2 - 1, x2 - 2, y2, color);
     }
 
     static void clear() {

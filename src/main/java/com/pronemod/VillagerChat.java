@@ -1016,6 +1016,7 @@ public class VillagerChat {
 
     private static void onServerTick(MinecraftServer server) {
         ShadySpawner.tick(server);
+        VillagerBoost.tick(server);
         VillagerGroups.tick(server);
         com.pronemod.routes.VillagerRoutes.tick(server);
         Overheard.tick(server);

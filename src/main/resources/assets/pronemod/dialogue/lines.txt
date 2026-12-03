@@ -4254,3 +4254,525 @@ reply | rude_bye | tone=gruff | Leave. And stay gone.
 reply | rude_end | humor=dry tone=wry | That was fun. For me. Not for you.
 reply | rude_end | tone=gruff | Done with you. For today.
 reply | route_danger | tone=anxious | Not that way! Something's out there!
+
+# ================= batch: group replies and continuous transitions =================
+reply | chime | group=pair,trio,quad mood=friendly tone=warm | Oh, hello! We were just saying how nice it is when someone stops by.
+reply | chime | group=pair,trio,quad mood=friendly tone=playful | Another visitor! The village is getting popular.
+reply | chime | group=pair,trio,quad mood=friendly tone=warm | Hello, hello! Pull up a patch of grass.
+reply | chime | group=pair,trio,quad mood=friendly tone=earnest | We all say hello. It's easier than taking turns.
+reply | chime | group=pair,trio,quad mood=friendly tone=playful | Quick, everyone smile. Not like that. Like you mean it.
+reply | chime | group=pair,trio,quad mood=friendly tone=warm | Good to see you. All of us. Together. Quite a lot of us, really.
+reply | chime | group=pair,trio,quad mood=friendly tone=wry | Yes, hello. We're the welcome committee. Nobody voted on it.
+reply | chime | group=pair,trio,quad mood=friendly tone=earnest | Come closer, we don't bite. Well, one of us bites. Not today.
+reply | chime | group=pair,trio,quad mood=neutral tone=curt | Hm. Hello. All of us say hello.
+reply | chime | group=pair,trio,quad mood=neutral tone=earnest | Right. Hello. That's the lot of us.
+reply | chime | group=pair,trio,quad mood=neutral tone=wry | We're a group. We do greetings as a group. Hello.
+reply | chime | group=pair,trio,quad mood=neutral tone=curt | Morning. Or whenever it is.
+reply | chime | group=pair,trio,quad mood=neutral tone=earnest | Yes, hello. What they said, but from over here.
+reply | chime | group=pair,trio,quad mood=neutral tone=wry | Hello. Please don't ask which of us you were talking to.
+reply | chime | group=pair,trio,quad mood=neutral tone=curt | Mm. Greetings, I suppose.
+reply | chime | group=pair,trio,quad mood=neutral tone=earnest | Hello. We'll all pretend we planned that.
+reply | chime | group=pair,trio,quad mood=annoyed tone=gruff | Don't expect all of us to be thrilled.
+reply | chime | group=pair,trio,quad mood=annoyed tone=curt | Hello. Short version. We're busy.
+reply | chime | group=pair,trio,quad mood=annoyed tone=gruff | We're all here. We're all watching. Be polite.
+reply | chime | group=pair,trio,quad mood=annoyed tone=wry | Oh, a greeting. From all of us. Savor it.
+reply | chime | group=pair,trio,quad mood=annoyed tone=curt | Yes, hi. Move along when you're ready.
+reply | chime | group=pair,trio,quad mood=annoyed tone=gruff | The whole group says hello. Reluctantly. Mostly me.
+reply | chime | group=pair,trio,quad personality=cheerful tone=warm | Hello hello hello! Three times, because there's three of us! Or two! Or more!
+reply | chime | group=pair,trio,quad personality=cheerful tone=playful | Hi! Isn't this lovely? All of us, all together, all saying hi!
+reply | chime | group=pair,trio,quad personality=cheerful tone=warm | What a wonderful day for a crowd!
+reply | chime | group=pair,trio,quad personality=cheerful tone=playful | Group hug! No? Group wave, then!
+reply | chime | group=pair,trio,quad personality=cheerful tone=warm | We've been hoping someone friendly would turn up. Hello!
+reply | chime | group=pair,trio,quad personality=shy tone=anxious | ...Hello. From the back. Behind them.
+reply | chime | group=pair,trio,quad personality=shy tone=anxious | H-hi. I'm part of the group. Quietly.
+reply | chime | group=pair,trio,quad personality=shy tone=wistful | I'll say hello too. If that's all right. Softly.
+reply | chime | group=pair,trio,quad personality=shy tone=anxious | Um. Hello. Everyone said it so I thought I should.
+reply | chime | group=pair,trio,quad personality=shy tone=anxious | Hi. I'm the one standing half behind the other one.
+reply | chime | group=pair,trio,quad personality=chatty tone=playful | Oh, hello! Did you know we were just talking about you? Not in a bad way! Mostly!
+reply | chime | group=pair,trio,quad personality=chatty tone=playful | Hi! Hi! I have so much to tell you and we've only got a minute!
+reply | chime | group=pair,trio,quad personality=chatty tone=earnest | Hello! Wait, before you go, I have to tell you about my cousin.
+reply | chime | group=pair,trio,quad personality=chatty tone=playful | Hello! There's a story that goes with this, and I'm going to tell it.
+reply | chime | group=pair,trio,quad personality=chatty tone=wry | Hello, hello. Don't worry, between us we've got enough to say for an hour.
+reply | chime | group=pair,trio,quad personality=grumpy tone=gruff | Hrmm. Hello. All of us. Yes.
+reply | chime | group=pair,trio,quad personality=grumpy tone=gruff | Greetings, as per the group. Don't make it weird.
+reply | chime | group=pair,trio,quad personality=grumpy tone=curt | Hi. We're a crowd. Deal with it.
+reply | chime | group=pair,trio,quad personality=grumpy tone=gruff | The whole bunch says hello. I'd rather not, but I'm outvoted.
+reply | chime | group=pair,trio,quad personality=proud tone=proud | Greetings from the finest group in the village.
+reply | chime | group=pair,trio,quad personality=proud tone=proud | Hello. You are in the presence of a very reputable gathering.
+reply | chime | group=pair,trio,quad personality=proud tone=proud | We say hello as one. It's a skill. We practised.
+reply | chime | group=pair,trio,quad personality=proud tone=proud | Welcome. You've walked into the best conversation in the village.
+reply | backup | group=pair,trio,quad mood=friendly,neutral tone=gruff | That's our neighbour you're being unkind to. Stop it.
+reply | backup | group=pair,trio,quad mood=friendly,neutral tone=gruff | Hey. We're all listening. Manners.
+reply | backup | group=pair,trio,quad mood=friendly,neutral tone=earnest | Leave them alone, please. We'd all like that.
+reply | backup | group=pair,trio,quad mood=friendly,neutral tone=gruff | One more word like that and we all have a word for you.
+reply | backup | group=pair,trio,quad mood=friendly,neutral tone=earnest | We stand with them. In case that wasn't obvious.
+reply | backup | group=pair,trio,quad mood=friendly,neutral tone=gruff | Not in front of the rest of us. Not ever.
+reply | backup | group=pair,trio,quad mood=friendly,neutral tone=anxious | Please stop. Everyone's uncomfortable. Everyone.
+reply | backup | group=pair,trio,quad mood=friendly,neutral tone=gruff | They're our friend. Say sorry. To their face. Loudly.
+reply | backup | group=pair,trio,quad mood=annoyed,furious tone=gruff | That's enough. Out. All of us agree.
+reply | backup | group=pair,trio,quad mood=annoyed,furious tone=gruff | We've heard it. We didn't like it. Go.
+reply | backup | group=pair,trio,quad mood=annoyed,furious tone=curt | Back off. We mean it. All of us.
+reply | backup | group=pair,trio,quad mood=annoyed,furious tone=gruff | You picked the wrong group to say that in front of.
+reply | backup | group=pair,trio,quad mood=annoyed,furious tone=gruff | Say it again. Go on. Say it to all of us.
+reply | backup | group=pair,trio,quad mood=annoyed,furious tone=curt | Leave. Before the golem hears about this. From all of us.
+reply | backup | group=pair,trio,quad personality=cheerful tone=warm | Oh, don't be like that! We're all friends here! Say sorry!
+reply | backup | group=pair,trio,quad personality=cheerful tone=playful | Hey! Be nice! Nice is much more fun!
+reply | backup | group=pair,trio,quad personality=cheerful tone=warm | We'll forgive you if you're kind! Try it! It's great!
+reply | backup | group=pair,trio,quad personality=proud tone=proud | You are insulting a member of our proud and well-established group.
+reply | backup | group=pair,trio,quad personality=proud tone=proud | We do not tolerate that kind of talk here. Any of us.
+reply | backup | group=pair,trio,quad personality=proud tone=proud | Apologise. You are speaking to a united front.
+reply | backup | group=pair,trio,quad personality=shy tone=anxious | P-please don't say that to them. To any of us.
+reply | backup | group=pair,trio,quad personality=shy tone=anxious | I... agree with them. I just can't say it as loudly.
+reply | backup | group=pair,trio,quad personality=shy tone=anxious | That wasn't nice. I'm saying it nicely. But I mean it.
+reply | backup | group=pair,trio,quad personality=grumpy tone=gruff | Hey. I'm the only one allowed to be rude to them.
+reply | backup | group=pair,trio,quad personality=grumpy tone=gruff | We're not fond of that. Any of us. Hrmm.
+reply | backup | group=pair,trio,quad personality=grumpy tone=gruff | I'm cranky, not cruel. That was cruel.
+reply | backup | group=pair,trio,quad job=butcher tone=gruff | I work with cleavers. I'd think about that, if I were you.
+reply | backup | group=pair,trio,quad job=butcher tone=gruff | You'll want to take that back. I'm very good with knives.
+reply | backup | group=pair,trio,quad job=weaponsmith tone=proud | I make the swords the golem carries. Think about that.
+reply | backup | group=pair,trio,quad job=weaponsmith tone=gruff | Watch your tone. I know where every blade in this village is.
+reply | backup | group=pair,trio,quad job=armorer tone=proud | I outfitted half the village. We're all well-protected from rudeness.
+reply | backup | group=pair,trio,quad job=armorer tone=gruff | We're all armored up in here. Emotionally too.
+reply | backup | group=pair,trio,quad job=farmer tone=gruff | I've got a hoe and a lot of patience. Not enough for that.
+reply | backup | group=pair,trio,quad job=farmer tone=earnest | We grow things here. We don't tolerate weeds. Or insults.
+reply | backup | group=pair,trio,quad job=cleric tone=earnest | May you be forgiven. We're not going to do it for you.
+reply | backup | group=pair,trio,quad job=cleric tone=gruff | I mix potions for a living. I know several unfriendly ones.
+reply | backup | group=pair,trio,quad job=librarian tone=wry | I've read about people like you. It doesn't end well. For you.
+reply | backup | group=pair,trio,quad job=librarian tone=earnest | That sort of behaviour is in a book somewhere. Under 'cautionary'.
+reply | g_interrupt | group=pair,trio,quad mood=friendly tone=playful | Sorry, we all talk at once. It's a village thing.
+reply | g_interrupt | group=pair,trio,quad mood=friendly tone=warm | Oh! You can join in too, we don't have a speaking order.
+reply | g_interrupt | group=pair,trio,quad mood=friendly tone=wry | That's three conversations at once. We're thorough.
+reply | g_interrupt | group=pair,trio,quad mood=friendly tone=playful | Everyone's got something to add! Mind the pile-up.
+reply | g_interrupt | group=pair,trio,quad mood=friendly tone=warm | I love when we all pile in. It's cosy.
+reply | g_interrupt | group=pair,trio,quad mood=friendly tone=earnest | Sorry. We got excited. It's rare around here.
+reply | g_interrupt | group=pair,trio,quad mood=friendly tone=playful | One at a time! One at a time! Oh, forget it, go.
+reply | g_interrupt | group=pair,trio,quad mood=neutral tone=curt | Right, we're all talking. Whatever.
+reply | g_interrupt | group=pair,trio,quad mood=neutral tone=wry | If we all wait politely, nobody gets to talk. So.
+reply | g_interrupt | group=pair,trio,quad mood=neutral tone=earnest | Yes, we overlap. We're working on it.
+reply | g_interrupt | group=pair,trio,quad mood=neutral tone=curt | Pretend that didn't happen. We all will.
+reply | g_interrupt | group=pair,trio,quad mood=neutral tone=wry | Excellent. Chaos. Let's do more.
+reply | g_interrupt | group=pair,trio,quad mood=annoyed tone=gruff | Do you all have to talk over me?
+reply | g_interrupt | group=pair,trio,quad mood=annoyed tone=curt | Quiet. One at a time. Hrmm.
+reply | g_interrupt | group=pair,trio,quad mood=annoyed tone=gruff | I'm trying to say something. Over there.
+reply | g_interrupt | group=pair,trio,quad mood=annoyed tone=gruff | Oh, here we go. Everyone's got an opinion.
+reply | g_interrupt | group=pair,trio,quad personality=chatty tone=playful | Oh, wait, wait, I've got something to add to that!
+reply | g_interrupt | group=pair,trio,quad personality=chatty tone=playful | Sorry! Cut in again! It's a habit!
+reply | g_interrupt | group=pair,trio,quad personality=chatty tone=earnest | I know I'm interrupting, but this is very important and also fun.
+reply | g_interrupt | group=pair,trio,quad personality=shy tone=anxious | Oh. Sorry. I'll... wait. Or not. Sorry.
+reply | g_interrupt | group=pair,trio,quad personality=shy tone=anxious | I didn't mean to speak. It just came out.
+reply | g_interrupt | group=pair,trio,quad personality=shy tone=anxious | Um... was that me? It was me. Sorry.
+reply | g_interrupt | group=pair,trio,quad personality=proud tone=proud | Allow me. I'm the one with something worth saying.
+reply | g_interrupt | group=pair,trio,quad personality=proud tone=proud | Excuse me. I believe this is my moment.
+reply | g_interrupt | group=pair,trio,quad personality=proud tone=proud | One moment. Let the expert speak.
+reply | g_interrupt | group=pair,trio,quad personality=grumpy tone=gruff | Hrmm. Can everyone stop jumping in?
+reply | g_interrupt | group=pair,trio,quad personality=grumpy tone=gruff | I was mid-sentence. I'm always mid-sentence.
+reply | g_interrupt | group=pair,trio,quad personality=grumpy tone=gruff | Don't interrupt. It's rude. I'm also doing it.
+reply | g_interrupt | group=pair,trio,quad personality=cheerful tone=warm | Oh! Lots of voices! I love it!
+reply | g_interrupt | group=pair,trio,quad personality=cheerful tone=playful | Yes! More of us! The more the merrier!
+reply | g_interrupt | group=pair,trio,quad personality=cheerful tone=warm | Everyone talk! I'll listen to all of it!
+reply | g_bye | group=pair,trio,quad mood=friendly tone=warm | See you soon! All of us hope so!
+reply | g_bye | group=pair,trio,quad mood=friendly tone=warm | Safe travels! Come back with stories!
+reply | g_bye | group=pair,trio,quad mood=friendly tone=playful | Bye! Bye! And bye from this one too!
+reply | g_bye | group=pair,trio,quad mood=friendly tone=warm | We'll keep the bench warm for you.
+reply | g_bye | group=pair,trio,quad mood=friendly tone=earnest | Off you go, then. We'll be right here. Always here.
+reply | g_bye | group=pair,trio,quad mood=friendly tone=warm | Thanks for stopping. It was nice, all of us together.
+reply | g_bye | group=pair,trio,quad mood=friendly tone=playful | Wave, everyone! Bigger! Bigger!
+reply | g_bye | group=pair,trio,quad mood=friendly tone=warm | Go well. We'll tell the others you were kind.
+reply | g_bye | group=pair,trio,quad mood=neutral tone=curt | Right. Bye. All of us.
+reply | g_bye | group=pair,trio,quad mood=neutral tone=earnest | Take care. We'll be around.
+reply | g_bye | group=pair,trio,quad mood=neutral tone=wry | Goodbye. We'll all miss you equally. Somewhat.
+reply | g_bye | group=pair,trio,quad mood=neutral tone=curt | See you. Or not. We'll see.
+reply | g_bye | group=pair,trio,quad mood=neutral tone=earnest | Goodbye, then. All of us say so.
+reply | g_bye | group=pair,trio,quad mood=annoyed,furious tone=gruff | Finally. Bye.
+reply | g_bye | group=pair,trio,quad mood=annoyed,furious tone=curt | Don't hurry back. All of us agree.
+reply | g_bye | group=pair,trio,quad mood=annoyed,furious tone=gruff | Goodbye. Close the gate on your way out. There isn't one. Imagine it.
+reply | g_bye | group=pair,trio,quad mood=annoyed,furious tone=curt | Off. All of you. All of one. Whatever.
+reply | g_bye | group=pair,trio,quad personality=cheerful tone=warm | Bye! Come back! I'll bake! I don't bake! I'll learn!
+reply | g_bye | group=pair,trio,quad personality=cheerful tone=warm | Byeeee! Have the best day!
+reply | g_bye | group=pair,trio,quad personality=cheerful tone=playful | Off you go! Take a smile with you! Free!
+reply | g_bye | group=pair,trio,quad personality=chatty tone=playful | Oh, and one more thing before you go... no, wait, that's all. Bye!
+reply | g_bye | group=pair,trio,quad personality=chatty tone=playful | Bye! Don't forget, I told you about the bridge. It's important.
+reply | g_bye | group=pair,trio,quad personality=chatty tone=earnest | Come back soon, I haven't finished my story. Several stories.
+reply | g_bye | group=pair,trio,quad personality=shy tone=anxious | B-bye. All of us. Bye.
+reply | g_bye | group=pair,trio,quad personality=shy tone=anxious | Bye. That was nice. I think.
+reply | g_bye | group=pair,trio,quad personality=shy tone=wistful | Goodbye. It was good to see you. Quietly.
+reply | g_bye | group=pair,trio,quad personality=grumpy tone=gruff | Hrmm. Bye.
+reply | g_bye | group=pair,trio,quad personality=grumpy tone=gruff | Goodbye. Don't track mud.
+reply | g_bye | group=pair,trio,quad personality=proud tone=proud | Farewell. You've been in good company.
+reply | g_bye | group=pair,trio,quad personality=proud tone=proud | Go with our blessing. All of it.
+reply | g_bye | group=pair,trio,quad personality=proud tone=proud | A pleasure. We're excellent hosts.
+reply | g_dismiss | group=pair,trio,quad mood=friendly tone=warm | We're all done here. Thank you!
+reply | g_dismiss | group=pair,trio,quad mood=friendly tone=earnest | All right. That's about enough chat for one visit.
+reply | g_dismiss | group=pair,trio,quad mood=friendly tone=warm | We'll let you get on. All of us. Together.
+reply | g_dismiss | group=pair,trio,quad mood=friendly tone=playful | Shoo, shoo. Nicely. With love.
+reply | g_dismiss | group=pair,trio,quad mood=friendly tone=earnest | Time to go, friend. For all of us.
+reply | g_dismiss | group=pair,trio,quad mood=neutral tone=curt | That's it from us.
+reply | g_dismiss | group=pair,trio,quad mood=neutral tone=earnest | We're finished. All of us.
+reply | g_dismiss | group=pair,trio,quad mood=neutral tone=curt | Move along. Please.
+reply | g_dismiss | group=pair,trio,quad mood=neutral tone=wry | Conversation over. Votes: unanimous.
+reply | g_dismiss | group=pair,trio,quad mood=neutral tone=earnest | Enough for today. We agree.
+reply | g_dismiss | group=pair,trio,quad mood=annoyed,furious tone=gruff | Done. Go.
+reply | g_dismiss | group=pair,trio,quad mood=annoyed,furious tone=curt | We're not doing this. Go.
+reply | g_dismiss | group=pair,trio,quad mood=annoyed,furious tone=gruff | Out. The lot of us say so.
+reply | g_dismiss | group=pair,trio,quad mood=annoyed,furious tone=curt | Move. Now. Not later.
+reply | g_dismiss | group=pair,trio,quad mood=annoyed,furious tone=gruff | Conversation over. Walk away.
+reply | g_dismiss | group=pair,trio,quad personality=shy tone=anxious | I... think that's all. For all of us.
+reply | g_dismiss | group=pair,trio,quad personality=shy tone=anxious | We should probably stop. Yes. Stop.
+reply | g_dismiss | group=pair,trio,quad personality=proud tone=proud | This audience is now concluded.
+reply | g_dismiss | group=pair,trio,quad personality=proud tone=proud | You may leave. All of us have decided.
+reply | g_dismiss | group=pair,trio,quad personality=cheerful tone=warm | Time for a break! Bye for now!
+reply | g_dismiss | group=pair,trio,quad personality=cheerful tone=playful | We're done for now! Thanks for the chat!
+reply | g_dismiss | group=pair,trio,quad personality=grumpy tone=gruff | Enough. Away.
+reply | g_dismiss | group=pair,trio,quad personality=grumpy tone=gruff | We've had our fill. Go.
+reply | straight | humor=sincere group=pair,trio,quad tone=earnest | They're not usually this loud. Usually.
+reply | straight | humor=sincere group=pair,trio,quad tone=anxious | Sorry about all of that. We're mostly kind.
+reply | straight | humor=sincere group=pair,trio,quad tone=earnest | Don't mind them. They mean well. Mostly.
+reply | straight | humor=sincere group=pair,trio,quad tone=anxious | I hope that wasn't too much. We tend to overdo it.
+reply | straight | humor=sincere group=pair,trio,quad tone=earnest | I'd like to apologise for the group. Collectively.
+reply | straight | humor=sincere group=pair,trio,quad tone=earnest | They get carried away. I'm the sensible one.
+reply | straight | humor=sincere group=pair,trio,quad tone=anxious | Thank you for your patience. They need it.
+reply | straight | humor=sincere group=pair,trio,quad tone=earnest | If any of that was rude, I'm sorry. Not for me. For them.
+reply | aside | humor=dry tone=wry | I'd say something, but it would only encourage you.
+reply | aside | humor=dry tone=wry | This is the most interesting thing that's happened all week. That's a threat.
+reply | aside | humor=dry tone=wry | Do go on. I'm not listening, but do go on.
+reply | aside | humor=dry tone=wry | I'm just the audience. A very bored audience.
+reply | aside | humor=dry tone=wry | Wonderful. Another person who thinks they're being subtle.
+reply | aside | humor=dry tone=wry | Don't mind me. I'm just here being unimpressed.
+reply | aside | humor=dry tone=wry | Excellent. A debate I'm not part of. My favourite.
+reply | aside | humor=dry tone=wry | I'd clap, but I'm saving the energy.
+reply | g_standup | cause=player tone=anxious | Don't let them push us. Don't! Stay put!
+reply | g_standup | cause=player tone=gruff | We're not moving. Not an inch. Not me.
+reply | g_standup | cause=player tone=proud | This is our village. We stay.
+reply | g_standup | cause=player tone=earnest | Stay close. They can't take all of us.
+reply | g_standup | cause=player tone=gruff | Let them try. We're all here.
+reply | g_standup | cause=player tone=anxious | Everyone stay calm. Everyone stay... calm.
+reply | g_standup | cause=player tone=proud | United. That's what we are. Say it. United.
+reply | g_standup | cause=player tone=earnest | Together, now. Nobody goes alone.
+reply | g_standup | cause=monster tone=anxious | Stay behind me! Behind someone! Anyone!
+reply | g_standup | cause=monster tone=earnest | Hold together. The golem's coming.
+reply | g_standup | cause=monster tone=gruff | Not tonight. Not our village. Hold the line.
+reply | g_standup | cause=monster tone=proud | We've faced worse. Probably. Stand tall.
+reply | g_standup | cause=monster tone=anxious | Tight! Stay tight! Don't give them a gap!
+reply | g_standup | cause=monster tone=earnest | Everybody breathe. Stand. Breathe.
+reply | g_standup_reply | cause=player tone=earnest | Right behind you. All of us.
+reply | g_standup_reply | cause=player tone=anxious | Okay. Okay. I'm staying. I'm staying!
+reply | g_standup_reply | cause=player tone=gruff | Aye. We hold.
+reply | g_standup_reply | cause=player tone=proud | Count me in. Always.
+reply | g_standup_reply | cause=monster tone=anxious | I'm here! I'm holding! I'm... holding!
+reply | g_standup_reply | cause=monster tone=earnest | Holding. Right here beside you.
+reply | g_standup_reply | cause=monster tone=gruff | Aye. Not a step back.
+reply | g_standup_reply | cause=monster tone=proud | Shoulder to shoulder. Like we planned.
+reply | g_backdown | cause=player tone=anxious | Maybe we should go. Quietly. Together.
+reply | g_backdown | cause=player tone=earnest | There's no shame in leaving. Let's go.
+reply | g_backdown | cause=player tone=anxious | This isn't worth it. Back away. Slowly.
+reply | g_backdown | cause=player tone=gruff | Enough. Let's go before something happens.
+reply | g_backdown | cause=player tone=earnest | We live to talk about this another day.
+reply | g_backdown | cause=player tone=anxious | I don't like this. Everyone, step back.
+reply | g_backdown | cause=monster tone=anxious | Back up! Back to the houses! All of us!
+reply | g_backdown | cause=monster tone=earnest | Fall back. Slow. Keep together.
+reply | g_backdown | cause=monster tone=anxious | Too close! Back off! Back off!
+reply | g_backdown | cause=monster tone=gruff | We regroup behind the walls. Move.
+reply | g_backdown | cause=monster tone=earnest | To the doors. In order. Don't push.
+reply | g_backdown_reply | cause=player tone=anxious | Yes! Backing up! Backing right now!
+reply | g_backdown_reply | cause=player tone=earnest | Good idea. We go together.
+reply | g_backdown_reply | cause=player tone=gruff | Fine. We go.
+reply | g_backdown_reply | cause=player tone=wry | Tactical retreat. Sounds like a plan.
+reply | g_backdown_reply | cause=monster tone=anxious | Moving! Moving! I'm moving!
+reply | g_backdown_reply | cause=monster tone=earnest | With you. Eyes open.
+reply | g_backdown_reply | cause=monster tone=gruff | Back, then. Quick.
+reply | g_backdown_reply | cause=monster tone=wry | Dignified fleeing. We practised.
+reply | g_run | cause=player tone=anxious | Scatter! Scatter! Don't stay together!
+reply | g_run | cause=player tone=anxious | Run! Everyone run! It's not safe!
+reply | g_run | cause=player tone=gruff | Go go go! I'll hold nothing, I'm leaving!
+reply | g_run | cause=player tone=anxious | Split up! They can't chase all of us!
+reply | g_run | cause=player tone=earnest | Everyone, home. Now. Lock the doors.
+reply | g_run | cause=player tone=anxious | Run first, ask why later!
+reply | g_run | cause=monster tone=anxious | Monsters! Everyone inside! Run!
+reply | g_run | cause=monster tone=anxious | Flee! Flee! They're right behind us!
+reply | g_run | cause=monster tone=earnest | Houses! Get indoors! Close everything!
+reply | g_run | cause=monster tone=anxious | Don't look back! Just run!
+reply | g_run | cause=monster tone=gruff | Move your legs! Faster! Faster!
+reply | g_run | cause=monster tone=anxious | Dark things! Everywhere! Go go go!
+reply | g_run_reply | cause=player tone=anxious | Running! I'm running!
+reply | g_run_reply | cause=player tone=anxious | Which way?! Any way! This way!
+reply | g_run_reply | cause=player tone=gruff | Aye! Out of here!
+reply | g_run_reply | cause=player tone=earnest | Spread out! Come find us later!
+reply | g_run_reply | cause=monster tone=anxious | Doors! Doors! Where are the doors?!
+reply | g_run_reply | cause=monster tone=anxious | I'm going! I'm going! Wait for me!
+reply | g_run_reply | cause=monster tone=earnest | Inside, everyone! Count heads later!
+reply | g_run_reply | cause=monster tone=gruff | Move! Move! Everybody move!
+reply | g_rally | cause=player tone=gruff | All together now. The golem. Call him.
+reply | g_rally | cause=player tone=proud | We called him once. We'll call him again. Together.
+reply | g_rally | cause=player tone=earnest | Everyone shout. Louder than they are.
+reply | g_rally | cause=player tone=gruff | Make noise! Bring the golem! All of us!
+reply | g_rally | cause=player tone=earnest | We're many and you're one. Remember that.
+reply | g_rally | cause=player tone=proud | A village doesn't back down. Call the guardian.
+reply | g_rally | cause=monster tone=gruff | Call the golem! All of us! Louder!
+reply | g_rally | cause=monster tone=proud | We have an iron friend. Shout for him!
+reply | g_rally | cause=monster tone=earnest | Hold and call. Hold and call.
+reply | g_rally | cause=monster tone=gruff | Bang pots! Make noise! Wake the village!
+reply | g_rally | cause=monster tone=anxious | Golem! GOLEM! Please be listening!
+reply | g_rally | cause=monster tone=proud | We're a village. We don't fear the night. Much.
+reply | g_rally_reply | cause=player tone=gruff | GOLEM! Over here!
+reply | g_rally_reply | cause=player tone=proud | Yes! Together!
+reply | g_rally_reply | cause=player tone=earnest | I'm shouting! Can you hear me?!
+reply | g_rally_reply | cause=player tone=anxious | GOLEM! Please! He's scary!
+reply | g_rally_reply | cause=monster tone=gruff | GOLEM! HELP!
+reply | g_rally_reply | cause=monster tone=proud | Shouting! As loud as I can!
+reply | g_rally_reply | cause=monster tone=anxious | Golem?! Golem, we need you!
+reply | g_rally_reply | cause=monster tone=earnest | All together! One more shout!
+reply | g_standup | personality=cheerful tone=warm | Smile! Look unbothered! It'll confuse them!
+reply | g_standup | personality=cheerful tone=playful | Come on, we've got this! Probably! Smile!
+reply | g_standup | personality=shy tone=anxious | I'll stand. I'll... stand behind you. Right behind.
+reply | g_standup | personality=shy tone=anxious | Okay. I'm here. I'm quiet. But here.
+reply | g_standup | personality=chatty tone=playful | Everyone listen! I have a plan! It's mostly talking!
+reply | g_standup | personality=chatty tone=earnest | Stay together and I'll keep them busy with conversation!
+reply | g_backdown | personality=proud tone=proud | We withdraw with dignity. Walk. Do not run.
+reply | g_backdown | personality=proud tone=proud | A strategic retreat. Remember it as one.
+reply | g_backdown | personality=cheerful tone=warm | Oh, let's go home and have tea! Away from here! Gently!
+reply | g_backdown | personality=cheerful tone=playful | Back we go! Wave goodbye! Don't make eye contact!
+reply | g_backdown | personality=grumpy tone=gruff | Hrmm. Fine. We go. I'm not happy about it.
+reply | g_backdown | personality=grumpy tone=gruff | Not worth my time. Move.
+reply | g_run | personality=proud tone=proud | Not running! Strategically relocating! Quickly!
+reply | g_run | personality=proud tone=proud | I do not flee. I... advance in another direction.
+reply | g_run | personality=cheerful tone=warm | Weeee! Not weeee! Running! Run! Smile while you run!
+reply | g_run | personality=cheerful tone=playful | Everyone run! Keep waving! It's polite!
+reply | g_run | personality=shy tone=anxious | I'm running. I'm quiet. But I'm running.
+reply | g_run | personality=shy tone=anxious | Don't look at me! Run! Run!
+reply | g_rally | personality=shy tone=anxious | Golem... I'm not loud. But... golem!
+reply | g_rally | personality=shy tone=anxious | I'll shout. A bit. Gol... golem!
+reply | g_rally | personality=cheerful tone=playful | Everyone yell! It's like a party! A terrible party! Golem!
+reply | g_rally | personality=cheerful tone=warm | Shout it with me! GO-LEM! GO-LEM!
+reply | g_rally | personality=grumpy tone=gruff | Make noise. I hate noise. Do it anyway.
+reply | g_rally | personality=grumpy tone=gruff | Golem! Hrmm! Come on!
+reply | g_standup | job=weaponsmith tone=proud | I've made every sword in this village. Let them test one.
+reply | g_standup | job=weaponsmith tone=gruff | Come near me and I'll introduce you to my hammer.
+reply | g_standup | job=butcher tone=gruff | I'm standing with my cleaver. It doesn't need to say anything.
+reply | g_standup | job=butcher tone=gruff | I deal with tough meat for a living. You're no tougher.
+reply | g_standup | job=farmer tone=earnest | I've stood in fields at midnight. This is nothing.
+reply | g_standup | job=farmer tone=gruff | I've got a pitchfork. And the whole village. Don't test it.
+reply | g_standup | job=librarian tone=anxious | I've read about this. It ends in a footnote. For them.
+reply | g_standup | job=librarian tone=earnest | Stand together. History favours the numerous.
+reply | g_run | job=cleric tone=anxious | I need my potions! No, I need my legs! Both! Run!
+reply | g_run | job=cleric tone=earnest | Blessings upon the sprinters! Which is us!
+reply | g_run | job=fisherman tone=anxious | To the water! Nothing swims after me! Run!
+reply | g_run | job=fisherman tone=earnest | I know a boat. Follow me! Quickly!
+reply | g_run | job=mason tone=gruff | Get behind the wall! I built it! It's sturdy!
+reply | g_run | job=mason tone=earnest | Stone houses. In. Now.
+reply | g_rally | job=armorer tone=proud | I'll make noise louder than any armor. Golem!
+reply | g_rally | job=armorer tone=gruff | Beat on a shield! Anything! Make it ring!
+reply | g_rally | job=toolsmith tone=gruff | Bang the anvils! Raise a racket!
+reply | g_rally | job=toolsmith tone=proud | Tools, tools, everyone, make noise with tools!
+reply | g_backdown | job=shepherd tone=anxious | Gather everyone, like a flock. Backing up. Slowly.
+reply | g_backdown | job=shepherd tone=earnest | Herd back. Don't scatter. Gentle steps.
+reply | g_backdown | job=cartographer tone=earnest | There's a safer path on the map. Follow me.
+reply | g_backdown | job=cartographer tone=earnest | I've marked a retreat. Behind the well. Go.
+reply | hangout | time=day tone=wry | Another day of looking busy. We're good at it.
+reply | hangout | time=day tone=earnest | I do like when the sun's out and nobody's shouting.
+reply | hangout | time=day tone=wry | Productivity is overrated. Conversation is a craft.
+reply | hangout | time=day tone=playful | What's the plan? Oh, there's no plan. Perfect.
+reply | hangout | time=day tone=earnest | It's a quiet day. I'll take it.
+reply | hangout | time=day tone=sly | Don't look now, but someone's walking suspiciously.
+reply | hangout | time=day tone=wry | Standing around is hard work. We're experts.
+reply | hangout | time=day tone=earnest | Fresh bread smells the best before noon.
+reply | hangout | time=night tone=anxious | I don't love how dark it gets. We stay close.
+reply | hangout | time=night tone=wistful | I like the night. When it's quiet. When it's safe.
+reply | hangout | time=night tone=wry | Night. Our favourite time to worry.
+reply | hangout | time=night tone=earnest | I keep checking the doors. Just in case.
+reply | hangout | time=night tone=anxious | Did you hear that? No. Never mind. Yes, I heard it.
+reply | hangout | time=night tone=wistful | The stars are nice from here, aren't they?
+reply | hangout | time=night tone=wry | We stay up late for the gossip, not the courage.
+reply | hangout | time=night tone=earnest | A lantern and good company. That's all I need.
+reply | hangout | weather=clear tone=warm | Not a cloud. I almost feel guilty relaxing.
+reply | hangout | weather=clear tone=earnest | Perfect crop weather. Perfect bench weather too.
+reply | hangout | weather=clear tone=playful | Sunshine! Free! We should use it for something.
+reply | hangout | weather=clear tone=wry | Too nice to work. Not too nice to talk about working.
+reply | hangout | weather=rain tone=wry | It's raining. The crops will be happy. Me, less so.
+reply | hangout | weather=rain tone=earnest | I like the sound of rain on a roof. Except mine leaks.
+reply | hangout | weather=rain tone=wry | Stand here and get wet, or stand there and get wet. Choices.
+reply | hangout | weather=rain tone=wistful | Rainy days make me want a soup. And a nap.
+reply | hangout | weather=rain tone=anxious | I'd go back inside, but then who'd gossip?
+reply | hangout | weather=rain tone=earnest | Just a bit of drizzle. Don't mind it.
+reply | hangout | weather=thunder tone=anxious | That thunder rattles my teeth. And my plans.
+reply | hangout | weather=thunder tone=anxious | Should we be out here? Probably not. Stay anyway.
+reply | hangout | weather=thunder tone=wry | If lightning strikes, I want it to hit someone else.
+reply | hangout | weather=thunder tone=earnest | Stay close to the houses. Away from the tall things.
+reply | hangout | weather=thunder tone=anxious | I hate when it booms. I act brave. I'm not.
+reply | hangout | weather=thunder tone=wry | Great weather for hiding under a bed. Highly recommend.
+reply | hangout | personality=cheerful tone=warm | Life is good! Isn't it? I think it is!
+reply | hangout | personality=cheerful tone=playful | I could chat all day! Let's! You first!
+reply | hangout | personality=cheerful tone=warm | What a lucky village we are!
+reply | hangout | personality=cheerful tone=playful | Look at us! Standing! Smiling! Fantastic!
+reply | hangout | personality=shy tone=anxious | I don't say much. I like listening to you two.
+reply | hangout | personality=shy tone=wistful | It's nice to just stand near people. Quietly.
+reply | hangout | personality=shy tone=anxious | Please don't make me tell a story.
+reply | hangout | personality=shy tone=wistful | I had a thought earlier. It went away. That's fine.
+reply | hangout | personality=chatty tone=playful | Did I tell you what happened with the cart? No? Perfect, sit down.
+reply | hangout | personality=chatty tone=playful | I have three stories. Pick one! Or all three!
+reply | hangout | personality=chatty tone=earnest | Funny you should mention nothing. It reminds me of something.
+reply | hangout | personality=chatty tone=playful | So the other day, I'm walking, right? Just walking...
+reply | hangout | personality=grumpy tone=gruff | Hrmm. Too bright. Too loud. Too everything.
+reply | hangout | personality=grumpy tone=gruff | Nobody asked my opinion. I'm giving it anyway.
+reply | hangout | personality=grumpy tone=gruff | I'd leave but this is my spot.
+reply | hangout | personality=grumpy tone=curt | Mm. Nothing to say. Saying it.
+reply | hangout | personality=proud tone=proud | I may be the finest tradesperson here. You may quote me.
+reply | hangout | personality=proud tone=proud | This village is lucky to have us.
+reply | hangout | personality=proud tone=proud | I do things properly. Others, less so.
+reply | hangout | personality=proud tone=proud | I have a reputation to maintain. It's excellent.
+reply | hangout | job=farmer tone=earnest | My wheat's coming along. Or going along. One of those.
+reply | hangout | job=farmer tone=wry | Farming is just waiting, with dirt.
+reply | hangout | job=librarian tone=earnest | I've finished the shelf. I'll begin again from the top.
+reply | hangout | job=librarian tone=wry | Reading is just eavesdropping on the dead.
+reply | hangout | job=butcher tone=wry | People think my job is grim. The pay is excellent.
+reply | hangout | job=butcher tone=gruff | Quality meat takes patience. And a sharp knife.
+reply | hangout | job=cleric tone=earnest | Everything's potion-shaped if you look at it right.
+reply | hangout | job=cleric tone=wry | Blessings are free. Brewing stands cost emeralds.
+reply | hangout | job=fisherman tone=earnest | Patience, that's the trick. Also bait.
+reply | hangout | job=fisherman tone=wry | I'm on a break from fish. I'm in a bad mood about it.
+reply | hangout | job=shepherd tone=earnest | Sheep don't gossip. That's why I like them.
+reply | hangout | job=shepherd tone=wry | My wool's finest. My conversation, less so.
+reply | hangout | job=mason tone=gruff | Stone's honest. It doesn't talk back.
+reply | hangout | job=mason tone=earnest | I built that wall. Don't lean on it.
+reply | hangout | job=fletcher tone=wry | A good arrow flies true. A good gossip flies faster.
+reply | hangout | job=fletcher tone=earnest | Feathers, sticks, flint. That's life.
+reply | hangout | job=toolsmith tone=earnest | A good tool outlasts the tradesman.
+reply | hangout | job=toolsmith tone=gruff | I fix things. Mostly other people's mistakes.
+reply | hangout | job=armorer tone=proud | I once made a chestplate so good, no one could hit me. They tried.
+reply | hangout | job=armorer tone=earnest | It's all about the fit. Armor, I mean.
+reply | hangout | job=weaponsmith tone=gruff | A sword's only dangerous in the wrong hands. Mine are the right ones.
+reply | hangout | job=weaponsmith tone=earnest | Sharp is a feeling. I provide it.
+reply | hangout | job=leatherworker tone=earnest | A good boot lasts a decade. Gossip lasts a week.
+reply | hangout | job=leatherworker tone=wry | Leather's just cow, but better.
+reply | hangout | job=cartographer tone=earnest | I've drawn this village forty times. It looks the same. Forty ways.
+reply | hangout | job=cartographer tone=wistful | Someday I'd like to see the places I've mapped.
+reply | hangout | job=nitwit tone=playful | I forgot what I was saying. Good talk!
+reply | hangout | job=nitwit tone=earnest | I'm good at standing. Ask anyone!
+reply | hangout_reply | time=day tone=earnest | That's true. Though it's also tiring.
+reply | hangout_reply | time=day tone=wry | You say it like you're offended.
+reply | hangout_reply | time=day tone=playful | I thought the same thing earlier!
+reply | hangout_reply | time=day tone=earnest | Funny. I was just thinking that.
+reply | hangout_reply | time=day tone=wry | Every day. Same thing. And yet.
+reply | hangout_reply | time=night tone=anxious | Keep your voice down. Things listen.
+reply | hangout_reply | time=night tone=earnest | Quite right. Stay close.
+reply | hangout_reply | time=night tone=wry | Nighttime talk is always the best. And the scariest.
+reply | hangout_reply | time=night tone=wistful | I miss the days when nights weren't scary.
+reply | hangout_reply | time=night tone=anxious | Don't say that. It might hear.
+reply | hangout_reply | weather=rain tone=wry | Everything drips. Even the conversation.
+reply | hangout_reply | weather=rain tone=earnest | I like it, honestly.
+reply | hangout_reply | weather=rain tone=anxious | My roof's going to leak. Again.
+reply | hangout_reply | weather=rain tone=playful | Splash! I mean, I won't. I'm just saying.
+reply | hangout_reply | weather=thunder tone=anxious | Stop! You'll bring it closer!
+reply | hangout_reply | weather=thunder tone=wry | Thunder: nature's way of saying 'shush'.
+reply | hangout_reply | weather=thunder tone=anxious | Can we go inside? Maybe?
+reply | hangout_reply | weather=clear tone=warm | A day like this makes it all worth it.
+reply | hangout_reply | weather=clear tone=earnest | Aye. Not complaining.
+reply | hangout_reply | weather=clear tone=playful | Sunshine suits us.
+reply | hangout_reply | personality=cheerful tone=warm | I love hearing that! Tell me more!
+reply | hangout_reply | personality=cheerful tone=playful | Ha! Ha! You're so funny!
+reply | hangout_reply | personality=cheerful tone=warm | That's exactly right!
+reply | hangout_reply | personality=shy tone=anxious | Oh. Yes. I agree. Quietly.
+reply | hangout_reply | personality=shy tone=wistful | That's nice. Thanks for saying it.
+reply | hangout_reply | personality=shy tone=anxious | I... don't know what to say. But yes.
+reply | hangout_reply | personality=chatty tone=playful | That reminds me of something! Wait for it!
+reply | hangout_reply | personality=chatty tone=playful | Oh! Oh! And another thing!
+reply | hangout_reply | personality=chatty tone=earnest | I could add to that. For about an hour.
+reply | hangout_reply | personality=grumpy tone=gruff | Hrmm. If you must.
+reply | hangout_reply | personality=grumpy tone=gruff | I disagree. On principle.
+reply | hangout_reply | personality=proud tone=proud | Naturally. I said it first.
+reply | hangout_reply | personality=proud tone=proud | Well put. I was thinking something similar. Better.
+reply | hangout_reply | personality=proud tone=proud | Indeed. You're learning.
+reply | hangout_reply | job=farmer tone=earnest | Spoken like someone who's never planted anything.
+reply | hangout_reply | job=farmer tone=wry | My crops disagree.
+reply | hangout_reply | job=librarian tone=wry | There's a book on that. I wouldn't recommend it.
+reply | hangout_reply | job=librarian tone=earnest | Citation needed.
+reply | hangout_reply | job=butcher tone=gruff | I'd cut that remark in half, if I could.
+reply | hangout_reply | job=butcher tone=wry | Rare opinion. Well done.
+reply | hangout_reply | job=cleric tone=earnest | Bless you for saying it.
+reply | hangout_reply | job=cleric tone=wry | I'll mix something for that.
+reply | hangout_reply | job=fisherman tone=wry | That's a big one. Fish are smaller.
+reply | hangout_reply | job=fisherman tone=earnest | I hear you. Usually while fishing.
+reply | hangout_reply | job=shepherd tone=earnest | Baa. I mean, yes.
+reply | hangout_reply | job=shepherd tone=wry | My flock agrees. They said so.
+reply | hangout_reply | job=mason tone=gruff | That stands up. Barely.
+reply | hangout_reply | job=mason tone=earnest | Solid point. Like a good wall.
+reply | hangout_reply | job=armorer tone=proud | I'd agree. In steel.
+reply | hangout_reply | job=armorer tone=earnest | Right. Sturdy thinking.
+reply | hangout_reply | group=pair,trio,quad tone=wry | We've said that before. Several times. Same words.
+reply | hangout_reply | group=pair,trio,quad tone=earnest | All of us agree on that. Rare.
+reply | hangout_reply | group=pair,trio,quad tone=playful | Pass it down the line. Everyone nod.
+reply | hangout_reply | group=pair,trio,quad tone=earnest | That's what we keep saying.
+reply | hangout_reply | group=pair,trio,quad tone=wry | Group opinion: noted. Group action: none.
+reply | hangout_reply | humor=dry tone=wry | A masterpiece of the obvious.
+reply | hangout_reply | humor=dry tone=wry | Fascinating. Truly. Please stop.
+reply | hangout_reply | humor=dry tone=wry | I'd argue, but I'd have to care.
+reply | hangout_reply | humor=dry tone=wry | Stop. You'll make me enthusiastic.
+reply | hangout_reply | humor=sincere tone=earnest | That's lovely, honestly.
+reply | hangout_reply | humor=sincere tone=warm | You always see the bright side.
+reply | hangout_reply | humor=sincere tone=earnest | I've never thought of it that way.
+reply | hangout_reply | humor=sincere tone=warm | Thank you for saying so.
+reply | overheard_reply | thread=crops tone=earnest | The wheat needs another week. Maybe two.
+reply | overheard_reply | thread=crops tone=wry | Carrots grow better when I'm not watching. Funny.
+reply | overheard_reply | thread=rain tone=wry | At least it's good for the pumpkins.
+reply | overheard_reply | thread=rain tone=earnest | We needed this. Don't tell anyone I said so.
+reply | overheard_reply | thread=golem tone=earnest | He walks the borders every night. I watch him go.
+reply | overheard_reply | thread=golem tone=warm | I gave him a flower once. He kept it.
+reply | overheard_reply | thread=prices tone=wry | Prices go up. Emeralds never do.
+reply | overheard_reply | thread=prices tone=earnest | I'm charging fair. I think.
+reply | overheard_reply | thread=cat tone=warm | Cats choose their people. I'm chosen.
+reply | overheard_reply | thread=cat tone=wry | The cat's been sitting on my bread again.
+reply | overheard_reply | thread=books tone=earnest | A good book is worth three bad days.
+reply | overheard_reply | thread=books tone=wry | I lent one once. Never again.
+reply | overheard_reply | thread=kids tone=warm | They're growing so fast.
+reply | overheard_reply | thread=kids tone=wry | Where do they keep getting the energy?
+reply | overheard_reply | thread=raid tone=anxious | I still hear the horn in my sleep.
+reply | overheard_reply | thread=raid tone=earnest | We rebuilt. We always rebuild.
+reply | overheard_reply | thread=niceday tone=warm | Days like this don't happen enough.
+reply | overheard_reply | thread=niceday tone=playful | I'm taking the afternoon off. Mentally.
+reply | overheard_reply | thread=well tone=earnest | The well never runs dry. Neither does the gossip.
+reply | overheard_reply | thread=well tone=wry | Someone dropped a bucket again.
+reply | overheard_reply | thread=dark tone=anxious | I keep a lantern by the bed. Not for reading.
+reply | overheard_reply | thread=dark tone=earnest | It always gets bright again.
+reply | overheard_reply | thread=trader tone=wry | He sells llamas. Don't ask.
+reply | overheard_reply | thread=trader tone=earnest | I like his prices. Wandering suits him.
+reply | overheard_reply | thread=shady tone=sly | Strange fellow. Always has a deal.
+reply | overheard_reply | thread=shady tone=anxious | I don't go near the one with the hood.
+reply | overheard_end | thread=crops tone=earnest | I'd better get back to my rows.
+reply | overheard_end | thread=rain tone=wry | Next time, bring an umbrella.
+reply | overheard_end | thread=golem tone=warm | Good old iron man.
+reply | overheard_end | thread=prices tone=wry | We'll haggle again tomorrow.
+reply | overheard_end | thread=cat tone=warm | Give the cat a pat from me.
+reply | overheard_end | thread=books tone=earnest | I'll lend you one. Return it.
+reply | overheard_end | thread=kids tone=warm | Let them be kids.
+reply | overheard_end | thread=raid tone=earnest | We're stronger now.
+reply | overheard_end | thread=niceday tone=warm | We'll do this again.
+reply | overheard_end | thread=well tone=wry | Mind the bucket.
+reply | overheard_end | thread=dark tone=earnest | Dawn's coming.
+reply | overheard_end | thread=trader tone=wry | We'll see him next week. Maybe.
+reply | overheard_end | thread=shady tone=anxious | I hope he leaves us alone.
+reply | overheard_reply | personality=cheerful tone=warm | Hear that? It's such a good conversation!
+reply | overheard_reply | personality=cheerful tone=playful | We should do this more often!
+reply | overheard_reply | personality=shy tone=anxious | I'll just listen. If that's okay.
+reply | overheard_reply | personality=shy tone=wistful | I like hearing other people talk.
+reply | overheard_reply | personality=grumpy tone=gruff | Keep it down. I can hear everything.
+reply | overheard_reply | personality=grumpy tone=gruff | Gossip, gossip, gossip.
+reply | overheard_reply | personality=proud tone=proud | I would have said it better.
+reply | overheard_reply | personality=proud tone=proud | I couldn't help but overhear. And correct.
+reply | overheard_reply | personality=chatty tone=playful | Oh! Can I add something?
+reply | overheard_reply | personality=chatty tone=playful | I heard that and I have thoughts!
+reply | overheard | time=day tone=earnest | Did you see who came by the bakery this morning?
+reply | overheard | time=day tone=wry | I'm only telling you because I'm bored.
+reply | overheard | time=day tone=sly | The baker's been awfully quiet lately.
+reply | overheard | time=day tone=earnest | Funny thing happened by the well.
+reply | overheard | time=night tone=anxious | Did you hear the noises last night?
+reply | overheard | time=night tone=wistful | I couldn't sleep. Thinking about old times.
+reply | overheard | time=night tone=sly | Keep this between us. It's about the neighbours.
+reply | overheard | time=night tone=anxious | Quiet! Did you hear that?
+reply | overheard | weather=rain tone=wry | Rain again. Typical.
+reply | overheard | weather=rain tone=earnest | The path's all mud. Mind your boots.
+reply | overheard | weather=rain tone=wry | I should've brought a hat.
+reply | overheard | weather=thunder tone=anxious | That thunder. It shook my cups.
+reply | overheard | weather=thunder tone=anxious | My roof can't take this again.
+reply | overheard | weather=thunder tone=wry | Nothing like lightning to start a conversation.
+reply | overheard | weather=clear tone=warm | Look at that sky. Just look.
+reply | overheard | weather=clear tone=earnest | A clear day. Something must be wrong.
+reply | overheard | weather=clear tone=playful | Is it a holiday? It feels like one.

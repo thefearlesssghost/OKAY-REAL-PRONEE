@@ -119,6 +119,7 @@ public class ConfigScreen extends Screen {
         toggle("overheard", () -> cfg.overheard, v -> cfg.overheard = v);
         slider("activeRange", 16, 96, " blocks", () -> cfg.activeRange, v -> cfg.activeRange = v);
         slider("maxHangouts", 0, 12, "", () -> cfg.maxHangouts, v -> cfg.maxHangouts = v);
+        slider("villagerSpawnRate", 0, 100, "%", () -> cfg.villagerSpawnRate, v -> cfg.villagerSpawnRate = v);
         toggle("events", () -> cfg.events, v -> cfg.events = v);
         toggle("customDialogue", () -> cfg.customDialogue, v -> cfg.customDialogue = v);
         adders.add(() -> {
