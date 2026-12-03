@@ -101,7 +101,7 @@ public final class VillagerRoutes {
         }
     }
 
-    private record Planned(Villager v, long at, Villager companion, boolean onBreak) {
+    private record Planned(Villager v, long at, Villager companion, boolean onBreak, boolean rainHandled) {
     }
 
     private static final Map<UUID, Walk> walks = new HashMap<>();
@@ -212,6 +212,7 @@ public final class VillagerRoutes {
             }
             Walk w = new Walk(v, r.tag(), r.points(), r.stops(), now);
             w.onBreak = p.onBreak();
+            w.rainHandled = p.rainHandled(); // a walk home out of the rain doesn't turn for home again
             walks.put(v.getUUID(), w);
             if (RAND.nextInt(100) < 30) {
                 VillagerChat.murmur(v, null, "route_start", Map.of("route", r.tag().id()), 6);
@@ -437,7 +438,7 @@ public final class VillagerRoutes {
         }
         walks.remove(w.v.getUUID());
         eraseOurs(w);
-        planning.put(w.v.getUUID(), new Planned(w.v, now, null, w.onBreak));
+        planning.put(w.v.getUUID(), new Planned(w.v, now, null, w.onBreak, true));
         RouteWorker.submit(new RouteWorker.Request(w.v.getUUID(), snap.level(), w.v.blockPosition(),
                 centre(w.v), w.tag, legs, Set.copyOf(avoid.getOrDefault(w.v.getUUID(), Set.of())), RAND.nextLong(), snap));
     }
@@ -501,7 +502,7 @@ public final class VillagerRoutes {
             if (RAND.nextFloat() < tag.social) {
                 companion = friend(level, v, now, tag);
             }
-            planning.put(id, new Planned(v, now, companion, working));
+            planning.put(id, new Planned(v, now, companion, working, false));
             RouteWorker.submit(new RouteWorker.Request(id, snap.level(), v.blockPosition(), centre(v), tag, legs,
                     Set.copyOf(avoid.getOrDefault(id, Set.of())), RAND.nextLong(), snap));
             budget--;
