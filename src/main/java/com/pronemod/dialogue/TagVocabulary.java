@@ -26,7 +26,7 @@ public final class TagVocabulary {
             {"sweets"}, {"book"}, {"book", "enchanted_book"}, {"fishing_rod"}, {"pickaxe"},
             {"pickaxe", "pickaxe_diamond"}, {"hoe"}, {"potion"}, {"map"}, {"map", "compass"}, {"fish"}, {"egg"},
             {"torch"}, {"milk"}, {"bone_meal"}, {"stick"}, {"coal"}, {"iron"}, {"chestplate"}, {"ender_pearl"},
-            {"flint"}, {"leather"}, {"saddle"}, {"clay"}, {"stone_bricks"}, {"shears"}, {"wool"}, {"composter"},
+            {"flint"}, {"dragon_egg"}, {"leather"}, {"saddle"}, {"clay"}, {"stone_bricks"}, {"shears"}, {"wool"}, {"composter"},
             {"lectern"}, {"pumpkin"}, {"other"}};
 
     /**

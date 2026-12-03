@@ -28,7 +28,7 @@ being used. One or two per line. The ten tones: **warm** (kind, glad to see you)
 **playful** (light, teasing, upbeat), **wry** (dry, sarcastic, deadpan), **sly** (scheming, knowing), **gruff**
 (grumpy, rough-edged), **proud** (boastful), **anxious** (nervous, hushed), **wistful** (nostalgic, a little sad),
 **curt** (short, dismissive). A line with no tone is just unrated. Existing lines were tagged by a first pass from
-their personality, wit, mood and wording; about 45% (`tools/tone_untagged.txt`) had no clear signal and are left blank.
+their personality, wit, mood and wording; the rest were read and tagged by hand.
 
 ## Condition keys and their values
 
@@ -42,7 +42,7 @@ their personality, wit, mood and wording; about 45% (`tools/tone_untagged.txt`) 
 - `dealer`: showman, smooth, twitchy
 - `event`: comedy, danger, drama, mystery, nature, requests, trade
 - `group`: pair, quad, trio
-- `held`: axe, bacon, bone_meal, book, bow, bread, burger, cake, chestplate, clay, coal, compass, composter, diamond, egg, emerald, enchanted_book, ender_pearl, explosive, fish, fishing_rod, flint, flower, gold, golden_apple, hoe, iron, knife, leather, lectern, map, marshmallow, marshmallow_burnt, marshmallow_golden, meat_cooked, meat_raw, milk, none, other, pickaxe, pickaxe_diamond, potion, pumpkin, rotten_flesh, saddle, shears, stick, stone_bricks, sweets, sword, sword_diamond, sword_netherite, torch, wheat, wool
+- `held`: axe, bacon, bone_meal, book, bow, bread, burger, cake, chestplate, clay, coal, compass, composter, diamond, dragon_egg, egg, emerald, enchanted_book, ender_pearl, explosive, fish, fishing_rod, flint, flower, gold, golden_apple, hoe, iron, knife, leather, lectern, map, marshmallow, marshmallow_burnt, marshmallow_golden, meat_cooked, meat_raw, milk, none, other, pickaxe, pickaxe_diamond, potion, pumpkin, rotten_flesh, saddle, shears, stick, stone_bricks, sweets, sword, sword_diamond, sword_netherite, torch, wheat, wool
 - `history`: first_meeting, heard_bad, heard_good, regular, rude, shopped, witnessed
 - `humor`: dry, sincere
 - `job`: armorer, butcher, cartographer, cleric, farmer, fisherman, fletcher, leatherworker, librarian, mason, nitwit, none, shady, shepherd, toolsmith, weaponsmith

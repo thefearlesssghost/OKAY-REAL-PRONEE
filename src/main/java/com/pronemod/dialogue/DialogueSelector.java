@@ -478,6 +478,8 @@ public final class DialogueSelector {
             String key = c.getKey();
             if (isUrgent(key, c.getValue())) {
                 score += URGENT;
+            } else if (key.equals("held") && c.getValue().contains("dragon_egg")) {
+                score += 9; // the one item in the game nobody can ignore: it outranks any ordinary remark
             } else if (key.equals("held") || key.equals("state") || key.equals("near") || key.equals("history")) {
                 score += 3;
             } else if (key.equals("time") || key.equals("weather")) {

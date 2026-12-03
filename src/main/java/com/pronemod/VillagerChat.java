@@ -460,7 +460,9 @@ public class VillagerChat {
                     VillagerMemory.change(o, 1);
                     continue;
                 }
-                VillagerMemory.change(o, joke ? -1 : VillagerMemory.insultCost(VillagerMemory.personality(m)));
+                // a threat stings more than a plain insult
+                VillagerMemory.change(o, joke ? -1 : VillagerMemory.insultCost(VillagerMemory.personality(m))
+                        - (said.topic().equals("threat") ? 1 : 0));
                 if (!joke) {
                     o.insults++;
                 }
@@ -530,6 +532,19 @@ public class VillagerChat {
                 speakTopic(straight.get(RAND.nextInt(straight.size())), player, "straight", null,
                         REPLY_DELAY + beat(reply) + 30);
             }
+        }
+
+        // A frightened answer to a threat isn't just words: they back away and the conversation is over for now.
+        if (antagonize && said.topic().equals("threat") && reply.tones.contains("anxious")
+                && !mood.equals("furious")) {
+            convo.end();
+            convo.goodbyeUntil = Long.MIN_VALUE / 2;
+            convo.ignoreUntil = now + 160L;
+            for (Villager m : party) {
+                holding.remove(m.getUUID());
+            }
+            walkAway(villager, player);
+            return new Outcome(said.topic(), mood, antagonize, true);
         }
 
         // Keep track of the conversation.
@@ -1684,6 +1699,8 @@ public class VillagerChat {
         } else if (any(stack, Items.COD, Items.SALMON, Items.COOKED_COD, Items.COOKED_SALMON, Items.TROPICAL_FISH,
                 Items.PUFFERFISH)) {
             tags.add("fish");
+        } else if (stack.is(Items.DRAGON_EGG)) {
+            tags.add("dragon_egg");
         } else if (stack.is(Items.EGG)) {
             tags.add("egg");
         } else if (any(stack, Items.TORCH, Items.SOUL_TORCH)) {

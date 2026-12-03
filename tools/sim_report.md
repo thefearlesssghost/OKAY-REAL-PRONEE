@@ -1,6 +1,6 @@
 # Villager dialogue simulation report
 
-Lines: 4009 (3592 villager replies, 397 player lines, 20 refusals)
+Lines: 4192 (3703 villager replies, 469 player lines, 20 refusals)
 
 ## Lint
 
@@ -15,117 +15,131 @@ Every reply can come up: for each one, a situation built from its own tags puts 
 1 generations, 8 settings each, 400 exchanges per setting per generation (3200 exchanges total), 1s.
 
 ```
-gen    1  leader: this gen 0.5681, avg 0.5681 over   1 gens | contextChance=0.62 specificityBias=0.33 temperature=2.16 window=4 minOptions=2 recentPenalty=0.340
+gen    1  leader: this gen 0.5190, avg 0.5190 over   1 gens | contextChance=0.78 specificityBias=0.59 temperature=2.24 window=6 minOptions=3 recentPenalty=0.026
 ```
 
 Final round: the leader every 25 generations, the last population and the old hand-set defaults, all on the same 30,000 fresh exchanges. Top 10:
 
 ```
-0.6746  situation 65%  top tier 52%  choices 15.3  | contextChance=0.78 specificityBias=0.59 temperature=2.24 window=6 minOptions=3 recentPenalty=0.026
-0.6746  situation 65%  top tier 52%  choices 15.3  | contextChance=0.78 specificityBias=0.59 temperature=2.24 window=6 minOptions=3 recentPenalty=0.026
-0.6620  situation 64%  top tier 52%  choices 15.4  | contextChance=0.78 specificityBias=0.54 temperature=2.25 window=6 minOptions=2 recentPenalty=0.027
-0.5976  situation 62%  top tier 45%  choices 9.9  | contextChance=0.77 specificityBias=1.37 temperature=11.73 window=2 minOptions=8 recentPenalty=0.283
-0.5784  situation 64%  top tier 51%  choices 12.9  | contextChance=0.62 specificityBias=0.33 temperature=2.45 window=4 minOptions=2 recentPenalty=0.306
-0.5739  situation 64%  top tier 47%  choices 9.6  | contextChance=0.78 specificityBias=1.33 temperature=12.30 window=2 minOptions=7 recentPenalty=0.291
-0.5562  situation 66%  top tier 52%  choices 12.8  | contextChance=0.62 specificityBias=0.33 temperature=2.16 window=4 minOptions=2 recentPenalty=0.340
-0.5444  situation 63%  top tier 45%  choices 9.8  | contextChance=0.79 specificityBias=1.39 temperature=11.64 window=2 minOptions=7 recentPenalty=0.305
-0.5274  situation 73%  top tier 51%  choices 8.2  | contextChance=0.78 specificityBias=1.48 temperature=11.42 window=1 minOptions=6 recentPenalty=0.272
+0.6694  situation 61%  top tier 51%  choices 15.6  | contextChance=0.78 specificityBias=0.59 temperature=2.54 window=6 minOptions=3 recentPenalty=0.023
+0.6556  situation 64%  top tier 53%  choices 14.7  | contextChance=0.78 specificityBias=0.59 temperature=2.24 window=6 minOptions=3 recentPenalty=0.026
+0.6556  situation 64%  top tier 53%  choices 14.7  | contextChance=0.78 specificityBias=0.59 temperature=2.24 window=6 minOptions=3 recentPenalty=0.026
+0.6054  situation 64%  top tier 54%  choices 12.2  | contextChance=0.61 specificityBias=0.27 temperature=2.29 window=4 minOptions=2 recentPenalty=0.324
+0.5940  situation 65%  top tier 54%  choices 12.0  | contextChance=0.60 specificityBias=0.31 temperature=2.18 window=4 minOptions=3 recentPenalty=0.315
+0.5833  situation 65%  top tier 55%  choices 12.2  | contextChance=0.62 specificityBias=0.33 temperature=2.16 window=4 minOptions=2 recentPenalty=0.340
+0.5799  situation 71%  top tier 57%  choices 10.2  | contextChance=0.61 specificityBias=0.42 temperature=2.12 window=3 minOptions=1 recentPenalty=0.303
+0.5616  situation 61%  top tier 47%  choices 9.5  | contextChance=0.79 specificityBias=1.39 temperature=11.64 window=2 minOptions=7 recentPenalty=0.305
+0.5598  situation 63%  top tier 48%  choices 9.4  | contextChance=0.79 specificityBias=1.34 temperature=11.71 window=2 minOptions=6 recentPenalty=0.322
 ```
 
-Winner: `contextChance=0.78 specificityBias=0.59 temperature=2.24 window=6 minOptions=3 recentPenalty=0.026`
+Winner: `contextChance=0.78 specificityBias=0.59 temperature=2.54 window=6 minOptions=3 recentPenalty=0.023`
 
 ## Validation: 200,000 exchanges (20,000 villagers x 10)
 
 | | old picker | new picker |
 |---|---|---|
 | Urgent things answered urgently | 100.0% | 100.0% |
-| Specific remarks answered exactly (when possible) | 99.2% | 99.0% |
-| Reply mentions your situation (when one could) | 79.7% | 64.0% |
-| Your line mentions your situation (when one could) | 73.3% | 82.8% |
-| Reply is from the top-scoring tier | 55.4% | 51.3% |
-| Job-specific reply (when one could) | 30.7% | 23.4% |
+| Specific remarks answered exactly (when possible) | 99.3% | 99.0% |
+| Reply mentions your situation (when one could) | 80.2% | 61.6% |
+| Your line mentions your situation (when one could) | 73.8% | 83.2% |
+| Reply is from the top-scoring tier | 57.7% | 51.4% |
+| Job-specific reply (when one could) | 29.7% | 23.2% |
 | Villager repeats one of its last 8 lines (when it had a fresh one) | 0.1% | 0.3% |
-| Lines realistically in play per reply (effective choices) | 6.5 | 15.4 |
-| You repeat one of your last 8 lines | 0.1% | 0.4% |
-| Villager replies ever said | 57.0% | 67.3% |
-| Player lines ever said | 96.0% | 99.7% |
-| Evenness of replies (entropy, 1 = perfectly even) | 78.2% | 80.5% |
+| Lines realistically in play per reply (effective choices) | 6.4 | 15.2 |
+| You repeat one of your last 8 lines | 0.1% | 0.3% |
+| Villager replies ever said | 56.5% | 67.5% |
+| Player lines ever said | 97.4% | 99.4% |
+| Evenness of replies (entropy, 1 = perfectly even) | 78.4% | 80.6% |
 | Follow-up answered the question you asked | 100.0% | 100.0% |
-| Fitness | 0.5639 | 0.6713 |
+| Fitness | 0.5670 | 0.6718 |
 
 ## Conversations (new picker)
 
-- 31103 conversations, 3.3 exchanges each on average
-- ended by you saying goodbye: 9177; ended by the villager: 21926
-- exchanges with a furious villager (they just run, no conversation): 30261
-- stories told: 1688; follow-up questions asked: 2185
-- presses while a villager was ignoring you: 30715
+- 30688 conversations, 3.3 exchanges each on average
+- ended by you saying goodbye: 9169; ended by the villager: 21519
+- exchanges with a furious villager (they just run, no conversation): 31473
+- stories told: 1756; follow-up questions asked: 2274
+- presses while a villager was ignoring you: 30068
 
 ## Most-said replies (new picker)
 
-- 2.60%  La la la. Hrmm. La la.
-- 2.60%  I'm not listening.
 - 2.57%  Talk to the golem.
-- 2.15%  I'm not talking to you! ...For one minute.
-- 1.11%  No.
-- 1.03%  Keep away from my house! And my family! And my house!
-- 1.03%  Golem! GOLEM! It's THEM!
-- 1.02%  Help! Someone! The rude one is back!
-- 1.02%  Hrmm! Somebody ring the bell!
-- 1.02%  I'm not talking! I'm RUNNING!
+- 2.56%  La la la. Hrmm. La la.
+- 2.53%  I'm not listening.
+- 2.07%  I'm not talking to you! ...For one minute.
+- 1.01%  No.
+- 0.99%  Keep away from my house! And my family! And my house!
+- 0.98%  Hrmm! Somebody ring the bell!
+- 0.98%  Stay away! STAY AWAY!
+- 0.96%  Golem! GOLEM! It's THEM!
+- 0.94%  I can hear you following me!
 
 ## Never said in 200,000 exchanges
 
 - line 344: reply | [offer_food] | {mood=[friendly], held=[bacon, burger, meat_cooked], job=[butcher]} | From my own shop, I bet. Hrmm. I'll take it back.
-- line 591: reply | [hello] | {mood=[friendly], held=[flower]} | Hrmm! A flower! The golem will be jealous.
+- line 540: reply | [hello] | {mood=[friendly], held=[meat_cooked]} | Hey, what are you eating? Can I have some?
+- line 546: reply | [hello] | {mood=[friendly, neutral], held=[burger]} | Hrmm! Is that one of those "burgers"? The butcher's been talking about them.
+- line 556: reply | [hello] | {mood=[friendly], held=[marshmallow_golden]} | Is that for me? It's for me, isn't it.
+- line 598: reply | [hello] | {mood=[friendly], held=[cake]} | Cake! Hrmm! Do we have plates? We don't have plates.
+- line 601: reply | [hello] | {mood=[friendly], held=[sweets]} | Is that a cookie? I would sell a cousin for a cookie.
 - line 604: reply | [hello] | {mood=[friendly, neutral], held=[book], job=[librarian]} | Ooh! Let me see the cover. Is it a good one?
+- line 613: reply | [hello] | {mood=[friendly, neutral], held=[hoe], job=[farmer]} | Ah, a hoe! Do you want to help with the wheat? You don't. Nobody does.
+- line 616: reply | [hello] | {mood=[friendly, neutral], held=[potion], job=[cleric]} | A potion! Brewed it yourself? Hrmm. Respectable.
 - line 899: reply | [hello, business] | {mood=[friendly, neutral], held=[composter], job=[none]} | Is that a composter? Is it for me? Please say it's for me.
-- line 900: reply | [hello, business] | {mood=[friendly, neutral], held=[composter], job=[none]} | A composter! I could be a farmer! I could be somebody!
-- line 970: reply | [hello, business] | {mood=[friendly, neutral], held=[iron], job=[armorer]} | Is that iron? Hand it here, I'll make something worth wearing.
-- line 971: reply | [hello, business] | {mood=[friendly, neutral], held=[chestplate], job=[armorer]} | Fine chestplate. Not mine, I can tell. The rivets are crooked.
-- line 1004: reply | [hello, business] | {mood=[friendly, neutral], held=[meat_raw], job=[butcher]} | Raw? You're carrying it raw? Give it here, I'll cook it proper.
-- line 1005: reply | [hello, business] | {mood=[friendly, neutral], held=[meat_raw], job=[butcher]} | Ah, a fine cut. Whose pig was that, I wonder?
-- line 1074: reply | [hello, business] | {mood=[friendly, neutral], held=[rotten_flesh], job=[cleric]} | Ah, rotten flesh. You understand me.
+- line 901: reply | [hello, business] | {mood=[friendly, neutral], held=[lectern], job=[none]} | A lectern... I've always fancied myself the bookish type.
+- line 934: reply | [hello, business] | {mood=[friendly, neutral], held=[stick], job=[nitwit]} | A stick! I have one too! We're stick friends now!
+- line 935: reply | [hello, business] | {mood=[friendly, neutral], held=[stick], job=[nitwit]} | Ooh, is that your best stick? Mine's better. Probably.
+- line 936: reply | [hello, business] | {mood=[friendly, neutral], held=[bread], job=[nitwit]} | Bread! Is that for me? It's for me. I've decided.
+- line 969: reply | [hello, business] | {mood=[friendly, neutral], held=[iron], job=[armorer]} | Iron! Now you're speaking my language.
+- line 1039: reply | [hello, business] | {mood=[friendly, neutral], held=[map], job=[cartographer]} | A map! Let me see. ...Hrm. Your scale is all wrong.
+- line 1041: reply | [hello, business] | {mood=[friendly, neutral], held=[compass], job=[cartographer]} | A compass! Points home, you know. Or to wherever home thinks it is.
+- line 1075: reply | [hello, business] | {mood=[friendly, neutral], held=[rotten_flesh], job=[cleric]} | You brought flesh. I won't ask. You won't ask.
+- line 1110: reply | [hello, business] | {mood=[friendly, neutral], held=[wheat], job=[farmer]} | Wheat! Hand it over, I'll have bread by sundown.
 - line 1111: reply | [hello, business] | {mood=[friendly, neutral], held=[bone_meal], job=[farmer]} | Bone meal! The good stuff. Don't waste it on grass.
-- line 1144: reply | [hello, business] | {mood=[friendly, neutral], held=[fishing_rod], job=[fisherman]} | A fellow angler! Catch anything good? Lie to me, I don't mind.
 - line 1145: reply | [hello, business] | {mood=[friendly, neutral], held=[fishing_rod], job=[fisherman]} | Nice rod. Mind the drowned, they're jealous types.
+- line 1146: reply | [hello, business] | {mood=[friendly, neutral], held=[fish], job=[fisherman]} | Ah, a cod. Respectable. Not salmon, but respectable.
+- line 1179: reply | [hello, business] | {mood=[friendly, neutral], held=[bow], job=[fletcher]} | Let me see that bow. ...Hrm. Who strung this? A zombie?
 - line 1180: reply | [hello, business] | {mood=[friendly, neutral], held=[bow], job=[fletcher]} | A bow! A person of taste, finally.
 - line 1181: reply | [hello, business] | {mood=[friendly, neutral], held=[flint], job=[fletcher]} | Flint! You beautiful soul.
-- line 1249: reply | [hello, business] | {mood=[friendly, neutral], held=[book], job=[librarian]} | Oh, a book! A fellow reader. Finally.
+- line 1215: reply | [hello, business] | {mood=[friendly, neutral], held=[leather], job=[leatherworker]} | Leather! You've brought me a present. How thoughtful.
+- line 1216: reply | [hello, business] | {mood=[friendly, neutral], held=[saddle], job=[leatherworker]} | A saddle! Where'd you find that? Not one of mine, the stitching's sloppy.
 - line 1250: reply | [hello, business] | {mood=[friendly, neutral], held=[book], job=[librarian]} | Is that a book? Let me see. ...It's blank. Disappointing.
-- line 1286: reply | [hello, business] | {mood=[friendly, neutral], held=[clay], job=[mason]} | Clay! Give it here, it wants to be a brick.
-- line 1287: reply | [hello, business] | {mood=[friendly, neutral], held=[clay], job=[mason]} | Ah, clay. Soft now. Not for long.
-- line 1288: reply | [hello, business] | {mood=[friendly, neutral], held=[stone_bricks], job=[mason]} | Stone bricks. Now that's a person with standards.
-- line 1599: reply | [followup] | {mood=[friendly, neutral, annoyed], ask=[bo4]} | I DID. The fish saw it. Ask the fish.
-- line 1656: greet | [followup] | {story=[cold]} | How long have you been out here?
-- line 1657: reply | [followup] | {mood=[friendly, neutral], ask=[co2]} | Since dawn. I think. Time freezes too, out here.
-- line 1659: reply | [followup] | {mood=[friendly, neutral], ask=[co3]} | A coat? I have a robe. It's basically a coat with confidence.
+- line 1251: reply | [hello, business] | {mood=[friendly, neutral], held=[book], job=[librarian]} | Careful with that book. They bruise.
+- line 1252: reply | [hello, business] | {mood=[friendly, neutral], held=[enchanted_book], job=[librarian]} | An enchanted book! Is it Mending? Please say it's Mending.
+- line 1253: reply | [hello, business] | {mood=[friendly, neutral], held=[enchanted_book], job=[librarian]} | Ooh. Don't wave that around, the magic leaks.
+- line 1356: reply | [hello, business] | {mood=[friendly, neutral], held=[pickaxe], job=[toolsmith]} | Nice pick. Solid. Unremarkable, but solid.
+- line 1358: reply | [hello, business] | {mood=[friendly, neutral], held=[pickaxe_diamond], job=[toolsmith]} | A diamond pick! Look at you. Don't drop it in lava.
+- line 1391: reply | [hello, business] | {mood=[friendly, neutral], held=[sword], job=[weaponsmith]} | Nice sword. Respectable. Not as good as mine.
+- line 1608: greet | [followup] | {story=[drowned_rod]} | Do you know where he is?
+- line 1609: reply | [followup] | {mood=[friendly, neutral], ask=[dr3]} | Off the dock, past the kelp, then left at the scary part.
+- line 1618: greet | [followup] | {story=[pillagers]} | Will they come back?
+- line 1619: reply | [followup] | {mood=[friendly, neutral], ask=[pi3]} | Let them. I've been sharpening things. Everything. Even the spoons.
+- line 1626: greet | [followup] | {story=[wall]} | Golems can cry?
+- line 1627: reply | [followup] | {mood=[friendly, neutral], ask=[wa2]} | Only for masonry. It's very moving.
 - line 1871: reply | [*] | {mood=[friendly, neutral]} | Interesting. I hadn't thought of it that way.
-- line 1872: reply | [*] | {mood=[friendly, neutral]} | Mm, that sounds about right to me.
 - line 1874: reply | [*] | {mood=[friendly]} | I like where this is going. Keep talking.
-- line 1876: reply | [*] | {mood=[annoyed]} | Hm. Still don't care, but go on.
 - line 1877: reply | [*] | {mood=[friendly, neutral]} | You always have something to say, don't you?
+- line 1878: reply | [*] | {mood=[friendly, neutral]} | And then what happened?
 - line 1880: reply | [*] | {mood=[neutral]} | That's a lot to take in before breakfast.
-- line 1882: reply | [*] | {mood=[friendly, neutral]} | Now that's a fair point. I'll give you that one.
+- line 1883: reply | [*] | {mood=[annoyed]} | Fine, you've said your piece. Anything else?
 - line 1940: reply | [dismiss] | {personality=[chatty], mood=[friendly]} | Already? Well, all right. Come back soon, though!
+- line 1988: reply | [@open] | {mood=[friendly], held=[emerald]} | Emeralds? Now I'm listening properly.
 - line 2004: reply | [@greet] | {mood=[friendly], held=[cake]} | Is that cake? Come over here before you change your mind.
-- line 2030: reply | [@antagonize] | {mood=[friendly, neutral], held=[bread]} | Insult me all you like, but the bread's mine now.
-- line 2032: reply | [@antagonize] | {mood=[annoyed], job=[armorer]} | You'd insult the one person who can fix your armor? Brilliant.
-- line 2064: reply | [*] | {mood=[neutral], job=[none]} | Nothing much happens to me around here. You're the most interesting thing today.
-- line 2068: reply | [*] | {mood=[friendly, neutral], job=[cartographer]} | I'll map that out later. Keep going, the details matter.
+- line 2006: reply | [@greet] | {mood=[friendly, neutral], job=[librarian]} | Good to see a fellow reader. Did you finish that book?
+- line 2067: reply | [*] | {mood=[friendly, neutral], job=[shepherd]} | My sheep would have an opinion about that. Probably a rude one.
 - line 2069: reply | [*] | {mood=[friendly, neutral], job=[fletcher]} | Ha, that's the kind of thing I'd say while fletching. Keep talking.
-- line 2140: reply | [@open] | {mood=[annoyed], held=[bow]} | Put the bow down and tell me what you want.
-- line 2149: reply | [*] | {mood=[friendly, neutral], held=[stone_bricks]} | Stone bricks, nice. Are you building something, or just carrying it around?
+- line 2148: reply | [*] | {mood=[friendly], job=[none]} | I've got time for you. Nobody else seems to want to talk.
 - line 2153: reply | [*] | {mood=[friendly, neutral], held=[fishing_rod]} | Going fishing? Bring me back something, please.
+- line 2158: reply | [*] | {mood=[friendly, neutral], held=[potion]} | Potion, eh? Don't drink it all in one go.
+- line 2159: reply | [*] | {mood=[friendly, neutral], held=[emerald]} | Emeralds! Don't just wave them around, put them away.
 - line 2197: reply | [*] | {mood=[friendly, neutral]} | Go on, I'm following you so far.
-- line 2198: reply | [*] | {mood=[neutral]} | Mm. I'll think about that.
-- line 2199: reply | [*] | {mood=[neutral, annoyed]} | Hm. You're making less sense the longer you go on.
 - line 2201: reply | [*] | {mood=[friendly]} | You've made my afternoon. Keep talking, please.
+- line 2272: reply | [*] | {mood=[friendly], held=[wheat]} | Wheat! I've got plenty of that, if you want to trade.
+- line 2273: reply | [*] | {mood=[neutral], held=[stick]} | A stick? Ha. Don't go poking anyone with it.
+- line 2274: reply | [*] | {mood=[neutral], held=[coal]} | Coal? Keep that away from the hay bales, please.
 - line 2275: reply | [*] | {mood=[friendly, neutral], held=[iron]} | Iron, is it? Bring it to me if you want a decent tool made.
-- line 2278: reply | [*] | {mood=[friendly, neutral], held=[clay]} | Clay! Got a project going, or just carrying it around for fun?
-- line 2284: reply | [*] | {mood=[friendly, neutral], job=[armorer]} | Your gear looks like it's wearing thin. Come by when you need a repair.
-- line 2291: reply | [*] | {mood=[neutral], state=[mounted]} | Riding around while talking to me? Show a little respect.
-- line 2593: reply | [apology] | {mood=[neutral], lean=[warm]} | Oh, you don't have to. But thank you. It's nice.
+- line 2283: reply | [*] | {mood=[neutral], job=[butcher]} | Meat's cheap today, if you're hungry. Otherwise, talk away.
+- line 2508: reply | [hello, @greet] | {mood=[friendly, neutral], held=[flower], awkward=[mild]} | Hello, and thank you for the... are you giving me that flower or just holding it at me?
 - line 2598: reply | [help] | {mood=[furious]} | GOLEM! GOLEM! Over here! This one's gone too far!
 - line 2599: reply | [help] | {mood=[furious]} | Help! Somebody get the big iron guy!
 - line 2600: reply | [help] | {mood=[furious]} | That's it. IRON GOLEM! Deal with {player}!
@@ -174,7 +188,7 @@ Winner: `contextChance=0.78 specificityBias=0.59 temperature=2.24 window=6 minOp
 - line 2810: reply | [following] | {mood=[annoyed], chase=[it]} | Not so fast! We're not done here!
 - line 2811: reply | [following] | {mood=[annoyed], chase=[it]} | I'll be right behind you. Watching. Always watching.
 - line 2812: reply | [following] | {mood=[annoyed], chase=[it]} | Stop right there! I'm talking to you! Stop! Stop!
-- line 2972: reply | [tease_food] | {mood=[friendly], group=[trio, quad]} | The whole group is staring at it. You've lost control of the crowd.
+- line 2963: reply | [show_off] | {mood=[friendly], group=[pair]} | Wow. We're both very impressed. That's a lot of impressed.
 - line 2987: reply | [chime] | {mood=[friendly], group=[trio, quad, pair]} | Hi from over here too!
 - line 2988: reply | [chime] | {mood=[friendly], group=[trio, quad, pair]} | Yes, hello! What they said!
 - line 2989: reply | [chime] | {mood=[friendly], group=[trio, quad, pair]} | Oh! Hello! I was going to say that. Exactly that.
@@ -849,6 +863,22 @@ Winner: `contextChance=0.78 specificityBias=0.59 temperature=2.24 window=6 minOp
 - line 4064: reply | [rude_end] | {} | Forgive me. It's the heat. Or the stress. Or me.
 - line 4065: reply | [rude_end] | {} | Done. I've been awful and now I'm done. Carry on.
 - line 4066: reply | [rude_end] | {} | I'm calm now. Mostly. Please, nobody speak.
+- line 4083: reply | [@open] | {personality=[proud], held=[dragon_egg]} | A dragon egg, in our village. Technically it's yours. Technically we're all part of this.
+- line 4085: reply | [@open] | {held=[dragon_egg], job=[librarian]} | There's a chapter on that in the forbidden shelf. It ends badly. For whoever owns the egg.
+- line 4086: reply | [@open] | {held=[dragon_egg], job=[cleric]} | Blessings. Several. Please don't set that down near my brewing stand.
+- line 4095: reply | [jab] | {mood=[friendly, neutral], held=[dragon_egg]} | Please don't make it angry. It's not even hatched and I can feel it listening.
+- line 4245: reply | [beg_tip] | {} | A bonus? You're too kind. I'll remember this.
+- line 4246: reply | [beg_tip] | {} | Another one? You're a saint. A rich saint.
+- line 4247: reply | [beg_bye] | {} | Thank you. Truly. May your pockets stay full.
+- line 4248: reply | [beg_bye] | {} | Don't forget me. I'll be here. Hoping.
+- line 4249: reply | [beg_giveup] | {} | Never mind. I'll manage. I always manage.
+- line 4250: reply | [beg_ask] | {} | Please. Anything at all would help.
+- line 4251: reply | [beg_ask] | {} | I don't ask lightly. I'm hungry.
+- line 4252: reply | [rude_bye] | {} | Go on, then. Don't let the door hit you. If you had a door.
+- line 4253: reply | [rude_bye] | {} | Leave. And stay gone.
+- line 4254: reply | [rude_end] | {humor=[dry]} | That was fun. For me. Not for you.
+- line 4255: reply | [rude_end] | {} | Done with you. For today.
+- line 4256: reply | [route_danger] | {} | Not that way! Something's out there!
 - line 19: reply | [ev_ask] | {scenario=[bread_run]} | Psst. This loaf is still warm and I'm still here. Could you take it to {target}? They're {where}.
 - line 20: reply | [ev_receive] | {scenario=[bread_run]} | Is that for me? It's still warm! I'm going to pretend I didn't see you sniff it first.
 - line 22: reply | [ev_ask] | {scenario=[fish_parcel]} | I've a parcel of fish that won't get any fresher. Could you run it over to {target}? They're {where}.

@@ -16,519 +16,519 @@
 
 # ===== REQUESTS =====
 # -- bread_run
-reply | ev_ask | scenario=bread_run tone=sly | Psst. This loaf is still warm and I'm still here. Could you take it to {target}? They're {where}.
-reply | ev_receive | scenario=bread_run | Is that for me? It's still warm! I'm going to pretend I didn't see you sniff it first.
+reply | ev_ask | scenario=bread_run tone=anxious | Psst. This loaf is still warm and I'm still here. Could you take it to {target}? They're {where}.
+reply | ev_receive | scenario=bread_run tone=playful | Is that for me? It's still warm! I'm going to pretend I didn't see you sniff it first.
 # -- fish_parcel
-reply | ev_ask | scenario=fish_parcel | I've a parcel of fish that won't get any fresher. Could you run it over to {target}? They're {where}.
+reply | ev_ask | scenario=fish_parcel tone=earnest | I've a parcel of fish that won't get any fresher. Could you run it over to {target}? They're {where}.
 reply | ev_receive | scenario=fish_parcel tone=warm | Fresh. Mostly. That's a very smart delivery, and a very smelly one. Thank you.
 # -- cold_remedy
-reply | ev_ask | scenario=cold_remedy | This is {item}, and {target} has been sneezing since Tuesday. Mind carrying it? They're {where}.
-reply | ev_receive | scenario=cold_remedy | The remedy! Finally. I was going to sneeze on the whole village out of spite.
+reply | ev_ask | scenario=cold_remedy tone=earnest | This is {item}, and {target} has been sneezing since Tuesday. Mind carrying it? They're {where}.
+reply | ev_receive | scenario=cold_remedy tone=playful | The remedy! Finally. I was going to sneeze on the whole village out of spite.
 # -- seed_sack
-reply | ev_ask | scenario=seed_sack | I've {item} that belongs to {target}. I borrowed it. A while ago. Please return it before they notice. They're {where}.
-reply | ev_receive | scenario=seed_sack | My seed! So that's where it went. Don't tell me who had it. I'll be polite about it.
+reply | ev_ask | scenario=seed_sack tone=anxious | I've {item} that belongs to {target}. I borrowed it. A while ago. Please return it before they notice. They're {where}.
+reply | ev_receive | scenario=seed_sack tone=wry | My seed! So that's where it went. Don't tell me who had it. I'll be polite about it.
 # -- sealed_letter
-reply | ev_ask | scenario=sealed_letter | Take this to {target}. Don't read it. I'll know. They're {where}.
+reply | ev_ask | scenario=sealed_letter tone=gruff | Take this to {target}. Don't read it. I'll know. They're {where}.
 reply | ev_receive | scenario=sealed_letter tone=warm | Ah. A letter. Handwriting I recognise. Terrible handwriting, in fact. Thank you for bringing it.
 # -- toy_horse
-reply | ev_ask | scenario=toy_horse | A little one lost their wooden horse. It's a stick. It's a very important stick. Could you find it?
-reply | ev_done | scenario=toy_horse | The horse! Well, the stick. They'll be thrilled. They'll also have another one by tomorrow, I expect.
+reply | ev_ask | scenario=toy_horse tone=earnest | A little one lost their wooden horse. It's a stick. It's a very important stick. Could you find it?
+reply | ev_done | scenario=toy_horse tone=warm | The horse! Well, the stick. They'll be thrilled. They'll also have another one by tomorrow, I expect.
 # -- cat_collar
-reply | ev_ask | scenario=cat_collar | The cat took off with her collar again. She does it every spring. Could you look by the water?
+reply | ev_ask | scenario=cat_collar tone=earnest | The cat took off with her collar again. She does it every spring. Could you look by the water?
 reply | ev_done | scenario=cat_collar tone=warm | That's the one. The cat's pretending she doesn't care, but she'll wear it by supper. Thank you.
 # -- home_by_dark
-reply | ev_ask | scenario=home_by_dark | It's getting dark and I'm a long way from my bed. Would you walk me home? I'll be quiet. Mostly.
+reply | ev_ask | scenario=home_by_dark tone=anxious | It's getting dark and I'm a long way from my bed. Would you walk me home? I'll be quiet. Mostly.
 reply | ev_done | scenario=home_by_dark tone=warm | Home. A door. I'm never leaving it again. Not until tomorrow. Thank you for the company.
 # -- storm_walk
-reply | ev_ask | scenario=storm_walk | I'm caught out in this and my hat has given up. Could you walk me home? I'll walk very close.
-reply | ev_done | scenario=storm_walk | Dry! Well. Dry-ish. You're a good soul to walk through that with me.
+reply | ev_ask | scenario=storm_walk tone=anxious | I'm caught out in this and my hat has given up. Could you walk me home? I'll walk very close.
+reply | ev_done | scenario=storm_walk tone=warm | Dry! Well. Dry-ish. You're a good soul to walk through that with me.
 # -- need_a_light
-reply | ev_ask | scenario=need_a_light | I can't see my own feet out here. Do you have a torch, or anything that glows, to spare?
+reply | ev_ask | scenario=need_a_light tone=anxious | I can't see my own feet out here. Do you have a torch, or anything that glows, to spare?
 reply | ev_done | scenario=need_a_light tone=warm | Light! I can see everything now. Including how many times I've tripped tonight. Thank you.
 # -- blanket_wool
-reply | ev_ask | scenario=blanket_wool | It's bitter out. If I had a little wool I could make a blanket. Do you have any you could spare?
-reply | ev_done | scenario=blanket_wool | Warm already, just looking at it. Take these. A blanket for me, a few emeralds for you.
+reply | ev_ask | scenario=blanket_wool tone=earnest | It's bitter out. If I had a little wool I could make a blanket. Do you have any you could spare?
+reply | ev_done | scenario=blanket_wool tone=warm | Warm already, just looking at it. Take these. A blanket for me, a few emeralds for you.
 # -- hungry_hands
-reply | ev_ask | scenario=hungry_hands | I've been out working since sunrise and I'm so hungry I'm considering the wheat. Got anything hot?
-reply | ev_done | scenario=hungry_hands tone=gruff | Oh, that's good. That's very good. Don't watch me eat. Here, for your trouble.
+reply | ev_ask | scenario=hungry_hands tone=earnest | I've been out working since sunrise and I'm so hungry I'm considering the wheat. Got anything hot?
+reply | ev_done | scenario=hungry_hands tone=warm | Oh, that's good. That's very good. Don't watch me eat. Here, for your trouble.
 
 # -- requests: general chain
-reply | ev_yes | event=requests mechanic=carry | Here. It's {item}, for {target}, who's {where}. Don't squeeze it.
+reply | ev_yes | event=requests mechanic=carry tone=anxious | Here. It's {item}, for {target}, who's {where}. Don't squeeze it.
 reply | ev_yes | event=requests mechanic=carry tone=warm,wry | Splendid. You'll find {target} {where}. They'll be glad to see you. Or at least what you're carrying.
-reply | ev_yes | event=requests mechanic=carry | Take it. Don't open it, don't eat it, don't lose it. {target} is {where}.
+reply | ev_yes | event=requests mechanic=carry tone=gruff | Take it. Don't open it, don't eat it, don't lose it. {target} is {where}.
 reply | ev_yes | event=requests mechanic=carry humor=dry tone=wry | Take it to {target}, {where}. Try not to become the reason it never arrives.
-reply | ev_yes | event=requests mechanic=find tone=warm | Would you? Thank you. I'll wait right here, wringing my hands.
+reply | ev_yes | event=requests mechanic=find tone=anxious | Would you? Thank you. I'll wait right here, wringing my hands.
 reply | ev_yes | event=requests mechanic=find humor=dry tone=wry | Wonderful. One more person to disappoint me, but I hope not you.
-reply | ev_yes | event=requests mechanic=escort | Lead on. I'll stay close behind. Mind the corners.
-reply | ev_yes | event=requests mechanic=escort tone=warm | Oh, thank goodness. Walk slowly and I'll keep right behind you.
+reply | ev_yes | event=requests mechanic=escort tone=anxious | Lead on. I'll stay close behind. Mind the corners.
+reply | ev_yes | event=requests mechanic=escort tone=anxious | Oh, thank goodness. Walk slowly and I'll keep right behind you.
 reply | ev_yes | event=requests mechanic=supply tone=warm | Bless you. I'll wait right here.
 reply | ev_yes | event=requests mechanic=supply humor=dry tone=wry | Yes, please. Take your time. I'll only starve slightly while I wait.
-reply | ev_no | event=requests | Oh. All right. I'll ask someone else. Someone who isn't you.
-reply | ev_no | event=requests | Fine. I'll manage. I always manage. It's just very tiring.
+reply | ev_no | event=requests tone=gruff | Oh. All right. I'll ask someone else. Someone who isn't you.
+reply | ev_no | event=requests tone=wistful | Fine. I'll manage. I always manage. It's just very tiring.
 reply | ev_no | event=requests humor=dry tone=wry | No? Of course not. I've asked a wall that was friendlier.
-reply | ev_nudge | event=requests mechanic=carry | Still holding it? {target}, {where}. It won't deliver itself.
-reply | ev_nudge | event=requests mechanic=carry | It's {item}, to {target}, {where}. I've said it three times now, and I'll say it a fourth.
+reply | ev_nudge | event=requests mechanic=carry tone=gruff | Still holding it? {target}, {where}. It won't deliver itself.
+reply | ev_nudge | event=requests mechanic=carry tone=gruff | It's {item}, to {target}, {where}. I've said it three times now, and I'll say it a fourth.
 reply | ev_nudge | event=requests mechanic=find tone=anxious | Any luck? I think it's {where}. I might be wrong. I've been wrong before.
-reply | ev_nudge | event=requests mechanic=supply | I still need {item}, if you can find it.
-reply | ev_nudge | event=requests mechanic=escort tone=curt,earnest | Don't leave me out here. Home's the way you were heading, I promise.
-reply | ev_hint | event=requests mechanic=find tone=anxious | I think it's {where}. Look for something glowing. I took the trouble of making it glow. Well. It's glowing.
+reply | ev_nudge | event=requests mechanic=supply tone=earnest | I still need {item}, if you can find it.
+reply | ev_nudge | event=requests mechanic=escort tone=anxious | Don't leave me out here. Home's the way you were heading, I promise.
+reply | ev_hint | event=requests mechanic=find tone=wry | I think it's {where}. Look for something glowing. I took the trouble of making it glow. Well. It's glowing.
 reply | ev_hint | event=requests mechanic=find tone=wry | It must be {where}. Check by anything that sticks up. Hills, trees, that sort of thing.
-reply | ev_wait | event=requests | No rush. I'll be here. Waiting. Fretting. The usual.
-reply | ev_wait | event=requests tone=wry | Of course, go. Come back soon, if you can. I'm counting on you.
+reply | ev_wait | event=requests tone=wistful | No rush. I'll be here. Waiting. Fretting. The usual.
+reply | ev_wait | event=requests tone=earnest | Of course, go. Come back soon, if you can. I'm counting on you.
 reply | ev_wait | event=requests humor=dry tone=wry | Take your time. I've nothing better to do than worry.
-reply | ev_late | event=requests | Oh well. Too late now. It's all right. It was only a little errand.
-reply | ev_late | event=requests tone=wry | I'll do it myself, then. Just as I should have done at the start.
+reply | ev_late | event=requests tone=wistful | Oh well. Too late now. It's all right. It was only a little errand.
+reply | ev_late | event=requests tone=gruff | I'll do it myself, then. Just as I should have done at the start.
 reply | ev_late | event=requests humor=dry tone=wry | No matter. It'll sort itself out, like everything I've ever asked for.
-reply | @greet | past=requests outcome=helped last=none mood=friendly,neutral | You're the one who helped me out, aren't you? I haven't forgotten.
-reply | @greet | past=requests outcome=helped last=none mood=friendly,neutral | Ah, my favourite errand-runner. What can I do for you, for once?
+reply | @greet | past=requests outcome=helped last=none mood=friendly,neutral tone=warm | You're the one who helped me out, aren't you? I haven't forgotten.
+reply | @greet | past=requests outcome=helped last=none mood=friendly,neutral tone=warm | Ah, my favourite errand-runner. What can I do for you, for once?
 reply | @greet | past=requests outcome=helped last=none mood=friendly,neutral humor=dry tone=wry | The reliable one. How unusual. Don't let it go to your head.
-reply | @greet | past=requests outcome=refused last=none mood=friendly,neutral tone=gruff | Oh. It's you. I asked, you said no, and it's all fine. I'm fine.
-reply | @greet | past=requests outcome=failed last=none mood=friendly,neutral | You never did bring it, did you? No, no, it's fine. It's quite fine.
+reply | @greet | past=requests outcome=refused last=none mood=friendly,neutral tone=wistful | Oh. It's you. I asked, you said no, and it's all fine. I'm fine.
+reply | @greet | past=requests outcome=failed last=none mood=friendly,neutral tone=wistful | You never did bring it, did you? No, no, it's fine. It's quite fine.
 reply | @greet | past=requests outcome=refused last=none humor=dry tone=wry | Ah, the one who couldn't spare a minute. Welcome back.
 
 # ===== TRADE =====
 # -- spice_peddler
 reply | ev_ask | scenario=spice_peddler tone=earnest | Cocoa! Fresh off the... somewhere warm. Two emeralds and I'll fill your hands. A bargain, I promise.
-reply | ev_done | scenario=spice_peddler tone=proud | Here. A good scoop of beans, and the best deal you'll get this week. Don't tell my cousin the price.
+reply | ev_done | scenario=spice_peddler tone=sly | Here. A good scoop of beans, and the best deal you'll get this week. Don't tell my cousin the price.
 # -- fur_trader
-reply | ev_ask | scenario=fur_trader tone=warm | Leather, good and thick. Three emeralds and it's yours. You'll thank me the first time the wind bites.
-reply | ev_done | scenario=fur_trader | There. Four good hides. That's warmth you can wear. Mind the smell, it's the cold keeping it politely quiet.
+reply | ev_ask | scenario=fur_trader tone=earnest | Leather, good and thick. Three emeralds and it's yours. You'll thank me the first time the wind bites.
+reply | ev_done | scenario=fur_trader tone=proud | There. Four good hides. That's warmth you can wear. Mind the smell, it's the cold keeping it politely quiet.
 # -- fish_seller
-reply | ev_ask | scenario=fish_seller | Just caught, just cooked, just one emerald. I've never been surer about a fish.
-reply | ev_done | scenario=fish_seller | Four salmon. They're perfect, and I'm not just saying that. Well, I am. But it's true too.
+reply | ev_ask | scenario=fish_seller tone=proud | Just caught, just cooked, just one emerald. I've never been surer about a fish.
+reply | ev_done | scenario=fish_seller tone=playful | Four salmon. They're perfect, and I'm not just saying that. Well, I am. But it's true too.
 # -- honey_jar
-reply | ev_ask | scenario=honey_jar | I've honey from the good hives. Two emeralds and you'll taste the summer. I've been bitten twice for it.
-reply | ev_done | scenario=honey_jar | Two bottles, sweet as a secret. And if the bees ask, you found it on the ground.
+reply | ev_ask | scenario=honey_jar tone=sly | I've honey from the good hives. Two emeralds and you'll taste the summer. I've been bitten twice for it.
+reply | ev_done | scenario=honey_jar tone=sly | Two bottles, sweet as a secret. And if the bees ask, you found it on the ground.
 # -- rain_hat
-reply | ev_ask | scenario=rain_hat | A hat for the rain, three emeralds. It's already half dry. It's a very good hat.
-reply | ev_done | scenario=rain_hat | Look at that! Dry head, dry mood. You've made a wise choice for a wet day.
+reply | ev_ask | scenario=rain_hat tone=proud | A hat for the rain, three emeralds. It's already half dry. It's a very good hat.
+reply | ev_done | scenario=rain_hat tone=proud | Look at that! Dry head, dry mood. You've made a wise choice for a wet day.
 # -- cactus_deal
 reply | ev_ask | scenario=cactus_deal tone=sly | One emerald, and I'll load you up with cactus. Don't ask where I got it. It's been growing in my garden for years.
-reply | ev_done | scenario=cactus_deal | Five good cactus. Handle with care. They've a very strong sense of personal space.
+reply | ev_done | scenario=cactus_deal tone=wry | Five good cactus. Handle with care. They've a very strong sense of personal space.
 # -- wheat_buyer
-reply | ev_ask | scenario=wheat_buyer tone=sly | Bread doesn't bake itself. I'll pay three emeralds for eight wheat, no questions asked.
-reply | ev_done | scenario=wheat_buyer | Perfect. Plump, golden, hardly any weeds. Here's your payment, and a fair one.
+reply | ev_ask | scenario=wheat_buyer tone=earnest | Bread doesn't bake itself. I'll pay three emeralds for eight wheat, no questions asked.
+reply | ev_done | scenario=wheat_buyer tone=proud | Perfect. Plump, golden, hardly any weeds. Here's your payment, and a fair one.
 # -- coal_buyer
-reply | ev_ask | scenario=coal_buyer | Six coal and I'll pay you three emeralds. Fire is the only thing standing between me and the whole winter.
-reply | ev_done | scenario=coal_buyer | That'll keep me warm until spring. Maybe the end of the month. Here's your pay.
+reply | ev_ask | scenario=coal_buyer tone=anxious | Six coal and I'll pay you three emeralds. Fire is the only thing standing between me and the whole winter.
+reply | ev_done | scenario=coal_buyer tone=earnest | That'll keep me warm until spring. Maybe the end of the month. Here's your pay.
 # -- carrot_price
-reply | ev_ask | scenario=carrot_price | Be honest with me. Two emeralds for a carrot. Is that too much? It's a very good carrot.
-reply | ev_done | scenario=carrot_price choice=a | Reasonable! I knew it! Here, a little something for your honesty. Don't tell the others.
-reply | ev_done | scenario=carrot_price choice=b tone=playful | Too much?! Ha. Well. It's a carrot. A beautiful, overpriced carrot. Out of my sight.
+reply | ev_ask | scenario=carrot_price tone=anxious | Be honest with me. Two emeralds for a carrot. Is that too much? It's a very good carrot.
+reply | ev_done | scenario=carrot_price choice=a tone=warm | Reasonable! I knew it! Here, a little something for your honesty. Don't tell the others.
+reply | ev_done | scenario=carrot_price choice=b tone=gruff | Too much?! Ha. Well. It's a carrot. A beautiful, overpriced carrot. Out of my sight.
 # -- cheap_hat
-reply | ev_ask | scenario=cheap_hat | I'm selling this hat for next to nothing. Is that smart or tragic? Be gentle.
+reply | ev_ask | scenario=cheap_hat tone=anxious | I'm selling this hat for next to nothing. Is that smart or tragic? Be gentle.
 reply | ev_done | scenario=cheap_hat choice=a tone=warm | Smart! I knew you were a person of taste. Take this for being kind.
 reply | ev_done | scenario=cheap_hat choice=b tone=playful | Tragic?! It's a hat, not a funeral. Though... fine. Maybe a little.
 # -- overpriced_bell
-reply | ev_ask | scenario=overpriced_bell | Look at this bell. I've set the price high. Very high. It's an investment. Tell me it's an investment.
+reply | ev_ask | scenario=overpriced_bell tone=proud | Look at this bell. I've set the price high. Very high. It's an investment. Tell me it's an investment.
 reply | ev_done | scenario=overpriced_bell choice=a tone=wry | An investment! Of course it is. Here, for good advice. It's a bit shiny, isn't it?
-reply | ev_done | scenario=overpriced_bell choice=b tone=warm | A bell on a shelf, then. A very expensive one. Thanks for the honesty. I think.
+reply | ev_done | scenario=overpriced_bell choice=b tone=wry | A bell on a shelf, then. A very expensive one. Thanks for the honesty. I think.
 # -- bargain_boots
 reply | ev_ask | scenario=bargain_boots tone=wry | These boots are marked down because of the rain. Do you think puddles will bring the price back up?
-reply | ev_done | scenario=bargain_boots choice=a | Puddles, yes! Good thinking. Here's a little extra for the idea.
-reply | ev_done | scenario=bargain_boots choice=b tone=earnest | Down they stay, then. Honestly, I could live with that. I just want rid of them.
+reply | ev_done | scenario=bargain_boots choice=a tone=warm | Puddles, yes! Good thinking. Here's a little extra for the idea.
+reply | ev_done | scenario=bargain_boots choice=b tone=wry | Down they stay, then. Honestly, I could live with that. I just want rid of them.
 
 # -- trade: general chain
-reply | ev_yes | event=trade mechanic=supply tone=wry | Splendid! Have it ready and say hello again, and we'll settle it.
-reply | ev_yes | event=trade mechanic=supply | A fine start. Come back with {item} and we'll shake on it.
+reply | ev_yes | event=trade mechanic=supply tone=earnest | Splendid! Have it ready and say hello again, and we'll settle it.
+reply | ev_yes | event=trade mechanic=supply tone=earnest | A fine start. Come back with {item} and we'll shake on it.
 reply | ev_yes | event=trade mechanic=supply humor=dry tone=wry | Good. I do like a customer who doesn't have to be chased.
-reply | ev_no | event=trade | No sale, then. I'll be here when you change your mind. Or not. Either way.
-reply | ev_no | event=trade | You're missing a bargain, you know. But I'm too polite to say it.
+reply | ev_no | event=trade tone=wry | No sale, then. I'll be here when you change your mind. Or not. Either way.
+reply | ev_no | event=trade tone=wry | You're missing a bargain, you know. But I'm too polite to say it.
 reply | ev_no | event=trade humor=dry tone=wry | Fine. Walk away. See if I weep over lost business. I may weep a little.
-reply | ev_nudge | event=trade mechanic=supply | Remember, {item}. That's the whole deal, nothing hidden.
-reply | ev_nudge | event=trade mechanic=supply | You've got to hand it to me first. Hold {item} out and say hello.
+reply | ev_nudge | event=trade mechanic=supply tone=earnest | Remember, {item}. That's the whole deal, nothing hidden.
+reply | ev_nudge | event=trade mechanic=supply tone=earnest | You've got to hand it to me first. Hold {item} out and say hello.
 reply | ev_nudge | event=trade mechanic=supply humor=dry tone=wry | I'm not a charity. I'm a vendor with expensive taste in goods.
-reply | ev_wait | event=trade | Think it over. The offer is open, and so is the open air I'm standing in.
-reply | ev_wait | event=trade | No pressure. Plenty of fish in the sea. Or in my basket, in this case.
-reply | ev_late | event=trade | Well. Another day, another unsold thing. I'll pack up and sulk elsewhere.
-reply | ev_late | event=trade | No sale. Not to worry. The market will turn. It always does. Eventually.
+reply | ev_wait | event=trade tone=wry | Think it over. The offer is open, and so is the open air I'm standing in.
+reply | ev_wait | event=trade tone=wry | No pressure. Plenty of fish in the sea. Or in my basket, in this case.
+reply | ev_late | event=trade tone=wistful | Well. Another day, another unsold thing. I'll pack up and sulk elsewhere.
+reply | ev_late | event=trade tone=earnest | No sale. Not to worry. The market will turn. It always does. Eventually.
 reply | ev_late | event=trade humor=dry tone=wry | A day of profit and glory, as usual. Neither, in fact.
-reply | ev_after | event=trade choice=a | You've a good head for a bargain. I'll keep my eye out for your next visit.
+reply | ev_after | event=trade choice=a tone=warm | You've a good head for a bargain. I'll keep my eye out for your next visit.
 reply | ev_after | event=trade choice=a tone=warm | Nice doing business, even when it isn't. You're welcome at my stall any time.
-reply | ev_after | event=trade choice=a tone=proud | They tell me a tip's the finest form of flattery. Spend it on yourself.
-reply | ev_after | event=trade choice=b | Honest opinions are cheap. Mine, however, are free. Just so you know.
-reply | ev_after | event=trade choice=b | I'll take that to heart, and probably to the next vendor, too.
+reply | ev_after | event=trade choice=a tone=wry | They tell me a tip's the finest form of flattery. Spend it on yourself.
+reply | ev_after | event=trade choice=b tone=wry | Honest opinions are cheap. Mine, however, are free. Just so you know.
+reply | ev_after | event=trade choice=b tone=wry | I'll take that to heart, and probably to the next vendor, too.
 reply | ev_after | event=trade choice=b humor=dry tone=wry | I feel so much better, knowing you think that. I'll cry about it later.
-reply | @greet | past=trade outcome=helped last=none mood=friendly,neutral | Back again! My best customer. I've kept the good stock aside for you.
-reply | @greet | past=trade outcome=helped last=none mood=friendly,neutral tone=earnest,warm | Ah, you. A pleasure doing business. I mean that sincerely, which is rare.
-reply | @greet | past=trade outcome=refused last=none | You're the one who looked at my wares and walked off. I remember. I'm over it.
+reply | @greet | past=trade outcome=helped last=none mood=friendly,neutral tone=warm | Back again! My best customer. I've kept the good stock aside for you.
+reply | @greet | past=trade outcome=helped last=none mood=friendly,neutral tone=warm | Ah, you. A pleasure doing business. I mean that sincerely, which is rare.
+reply | @greet | past=trade outcome=refused last=none tone=wry | You're the one who looked at my wares and walked off. I remember. I'm over it.
 reply | @greet | past=trade outcome=refused last=none humor=dry tone=wry | Window shopper. Welcome. Do touch nothing.
-reply | @greet | past=trade outcome=failed last=none | We never did conclude that deal, did we? Oh well. There's always the next one.
+reply | @greet | past=trade outcome=failed last=none tone=wry | We never did conclude that deal, did we? Oh well. There's always the next one.
 
 # ===== DRAMA =====
 # -- fence_feud
-reply | ev_ask | scenario=fence_feud | My neighbour moved the fence. Two steps. Two! Tell me I'm right to be furious.
-reply | ev_done | scenario=fence_feud choice=a | Two steps, you see? A stolen life, one step at a time. Take this for seeing sense.
-reply | ev_done | scenario=fence_feud choice=b | Oh, so you're on their side. Fine. Enjoy your two steps, then. I'll enjoy mine.
+reply | ev_ask | scenario=fence_feud tone=gruff | My neighbour moved the fence. Two steps. Two! Tell me I'm right to be furious.
+reply | ev_done | scenario=fence_feud choice=a tone=gruff | Two steps, you see? A stolen life, one step at a time. Take this for seeing sense.
+reply | ev_done | scenario=fence_feud choice=b tone=gruff | Oh, so you're on their side. Fine. Enjoy your two steps, then. I'll enjoy mine.
 # -- bell_rota
-reply | ev_ask | scenario=bell_rota | They've put me down to ring the bell three days running. Three! Is that fair, I ask you?
-reply | ev_done | scenario=bell_rota choice=a | Not fair at all! You're quite right. I'll demand a rest. Perhaps tomorrow. Here, for backing me.
+reply | ev_ask | scenario=bell_rota tone=gruff | They've put me down to ring the bell three days running. Three! Is that fair, I ask you?
+reply | ev_done | scenario=bell_rota choice=a tone=gruff | Not fair at all! You're quite right. I'll demand a rest. Perhaps tomorrow. Here, for backing me.
 reply | ev_done | scenario=bell_rota choice=b tone=gruff | Fair, then. Hmph. Ringing it is, and it'll be the loudest, angriest ringing the village has ever heard.
 # -- borrowed_axe
-reply | ev_ask | scenario=borrowed_axe | I lent a tool, and it came back with a chip in it. A chip! Do I make a fuss, or let it go?
-reply | ev_done | scenario=borrowed_axe choice=a tone=warm | A fuss! Yes. A calm, firm, slightly menacing fuss. Thanks for the push. Here's a little something.
-reply | ev_done | scenario=borrowed_axe choice=b | Let it go. Hm. You're probably right. I'll be quietly furious in private instead.
+reply | ev_ask | scenario=borrowed_axe tone=anxious | I lent a tool, and it came back with a chip in it. A chip! Do I make a fuss, or let it go?
+reply | ev_done | scenario=borrowed_axe choice=a tone=wry | A fuss! Yes. A calm, firm, slightly menacing fuss. Thanks for the push. Here's a little something.
+reply | ev_done | scenario=borrowed_axe choice=b tone=gruff | Let it go. Hm. You're probably right. I'll be quietly furious in private instead.
 # -- wedding_snub
-reply | ev_ask | scenario=wedding_snub | I wasn't invited to the wedding. Not even the back row! Can you believe the nerve?
-reply | ev_done | scenario=wedding_snub choice=a | The nerve! The absolute nerve! You understand me. Here, for your trouble.
-reply | ev_done | scenario=wedding_snub choice=b | Perhaps there was a mix-up. Maybe. I'll sulk with dignity in the meantime.
+reply | ev_ask | scenario=wedding_snub tone=gruff | I wasn't invited to the wedding. Not even the back row! Can you believe the nerve?
+reply | ev_done | scenario=wedding_snub choice=a tone=gruff | The nerve! The absolute nerve! You understand me. Here, for your trouble.
+reply | ev_done | scenario=wedding_snub choice=b tone=gruff | Perhaps there was a mix-up. Maybe. I'll sulk with dignity in the meantime.
 # -- rumour_about_you
-reply | ev_ask | scenario=rumour_about_you tone=earnest | There's a rumour going round about you. I'm not saying I believe it. I'm saying I've been repeating it.
-reply | ev_done | scenario=rumour_about_you choice=a tone=warm | You're kind to take it well. I've told everyone it was a mix-up. I'll tell them again, louder.
-reply | ev_done | scenario=rumour_about_you choice=b | Oh, so now it's my fault? Fine. I'll go spread a different rumour. Probably a worse one.
+reply | ev_ask | scenario=rumour_about_you tone=sly | There's a rumour going round about you. I'm not saying I believe it. I'm saying I've been repeating it.
+reply | ev_done | scenario=rumour_about_you choice=a tone=wry | You're kind to take it well. I've told everyone it was a mix-up. I'll tell them again, louder.
+reply | ev_done | scenario=rumour_about_you choice=b tone=gruff | Oh, so now it's my fault? Fine. I'll go spread a different rumour. Probably a worse one.
 # -- wheat_boundary
-reply | ev_ask | scenario=wheat_boundary | My wheat is on my side. Their wheat is on my side too, a bit. Whose wheat is it, really?
-reply | ev_done | scenario=wheat_boundary choice=a tone=wry | Mine! Of course it's mine. You've a wise head. Take this, with the wheat's compliments.
-reply | ev_done | scenario=wheat_boundary choice=b | Theirs? Hm. Well, wheat's wheat. I'll go and be generous. Begrudgingly. Very begrudgingly.
+reply | ev_ask | scenario=wheat_boundary tone=wry | My wheat is on my side. Their wheat is on my side too, a bit. Whose wheat is it, really?
+reply | ev_done | scenario=wheat_boundary choice=a tone=warm | Mine! Of course it's mine. You've a wise head. Take this, with the wheat's compliments.
+reply | ev_done | scenario=wheat_boundary choice=b tone=gruff | Theirs? Hm. Well, wheat's wheat. I'll go and be generous. Begrudgingly. Very begrudgingly.
 # -- noisy_neighbour
-reply | ev_ask | scenario=noisy_neighbour | Someone's been banging pots after dark. I haven't slept in days. Shall I say something, or suffer in silence?
-reply | ev_done | scenario=noisy_neighbour choice=a | Say something! Boldly, but at a reasonable volume. You're right. Here, for the encouragement.
-reply | ev_done | scenario=noisy_neighbour choice=b tone=earnest | Suffer in silence, then. That's very mature. I'd rather bang my own pots, honestly.
+reply | ev_ask | scenario=noisy_neighbour tone=gruff | Someone's been banging pots after dark. I haven't slept in days. Shall I say something, or suffer in silence?
+reply | ev_done | scenario=noisy_neighbour choice=a tone=earnest | Say something! Boldly, but at a reasonable volume. You're right. Here, for the encouragement.
+reply | ev_done | scenario=noisy_neighbour choice=b tone=wry | Suffer in silence, then. That's very mature. I'd rather bang my own pots, honestly.
 # -- shared_well
-reply | ev_ask | scenario=shared_well | We share one well, and there's a queue. Should I just cut in? It's only a bucket.
-reply | ev_done | scenario=shared_well choice=a | Cut in! A bucket's a bucket. You're a bold one. Take this for the nerve.
-reply | ev_done | scenario=shared_well choice=b tone=earnest | Wait my turn? Honestly, that's the sort of advice that ruins a good grudge. Fine.
+reply | ev_ask | scenario=shared_well tone=wry | We share one well, and there's a queue. Should I just cut in? It's only a bucket.
+reply | ev_done | scenario=shared_well choice=a tone=sly | Cut in! A bucket's a bucket. You're a bold one. Take this for the nerve.
+reply | ev_done | scenario=shared_well choice=b tone=wry | Wait my turn? Honestly, that's the sort of advice that ruins a good grudge. Fine.
 # -- stolen_credit
-reply | ev_ask | scenario=stolen_credit tone=proud | They took credit for my work. I did the hard part, they did the talking. Do I speak up?
+reply | ev_ask | scenario=stolen_credit tone=gruff | They took credit for my work. I did the hard part, they did the talking. Do I speak up?
 reply | ev_done | scenario=stolen_credit choice=a tone=warm | Speak up! Yes. You've put the fire back in me. Here's a little thanks for it.
-reply | ev_done | scenario=stolen_credit choice=b tone=wistful | Swallow it? Sigh. Fine. Perhaps next time, with more witnesses.
+reply | ev_done | scenario=stolen_credit choice=b tone=wry | Swallow it? Sigh. Fine. Perhaps next time, with more witnesses.
 # -- market_stall
-reply | ev_ask | scenario=market_stall | That's my spot in the market. I've had it for years. Someone else is standing in it. Right now. Smiling.
-reply | ev_done | scenario=market_stall choice=a | Claim it back! Right. I'll go stand beside them until they leave. Here, for the confidence boost.
-reply | ev_done | scenario=market_stall choice=b tone=gruff | Let them have it? It's only a patch of dirt. A patch of very good dirt. Fine.
+reply | ev_ask | scenario=market_stall tone=gruff | That's my spot in the market. I've had it for years. Someone else is standing in it. Right now. Smiling.
+reply | ev_done | scenario=market_stall choice=a tone=earnest | Claim it back! Right. I'll go stand beside them until they leave. Here, for the confidence boost.
+reply | ev_done | scenario=market_stall choice=b tone=wry | Let them have it? It's only a patch of dirt. A patch of very good dirt. Fine.
 # -- rooster_dispute
-reply | ev_ask | scenario=rooster_dispute | That rooster next door has been crowing at me. Personally. I can tell. Doesn't it sound personal to you?
-reply | ev_done | scenario=rooster_dispute choice=a tone=warm | Personal! Exactly. It knows what it's doing. Thank you for taking it seriously.
-reply | ev_done | scenario=rooster_dispute choice=b | Just a rooster. Hm. Well. I'll try to take it less personally. I'll fail, but I'll try.
+reply | ev_ask | scenario=rooster_dispute tone=wry | That rooster next door has been crowing at me. Personally. I can tell. Doesn't it sound personal to you?
+reply | ev_done | scenario=rooster_dispute choice=a tone=wry | Personal! Exactly. It knows what it's doing. Thank you for taking it seriously.
+reply | ev_done | scenario=rooster_dispute choice=b tone=wry | Just a rooster. Hm. Well. I'll try to take it less personally. I'll fail, but I'll try.
 # -- roof_cat_ruling
-reply | ev_ask | scenario=roof_cat_ruling | There's a cat on my roof and it has decided the roof is its. Is that allowed? Legally?
-reply | ev_done | scenario=roof_cat_ruling choice=a | Cat's roof, then. I'll bring it fish. I'm not proud. Here, for settling it.
-reply | ev_done | scenario=roof_cat_ruling choice=b | My roof! My roof, and I'll take it up with the cat. Properly, with a tray of milk.
+reply | ev_ask | scenario=roof_cat_ruling tone=wry | There's a cat on my roof and it has decided the roof is its. Is that allowed? Legally?
+reply | ev_done | scenario=roof_cat_ruling choice=a tone=wry | Cat's roof, then. I'll bring it fish. I'm not proud. Here, for settling it.
+reply | ev_done | scenario=roof_cat_ruling choice=b tone=wry | My roof! My roof, and I'll take it up with the cat. Properly, with a tray of milk.
 
 # -- drama: general chain
-reply | ev_wait | event=drama tone=proud | Oh, don't run off. This is the best I've felt all week.
-reply | ev_wait | event=drama | Go, then. Go. I'll finish stewing without you.
+reply | ev_wait | event=drama tone=warm | Oh, don't run off. This is the best I've felt all week.
+reply | ev_wait | event=drama tone=gruff | Go, then. Go. I'll finish stewing without you.
 reply | ev_wait | event=drama humor=dry tone=wry | Of course. Everyone leaves just as it gets interesting.
-reply | ev_late | event=drama | Well, nobody wanted to hear it anyway. I'll take my grievance home.
-reply | ev_late | event=drama | I've decided it doesn't matter. I haven't, but I've decided to say so.
+reply | ev_late | event=drama tone=gruff | Well, nobody wanted to hear it anyway. I'll take my grievance home.
+reply | ev_late | event=drama tone=wry | I've decided it doesn't matter. I haven't, but I've decided to say so.
 reply | ev_late | event=drama humor=dry tone=wry | That's fine. I'll stew in the silence. It's a good stew.
-reply | ev_after | event=drama choice=a | Someone finally understands me. I could weep. I won't. I'll gloat quietly.
-reply | ev_after | event=drama choice=a tone=warm | You'll find I remember my friends. And my enemies. Mostly my enemies.
-reply | ev_after | event=drama choice=a | Right. I feel a lot better. Now I just have to be right out loud.
+reply | ev_after | event=drama choice=a tone=playful | Someone finally understands me. I could weep. I won't. I'll gloat quietly.
+reply | ev_after | event=drama choice=a tone=wry | You'll find I remember my friends. And my enemies. Mostly my enemies.
+reply | ev_after | event=drama choice=a tone=wry | Right. I feel a lot better. Now I just have to be right out loud.
 reply | ev_after | event=drama choice=a humor=dry tone=wry | Vindication. It tastes like warm bread. Sort of smug, too.
-reply | ev_after | event=drama choice=b | Fine. Maybe I'll sleep on it. I'll still hold the grudge in the morning.
-reply | ev_after | event=drama choice=b | Everyone's a critic, and today it happens to be you.
-reply | ev_after | event=drama choice=b | You could have taken my side, you know. It wouldn't have killed you.
+reply | ev_after | event=drama choice=b tone=gruff | Fine. Maybe I'll sleep on it. I'll still hold the grudge in the morning.
+reply | ev_after | event=drama choice=b tone=gruff | Everyone's a critic, and today it happens to be you.
+reply | ev_after | event=drama choice=b tone=gruff | You could have taken my side, you know. It wouldn't have killed you.
 reply | ev_after | event=drama choice=b humor=dry tone=wry | It's wonderful when someone tells you the truth. Truly. I'll treasure it, alone, in a small room.
-reply | @greet | past=drama outcome=helped last=none mood=friendly,neutral | You listened, last time. That counts for a great deal around here.
-reply | @greet | past=drama outcome=helped last=none mood=friendly,neutral | The one who took my side! I'd like to say I'm over it, but I'm still right.
+reply | @greet | past=drama outcome=helped last=none mood=friendly,neutral tone=warm | You listened, last time. That counts for a great deal around here.
+reply | @greet | past=drama outcome=helped last=none mood=friendly,neutral tone=gruff | The one who took my side! I'd like to say I'm over it, but I'm still right.
 reply | @greet | past=drama outcome=helped last=none humor=dry tone=wry | My witness. My ally. My only friend in a village of fools.
-reply | @greet | past=drama outcome=refused last=none | Oh, it's you. You know. The one who didn't take my side.
-reply | @greet | past=drama outcome=refused last=none | I'm still thinking about what you said. And not nicely.
+reply | @greet | past=drama outcome=refused last=none tone=gruff | Oh, it's you. You know. The one who didn't take my side.
+reply | @greet | past=drama outcome=refused last=none tone=gruff | I'm still thinking about what you said. And not nicely.
 reply | @greet | past=drama outcome=refused last=none humor=dry tone=wry | Ah, my critic. Always a delight. Always a disappointment.
 
 # ===== COMEDY =====
 # -- golem_belief
-reply | ev_ask | scenario=golem_belief | I've decided I'm a golem. I'm not sure why. Do I look like a golem to you?
-reply | ev_done | scenario=golem_belief choice=a | I knew it! Strong, silent, slightly green-ish. Take this, a gift from your fellow golem.
-reply | ev_done | scenario=golem_belief choice=b | No? Oh. Well. That's just very rude. I'm still going to stand here, menacingly.
+reply | ev_ask | scenario=golem_belief tone=playful | I've decided I'm a golem. I'm not sure why. Do I look like a golem to you?
+reply | ev_done | scenario=golem_belief choice=a tone=playful | I knew it! Strong, silent, slightly green-ish. Take this, a gift from your fellow golem.
+reply | ev_done | scenario=golem_belief choice=b tone=wry | No? Oh. Well. That's just very rude. I'm still going to stand here, menacingly.
 # -- proposal_practice
-reply | ev_ask | scenario=proposal_practice | I'm practising a proposal. Would you stand there and be them? Don't say anything. Just be romantic.
+reply | ev_ask | scenario=proposal_practice tone=playful | I'm practising a proposal. Would you stand there and be them? Don't say anything. Just be romantic.
 reply | ev_done | scenario=proposal_practice choice=a tone=warm | Oh, that was lovely! You nodded at the right moment. Take this, you've earned it.
-reply | ev_done | scenario=proposal_practice choice=b | I... didn't expect rejection in the rehearsal. That hurts. I'm going to cry in the barn.
+reply | ev_done | scenario=proposal_practice choice=b tone=anxious | I... didn't expect rejection in the rehearsal. That hurts. I'm going to cry in the barn.
 # -- talent_show
-reply | ev_ask | scenario=talent_show | I'm holding a talent show tonight and the stage has no decorations. Have you a flower I could borrow? Any flower. Even a weed.
+reply | ev_ask | scenario=talent_show tone=playful | I'm holding a talent show tonight and the stage has no decorations. Have you a flower I could borrow? Any flower. Even a weed.
 reply | ev_done | scenario=talent_show tone=warm | Perfect! It's the star of the show now. The talent can only follow. Take your thanks in emeralds.
 # -- prankster_confession
-reply | ev_ask | scenario=prankster_confession | I've something to confess. I've been swapping the bread signs all week. Should I stop?
-reply | ev_done | scenario=prankster_confession choice=a tone=playful | Stop? Boo. All right. You're no fun. But here, for your honesty.
-reply | ev_done | scenario=prankster_confession choice=b | Keep going! That's what I thought. You're the only one who gets it.
+reply | ev_ask | scenario=prankster_confession tone=sly | I've something to confess. I've been swapping the bread signs all week. Should I stop?
+reply | ev_done | scenario=prankster_confession choice=a tone=wry | Stop? Boo. All right. You're no fun. But here, for your honesty.
+reply | ev_done | scenario=prankster_confession choice=b tone=sly | Keep going! That's what I thought. You're the only one who gets it.
 # -- hat_contest
 reply | ev_ask | scenario=hat_contest tone=playful | We're having a hat contest. Mine's the tallest. Is it silly? It's a bit silly. Isn't it?
 reply | ev_done | scenario=hat_contest choice=a tone=playful | Silly in the best way! It'll win, I know it. A little something for the support.
 reply | ev_done | scenario=hat_contest choice=b tone=playful | Silly? It's art. It's architecture. It's... a bit silly. Shush.
 # -- rain_dance
-reply | ev_ask | scenario=rain_dance | I'm doing a rain dance to make it stop. Does it look like it's working? Be honest.
-reply | ev_done | scenario=rain_dance choice=a tone=warm | It's working! Look, it's definitely getting less wet. In my heart. Thank you.
-reply | ev_done | scenario=rain_dance choice=b | Not working? Hm. Back to the dancing, then. I'll dance harder. I'll dance angrier.
+reply | ev_ask | scenario=rain_dance tone=playful | I'm doing a rain dance to make it stop. Does it look like it's working? Be honest.
+reply | ev_done | scenario=rain_dance choice=a tone=wry | It's working! Look, it's definitely getting less wet. In my heart. Thank you.
+reply | ev_done | scenario=rain_dance choice=b tone=playful | Not working? Hm. Back to the dancing, then. I'll dance harder. I'll dance angrier.
 # -- snow_sculpture
 reply | ev_ask | scenario=snow_sculpture tone=playful | I've been making a snow sculpture. It's a golem. Or a sheep. Possibly a shed. What's your guess?
-reply | ev_done | scenario=snow_sculpture choice=a tone=warm | A golem! Exactly! I knew you'd see it. Take this, with a snowball's thanks.
-reply | ev_done | scenario=snow_sculpture choice=b tone=warm | A shed. Oh. A shed. Well, now I can't unsee it. Thanks for ruining it.
+reply | ev_done | scenario=snow_sculpture choice=a tone=playful | A golem! Exactly! I knew you'd see it. Take this, with a snowball's thanks.
+reply | ev_done | scenario=snow_sculpture choice=b tone=wry | A shed. Oh. A shed. Well, now I can't unsee it. Thanks for ruining it.
 # -- sunburn_pride
-reply | ev_ask | scenario=sunburn_pride | I've a sunburn. A magnificent one. I've been told it suits me. Does it suit me?
-reply | ev_done | scenario=sunburn_pride choice=a tone=warm | It does! Everyone thinks I'm a ripe tomato and I'm thrilled. A little thanks for the compliment.
-reply | ev_done | scenario=sunburn_pride choice=b tone=warm | It doesn't? Ow. That was unkind. Feel free to look at the sun instead.
+reply | ev_ask | scenario=sunburn_pride tone=playful | I've a sunburn. A magnificent one. I've been told it suits me. Does it suit me?
+reply | ev_done | scenario=sunburn_pride choice=a tone=playful | It does! Everyone thinks I'm a ripe tomato and I'm thrilled. A little thanks for the compliment.
+reply | ev_done | scenario=sunburn_pride choice=b tone=wry | It doesn't? Ow. That was unkind. Feel free to look at the sun instead.
 # -- secret_recipe
-reply | ev_ask | scenario=secret_recipe | I've made a new recipe and I'm terrified to try it. Have you got something tasty I could compare it with?
-reply | ev_done | scenario=secret_recipe tone=warm | Ah, that's the standard to beat. Mine's not as good, but it's mine. Thanks for the taste test.
+reply | ev_ask | scenario=secret_recipe tone=anxious | I've made a new recipe and I'm terrified to try it. Have you got something tasty I could compare it with?
+reply | ev_done | scenario=secret_recipe tone=wry | Ah, that's the standard to beat. Mine's not as good, but it's mine. Thanks for the taste test.
 # -- whisper_day
-reply | ev_ask | scenario=whisper_day | Pssst. I'm trying to talk only in whispers today. It's a thing I'm doing. Is it working?
+reply | ev_ask | scenario=whisper_day tone=playful | Pssst. I'm trying to talk only in whispers today. It's a thing I'm doing. Is it working?
 reply | ev_done | scenario=whisper_day choice=a tone=warm,wry | (Wonderful. I'll whisper my thanks, then. Here.)
-reply | ev_done | scenario=whisper_day choice=b tone=anxious | WHAT? SPEAK UP, THEN. I CAN'T... oh. Oh no. That was loud.
+reply | ev_done | scenario=whisper_day choice=b tone=wry | WHAT? SPEAK UP, THEN. I CAN'T... oh. Oh no. That was loud.
 # -- chicken_trial
-reply | ev_ask | scenario=chicken_trial | We're putting a chicken on trial. The charge is eating my carrots. Do you find it guilty?
-reply | ev_done | scenario=chicken_trial choice=a tone=warm,wry | Guilty! Of course! I knew it. Sentence: one more carrot, for the evidence. Thank you.
-reply | ev_done | scenario=chicken_trial choice=b | Not guilty?! The chicken goes free. I'll never feel safe in my garden again.
+reply | ev_ask | scenario=chicken_trial tone=playful | We're putting a chicken on trial. The charge is eating my carrots. Do you find it guilty?
+reply | ev_done | scenario=chicken_trial choice=a tone=playful | Guilty! Of course! I knew it. Sentence: one more carrot, for the evidence. Thank you.
+reply | ev_done | scenario=chicken_trial choice=b tone=gruff | Not guilty?! The chicken goes free. I'll never feel safe in my garden again.
 # -- night_karaoke
-reply | ev_ask | scenario=night_karaoke | I've been singing to the bell all night. Do you think it likes it? It hasn't said anything.
-reply | ev_done | scenario=night_karaoke choice=a | It loves it! I could tell. I'll sing another. Take your reward before I begin.
-reply | ev_done | scenario=night_karaoke choice=b | It doesn't like it? ...No, you're right. I'll practise somewhere less echoey.
+reply | ev_ask | scenario=night_karaoke tone=anxious | I've been singing to the bell all night. Do you think it likes it? It hasn't said anything.
+reply | ev_done | scenario=night_karaoke choice=a tone=warm | It loves it! I could tell. I'll sing another. Take your reward before I begin.
+reply | ev_done | scenario=night_karaoke choice=b tone=earnest | It doesn't like it? ...No, you're right. I'll practise somewhere less echoey.
 
 # -- comedy: general chain
-reply | ev_yes | event=comedy mechanic=supply | Oh, would you? That's the spirit. Bring it when you've got it. I'll be here, practising.
+reply | ev_yes | event=comedy mechanic=supply tone=earnest | Oh, would you? That's the spirit. Bring it when you've got it. I'll be here, practising.
 reply | ev_yes | event=comedy mechanic=supply humor=dry tone=wry | Excellent. Don't hurry. Greatness waits. It's very patient.
-reply | ev_no | event=comedy tone=playful | Hm. You've no sense of occasion. Go on, then.
-reply | ev_no | event=comedy | I thought you'd say yes. I thought wrong. I often do.
-reply | ev_nudge | event=comedy mechanic=supply | I still need {item}. It's very important to the whole production.
-reply | ev_nudge | event=comedy mechanic=supply | Come on now, I need {item}. I haven't got all day, though I do have a very flexible schedule.
-reply | ev_wait | event=comedy tone=proud,wry | Don't go far! The best part hasn't started. Possibly because I haven't invented it.
+reply | ev_no | event=comedy tone=wry | Hm. You've no sense of occasion. Go on, then.
+reply | ev_no | event=comedy tone=wistful | I thought you'd say yes. I thought wrong. I often do.
+reply | ev_nudge | event=comedy mechanic=supply tone=earnest | I still need {item}. It's very important to the whole production.
+reply | ev_nudge | event=comedy mechanic=supply tone=wry | Come on now, I need {item}. I haven't got all day, though I do have a very flexible schedule.
+reply | ev_wait | event=comedy tone=wry | Don't go far! The best part hasn't started. Possibly because I haven't invented it.
 reply | ev_wait | event=comedy tone=sly | You'll be back. They always come back. For the show.
 reply | ev_wait | event=comedy humor=dry tone=wry | Leaving already? Philistine.
-reply | ev_late | event=comedy | Well, that's that. The show goes on without you, and probably better.
-reply | ev_late | event=comedy | It was a good idea. I'm sure of it. Pretty sure. Fairly.
+reply | ev_late | event=comedy tone=wry | Well, that's that. The show goes on without you, and probably better.
+reply | ev_late | event=comedy tone=earnest | It was a good idea. I'm sure of it. Pretty sure. Fairly.
 reply | ev_late | event=comedy humor=dry tone=wry | Nobody laughed. I'll write that down as an artistic success.
-reply | ev_after | event=comedy choice=a | You've a good heart and a good eye. I'd like to say that out loud more often.
-reply | ev_after | event=comedy choice=a | I'll remember this one. It's going in the story I tell at parties.
-reply | ev_after | event=comedy choice=a | That went well! I think. Nobody threw anything.
+reply | ev_after | event=comedy choice=a tone=warm | You've a good heart and a good eye. I'd like to say that out loud more often.
+reply | ev_after | event=comedy choice=a tone=playful | I'll remember this one. It's going in the story I tell at parties.
+reply | ev_after | event=comedy choice=a tone=playful | That went well! I think. Nobody threw anything.
 reply | ev_after | event=comedy choice=a humor=dry tone=wry | A satisfied customer. I'll have to put it on a sign.
-reply | ev_after | event=comedy choice=b | I'll try again later. When you've gone. For the sake of my pride.
-reply | ev_after | event=comedy choice=b | A tough audience. Tougher than the usual rooster.
-reply | ev_after | event=comedy choice=b tone=playful | You'll see. One day I'll be right and you'll feel silly.
+reply | ev_after | event=comedy choice=b tone=earnest | I'll try again later. When you've gone. For the sake of my pride.
+reply | ev_after | event=comedy choice=b tone=wry | A tough audience. Tougher than the usual rooster.
+reply | ev_after | event=comedy choice=b tone=wry | You'll see. One day I'll be right and you'll feel silly.
 reply | ev_after | event=comedy choice=b humor=dry tone=wry | Critics. Always the last to appreciate genius, and the first to charge.
-reply | @greet | past=comedy outcome=helped last=none mood=friendly,neutral | Ah, my audience! You laughed in all the right places. Well. Some of the right places.
-reply | @greet | past=comedy outcome=helped last=none mood=friendly,neutral | The one who got my joke! Come, sit. I've a whole new bit.
+reply | @greet | past=comedy outcome=helped last=none mood=friendly,neutral tone=playful | Ah, my audience! You laughed in all the right places. Well. Some of the right places.
+reply | @greet | past=comedy outcome=helped last=none mood=friendly,neutral tone=playful | The one who got my joke! Come, sit. I've a whole new bit.
 reply | @greet | past=comedy outcome=helped last=none humor=dry tone=wry | My biggest fan. All one of you. I'm touched.
-reply | @greet | past=comedy outcome=refused last=none | Oh. You. The one who didn't laugh. I'm over it. I'm so over it.
-reply | @greet | past=comedy outcome=refused last=none | I've been working on new material. Nothing for you, though.
+reply | @greet | past=comedy outcome=refused last=none tone=wry | Oh. You. The one who didn't laugh. I'm over it. I'm so over it.
+reply | @greet | past=comedy outcome=refused last=none tone=wry | I've been working on new material. Nothing for you, though.
 reply | @greet | past=comedy outcome=refused last=none humor=dry tone=wry | The critic returns. How sharp, how cruel, how annoyingly right.
 
 # ===== MYSTERY =====
 # -- bell_clapper
-reply | ev_ask | scenario=bell_clapper tone=anxious | The bell rang wrong this morning. A clunk, no clang. I think its clapper's gone. Could you find it?
-reply | ev_done | scenario=bell_clapper | That's it! The clapper! Who'd steal a clapper? I'll find out. First, a reward for you.
+reply | ev_ask | scenario=bell_clapper tone=earnest | The bell rang wrong this morning. A clunk, no clang. I think its clapper's gone. Could you find it?
+reply | ev_done | scenario=bell_clapper tone=earnest | That's it! The clapper! Who'd steal a clapper? I'll find out. First, a reward for you.
 # -- rusted_key
-reply | ev_ask | scenario=rusted_key | There's a lock in the cellar I can't open. An old key was by the water once. Could you look?
-reply | ev_done | scenario=rusted_key | Rust and all! It fits. I won't tell you what's behind the door. I'm not sure I want to look.
+reply | ev_ask | scenario=rusted_key tone=earnest | There's a lock in the cellar I can't open. An old key was by the water once. Could you look?
+reply | ev_done | scenario=rusted_key tone=anxious | Rust and all! It fits. I won't tell you what's behind the door. I'm not sure I want to look.
 # -- torn_map_page
-reply | ev_ask | scenario=torn_map_page | Half a map blew off into the hills. Someone's been drawing something out there. Would you find the rest?
-reply | ev_done | scenario=torn_map_page tone=gruff | There! The other half. An X, and a sketch of... my own house? That's unsettling. Take this.
+reply | ev_ask | scenario=torn_map_page tone=earnest | Half a map blew off into the hills. Someone's been drawing something out there. Would you find the rest?
+reply | ev_done | scenario=torn_map_page tone=anxious | There! The other half. An X, and a sketch of... my own house? That's unsettling. Take this.
 # -- humming_shard
-reply | ev_ask | scenario=humming_shard tone=gruff | Something out there is humming at night. A little crystal, I think. It won't let me sleep. Could you fetch it?
-reply | ev_done | scenario=humming_shard | Silence at last! It hums in your hand? Odd. Odd, odd. Here's your pay, and please keep it away.
+reply | ev_ask | scenario=humming_shard tone=earnest | Something out there is humming at night. A little crystal, I think. It won't let me sleep. Could you fetch it?
+reply | ev_done | scenario=humming_shard tone=anxious | Silence at last! It hums in your hand? Odd. Odd, odd. Here's your pay, and please keep it away.
 # -- hooded_stranger
-reply | ev_ask | scenario=hooded_stranger | A hooded figure was by the well just now. Didn't speak. Didn't leave. Should I go and say hello?
-reply | ev_done | scenario=hooded_stranger choice=a tone=warm | Hello, then. Brave! If I'm not back, tell my family I was friendly. Take this for the push.
-reply | ev_done | scenario=hooded_stranger choice=b | Stay away. Yes, you're right. I'll go home and lock the door. And the other door. And the other one.
+reply | ev_ask | scenario=hooded_stranger tone=anxious | A hooded figure was by the well just now. Didn't speak. Didn't leave. Should I go and say hello?
+reply | ev_done | scenario=hooded_stranger choice=a tone=anxious | Hello, then. Brave! If I'm not back, tell my family I was friendly. Take this for the push.
+reply | ev_done | scenario=hooded_stranger choice=b tone=anxious | Stay away. Yes, you're right. I'll go home and lock the door. And the other door. And the other one.
 # -- overnight_shrine
-reply | ev_ask | scenario=overnight_shrine | A little shrine appeared overnight by the path. Candles, a flower, a very small bell. Do we leave it or tidy it up?
-reply | ev_done | scenario=overnight_shrine choice=a | Leave it! A little mystery never hurt anyone. Here's something for your good sense.
-reply | ev_done | scenario=overnight_shrine choice=b | Tidy it, then. It's creeping me out. If it comes back tomorrow, I'm moving.
+reply | ev_ask | scenario=overnight_shrine tone=earnest | A little shrine appeared overnight by the path. Candles, a flower, a very small bell. Do we leave it or tidy it up?
+reply | ev_done | scenario=overnight_shrine choice=a tone=earnest | Leave it! A little mystery never hurt anyone. Here's something for your good sense.
+reply | ev_done | scenario=overnight_shrine choice=b tone=anxious | Tidy it, then. It's creeping me out. If it comes back tomorrow, I'm moving.
 # -- wrong_footprints
-reply | ev_ask | scenario=wrong_footprints | There are footprints by my door. Too big for any villager. Do I follow them, or pretend I didn't see?
-reply | ev_done | scenario=wrong_footprints choice=a | Follow them! You're right. If it's a monster, I'll scream first. Here, for the courage.
-reply | ev_done | scenario=wrong_footprints choice=b tone=warm | Pretend. Yes. A perfectly healthy approach to life. Thank you for the permission.
+reply | ev_ask | scenario=wrong_footprints tone=anxious | There are footprints by my door. Too big for any villager. Do I follow them, or pretend I didn't see?
+reply | ev_done | scenario=wrong_footprints choice=a tone=earnest | Follow them! You're right. If it's a monster, I'll scream first. Here, for the courage.
+reply | ev_done | scenario=wrong_footprints choice=b tone=wry | Pretend. Yes. A perfectly healthy approach to life. Thank you for the permission.
 # -- missing_pie
-reply | ev_ask | scenario=missing_pie | A whole pie vanished from the sill. Crumbs, but no culprit. Do I accuse the neighbours?
+reply | ev_ask | scenario=missing_pie tone=wry | A whole pie vanished from the sill. Crumbs, but no culprit. Do I accuse the neighbours?
 reply | ev_done | scenario=missing_pie choice=a tone=sly | Accuse them! Yes. Gently. With a lot of eye contact. Here, for the nudge.
 reply | ev_done | scenario=missing_pie choice=b tone=gruff | No accusations, then. I'll bake another and watch the sill. With a pot. And a bad temper.
 # -- whispering_well
-reply | ev_ask | scenario=whispering_well | The well was whispering last night. Words, almost. I'm going to ask it a question. Should I?
-reply | ev_done | scenario=whispering_well choice=a | Ask it! Yes. I'll keep it polite. Here's a little something for the bravery.
-reply | ev_done | scenario=whispering_well choice=b | Leave it be. Good advice. I'll just sleep with a pillow over my ears.
+reply | ev_ask | scenario=whispering_well tone=anxious | The well was whispering last night. Words, almost. I'm going to ask it a question. Should I?
+reply | ev_done | scenario=whispering_well choice=a tone=earnest | Ask it! Yes. I'll keep it polite. Here's a little something for the bravery.
+reply | ev_done | scenario=whispering_well choice=b tone=anxious | Leave it be. Good advice. I'll just sleep with a pillow over my ears.
 # -- moved_scarecrow
-reply | ev_ask | scenario=moved_scarecrow | The scarecrow moved. I put it facing east, and this morning it's facing west. Do we tell someone?
-reply | ev_done | scenario=moved_scarecrow choice=a | Tell someone! Yes. I'll go straight to the... somebody. Here, for the sensible idea.
-reply | ev_done | scenario=moved_scarecrow choice=b | Say nothing, then. I'll just keep an eye on it. A very, very careful eye.
+reply | ev_ask | scenario=moved_scarecrow tone=anxious | The scarecrow moved. I put it facing east, and this morning it's facing west. Do we tell someone?
+reply | ev_done | scenario=moved_scarecrow choice=a tone=earnest | Tell someone! Yes. I'll go straight to the... somebody. Here, for the sensible idea.
+reply | ev_done | scenario=moved_scarecrow choice=b tone=anxious | Say nothing, then. I'll just keep an eye on it. A very, very careful eye.
 # -- locked_door
-reply | ev_ask | scenario=locked_door | The old house at the end has been locked for years. Tonight there's a light on. Should I knock?
-reply | ev_done | scenario=locked_door choice=a | Knock! Yes. I'll bring bread. People like bread. Even ghosts, probably. A little tip for you.
-reply | ev_done | scenario=locked_door choice=b | Leave it alone. Wise. Some doors have a good reason for being shut.
+reply | ev_ask | scenario=locked_door tone=anxious | The old house at the end has been locked for years. Tonight there's a light on. Should I knock?
+reply | ev_done | scenario=locked_door choice=a tone=earnest | Knock! Yes. I'll bring bread. People like bread. Even ghosts, probably. A little tip for you.
+reply | ev_done | scenario=locked_door choice=b tone=anxious | Leave it alone. Wise. Some doors have a good reason for being shut.
 # -- baker_ghost
-reply | ev_ask | scenario=baker_ghost | They say the old baker still walks at night. Smells of bread, and sadness. Do I leave out a loaf?
+reply | ev_ask | scenario=baker_ghost tone=wistful | They say the old baker still walks at night. Smells of bread, and sadness. Do I leave out a loaf?
 reply | ev_done | scenario=baker_ghost choice=a tone=wry | A loaf for the ghost. Of course. Courtesy beyond the grave. Take this for the idea.
-reply | ev_done | scenario=baker_ghost choice=b | No loaf. Hm. And if it's offended, I'll blame you. Warmly. From a safe distance.
+reply | ev_done | scenario=baker_ghost choice=b tone=wry | No loaf. Hm. And if it's offended, I'll blame you. Warmly. From a safe distance.
 
 # -- mystery: general chain
-reply | ev_yes | event=mystery mechanic=find | Would you? Quietly. I don't want the whole village involved. Only you, and the mystery.
-reply | ev_yes | event=mystery mechanic=find tone=gruff,warm | Thank you. Mind where you step, and who might be watching.
+reply | ev_yes | event=mystery mechanic=find tone=anxious | Would you? Quietly. I don't want the whole village involved. Only you, and the mystery.
+reply | ev_yes | event=mystery mechanic=find tone=warm | Thank you. Mind where you step, and who might be watching.
 reply | ev_yes | event=mystery mechanic=find humor=dry tone=wry | Excellent. Do be careful. I need you alive. For the reward, that is.
-reply | ev_no | event=mystery | No? Fine. I'll look into it myself. Between the cracks, probably.
+reply | ev_no | event=mystery tone=earnest | No? Fine. I'll look into it myself. Between the cracks, probably.
 reply | ev_no | event=mystery humor=dry tone=wry | Of course you won't. Nobody helps with a mystery until it's a catastrophe.
-reply | ev_nudge | event=mystery mechanic=find | Anything yet? It's {where}, if I'm right. I've been wrong before. Rarely in a way that matters.
-reply | ev_nudge | event=mystery mechanic=find | Don't give up. It's {item}, and it's out there. Waiting. Probably judging.
-reply | ev_hint | event=mystery mechanic=find tone=anxious | I think it's {where}. Look for a glow. Odd things glow when they're guilty.
-reply | ev_hint | event=mystery mechanic=find | My best guess is {where}. The glow is a trick of mine. Don't ask.
-reply | ev_wait | event=mystery tone=playful | Go on. But if you hear a noise tonight, it wasn't me.
-reply | ev_wait | event=mystery | Stay out of trouble. Or into it, if it's useful.
-reply | ev_late | event=mystery | It doesn't matter. Some mysteries are better left unsolved. And unmentioned.
-reply | ev_late | event=mystery | Perhaps it was nothing. Perhaps. I'll keep a candle on, just in case.
+reply | ev_nudge | event=mystery mechanic=find tone=wry | Anything yet? It's {where}, if I'm right. I've been wrong before. Rarely in a way that matters.
+reply | ev_nudge | event=mystery mechanic=find tone=wry | Don't give up. It's {item}, and it's out there. Waiting. Probably judging.
+reply | ev_hint | event=mystery mechanic=find tone=earnest | I think it's {where}. Look for a glow. Odd things glow when they're guilty.
+reply | ev_hint | event=mystery mechanic=find tone=sly | My best guess is {where}. The glow is a trick of mine. Don't ask.
+reply | ev_wait | event=mystery tone=wry | Go on. But if you hear a noise tonight, it wasn't me.
+reply | ev_wait | event=mystery tone=wry | Stay out of trouble. Or into it, if it's useful.
+reply | ev_late | event=mystery tone=sly | It doesn't matter. Some mysteries are better left unsolved. And unmentioned.
+reply | ev_late | event=mystery tone=anxious | Perhaps it was nothing. Perhaps. I'll keep a candle on, just in case.
 reply | ev_late | event=mystery humor=dry tone=wry | I'll file it under 'Things I'll worry about at three in the morning'.
-reply | ev_after | event=mystery choice=a | We've done something brave. I'm shaking. And thrilled. Mostly shaking.
-reply | ev_after | event=mystery choice=a tone=warm | I'll keep my eyes open now. And my doors locked. Thanks for the push.
-reply | ev_after | event=mystery choice=a | Whatever it is, we asked. We were polite. That counts for something.
+reply | ev_after | event=mystery choice=a tone=anxious | We've done something brave. I'm shaking. And thrilled. Mostly shaking.
+reply | ev_after | event=mystery choice=a tone=anxious | I'll keep my eyes open now. And my doors locked. Thanks for the push.
+reply | ev_after | event=mystery choice=a tone=earnest | Whatever it is, we asked. We were polite. That counts for something.
 reply | ev_after | event=mystery choice=a humor=dry tone=wry | Brave! Reckless! Possibly a pair of words that sum us up.
-reply | ev_after | event=mystery choice=b | Perhaps you're right. Some doors are best kept shut. Locked and barred.
-reply | ev_after | event=mystery choice=b | A wise choice. A cowardly one, too. I'll take wisdom.
-reply | ev_after | event=mystery choice=b | I'll sleep on it. With one eye open. Possibly both.
+reply | ev_after | event=mystery choice=b tone=anxious | Perhaps you're right. Some doors are best kept shut. Locked and barred.
+reply | ev_after | event=mystery choice=b tone=wry | A wise choice. A cowardly one, too. I'll take wisdom.
+reply | ev_after | event=mystery choice=b tone=anxious | I'll sleep on it. With one eye open. Possibly both.
 reply | ev_after | event=mystery choice=b humor=dry tone=wry | If I vanish, you didn't tell me to do it. Plausible deniability.
-reply | @greet | past=mystery outcome=helped last=none mood=friendly,neutral | You're the one who helped with that business. I haven't told a soul. Well, one soul.
-reply | @greet | past=mystery outcome=helped last=none mood=friendly,neutral | Ah, my partner in mystery. I've been listening at keyholes for you.
+reply | @greet | past=mystery outcome=helped last=none mood=friendly,neutral tone=sly | You're the one who helped with that business. I haven't told a soul. Well, one soul.
+reply | @greet | past=mystery outcome=helped last=none mood=friendly,neutral tone=sly | Ah, my partner in mystery. I've been listening at keyholes for you.
 reply | @greet | past=mystery outcome=helped last=none humor=dry tone=wry | The detective! No one's solved a thing, but you showed up. That's a start.
-reply | @greet | past=mystery outcome=refused last=none | You weren't any help last time. I've been quietly suspicious of you since.
-reply | @greet | past=mystery outcome=failed last=none | Whatever happened to that thing you promised to find? No, I won't drop it.
+reply | @greet | past=mystery outcome=refused last=none tone=wry | You weren't any help last time. I've been quietly suspicious of you since.
+reply | @greet | past=mystery outcome=failed last=none tone=gruff | Whatever happened to that thing you promised to find? No, I won't drop it.
 reply | @greet | past=mystery outcome=refused last=none humor=dry tone=wry | A friend who won't investigate. Delightful. A useful sort of friend.
 
 # ===== NATURE =====
 # -- first_snow_cocoa
-reply | ev_ask | scenario=first_snow_cocoa | It's the coldest day of the year, I'm sure of it. Have you something warm to eat? Anything hot.
-reply | ev_done | scenario=first_snow_cocoa tone=anxious,warm | Warm! I can feel it all the way down to my toes. Here, for the kindness. I'm sorry about the frozen nose.
+reply | ev_ask | scenario=first_snow_cocoa tone=earnest | It's the coldest day of the year, I'm sure of it. Have you something warm to eat? Anything hot.
+reply | ev_done | scenario=first_snow_cocoa tone=warm | Warm! I can feel it all the way down to my toes. Here, for the kindness. I'm sorry about the frozen nose.
 # -- dry_well
-reply | ev_ask | scenario=dry_well tone=warm | The well's dry and the sun's merciless. Have you a bucket of water? I'll pay you in emeralds. And thanks.
-reply | ev_done | scenario=dry_well tone=wry | Water! Cool, wet, wonderful. Here's your bucket back, empty, and a little something for the rescue.
+reply | ev_ask | scenario=dry_well tone=earnest | The well's dry and the sun's merciless. Have you a bucket of water? I'll pay you in emeralds. And thanks.
+reply | ev_done | scenario=dry_well tone=warm | Water! Cool, wet, wonderful. Here's your bucket back, empty, and a little something for the rescue.
 # -- mud_boards
-reply | ev_ask | scenario=mud_boards | The path's turned to soup and I keep losing my boots. Four planks would make a bridge. Can you spare some?
-reply | ev_done | scenario=mud_boards | Planks! A path through the mess. My boots are in your debt. Here, for the trouble.
+reply | ev_ask | scenario=mud_boards tone=earnest | The path's turned to soup and I keep losing my boots. Four planks would make a bridge. Can you spare some?
+reply | ev_done | scenario=mud_boards tone=warm | Planks! A path through the mess. My boots are in your debt. Here, for the trouble.
 # -- shade_cloth
-reply | ev_ask | scenario=shade_cloth | I need something to put over my head. Anything. A carpet will do. The sun has it in for me today.
-reply | ev_done | scenario=shade_cloth tone=proud,warm | Shade! A tent made of carpets. It's the best idea I've had all week. Thank you, truly.
+reply | ev_ask | scenario=shade_cloth tone=earnest | I need something to put over my head. Anything. A carpet will do. The sun has it in for me today.
+reply | ev_done | scenario=shade_cloth tone=warm | Shade! A tent made of carpets. It's the best idea I've had all week. Thank you, truly.
 # -- lost_lamb
-reply | ev_ask | scenario=lost_lamb | My lamb wandered off with her little bell. Probably up high, being brave. Could you find the bell?
+reply | ev_ask | scenario=lost_lamb tone=earnest | My lamb wandered off with her little bell. Probably up high, being brave. Could you find the bell?
 reply | ev_done | scenario=lost_lamb tone=warm | The bell! And the lamb followed it home, bless her. Here's something for the climb.
 # -- net_float
-reply | ev_ask | scenario=net_float | A float came off my net and drifted away. It'll be by the water somewhere. Could you look?
+reply | ev_ask | scenario=net_float tone=earnest | A float came off my net and drifted away. It'll be by the water somewhere. Could you look?
 reply | ev_done | scenario=net_float tone=playful,warm | A bit soggy, but it floats. A float that floats. Funny that. Thank you.
 # -- sun_hat
-reply | ev_ask | scenario=sun_hat tone=gruff | The wind took my hat, and it was my best one. Somewhere high, likely. Could you fetch it?
+reply | ev_ask | scenario=sun_hat tone=earnest | The wind took my hat, and it was my best one. Somewhere high, likely. Could you fetch it?
 reply | ev_done | scenario=sun_hat tone=warm | My hat! Slightly windswept, but mine. Here's a thank you, and a very small dance.
 # -- runaway_kite
-reply | ev_ask | scenario=runaway_kite | The little one's kite snapped its string and flew off. Up there, over a hill. Could you find it?
+reply | ev_ask | scenario=runaway_kite tone=earnest | The little one's kite snapped its string and flew off. Up there, over a hill. Could you find it?
 reply | ev_done | scenario=runaway_kite tone=warm | The kite! Only a little torn. They'll be delighted. And so will I, quietly, in a corner.
 # -- snow_joy
-reply | ev_ask | scenario=snow_joy | Look at all this snow! I could cry. I'm going to make a snow villager. Should I make it taller than me?
-reply | ev_done | scenario=snow_joy choice=a | Taller! Yes! A towering snow villager, a monument. Here, for the inspiration.
-reply | ev_done | scenario=snow_joy choice=b | Smaller, then. A modest snow villager. Just as well. My back wouldn't take it.
+reply | ev_ask | scenario=snow_joy tone=playful | Look at all this snow! I could cry. I'm going to make a snow villager. Should I make it taller than me?
+reply | ev_done | scenario=snow_joy choice=a tone=playful | Taller! Yes! A towering snow villager, a monument. Here, for the inspiration.
+reply | ev_done | scenario=snow_joy choice=b tone=wry | Smaller, then. A modest snow villager. Just as well. My back wouldn't take it.
 # -- puddle_ruling
-reply | ev_ask | scenario=puddle_ruling | Is it all right to jump in puddles at my age? I've been looking at that one for ten minutes.
-reply | ev_done | scenario=puddle_ruling choice=a tone=warm | Jump! Yes! Splash! Thank you for the permission. Here, something dry for your trouble.
-reply | ev_done | scenario=puddle_ruling choice=b | Adults don't jump. Fine. I'll walk past, looking dignified and betrayed.
+reply | ev_ask | scenario=puddle_ruling tone=playful | Is it all right to jump in puddles at my age? I've been looking at that one for ten minutes.
+reply | ev_done | scenario=puddle_ruling choice=a tone=playful | Jump! Yes! Splash! Thank you for the permission. Here, something dry for your trouble.
+reply | ev_done | scenario=puddle_ruling choice=b tone=wry | Adults don't jump. Fine. I'll walk past, looking dignified and betrayed.
 # -- heat_dread
-reply | ev_ask | scenario=heat_dread tone=anxious | It's so hot the bread's baking itself. I'm not complaining. Should I be complaining? I think I should.
-reply | ev_done | scenario=heat_dread choice=a | Complain! Yes. It's very good for the blood. I'll be at it all afternoon. Here, for the support.
-reply | ev_done | scenario=heat_dread choice=b | Stay stoic. A noble choice. I'll sweat in silence. In dignity. In a lot of sweat.
+reply | ev_ask | scenario=heat_dread tone=wry | It's so hot the bread's baking itself. I'm not complaining. Should I be complaining? I think I should.
+reply | ev_done | scenario=heat_dread choice=a tone=playful | Complain! Yes. It's very good for the blood. I'll be at it all afternoon. Here, for the support.
+reply | ev_done | scenario=heat_dread choice=b tone=wry | Stay stoic. A noble choice. I'll sweat in silence. In dignity. In a lot of sweat.
 # -- thunder_nerves
-reply | ev_ask | scenario=thunder_nerves | That thunder's very loud. I'm not frightened. I'm... tense. Is it all right to be a bit tense?
-reply | ev_done | scenario=thunder_nerves choice=a tone=warm | Tense is fine! Perfectly normal. Thank you. Have a little something, and hold my hand. No, don't.
-reply | ev_done | scenario=thunder_nerves choice=b | Not frightened. Right. Right. I was just checking if the roof was solid. It's solid. Yes.
+reply | ev_ask | scenario=thunder_nerves tone=anxious | That thunder's very loud. I'm not frightened. I'm... tense. Is it all right to be a bit tense?
+reply | ev_done | scenario=thunder_nerves choice=a tone=wry | Tense is fine! Perfectly normal. Thank you. Have a little something, and hold my hand. No, don't.
+reply | ev_done | scenario=thunder_nerves choice=b tone=anxious | Not frightened. Right. Right. I was just checking if the roof was solid. It's solid. Yes.
 
 # -- nature: general chain
 reply | ev_yes | event=nature mechanic=supply tone=warm | Oh, would you? That's very kind. I'll wait right here, in the weather.
 reply | ev_yes | event=nature mechanic=supply humor=dry tone=wry | Splendid. I'll stay put. I'm good at standing in conditions.
-reply | ev_yes | event=nature mechanic=find tone=warm | Thank you. I'll wait here. I'd come with you, but I've promised myself I wouldn't.
+reply | ev_yes | event=nature mechanic=find tone=wry | Thank you. I'll wait here. I'd come with you, but I've promised myself I wouldn't.
 reply | ev_yes | event=nature mechanic=find humor=dry tone=wry | Wonderful. I'd search myself, but I'm so very good at waiting.
-reply | ev_no | event=nature | No? Right. I'll manage. The weather and I have always managed.
-reply | ev_no | event=nature | Fine. I'll face it by myself. As the land intended.
-reply | ev_nudge | event=nature mechanic=supply | I still need {item}. I'm not being fussy. It's weather.
-reply | ev_nudge | event=nature mechanic=find | Any sign? It might be {where}. Use your eyes. And your legs. They're included.
-reply | ev_hint | event=nature mechanic=find tone=playful | I'd say {where}. Look for something glowing. It's the least a cheerful sort can do.
-reply | ev_hint | event=nature mechanic=find | I'd say {where}. It's probably glowing. I've made sure. Don't ask how.
-reply | ev_wait | event=nature tone=playful | Go on, then. I'll keep my eye on the sky. And my feet dry, with luck.
-reply | ev_wait | event=nature | Be back soon. The weather won't wait. Neither, strictly speaking, will I.
-reply | ev_late | event=nature | Never mind. The weather's changed anyway. It always does, right when you need it not to.
-reply | ev_late | event=nature | I'll sort it out myself. Sometimes it all works out in the end. Rarely.
+reply | ev_no | event=nature tone=earnest | No? Right. I'll manage. The weather and I have always managed.
+reply | ev_no | event=nature tone=wistful | Fine. I'll face it by myself. As the land intended.
+reply | ev_nudge | event=nature mechanic=supply tone=earnest | I still need {item}. I'm not being fussy. It's weather.
+reply | ev_nudge | event=nature mechanic=find tone=wry | Any sign? It might be {where}. Use your eyes. And your legs. They're included.
+reply | ev_hint | event=nature mechanic=find tone=earnest | I'd say {where}. Look for something glowing. It's the least a cheerful sort can do.
+reply | ev_hint | event=nature mechanic=find tone=wry | I'd say {where}. It's probably glowing. I've made sure. Don't ask how.
+reply | ev_wait | event=nature tone=earnest | Go on, then. I'll keep my eye on the sky. And my feet dry, with luck.
+reply | ev_wait | event=nature tone=wry | Be back soon. The weather won't wait. Neither, strictly speaking, will I.
+reply | ev_late | event=nature tone=wry | Never mind. The weather's changed anyway. It always does, right when you need it not to.
+reply | ev_late | event=nature tone=wry | I'll sort it out myself. Sometimes it all works out in the end. Rarely.
 reply | ev_late | event=nature humor=dry tone=wry | Nature wins again. It generally does. It never needed me anyway.
-reply | ev_after | event=nature choice=a | That felt good. The sky and I understand each other.
-reply | ev_after | event=nature choice=a tone=warm | Thank you. I was a bit low. I'm much higher. Slightly. Marginally.
-reply | ev_after | event=nature choice=a | I should do that more often. Whatever it was.
+reply | ev_after | event=nature choice=a tone=playful | That felt good. The sky and I understand each other.
+reply | ev_after | event=nature choice=a tone=wry | Thank you. I was a bit low. I'm much higher. Slightly. Marginally.
+reply | ev_after | event=nature choice=a tone=wry | I should do that more often. Whatever it was.
 reply | ev_after | event=nature choice=a humor=dry tone=wry | Splendid. Nature and I are friends now, and it still won't call.
-reply | ev_after | event=nature choice=b | Oh well. I'll find my own way through it. I always do.
-reply | ev_after | event=nature choice=b | Hm. You might be right. Which is irritating.
-reply | ev_after | event=nature choice=b | Don't mind me. I'll go and be small and wet somewhere.
+reply | ev_after | event=nature choice=b tone=earnest | Oh well. I'll find my own way through it. I always do.
+reply | ev_after | event=nature choice=b tone=wry | Hm. You might be right. Which is irritating.
+reply | ev_after | event=nature choice=b tone=wry | Don't mind me. I'll go and be small and wet somewhere.
 reply | ev_after | event=nature choice=b humor=dry tone=wry | Wise. Cold, but wise. I'll warm up on spite.
-reply | @greet | past=nature outcome=helped last=none mood=friendly,neutral | You helped me when the weather turned. I'll not forget it, or the weather.
+reply | @greet | past=nature outcome=helped last=none mood=friendly,neutral tone=warm | You helped me when the weather turned. I'll not forget it, or the weather.
 reply | @greet | past=nature outcome=helped last=none mood=friendly,neutral tone=warm | Ah, you! I'm still warm from what you did. Thank you again.
 reply | @greet | past=nature outcome=helped last=none humor=dry tone=wry | The weather-proof one. Nicely done. I've been telling the wind about you.
-reply | @greet | past=nature outcome=refused last=none | I'm still wet from last time. You were right there. Just saying.
-reply | @greet | past=nature outcome=failed last=none | You never did bring it. It's fine. I've adapted. I've adapted badly.
+reply | @greet | past=nature outcome=refused last=none tone=wry | I'm still wet from last time. You were right there. Just saying.
+reply | @greet | past=nature outcome=failed last=none tone=wry | You never did bring it. It's fine. I've adapted. I've adapted badly.
 reply | @greet | past=nature outcome=refused last=none humor=dry tone=wry | The one who left me in the rain. How are you? I'm only drenched.
 
 # ===== DANGER =====
 # -- sick_neighbour
-reply | ev_ask | scenario=sick_neighbour | A neighbour's gone terribly pale. They need a golden apple, I'm told. Have you one? I'll pay you well.
+reply | ev_ask | scenario=sick_neighbour tone=anxious | A neighbour's gone terribly pale. They need a golden apple, I'm told. Have you one? I'll pay you well.
 reply | ev_done | scenario=sick_neighbour tone=warm | A golden apple! Oh, bless you. They'll be on their feet by morning. Here's your pay, with my deepest thanks.
 # -- sore_throat
-reply | ev_ask | scenario=sore_throat | My throat's like a rake. Honey helps. Do you have a little? I'd pay you for it.
-reply | ev_done | scenario=sore_throat | Sweet and soothing. I can talk again. Which you'll regret. Here's your pay.
+reply | ev_ask | scenario=sore_throat tone=earnest | My throat's like a rake. Honey helps. Do you have a little? I'd pay you for it.
+reply | ev_done | scenario=sore_throat tone=wry | Sweet and soothing. I can talk again. Which you'll regret. Here's your pay.
 # -- gate_torches
-reply | ev_ask | scenario=gate_torches | The gate's dark and something's been lurking. Have you torches? Four would do. I'll make it worth it.
-reply | ev_done | scenario=gate_torches | Light! Four torches, and the lurking will have to lurk somewhere else. You've done the village a real service.
+reply | ev_ask | scenario=gate_torches tone=anxious | The gate's dark and something's been lurking. Have you torches? Four would do. I'll make it worth it.
+reply | ev_done | scenario=gate_torches tone=warm | Light! Four torches, and the lurking will have to lurk somewhere else. You've done the village a real service.
 # -- watch_arrows
-reply | ev_ask | scenario=watch_arrows tone=gruff | The watch has run out of arrows. We need eight, urgently. Do you have any?
-reply | ev_done | scenario=watch_arrows | Eight arrows! Good ones. We'll sleep a bit easier. Here's your pay, and the village's respect.
+reply | ev_ask | scenario=watch_arrows tone=anxious | The watch has run out of arrows. We need eight, urgently. Do you have any?
+reply | ev_done | scenario=watch_arrows tone=warm | Eight arrows! Good ones. We'll sleep a bit easier. Here's your pay, and the village's respect.
 # -- zombie_on_path
-reply | ev_ask | scenario=zombie_on_path | There's a groaning on the path to my house. I'd rather not go alone. Could you walk me home?
-reply | ev_done | scenario=zombie_on_path tone=warm | Home! Safe! I'll lock the door and be a coward in comfort. Thank you for being brave.
+reply | ev_ask | scenario=zombie_on_path tone=anxious | There's a groaning on the path to my house. I'd rather not go alone. Could you walk me home?
+reply | ev_done | scenario=zombie_on_path tone=wry | Home! Safe! I'll lock the door and be a coward in comfort. Thank you for being brave.
 # -- scout_scare
-reply | ev_ask | scenario=scout_scare | I saw something on the ridge. A scout, I think. Please walk me back to my house before it sees me.
-reply | ev_done | scenario=scout_scare | Inside! You've been very brave. I'll bar the door and breathe loudly. Take this.
+reply | ev_ask | scenario=scout_scare tone=anxious | I saw something on the ridge. A scout, I think. Please walk me back to my house before it sees me.
+reply | ev_done | scenario=scout_scare tone=warm | Inside! You've been very brave. I'll bar the door and breathe loudly. Take this.
 # -- zombie_sighting
-reply | ev_ask | scenario=zombie_sighting | I saw a zombie. Just over there. It waved. Should I call the golem?
+reply | ev_ask | scenario=zombie_sighting tone=anxious | I saw a zombie. Just over there. It waved. Should I call the golem?
 reply | ev_done | scenario=zombie_sighting choice=a tone=warm | Call the golem! Yes! I'll shout. Loudly. Thank you for the courage. Here.
-reply | ev_done | scenario=zombie_sighting choice=b tone=gruff | Deal with it myself? With what? A carrot? Bold. Foolish. I'll start with a stern look.
+reply | ev_done | scenario=zombie_sighting choice=b tone=wry | Deal with it myself? With what? A carrot? Bold. Foolish. I'll start with a stern look.
 # -- pillager_scout
-reply | ev_ask | scenario=pillager_scout tone=gruff | There's a pillager scout watching the village. He didn't pick anything up, but he looked. Do we sound the bell?
-reply | ev_done | scenario=pillager_scout choice=a | Ring it! Yes. Loud, clear, maybe too loud. Here's something for being decisive.
-reply | ev_done | scenario=pillager_scout choice=b | Stay quiet and hope he leaves? Sounds like most of my plans. I'll hold my breath.
+reply | ev_ask | scenario=pillager_scout tone=anxious | There's a pillager scout watching the village. He didn't pick anything up, but he looked. Do we sound the bell?
+reply | ev_done | scenario=pillager_scout choice=a tone=earnest | Ring it! Yes. Loud, clear, maybe too loud. Here's something for being decisive.
+reply | ev_done | scenario=pillager_scout choice=b tone=anxious | Stay quiet and hope he leaves? Sounds like most of my plans. I'll hold my breath.
 # -- creeper_hole
-reply | ev_ask | scenario=creeper_hole | There's a hole by my door. A big one. Scorched. Hissy. I think a creeper was thinking of visiting. Should I fill it in?
+reply | ev_ask | scenario=creeper_hole tone=anxious | There's a hole by my door. A big one. Scorched. Hissy. I think a creeper was thinking of visiting. Should I fill it in?
 reply | ev_done | scenario=creeper_hole choice=a tone=warm | Fill it in! Yes. I'll bring dirt. And my full attention. Here's a little thanks.
-reply | ev_done | scenario=creeper_hole choice=b | Leave it, then. A decorative crater. It does add character. I suppose.
+reply | ev_done | scenario=creeper_hole choice=b tone=wry | Leave it, then. A decorative crater. It does add character. I suppose.
 # -- lightning_fire
-reply | ev_ask | scenario=lightning_fire | Lightning hit the haystack. It's smoking. A bit. Do I put it out, or let it burn?
+reply | ev_ask | scenario=lightning_fire tone=anxious | Lightning hit the haystack. It's smoking. A bit. Do I put it out, or let it burn?
 reply | ev_done | scenario=lightning_fire choice=a tone=warm | Put it out! Buckets! Everyone! Thanks for the shout. Here, for the quick thinking.
-reply | ev_done | scenario=lightning_fire choice=b | Let it burn? Hm. It'll warm us up. It'll also burn the barn, but one thing at a time.
+reply | ev_done | scenario=lightning_fire choice=b tone=wry | Let it burn? Hm. It'll warm us up. It'll also burn the barn, but one thing at a time.
 # -- wolf_howls
-reply | ev_ask | scenario=wolf_howls tone=warm | I heard howling. Big, close. I don't think it's friendly. Do I leave the gate open or shut?
+reply | ev_ask | scenario=wolf_howls tone=anxious | I heard howling. Big, close. I don't think it's friendly. Do I leave the gate open or shut?
 reply | ev_done | scenario=wolf_howls choice=a tone=warm | Shut! Shut it tight. I'll bar it. Thank you for the clarity. Here.
-reply | ev_done | scenario=wolf_howls choice=b | Open? To invite them in? ...Hm. Maybe they're hungry. Maybe they're lonely. I'll take cover.
+reply | ev_done | scenario=wolf_howls choice=b tone=anxious | Open? To invite them in? ...Hm. Maybe they're hungry. Maybe they're lonely. I'll take cover.
 # -- bridge_unsafe
-reply | ev_ask | scenario=bridge_unsafe | The bridge is creaking. It's held for years, but today it sounds personal. Shall I cross it?
-reply | ev_done | scenario=bridge_unsafe choice=a | Go around! Yes. The long way, with my dignity intact. Here, for the good sense.
-reply | ev_done | scenario=bridge_unsafe choice=b | Cross it? Right. If I fall, tell them I was brave. And light.
+reply | ev_ask | scenario=bridge_unsafe tone=anxious | The bridge is creaking. It's held for years, but today it sounds personal. Shall I cross it?
+reply | ev_done | scenario=bridge_unsafe choice=a tone=earnest | Go around! Yes. The long way, with my dignity intact. Here, for the good sense.
+reply | ev_done | scenario=bridge_unsafe choice=b tone=wry | Cross it? Right. If I fall, tell them I was brave. And light.
 
 # -- danger: general chain
-reply | ev_yes | event=danger mechanic=supply tone=warm | Thank goodness. Bring it as fast as you safely can.
-reply | ev_yes | event=danger mechanic=supply | You'd do that? Oh. Quickly, then. Please.
+reply | ev_yes | event=danger mechanic=supply tone=anxious | Thank goodness. Bring it as fast as you safely can.
+reply | ev_yes | event=danger mechanic=supply tone=anxious | You'd do that? Oh. Quickly, then. Please.
 reply | ev_yes | event=danger mechanic=supply humor=dry tone=wry | I knew you'd say yes. I was only slightly panicking.
-reply | ev_yes | event=danger mechanic=escort tone=curt,warm | Oh, thank you. Stay close. Not that close. Close enough.
-reply | ev_yes | event=danger mechanic=escort | Lead on. I'll be right behind you, trembling, but supportive.
-reply | ev_no | event=danger | No? Right. I'll... I'll just stand here and be a target.
-reply | ev_no | event=danger | Fine. I'll find another brave soul. Preferably one who's less selective.
-reply | ev_nudge | event=danger mechanic=supply tone=anxious,warm | I still need {item}. It's urgent. Not the shouting kind. The quiet, worried kind.
-reply | ev_nudge | event=danger mechanic=escort tone=curt | Don't leave me out here! Please. Home's just on, and I'm hardly breathing.
-reply | ev_wait | event=danger | Be careful out there. I'll be here, hiding behind something.
-reply | ev_wait | event=danger tone=gruff | Hurry back. And watch your back, in case something's watching it.
-reply | ev_late | event=danger | It's too late now. We'll cope. We always cope. Loudly.
-reply | ev_late | event=danger | Someone else dealt with it. I'm grateful and a little embarrassed.
+reply | ev_yes | event=danger mechanic=escort tone=anxious | Oh, thank you. Stay close. Not that close. Close enough.
+reply | ev_yes | event=danger mechanic=escort tone=anxious | Lead on. I'll be right behind you, trembling, but supportive.
+reply | ev_no | event=danger tone=anxious | No? Right. I'll... I'll just stand here and be a target.
+reply | ev_no | event=danger tone=wry | Fine. I'll find another brave soul. Preferably one who's less selective.
+reply | ev_nudge | event=danger mechanic=supply tone=earnest | I still need {item}. It's urgent. Not the shouting kind. The quiet, worried kind.
+reply | ev_nudge | event=danger mechanic=escort tone=anxious | Don't leave me out here! Please. Home's just on, and I'm hardly breathing.
+reply | ev_wait | event=danger tone=anxious | Be careful out there. I'll be here, hiding behind something.
+reply | ev_wait | event=danger tone=anxious | Hurry back. And watch your back, in case something's watching it.
+reply | ev_late | event=danger tone=earnest | It's too late now. We'll cope. We always cope. Loudly.
+reply | ev_late | event=danger tone=earnest | Someone else dealt with it. I'm grateful and a little embarrassed.
 reply | ev_late | event=danger humor=dry tone=wry | The danger passed. As did my chance at being heroic. Ah well.
-reply | ev_after | event=danger choice=a | That's the right call. I'm shaking like a leaf, but it's the right call.
-reply | ev_after | event=danger choice=a | I feel safer. A little. In the way a ladder feels safer than a cliff.
-reply | ev_after | event=danger choice=a tone=warm | Thank you for the backbone. I've borrowed yours.
+reply | ev_after | event=danger choice=a tone=anxious | That's the right call. I'm shaking like a leaf, but it's the right call.
+reply | ev_after | event=danger choice=a tone=wry | I feel safer. A little. In the way a ladder feels safer than a cliff.
+reply | ev_after | event=danger choice=a tone=wry | Thank you for the backbone. I've borrowed yours.
 reply | ev_after | event=danger choice=a humor=dry tone=wry | We're taking action! I'm thrilled. I'll be thrilled from behind a barrel.
-reply | ev_after | event=danger choice=b | Hm. Well. We'll see. If it all goes wrong, you'll hear the screaming.
-reply | ev_after | event=danger choice=b | I'll do as I said. And keep an eye out. And a sword. Metaphorically.
-reply | ev_after | event=danger choice=b | That's your advice? Right. I'll tell the others I took it under advisement.
+reply | ev_after | event=danger choice=b tone=wry | Hm. Well. We'll see. If it all goes wrong, you'll hear the screaming.
+reply | ev_after | event=danger choice=b tone=wry | I'll do as I said. And keep an eye out. And a sword. Metaphorically.
+reply | ev_after | event=danger choice=b tone=wry | That's your advice? Right. I'll tell the others I took it under advisement.
 reply | ev_after | event=danger choice=b humor=dry tone=wry | Fantastic. If I perish, I'll have a lovely last thought: you suggested it.
-reply | @greet | past=danger outcome=helped last=none mood=friendly,neutral | The one who helped when things were bad! I haven't forgotten. Not for a minute.
-reply | @greet | past=danger outcome=helped last=none mood=friendly,neutral | You came through, last time. We're safer for it. I'm safer for it.
+reply | @greet | past=danger outcome=helped last=none mood=friendly,neutral tone=warm | The one who helped when things were bad! I haven't forgotten. Not for a minute.
+reply | @greet | past=danger outcome=helped last=none mood=friendly,neutral tone=warm | You came through, last time. We're safer for it. I'm safer for it.
 reply | @greet | past=danger outcome=helped last=none humor=dry tone=wry | My hero. I'd faint, but I'm saving it for emergencies.
-reply | @greet | past=danger outcome=refused last=none | You didn't help, last time. I was frightened, and you saw it.
+reply | @greet | past=danger outcome=refused last=none tone=gruff | You didn't help, last time. I was frightened, and you saw it.
 reply | @greet | past=danger outcome=failed last=none tone=wry | We never did sort that out, did we? I've been sleeping with a pot on my head.
 reply | @greet | past=danger outcome=refused last=none humor=dry tone=wry | Ah, the one who ran. I'd run, too, but I've nowhere to go.
 
 
 # -- remembered events with no mood condition (an annoyed villager remembers a refusal too)
-reply | @greet | past=requests outcome=refused last=none tone=curt | I asked for a hand once, and you said no. I remember. I'm not bitter. I'm organised about it.
-reply | @greet | past=requests outcome=failed last=none | You said you'd help with that errand and never did. I haven't forgotten. I've written it down.
-reply | @greet | past=comedy outcome=failed last=none | You never did bring what I asked for, and the show suffered. I'm not bitter. Bitterness is for tragedies.
-reply | @greet | past=comedy outcome=failed last=none | I waited for you at the stage. All night. The audience was a goat. We both left disappointed.
+reply | @greet | past=requests outcome=refused last=none tone=wry | I asked for a hand once, and you said no. I remember. I'm not bitter. I'm organised about it.
+reply | @greet | past=requests outcome=failed last=none tone=gruff | You said you'd help with that errand and never did. I haven't forgotten. I've written it down.
+reply | @greet | past=comedy outcome=failed last=none tone=wry | You never did bring what I asked for, and the show suffered. I'm not bitter. Bitterness is for tragedies.
+reply | @greet | past=comedy outcome=failed last=none tone=wry | I waited for you at the stage. All night. The audience was a goat. We both left disappointed.
