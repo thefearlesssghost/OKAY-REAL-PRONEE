@@ -26,6 +26,11 @@ public final class DialogueLine {
     public final int sourceLine;
     /** Facts that become true once this line is said (sets=story:zombie_door opens a story). */
     public final Map<String, String> sets;
+    /**
+     * How the line sounds (tone=warm,wry in the bank). A description, not a condition: it never stops a line from being
+     * picked. Tools and the importer use it; see TagVocabulary.TONES.
+     */
+    public Set<String> tones = Collections.emptySet();
 
     DialogueLine(int id, Kind kind, List<String> topics, Map<String, Set<String>> conditions, String text,
                  int sourceLine, Map<String, String> sets) {

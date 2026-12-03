@@ -7,6 +7,7 @@ import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
@@ -105,9 +106,11 @@ public final class DialogueBank {
                 report.add(source + ", line " + line.sourceLine + ": " + problem + " (line skipped)");
                 continue;
             }
-            lines.add(new DialogueLine(lines.size(), line.kind, new ArrayList<String>(line.topics),
+            DialogueLine copy = new DialogueLine(lines.size(), line.kind, new ArrayList<String>(line.topics),
                     new HashMap<String, Set<String>>(line.conditions), line.text, line.sourceLine,
-                    new HashMap<String, String>(line.sets)));
+                    new HashMap<String, String>(line.sets));
+            copy.tones = line.tones;
+            lines.add(copy);
             added++;
         }
         return added;
@@ -175,6 +178,7 @@ public final class DialogueBank {
         }
         Map<String, Set<String>> conditions = new HashMap<String, Set<String>>();
         Map<String, String> sets = new HashMap<String, String>();
+        Set<String> tones = new java.util.TreeSet<String>();
         for (String c : parts[2].trim().split("\\s+")) {
             if (c.isEmpty()) {
                 continue;
@@ -182,6 +186,16 @@ public final class DialogueBank {
             int eq = c.indexOf('=');
             if (eq <= 0) {
                 errors.add(n + ": condition '" + c + "' should look like key=value");
+                continue;
+            }
+            if (c.substring(0, eq).equals("tone")) {
+                for (String t : c.substring(eq + 1).split(",")) {
+                    if (TagVocabulary.TONES.contains(t)) {
+                        tones.add(t);
+                    } else {
+                        errors.add(n + ": unknown tone '" + t + "' (tones: " + TagVocabulary.TONES + ")");
+                    }
+                }
                 continue;
             }
             if (c.substring(0, eq).equals("sets")) {
@@ -209,6 +223,8 @@ public final class DialogueBank {
             errors.add(n + ": no topic");
             return;
         }
-        lines.add(new DialogueLine(lines.size(), kind, topics, conditions, text, n, sets));
+        DialogueLine made = new DialogueLine(lines.size(), kind, topics, conditions, text, n, sets);
+        made.tones = Collections.unmodifiableSet(tones);
+        lines.add(made);
     }
 }

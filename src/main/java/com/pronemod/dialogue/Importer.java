@@ -27,8 +27,8 @@ import java.util.TreeSet;
 public final class Importer {
     /** Condition keys worth learning: situational facts a word can reveal. Event/route/story tags are never guessed. */
     private static final Set<String> LEARN = new HashSet<String>(Arrays.asList("weather", "time", "held", "job",
-            "near", "state", "mood", "humor", "personality"));
-    private static final Set<String> WEAK = new HashSet<String>(Arrays.asList("mood", "humor", "personality"));
+            "near", "state", "mood", "humor", "personality", "tone"));
+    private static final Set<String> WEAK = new HashSet<String>(Arrays.asList("mood", "humor", "personality", "tone"));
     private static final int MIN_LINES = 4;
     private static final double APPLY = 0.78, SUGGEST = 0.5, MIN_LIFT = 3.0;
 
@@ -88,6 +88,9 @@ public final class Importer {
                         tags.add(c.getKey() + "=" + v);
                     }
                 }
+            }
+            for (String tone : line.tones) {
+                tags.add("tone=" + tone);
             }
             totalLines++;
             for (String t : tags) {

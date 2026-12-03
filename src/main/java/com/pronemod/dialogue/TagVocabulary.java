@@ -29,6 +29,17 @@ public final class TagVocabulary {
             {"flint"}, {"leather"}, {"saddle"}, {"clay"}, {"stone_bricks"}, {"shears"}, {"wool"}, {"composter"},
             {"lectern"}, {"pumpkin"}, {"other"}};
 
+    /**
+     * How a line sounds. Written as tone=warm,wry on a row (one or two per line); never a condition, so it can't
+     * keep a line from being used.
+     *   warm     kind, glad to see you          earnest  plain and sincere        playful  light, teasing, upbeat
+     *   wry      dry, sarcastic, deadpan        sly      scheming, knowing         gruff    grumpy, rough-edged
+     *   proud    boastful, self-important       anxious  nervous, hushed, fretful  wistful  nostalgic, a little sad
+     *   curt     short, dismissive
+     */
+    public static final Set<String> TONES = set("warm", "earnest", "playful", "wry", "sly", "gruff", "proud",
+            "anxious", "wistful", "curt");
+
     public static String[] withShady(String[] jobs) {
         String[] all = Arrays.copyOf(jobs, jobs.length + 1);
         all[jobs.length] = "shady";

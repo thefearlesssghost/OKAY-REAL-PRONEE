@@ -21,6 +21,15 @@ Anything wrong (a typo'd key, a value that can never be true, a topic with no `t
 a bad scenario) is skipped and reported in the log, and by `/prone reload`, with the file name and line number.
 A bad row never stops the rest of the file, and a bad file never stops the game.
 
+## Tone tags
+
+`tone=warm,wry` on a row says how the line sounds. It is a description, never a condition: it can't stop a line from
+being used. One or two per line. The ten tones: **warm** (kind, glad to see you), **earnest** (plain and sincere),
+**playful** (light, teasing, upbeat), **wry** (dry, sarcastic, deadpan), **sly** (scheming, knowing), **gruff**
+(grumpy, rough-edged), **proud** (boastful), **anxious** (nervous, hushed), **wistful** (nostalgic, a little sad),
+**curt** (short, dismissive). A line with no tone is just unrated. Existing lines were tagged by a first pass from
+their personality, wit, mood and wording; about 45% (`tools/tone_untagged.txt`) had no clear signal and are left blank.
+
 ## Condition keys and their values
 
 - `age`: adult, baby
