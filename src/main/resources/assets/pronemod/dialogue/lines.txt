@@ -23,8 +23,11 @@
 #   state    prone sitting seated by_campfire low_health hungry burning wet pumpkin_head
 #            diamond_armor no_armor mounted
 #   time     day, night            weather  clear, rain, thunder
-#   near     zombie, golem         history  first_meeting, shopped, witnessed
+#   near     zombie, golem         history  first_meeting shopped witnessed, rude (you've insulted them 3+ times),
+#                                           regular (kind 8+ times), heard_bad / heard_good (a neighbour told them)
 #   personality  cheerful, grumpy, shy, chatty, proud   (each villager has one for life)
+#   group    pair, trio, quad     (the villager is standing with 1, 2 or 3 others)
+#   cause    player, monster      (what a group is deciding about: g_ lines only)
 #   chase    you, it              (you're running after the villager / the villager is following you)
 #   last     greet, antagonize    (the last thing you said in this conversation: goodbyes, mixed signals)
 #   awkward  mild, very           (you keep greeting: 4th greeting in a row, 6th and on)
@@ -38,7 +41,7 @@
 topics greet      | hello* how_are_you compliment weather business news offer_food night_chat apology followup chase_call chase_back
 topics antagonize | jab* insult_looks insult_smell insult_prices insult_brains insult_village mock_voice threat show_off tease_food night_taunt followup chase_taunt chase_shoo
 topics goodbye    | goodbye
-topics villager   | dismiss ignoring help chased following
+topics villager   | dismiss ignoring help chased following chime backup g_standup g_standup_reply g_backdown g_backdown_reply g_run g_run_reply g_rally g_rally_reply hangout hangout_reply
 
 # =====================================================================================================
 # WHAT YOU SAY: GREET
@@ -2801,3 +2804,463 @@ reply | following | chase=it mood=annoyed | Don't think I've forgotten about you
 reply | following | chase=it mood=annoyed | Not so fast! We're not done here!
 reply | following | chase=it mood=annoyed | I'll be right behind you. Watching. Always watching.
 reply | following | chase=it mood=annoyed | Stop right there! I'm talking to you! Stop! Stop!
+
+# =====================================================================================================
+# GROUPS (group=pair/trio/quad: you're talking to a villager standing with others)
+# =====================================================================================================
+
+# ---- replies to what you say, when they're in a group: greet topics ----
+reply | hello | group=pair,trio,quad mood=friendly | Ha! Look, a visitor! We were just saying we needed a distraction.
+reply | hello | group=pair,trio,quad mood=friendly | Hello, hello! The more the merrier. We're very merry.
+reply | hello | group=pair mood=friendly | Well hello! Both of us say hi. We practiced.
+reply | hello | group=trio,quad mood=friendly | Hello from all of us! We counted. It's a lot of hellos.
+reply | hello | group=pair,trio,quad mood=neutral | Hmm? Oh, hello. We were in the middle of something. Gossip. Important gossip.
+reply | hello | group=pair,trio,quad mood=neutral | Hello. Don't mind us, we're just standing here. Together. Judging the weather.
+reply | hello | group=pair mood=neutral | Hello. We're having a private conversation. You can be a quiet part of it.
+reply | hello | group=trio,quad mood=neutral | Oh, a greeting. Everyone say hello. Not all at once. I said not all at once.
+reply | hello | group=pair,trio,quad mood=annoyed | Oh. It's you. Everyone, it's you. Keep your voice down.
+reply | hello | group=pair,trio,quad mood=annoyed | We saw you coming. We all did. We have thoughts.
+reply | how_are_you | group=pair,trio,quad mood=friendly | We're wonderful! Well, I am. They'll answer for themselves. Probably.
+reply | how_are_you | group=pair,trio,quad mood=friendly | Great! We were just comparing notes on how great we are.
+reply | how_are_you | group=pair mood=friendly | We're doing fine, both of us. Thanks for asking us. Two is company.
+reply | how_are_you | group=trio,quad mood=friendly | Better with company! All of us agree. We voted. It was unanimous.
+reply | how_are_you | group=pair,trio,quad mood=neutral | Fine. We're all fine. Nobody is looking at anybody.
+reply | how_are_you | group=pair,trio,quad mood=neutral | We're alive. All of us. That's about the best we can report.
+reply | how_are_you | group=pair mood=neutral | Okay, I think. Ask them separately. We might disagree.
+reply | how_are_you | group=trio,quad mood=neutral | Mixed. A little chatter, a little grumbling. The usual committee.
+reply | how_are_you | group=pair,trio,quad mood=annoyed | Why are you asking us? We're busy. Together. Without you.
+reply | how_are_you | group=pair,trio,quad mood=annoyed | We were doing better before you walked up.
+reply | compliment | group=pair,trio,quad mood=friendly | Ooh, did you hear that? A compliment! Write it down!
+reply | compliment | group=pair,trio,quad mood=friendly | Aww! Everyone heard that. Nobody's allowed to take it back.
+reply | compliment | group=pair mood=friendly | You hear that? You're welcome to repeat it. Louder. For both of us.
+reply | compliment | group=trio,quad mood=friendly | We love it! Say it again! Say it to each of us, one by one!
+reply | compliment | group=pair,trio,quad mood=neutral | Hm. That's... nice. I'm not sure who it was for. Take the credit, everyone.
+reply | compliment | group=pair,trio,quad mood=neutral | We'll accept that. As a group. Don't let it go to our heads.
+reply | compliment | group=pair,trio,quad mood=annoyed | Flattery? In front of everyone? Be better than that.
+reply | compliment | group=pair,trio,quad mood=annoyed | Nice try. We saw how you treated us earlier. We all remember.
+reply | weather | group=pair,trio,quad mood=friendly | We were literally just talking about the weather. It's a great topic. We're experts.
+reply | weather | group=pair,trio,quad mood=friendly | The weather? We have opinions. Many. Please sit.
+reply | weather | group=pair mood=friendly | Weather! The two of us agree it's weather. Rare moment of agreement.
+reply | weather | group=trio,quad mood=friendly | Weather! We've held three meetings about it. No conclusions yet.
+reply | weather | group=pair,trio,quad mood=neutral | Weather's weather. We're discussing it. Quietly. In a group.
+reply | weather | group=pair,trio,quad mood=neutral | We all have a different opinion on the sky. It's very democratic.
+reply | weather | group=pair,trio,quad mood=annoyed | If you want to chat about weather, find your own group.
+reply | weather | group=pair,trio,quad mood=annoyed | Weather? We're having a conversation. A private one.
+reply | business | group=pair,trio,quad mood=friendly | Business? We're all in business. Together. As a community. And separately.
+reply | business | group=pair,trio,quad mood=friendly | We do a bit of everything. Between us, there's nothing we can't handle. Except zombies.
+reply | business | group=pair mood=friendly | Business is fine! Both of us are working very hard. Together. At standing here.
+reply | business | group=trio,quad mood=friendly | Business is brisk! We take turns being busy. It's very efficient.
+reply | business | group=pair,trio,quad mood=neutral | We're on a break. All of us. Together. Union rules.
+reply | business | group=pair,trio,quad mood=neutral | Business is business. We discuss it as a group. Sometimes it's even a conversation.
+reply | business | group=pair,trio,quad mood=annoyed | Ask us about business later. We're mid-discussion.
+reply | business | group=pair,trio,quad mood=annoyed | Business? Nobody's open for you. All of us agree.
+reply | news | group=pair,trio,quad mood=friendly | News? We've got news! Everybody has news! Let us all talk at once!
+reply | news | group=pair,trio,quad mood=friendly | Oh, we know everything. Between us, there's nothing we've missed.
+reply | news | group=pair mood=friendly | Gossip! Finally. There are two of us. We split it between us.
+reply | news | group=trio,quad mood=friendly | We pooled our news. Four rumors, two lies, and one weather report.
+reply | news | group=pair,trio,quad mood=neutral | News? We were just comparing. Nothing worth telling. Mostly.
+reply | news | group=pair,trio,quad mood=neutral | The news is that we're all here. Together. In a group.
+reply | news | group=pair,trio,quad mood=annoyed | We heard you have some news. Bad news. For you.
+reply | news | group=pair,trio,quad mood=annoyed | News? You're the news. And not the good kind.
+reply | offer_food | group=pair,trio,quad mood=friendly | Food! For all of us? You're too kind. Who's holding the plate?
+reply | offer_food | group=pair,trio,quad mood=friendly | Ooh, snacks! Split it fairly! I'm not watching how it splits!
+reply | offer_food | group=pair mood=friendly | Half for me, half for them. That's two halves. Thank you.
+reply | offer_food | group=trio,quad mood=friendly | Dividing it between us all! That's a very small piece each. I'll take it.
+reply | offer_food | group=pair,trio,quad mood=neutral | For us? All of us? Well, who's going to say no to that?
+reply | offer_food | group=pair,trio,quad mood=neutral | We'll take it. We'll share it. Not equally. I'm taking the biggest bit.
+reply | offer_food | group=pair,trio,quad mood=annoyed | You can't buy us with snacks. Hand it over anyway.
+reply | offer_food | group=pair,trio,quad mood=annoyed | Don't think food fixes this. But set it down. Over there.
+reply | night_chat | group=pair,trio,quad mood=friendly | Night! Good thing we're together. It's a lot less scary in a crowd.
+reply | night_chat | group=pair,trio,quad mood=friendly | It's dark out! We're all very brave. Shoulder to shoulder to shoulder.
+reply | night_chat | group=pair mood=friendly | At least there's two of us. I hear that's half as scary.
+reply | night_chat | group=trio,quad mood=friendly | We have safety in numbers. And in moral support. And in pitchforks. Maybe.
+reply | night_chat | group=pair,trio,quad mood=neutral | Night. We're keeping watch. Together. Taking turns being afraid.
+reply | night_chat | group=pair,trio,quad mood=neutral | Don't talk about the dark. We're all trying not to think about it.
+reply | night_chat | group=pair,trio,quad mood=annoyed | You walk around at night? Alone? Of course you do.
+reply | night_chat | group=pair,trio,quad mood=annoyed | We're staying together tonight. Not because of you. Mostly.
+reply | apology | group=pair,trio,quad mood=friendly,neutral | An apology! In front of everyone! That takes guts. We accept.
+reply | apology | group=pair,trio,quad mood=friendly,neutral | We heard that. We'll talk it over among ourselves. We're leaning forgiving.
+reply | apology | group=pair mood=friendly,neutral | Fine. Both of us forgive you. We'll write it down so we don't forget.
+reply | apology | group=trio,quad mood=friendly,neutral | Group vote: forgiven. It was close. Don't ask who voted no.
+reply | apology | group=pair,trio,quad mood=annoyed | A public apology isn't the same as a good one. But it's a start.
+reply | apology | group=pair,trio,quad mood=annoyed | We heard you. We're discussing it. Come back in a minute.
+
+# ---- replies when they're in a group: antagonize topics ----
+reply | jab | group=pair,trio,quad mood=friendly | Ha! Did you hear that? Cheeky! We love a cheeky one.
+reply | jab | group=pair,trio,quad mood=friendly | Oh, bold! In front of all of us! Respect.
+reply | jab | group=pair mood=friendly | Careful! There are two of us and one of you. Two of us laughing at you.
+reply | jab | group=trio,quad mood=friendly | Everybody heard that. We're all giggling. Quietly. Respectfully.
+reply | jab | group=pair,trio,quad mood=neutral | You're picking on one of us in front of the rest? Interesting plan.
+reply | jab | group=pair,trio,quad mood=neutral | We noticed that. All of us. We're going to be thinking about it.
+reply | jab | group=pair mood=annoyed | Hey! That's my friend you're talking to! And I'm standing right here!
+reply | jab | group=trio,quad mood=annoyed | There are several of us, you know. We all heard that.
+reply | jab | group=pair,trio,quad mood=annoyed | Say that again and we'll all remember it. Forever. In a group.
+reply | jab | group=pair,trio,quad mood=annoyed | You picked the wrong crowd. We're very petty. All of us.
+reply | insult_looks | group=pair,trio,quad mood=friendly | Ooh, harsh! You're one to talk! Everybody look at this one!
+reply | insult_looks | group=pair,trio,quad mood=friendly | Ha! Nice try. We compliment each other daily. It builds immunity.
+reply | insult_looks | group=pair mood=friendly | We look great, both of us. We checked in the river.
+reply | insult_looks | group=trio,quad mood=friendly | We've got each other. And mirrors. And a very forgiving lamp.
+reply | insult_looks | group=pair,trio,quad mood=neutral | Looks aren't everything. Fortunately for you, there's more of us than one face.
+reply | insult_looks | group=pair,trio,quad mood=neutral | Rude. We're all hearing this. Keep going. We'll tally it.
+reply | insult_looks | group=pair,trio,quad mood=annoyed | Look who's talking! Everybody, look at this one!
+reply | insult_looks | group=pair,trio,quad mood=annoyed | We're not taking looks advice from someone who dresses like that. All of us agree.
+reply | insult_smell | group=pair,trio,quad mood=friendly | Smell? We smell like friendship. And bread. And mild sweat.
+reply | insult_smell | group=pair,trio,quad mood=friendly | We don't smell. Do we? Everyone sniff. Okay, a little.
+reply | insult_smell | group=pair mood=friendly | I smell fine. They smell fine. Well, I'll defend one of us.
+reply | insult_smell | group=trio,quad mood=friendly | The entire group smells like soap! Mostly! We rotate who takes the bath.
+reply | insult_smell | group=pair,trio,quad mood=neutral | Sniff-test failed. Everybody sniff each other. Ah. Oh. Sorry.
+reply | insult_smell | group=pair,trio,quad mood=neutral | We're all holding our noses. Not because of us. Because of you.
+reply | insult_smell | group=pair,trio,quad mood=annoyed | You're calling us smelly while standing next to us. Think about that.
+reply | insult_smell | group=pair,trio,quad mood=annoyed | The smell is you. We all agree. It's the first thing we've agreed on all day.
+reply | insult_prices | group=pair,trio,quad mood=friendly | Prices? We're all fair. Ask anybody. Ask us. We'll vouch for each other.
+reply | insult_prices | group=pair,trio,quad mood=friendly | Overpriced? We do group discounts! Buy from all of us!
+reply | insult_prices | group=pair mood=friendly | Our prices are fair. Both of us checked. Twice.
+reply | insult_prices | group=trio,quad mood=friendly | We set prices as a committee. Every price is a compromise. Painful ones.
+reply | insult_prices | group=pair,trio,quad mood=neutral | We discussed prices. Between us, we think they're fine.
+reply | insult_prices | group=pair,trio,quad mood=neutral | Prices are prices. They're staying. We took a vote.
+reply | insult_prices | group=pair,trio,quad mood=annoyed | If our prices are bad, shop elsewhere. We'll all pretend to wave goodbye.
+reply | insult_prices | group=pair,trio,quad mood=annoyed | Insulting one shop in front of all of us? Everybody's remembering that.
+reply | insult_brains | group=pair,trio,quad mood=friendly | Ha! We have a combined brain count of... several. Take that.
+reply | insult_brains | group=pair,trio,quad mood=friendly | Between us, we're brilliant. Individually, we're okay.
+reply | insult_brains | group=pair mood=friendly | Two heads are better than one. Yours is the one.
+reply | insult_brains | group=trio,quad mood=friendly | We have a whole collective brain. It's working on your insult. Hold on.
+reply | insult_brains | group=pair,trio,quad mood=neutral | Brains? Every one of us has at least one. That's more than you've shown.
+reply | insult_brains | group=pair,trio,quad mood=neutral | We'll be reviewing that comment as a group. Pending.
+reply | insult_brains | group=pair,trio,quad mood=annoyed | Say that to all of our faces. Oh, you already did. Now you've got us all mad.
+reply | insult_brains | group=pair,trio,quad mood=annoyed | We're not that dumb. We know when we're being insulted. Together, we know.
+reply | insult_village | group=pair,trio,quad mood=friendly | Our village is wonderful! You want to say that to the whole committee?
+reply | insult_village | group=pair,trio,quad mood=friendly | Insult the village in front of the village? Bold. Admirable. Wrong.
+reply | insult_village | group=pair mood=friendly | We love this village. The two of us, anyway. The other ones are fine.
+reply | insult_village | group=trio,quad mood=friendly | We built this place. Together. With ropes and spite.
+reply | insult_village | group=pair,trio,quad mood=neutral | We live here. Not that you asked. Please leave a better review.
+reply | insult_village | group=pair,trio,quad mood=neutral | You've insulted all of us at once. Efficiency! We're impressed. We're not forgiving.
+reply | insult_village | group=pair,trio,quad mood=annoyed | You insult our home in front of us? We'll remember that. All of us.
+reply | insult_village | group=pair,trio,quad mood=annoyed | The whole village heard that. Well, the part standing here.
+reply | mock_voice | group=pair,trio,quad mood=friendly | Ha! Nice impression! Now do all of us! We'll wait!
+reply | mock_voice | group=pair,trio,quad mood=friendly | Hrmm hrmm! You even got the nose right! Do him! Do her!
+reply | mock_voice | group=pair mood=friendly | Hrmm? That's what we sound like? Oh no. Yes. Okay.
+reply | mock_voice | group=trio,quad mood=friendly | We all sound like that! Together we sound like a very confused choir.
+reply | mock_voice | group=pair,trio,quad mood=neutral | Mocking us? All of us at once? That's ambitious.
+reply | mock_voice | group=pair,trio,quad mood=neutral | Your impression is... close. Not great. We'll let it slide as a group.
+reply | mock_voice | group=pair,trio,quad mood=annoyed | Stop that. Everyone looks at you now. Look at all the faces.
+reply | mock_voice | group=pair,trio,quad mood=annoyed | Mock us again. Go ahead. We'll mock you right back. In harmony.
+reply | threat | group=pair,trio,quad mood=friendly | A threat? Look around! There's several of us! Take your pick!
+reply | threat | group=pair,trio,quad mood=friendly | Oh, scary! There are... how many of us? You'd need a bigger stick.
+reply | threat | group=pair mood=friendly | Both of us laugh at that. Nervously. But still.
+reply | threat | group=trio,quad mood=friendly | We're not scared. Together we're a lot of people. That's the whole plan.
+reply | threat | group=pair,trio,quad mood=neutral | Oh? And what do you do when all of us come at you?
+reply | threat | group=pair,trio,quad mood=neutral | We'll deal with you. Together. Maybe with the golem. Maybe with shouting.
+reply | threat | group=pair,trio,quad mood=annoyed | You picked a fight with the whole group. We'll all remember.
+reply | threat | group=pair,trio,quad mood=annoyed | You can't threaten one of us without threatening the lot of us. That's the rule.
+reply | show_off | group=pair,trio,quad mood=friendly | Ooh! Look at that! Everyone look! What is that? Is that expensive?
+reply | show_off | group=pair,trio,quad mood=friendly | We're impressed! Collectively! Even the grumpy one!
+reply | show_off | group=pair mood=friendly | Wow. We're both very impressed. That's a lot of impressed.
+reply | show_off | group=trio,quad mood=friendly | Everyone came to see! You've got a crowd! Pose!
+reply | show_off | group=pair,trio,quad mood=neutral | Hm. Showing off for a group? That's brave. And annoying.
+reply | show_off | group=pair,trio,quad mood=neutral | We're all politely nodding. It's not enthusiasm. It's politeness.
+reply | show_off | group=pair,trio,quad mood=annoyed | Show-off. The whole group sees it. The whole group is unimpressed.
+reply | show_off | group=pair,trio,quad mood=annoyed | We don't care what you're holding. We care that you're loud.
+reply | tease_food | group=pair,trio,quad mood=friendly | Teasing us with food? In front of all of us? That's cruel and brilliant.
+reply | tease_food | group=pair,trio,quad mood=friendly | Hey! Share! There's several of us! We counted the stomachs!
+reply | tease_food | group=pair mood=friendly | Hand it over. Both of us are hungry. We'll fight for it.
+reply | tease_food | group=trio,quad mood=friendly | The whole group is staring at it. You've lost control of the crowd.
+reply | tease_food | group=pair,trio,quad mood=neutral | Dangling food is a dangerous game with a group this hungry.
+reply | tease_food | group=pair,trio,quad mood=neutral | We'll tolerate it. For now. After that, we all lunge.
+reply | tease_food | group=pair,trio,quad mood=annoyed | You tease hungry villagers. In a group. Without a plan.
+reply | tease_food | group=pair,trio,quad mood=annoyed | Keep waving it around. See what happens when we all get hungry at once.
+reply | night_taunt | group=pair,trio,quad mood=friendly | Night's scary? Not with us around! Come on, zombies! Meet the committee!
+reply | night_taunt | group=pair,trio,quad mood=friendly | Ha! We're not scared of the dark. Together we hardly notice it.
+reply | night_taunt | group=pair mood=friendly | We stick together at night. Both of us. It helps.
+reply | night_taunt | group=trio,quad mood=friendly | Dark? We've got numbers! And a slightly nervous crowd!
+reply | night_taunt | group=pair,trio,quad mood=neutral | Taunting the dark in front of the group? Bold. Mildly stupid.
+reply | night_taunt | group=pair,trio,quad mood=neutral | We'll be fine. Safety in numbers. And in locks.
+reply | night_taunt | group=pair,trio,quad mood=annoyed | Don't talk about the dark like that. You'll summon something. And we'll blame you.
+reply | night_taunt | group=pair,trio,quad mood=annoyed | If a zombie comes, we're using you as a distraction. As a group.
+
+# ---- a neighbour chimes in after you greet (topic chime), or backs their friend up after you're rude (topic backup) ----
+reply | chime | group=pair,trio,quad mood=friendly | Hi from over here too!
+reply | chime | group=pair,trio,quad mood=friendly | Yes, hello! What they said!
+reply | chime | group=pair,trio,quad mood=friendly | Oh! Hello! I was going to say that. Exactly that.
+reply | chime | group=pair,trio,quad mood=friendly | Don't mind us. We're a package deal. Friendly, though.
+reply | chime | group=pair,trio,quad mood=friendly personality=cheerful | Everyone's so nice today! I love it!
+reply | chime | group=pair,trio,quad mood=friendly personality=chatty | And another thing! Wait, what were we talking about?
+reply | chime | group=pair,trio,quad mood=friendly personality=proud | Well said. Let me add something equally impressive.
+reply | chime | group=pair,trio,quad mood=friendly,neutral personality=shy | ...Hi. I'm over here. Behind them.
+reply | chime | group=pair,trio,quad mood=neutral | Hmrm. Yes. What they said.
+reply | chime | group=pair,trio,quad mood=neutral | I'd say hello, but they already did it better.
+reply | chime | group=pair,trio,quad mood=neutral | Don't mind me. Just here for moral support.
+reply | chime | group=pair,trio,quad mood=neutral | Hello. Yes. I'm part of this too, apparently.
+reply | chime | group=pair,trio,quad mood=neutral personality=grumpy | Fine. Hello. Don't make it a habit.
+reply | chime | group=pair,trio,quad mood=neutral personality=chatty | Oh, and by the way, I also have things to say. Many things.
+reply | chime | group=pair,trio,quad mood=neutral personality=proud | I'm the one that matters here, but go on.
+reply | chime | group=pair,trio,quad mood=neutral personality=cheerful | Isn't this nice? Everyone getting along!
+reply | chime | group=pair,trio,quad mood=annoyed | I don't like this. Or you. Continue.
+reply | chime | group=pair,trio,quad mood=annoyed | Don't look at me. I'm not part of this. Unfortunately.
+reply | chime | group=pair,trio,quad mood=annoyed personality=grumpy | Bah. Chatter. As usual.
+reply | chime | group=pair,trio,quad mood=annoyed personality=proud | I was going to say something. It would've been better. Never mind.
+reply | chime | group=pair,trio,quad time=night | Nice to have a friendly voice at night. Stay close.
+reply | chime | group=pair,trio,quad time=day weather=clear | Lovely day for a chat. Don't you think?
+reply | chime | group=pair,trio,quad weather=rain | We're all getting wet. But hello, anyway.
+reply | chime | group=pair,trio,quad job=farmer | Excuse me, I have crops to get back to. But hello!
+reply | backup | group=pair,trio,quad mood=friendly,neutral | Hey! Be nice! We like them! Mostly!
+reply | backup | group=pair,trio,quad mood=friendly,neutral | You're being rude to my friend. And my friend's right here.
+reply | backup | group=pair,trio,quad mood=friendly,neutral | I heard that. We all heard that.
+reply | backup | group=pair,trio,quad mood=friendly,neutral | Hey. We stick together. Apologize.
+reply | backup | group=pair,trio,quad mood=friendly,neutral personality=cheerful | Oh no, no no. Be nice! Please be nice!
+reply | backup | group=pair,trio,quad mood=friendly,neutral personality=chatty | Not to be rude, but you're being really, really rude. I could go on.
+reply | backup | group=pair,trio,quad mood=friendly,neutral personality=proud | You will not speak to one of us that way in my presence.
+reply | backup | group=pair,trio,quad mood=friendly,neutral personality=shy | Um. That wasn't very nice. Please don't. Please?
+reply | backup | group=pair,trio,quad mood=neutral,annoyed personality=grumpy | I agree with them. For once. Quit it.
+reply | backup | group=pair,trio,quad mood=annoyed | You picked the wrong person. And the wrong friend.
+reply | backup | group=pair,trio,quad mood=annoyed | Say it again. Go on. We're all listening.
+reply | backup | group=pair,trio,quad mood=annoyed | That's it. You've got all of us now.
+reply | backup | group=pair,trio,quad mood=annoyed | Leave them alone. Or you can deal with me. And the rest.
+reply | backup | group=pair,trio,quad mood=annoyed personality=proud | Insulting one of us insults all of us. I'm very insulted.
+reply | backup | group=pair,trio,quad mood=annoyed personality=grumpy | You've got a mouth on you. I've got a long memory.
+reply | backup | group=pair,trio,quad job=armorer | I'm a professional. I know what a bad day looks like. You're about to have one.
+reply | backup | group=pair,trio,quad job=butcher | I've handled things much bigger than you. Calm down.
+reply | backup | group=pair,trio,quad job=librarian | Shhh. That's inappropriate language. For any library.
+reply | backup | group=pair,trio,quad job=farmer | I farm. I'm patient. But you're testing it.
+reply | backup | group=pair,trio,quad job=cleric | I forgive easily. But not that easily. Not today.
+reply | backup | group=pair,trio,quad time=night | At night? In front of all of us? Pick a better time to be rude.
+reply | backup | group=pair,trio,quad near=golem | Say that again. Louder. The golem's listening.
+reply | backup | group=pair,trio,quad near=zombie | We have bigger problems than you. But you're not helping.
+
+# ---- what you say to a group ----
+greet | hello | group=pair,trio,quad | Hello, everyone!
+greet | hello | group=pair,trio,quad | Morning, all. Having a meeting?
+greet | hello | group=pair,trio,quad | Hey folks! Mind if I join?
+greet | hello | group=pair,trio,quad | Good day, you lot!
+greet | hello | group=pair | Hello, you two!
+greet | hello | group=pair | Well, well. The dynamic duo.
+greet | hello | group=trio,quad | Look at this gathering! What's the occasion?
+greet | hello | group=trio,quad | A whole committee! I'm honored.
+greet | how_are_you | group=pair,trio,quad | How are you all holding up?
+greet | how_are_you | group=pair,trio,quad | Everyone doing okay? Anyone need anything?
+greet | business | group=pair,trio,quad | What are you all up to out here?
+greet | news | group=pair,trio,quad | Anything new with you folks?
+greet | compliment | group=pair,trio,quad | You all look great together.
+greet | compliment | group=pair,trio,quad | Best-looking group in the village. Don't tell the others.
+antagonize | jab | group=pair,trio,quad | Look at this lot. Who's the brains here? Nobody?
+antagonize | jab | group=pair,trio,quad | Wow, a whole group of nothing special.
+antagonize | jab | group=pair,trio,quad | Is this a meeting or a lineup of failures?
+antagonize | jab | group=pair,trio,quad | You all stand around like decorations.
+antagonize | jab | group=pair | Oh, two of you. That's twice the disappointment.
+antagonize | jab | group=trio,quad | A whole gaggle of nobodies. Impressive.
+antagonize | threat | group=pair,trio,quad | You think being in a group makes you tough?
+antagonize | threat | group=pair,trio,quad | There are more of you, sure. I'm still not impressed.
+
+# ---- what they remember about you (history=rude / regular / heard_bad / heard_good) ----
+reply | hello | history=rude mood=friendly,neutral | Oh. It's you. The rude one. Hello. Keep your hands to yourself.
+reply | hello | history=rude mood=friendly,neutral | Hello. I remember how you talked to me. I'm being the bigger villager.
+reply | hello | history=rude mood=neutral | Hmm. You again. Remember, I keep count.
+reply | hello | history=rude mood=annoyed | Don't you dare act friendly now. I have a long list.
+reply | how_are_you | history=rude mood=neutral | I'm fine, no thanks to some people. You know who.
+reply | how_are_you | history=rude mood=annoyed | You ask now? After everything? Bold.
+reply | hello | history=regular mood=friendly | My favorite visitor! You're here so often I should charge rent.
+reply | hello | history=regular mood=friendly | There you are! Always a pleasure. You're basically one of us.
+reply | hello | history=regular mood=friendly | I knew you'd come by. You always do. It's nice.
+reply | how_are_you | history=regular mood=friendly | Better, now that you're here. You're always good company.
+reply | hello | history=heard_bad mood=friendly,neutral | Hello. My neighbour told me how you treated them. We'll see.
+reply | hello | history=heard_bad mood=neutral,annoyed | I heard what you said to my friend. I'm keeping an eye on you.
+reply | hello | history=heard_bad mood=annoyed | Word travels. I know what you did. Don't smile at me.
+reply | how_are_you | history=heard_bad mood=neutral | Fine. Wary. I hear you're a troublemaker. Prove them wrong.
+reply | hello | history=heard_good mood=friendly,neutral | Oh, you're the nice one! My neighbour said so. Welcome!
+reply | hello | history=heard_good mood=friendly | I heard good things! About you! Everyone says so!
+reply | hello | history=heard_good mood=neutral | My friend vouched for you. That's good enough for me. For now.
+reply | how_are_you | history=heard_good mood=friendly | Great! And I hear you're great too! Word gets around.
+
+# ---- a group decides what to do about a threat. g_<decision> is the one who speaks first, g_<decision>_reply a neighbour. ----
+# cause=player: you (insulting, hitting, brandishing). cause=monster: zombies and the like.
+# STAND UP: stand firm, together
+reply | g_standup | cause=player | We're not backing down. Are we? No. We're not.
+reply | g_standup | cause=player | Stand your ground, everyone. They're all talk.
+reply | g_standup | cause=player | Look at us. There's more of us than there are of you.
+reply | g_standup | cause=player personality=proud | I will not be pushed around in my own village. Stand firm.
+reply | g_standup | cause=player personality=grumpy | I've dealt with worse than you. Shoulder to shoulder, everyone.
+reply | g_standup | cause=player personality=cheerful | Come on, everyone! Smile and don't budge! They'll get bored!
+reply | g_standup | cause=player job=armorer | I make armor all day. Believe me, you'll wish you hadn't tried it.
+reply | g_standup | cause=monster | Hold the line! Nobody run! Not yet!
+reply | g_standup | cause=monster | Stay together! They only get brave when you scatter!
+reply | g_standup | cause=monster | Form up! Stay close! Look big!
+reply | g_standup | cause=monster personality=proud | We fear nothing. Mostly. Stay together anyway.
+reply | g_standup_reply | cause=player | Right behind you! Well, beside you. Slightly behind.
+reply | g_standup_reply | cause=player | Yeah! What they said! We're all here! All of us!
+reply | g_standup_reply | cause=player | Back off! We've got numbers!
+reply | g_standup_reply | cause=player personality=shy | Um. Yes. Standing. I'm standing.
+reply | g_standup_reply | cause=player personality=chatty | And furthermore, we're not afraid! Not at all! Hey, what were we afraid of?
+reply | g_standup_reply | cause=player personality=grumpy | Fine. I'm standing. Under protest.
+reply | g_standup_reply | cause=monster | Holding! I'm holding! Please be quick, someone!
+reply | g_standup_reply | cause=monster | We've got this! Together we've got this! Maybe!
+reply | g_standup_reply | cause=monster | Shoulder to shoulder! Don't look at the teeth!
+reply | g_standup_reply | cause=monster personality=cheerful | Stay positive! We look great from the front!
+# BACK DOWN: step back, calm things down
+reply | g_backdown | cause=player | Okay, okay. Let's all step back. Nobody wants trouble.
+reply | g_backdown | cause=player | I think we've said enough. Everyone, ease off.
+reply | g_backdown | cause=player | Hands where they can see them. We don't want a fight.
+reply | g_backdown | cause=player personality=proud | I could win this. But I'm choosing not to. Out of kindness.
+reply | g_backdown | cause=player personality=grumpy | Fine. Fine! You win. This time. Back up, everyone.
+reply | g_backdown | cause=player personality=shy | Um. Let's not. Please? Let's go. Everyone? Go?
+reply | g_backdown | cause=player personality=cheerful | No need for this! Let's all take a breath and walk away. Smiling.
+reply | g_backdown | cause=monster | Back up slowly. Don't make any sudden moves.
+reply | g_backdown | cause=monster | Quietly, everyone. Quietly retreat. Maybe it didn't see us.
+reply | g_backdown | cause=monster | Let's not poke it. Step back together. Slowly.
+reply | g_backdown_reply | cause=player | Agreed! We're leaving! Right now! Together!
+reply | g_backdown_reply | cause=player | Yes! Wise! Very wise! I was about to suggest it!
+reply | g_backdown_reply | cause=player | Sorry! Sorry about all of this! We're going!
+reply | g_backdown_reply | cause=player personality=proud | This is a tactical retreat. Not a defeat. Remember that.
+reply | g_backdown_reply | cause=player personality=grumpy | I'm not afraid. I just don't feel like it. Move.
+reply | g_backdown_reply | cause=monster | Slowly! Slowly! Is it following? Don't turn around!
+reply | g_backdown_reply | cause=monster | I'm backing. I'm backing very well. Look at me back.
+reply | g_backdown_reply | cause=monster | Whatever you say. I'm right behind you. By which I mean ahead of you. Going.
+# RUN: scatter
+reply | g_run | cause=player | Run! Everyone, run! This one means it!
+reply | g_run | cause=player | That's it, we're leaving! Split up! Go go go!
+reply | g_run | cause=player | We can't win this one! Scatter! Tell the golem!
+reply | g_run | cause=player personality=proud | I'm not afraid! I'm just... somewhere else! Run!
+reply | g_run | cause=player personality=shy | Eep! Run! Everyone run! Why aren't you running?!
+reply | g_run | cause=player personality=cheerful | Run away! Run away! Smiling! Run!
+reply | g_run | cause=monster | ZOMBIES! Run! Everyone run! Different directions!
+reply | g_run | cause=monster | Too many! Too many! Scatter! Doors! Houses!
+reply | g_run | cause=monster | I'm not ready for this! Run! Into the houses!
+reply | g_run | cause=monster personality=grumpy | I hate this! I hate all of this! Run!
+reply | g_run_reply | cause=player | Right behind you! No, in front of you! Moving!
+reply | g_run_reply | cause=player | Don't wait for me! Wait. Wait for me!
+reply | g_run_reply | cause=player | Why are you so fast?! Go go go!
+reply | g_run_reply | cause=player personality=chatty | I'm running! I'm talking and running! It's not easy! Wait for me!
+reply | g_run_reply | cause=monster | I'm out! I'm gone! Nobody look back!
+reply | g_run_reply | cause=monster | Running! Running! Is the door open? Anyone?
+reply | g_run_reply | cause=monster | Save yourselves! And save me a spot! Run!
+# RALLY: stand together and call for help (the golem)
+reply | g_rally | cause=player | We've had enough. Everyone, call the golem. Together. Now.
+reply | g_rally | cause=player | That's it. We're a group. We do this together. GOLEM!
+reply | g_rally | cause=player | Everyone shout at once! The golem will hear!
+reply | g_rally | cause=player personality=proud | We are the village. And the village does not tolerate this. GOLEM!
+reply | g_rally | cause=player personality=grumpy | I've been waiting to do this. Everyone: GOLEM!
+reply | g_rally | cause=player personality=cheerful | Okay, everyone, big smiles and big voices. GOLEM, please!
+reply | g_rally | cause=monster | Rally to me! Stay tight! The golem will come!
+reply | g_rally | cause=monster | We hold! We shout! We fight if we have to! Together!
+reply | g_rally | cause=monster | Everyone grab something! A shovel! A loaf! Stay together!
+reply | g_rally_reply | cause=player | Yeah! Golem! GOLEM! Over here!
+reply | g_rally_reply | cause=player | Everyone shout! LOUDER! Together!
+reply | g_rally_reply | cause=player | You've messed with the wrong group! GOLEM!
+reply | g_rally_reply | cause=player personality=shy | Um. Golem. Please. Golem please. Thank you.
+reply | g_rally_reply | cause=monster | Behind you! All of us! Behind you!
+reply | g_rally_reply | cause=monster | I've got a loaf! It's not much! But it's a loaf!
+reply | g_rally_reply | cause=monster | We're a group! A big scary group! Mostly scary!
+
+# ---- hangouts: a few villagers relaxing at the side of the street (said between themselves; hangout_reply answers) ----
+reply | hangout | time=day | Nice day for standing around. We do it well.
+reply | hangout | time=day | I could do this all day. I'm doing this all day.
+reply | hangout | time=day | Did you see the baker today? I saw the baker. Say nothing.
+reply | hangout | time=day | I'm not saying the farmer cheats. I'm saying his carrots are suspiciously large.
+reply | hangout | time=day weather=clear | Not a cloud. Perfect for gossip.
+reply | hangout | weather=rain | Rain again. At least it keeps the zombies in. I mean, out.
+reply | hangout | time=night | Don't go out after dark. I mean it. I mean it every night.
+reply | hangout | personality=chatty | And then I said, I said to him, I said... where was I?
+reply | hangout | personality=chatty | Did I tell you about my cousin? I did? I'll tell you again.
+reply | hangout | personality=grumpy | Nothing good has happened since the well got fixed.
+reply | hangout | personality=grumpy | Bah. Another meeting. Another nothing.
+reply | hangout | personality=cheerful | Isn't this lovely? Just us, the road, and the sky!
+reply | hangout | personality=cheerful | Everyone's so nice today! I'm just saying!
+reply | hangout | personality=proud | My house is the best house on this street. Not that I'm comparing.
+reply | hangout | personality=proud | Look at the road. My family laid that path. Mostly.
+reply | hangout | personality=shy | ...Sorry. Did anybody say anything? No? I'll just stand here.
+reply | hangout | job=farmer | The crops are fine. I'm not worried. I'm a little worried.
+reply | hangout | job=librarian | I was reading about road maintenance earlier. It's riveting. Anyone?
+reply | hangout | job=butcher | Nothing like a quiet afternoon. And a sharp knife. Hypothetically.
+reply | hangout | job=cleric | I see good things coming. Or bad. It's blurry.
+reply | hangout | job=weaponsmith | Business is slow. People don't need swords until they do.
+reply | hangout | job=armorer | If it doesn't dent, it's not armor. If it dents, it's art.
+reply | hangout | job=fisherman | The river's full of fish. And excuses. I use both.
+reply | hangout | job=shepherd | The sheep had a wonderful morning. I did not.
+reply | hangout_reply | time=day | Hm. Yeah. I suppose so.
+reply | hangout_reply | time=day | Ha! You're not wrong. You're never wrong. It's annoying.
+reply | hangout_reply | time=day | I heard that too. From a different source. Same story.
+reply | hangout_reply | weather=rain | Typical. We always say that.
+reply | hangout_reply | time=night | You always say that. And we're always fine. Mostly.
+reply | hangout_reply | personality=chatty | Oh! Oh! That reminds me! Did I ever tell you...
+reply | hangout_reply | personality=grumpy | Not worth the breath. But yes.
+reply | hangout_reply | personality=cheerful | I love our little talks! Never change!
+reply | hangout_reply | personality=proud | Naturally. Obviously. I'd have said it better.
+reply | hangout_reply | personality=shy | ...Yes. Me too. I think. Sorry.
+reply | hangout_reply | job=farmer | Don't get me started on weeds.
+reply | hangout_reply | job=librarian | Shh. It's the quiet part of the street.
+reply | hangout_reply | job=cleric | The universe agrees. Mostly.
+reply | hangout_reply | job=butcher | That's a fair point. Fair cuts, too.
+reply | hangout_reply | group=pair | Between the two of us, we know everything. And nothing.
+reply | hangout_reply | group=trio,quad | We should do this more often. We do this daily.
+
+# ---- group stories (told by two or more villagers, interrupting each other); you can ask about them ----
+reply | news | group=pair,trio,quad mood=friendly sets=story:g_wedding | We're planning a wedding! Two sheep and the baker. It's complicated. We're all very invested.
+reply | news | group=pair,trio,quad mood=neutral sets=story:g_wedding | There was talk of a wedding. Sheep, the baker, some paperwork. We're all taking sides.
+reply | news | group=pair,trio,quad mood=friendly sets=story:g_echo | We found an echo in the well! It repeats everything! Even the embarrassing bits!
+reply | news | group=pair,trio,quad mood=neutral sets=story:g_echo | The well talks back now. We're not sure we like it. We're not sure it likes us.
+reply | news | group=pair,trio,quad mood=friendly sets=story:g_choir | We started a choir! Four voices, one song, endless disagreements.
+reply | news | group=pair,trio,quad mood=neutral sets=story:g_choir | There's a choir now. It's... loud. We call it a community project.
+reply | news | group=pair,trio,quad mood=friendly sets=story:g_bet | We made a bet with the golem. Whoever stands still the longest wins. He's winning.
+reply | news | group=pair,trio,quad mood=neutral sets=story:g_bet | We bet the golem we could out-wait him. We lost. We're still waiting.
+reply | news | group=pair,trio,quad mood=friendly sets=story:g_sheep | We spent all day looking for a sheep. Found a different sheep. It was the wrong sheep.
+reply | news | group=pair,trio,quad mood=neutral sets=story:g_sheep | There was a sheep search. Everyone got involved. Nobody found the sheep. We all found a cow.
+reply | news | group=pair,trio,quad mood=friendly sets=story:g_feast | There's a feast soon! We're fighting over the menu. Mostly bread. Bread is winning.
+reply | news | group=pair,trio,quad mood=neutral sets=story:g_feast | A feast is planned. We all disagree on the food. It's a tradition.
+
+greet | followup | story=g_wedding sets=ask:gw1 | Who's marrying who, exactly?
+reply | followup | ask=gw1 mood=friendly,neutral | The sheep with the bell and the sheep with the spots. The baker's officiating. We think.
+reply | followup | ask=gw1 mood=friendly,neutral | Nobody knows. That's the exciting part. We're taking guesses. We're all wrong.
+greet | followup | story=g_wedding sets=ask:gw2 | Can I come? I'll bring something.
+reply | followup | ask=gw2 mood=friendly,neutral | Of course! Everybody's invited! Bring bread. And a bell. Sheep like bells.
+reply | followup | ask=gw2 mood=friendly,neutral | We'll write you down. Don't be late. The sheep hate lateness.
+antagonize | followup | story=g_wedding sets=ask:gw3 | A sheep wedding? Seriously? That's the best you've got?
+reply | followup | ask=gw3 mood=friendly,neutral,annoyed | It's romantic! They're in love! You wouldn't understand! You're not invited!
+reply | followup | ask=gw3 mood=friendly,neutral,annoyed | Don't mock the sheep! They've been through enough. We all have.
+
+greet | followup | story=g_echo sets=ask:ge1 | What did the echo say back?
+reply | followup | ask=ge1 mood=friendly,neutral | It repeated everything. Everything! Including what I said about the mayor. Ahem.
+reply | followup | ask=ge1 mood=friendly,neutral | It added a word. We didn't say the word. We don't know who did.
+greet | followup | story=g_echo sets=ask:ge2 | Is it a ghost?
+reply | followup | ask=ge2 mood=friendly,neutral | Could be! Or a very honest well. We haven't decided which is worse.
+reply | followup | ask=ge2 mood=friendly,neutral | We asked. It said ghost. Then we asked again. It said ghost again. Convincing.
+antagonize | followup | story=g_echo sets=ask:ge3 | Maybe the well is just copying how dumb you sound.
+reply | followup | ask=ge3 mood=friendly,neutral,annoyed | It copied you too! It said 'dumb'. Twice. We all heard.
+reply | followup | ask=ge3 mood=friendly,neutral,annoyed | Very funny. Go yell into the well. See what it says to you.
+
+greet | followup | story=g_choir sets=ask:gc1 | What songs do you sing?
+reply | followup | ask=gc1 mood=friendly,neutral | Just one so far. It has eleven verses. None of us remember the words. It's a classic.
+reply | followup | ask=gc1 mood=friendly,neutral | We do a lot of humming. And one very long note. That's our hit.
+greet | followup | story=g_choir sets=ask:gc2 | Can I hear it sometime?
+reply | followup | ask=gc2 mood=friendly,neutral | Absolutely! Rehearsals are at dusk. Nobody attends. You'd be the audience!
+reply | followup | ask=gc2 mood=friendly,neutral | Come by! We'll let you hum along. In the back. Quietly.
+antagonize | followup | story=g_choir sets=ask:gc3 | Four villagers and no talent. Great choir.
+reply | followup | ask=gc3 mood=friendly,neutral,annoyed | Four voices and four opinions. That's harmony. Mostly.
+reply | followup | ask=gc3 mood=friendly,neutral,annoyed | Sing something better, then! Oh wait. You can't. We checked.
+
+greet | followup | story=g_bet sets=ask:gb1 | How long has the golem been standing there?
+reply | followup | ask=gb1 mood=friendly,neutral | Since yesterday. He hasn't blinked. Nobody's blinked. It's a tense situation.
+reply | followup | ask=gb1 mood=friendly,neutral | Forever, probably. He's built for this. We are not.
+greet | followup | story=g_bet sets=ask:gb2 | What did you bet?
+reply | followup | ask=gb2 mood=friendly,neutral | A loaf of bread. And my hat. And this one's pride. He lost the pride already.
+reply | followup | ask=gb2 mood=friendly,neutral | The bet was for flowers. He wants all of them. We don't have that many flowers.
+antagonize | followup | story=g_bet sets=ask:gb3 | You bet against an iron statue. Brilliant.
+reply | followup | ask=gb3 mood=friendly,neutral,annoyed | He's not a statue! He moves! At night! When we're not looking!
+reply | followup | ask=gb3 mood=friendly,neutral,annoyed | We're not the ones who lost to him. Oh wait. We all did.
+
+greet | followup | story=g_sheep sets=ask:gs1 | What did the wrong sheep look like?
+reply | followup | ask=gs1 mood=friendly,neutral | Exactly like the right sheep, but a little smugger. We didn't notice for hours.
+reply | followup | ask=gs1 mood=friendly,neutral | Same wool, same eyes, different attitude. It kept ignoring its name.
+greet | followup | story=g_sheep sets=ask:gs2 | Did you ever find the right one?
+reply | followup | ask=gs2 mood=friendly,neutral | He turned up at dinner. Calm as anything. We've decided not to ask.
+reply | followup | ask=gs2 mood=friendly,neutral | He was behind the barn. The whole time. We looked there. Twice.
+antagonize | followup | story=g_sheep sets=ask:gs3 | A whole group of you can't find one sheep?
+reply | followup | ask=gs3 mood=friendly,neutral,annoyed | It's a big pasture! And a very sneaky sheep!
+reply | followup | ask=gs3 mood=friendly,neutral,annoyed | Many hands, no plan. That's how villages work!
+
+greet | followup | story=g_feast sets=ask:gf1 | What's on the menu?
+reply | followup | ask=gf1 mood=friendly,neutral | Bread, stew, and something we're calling surprise. It's mostly stew.
+reply | followup | ask=gf1 mood=friendly,neutral | Bread! And more bread! The baker's very proud. And very busy.
+greet | followup | story=g_feast sets=ask:gf2 | When's the feast?
+reply | followup | ask=gf2 mood=friendly,neutral | When the argument ends. Which is... never. So soon, maybe!
+reply | followup | ask=gf2 mood=friendly,neutral | Whenever we agree on a date. We're close. We agree it's a Tuesday.
+antagonize | followup | story=g_feast sets=ask:gf3 | A feast of arguing? Sounds miserable.
+reply | followup | ask=gf3 mood=friendly,neutral,annoyed | It's tradition! The arguing's the best part! Don't ruin it for us!
+reply | followup | ask=gf3 mood=friendly,neutral,annoyed | You're not invited. We voted. It was unanimous. Three to nothing.

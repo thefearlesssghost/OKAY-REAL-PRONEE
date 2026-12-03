@@ -86,7 +86,9 @@ public final class DialogueSim {
         VOCAB.put("time", set("day", "night"));
         VOCAB.put("weather", set("clear", "rain", "thunder"));
         VOCAB.put("near", set("zombie", "golem"));
-        VOCAB.put("history", set("first_meeting", "shopped", "witnessed"));
+        VOCAB.put("history", set("first_meeting", "shopped", "witnessed", "rude", "regular", "heard_bad", "heard_good"));
+        VOCAB.put("group", set("pair", "trio", "quad"));
+        VOCAB.put("cause", set("player", "monster"));
         VOCAB.put("personality", set("cheerful", "grumpy", "shy", "chatty", "proud"));
         VOCAB.put("last", set("greet", "antagonize"));
         VOCAB.put("awkward", set("mild", "very"));
@@ -159,7 +161,33 @@ public final class DialogueSim {
         if (r.nextDouble() < 0.03) {
             f.add("history", "witnessed");
         }
+        // what they remember about you (kept apart: you're either known as rude, a regular, or neither)
+        double memory = r.nextDouble();
+        if (memory < 0.06) {
+            f.add("history", "rude");
+        } else if (memory < 0.12) {
+            f.add("history", "regular");
+        }
+        if (r.nextDouble() < 0.05) {
+            f.add("history", "heard_bad");
+        } else if (r.nextDouble() < 0.05) {
+            f.add("history", "heard_good");
+        }
         return f;
+    }
+
+    /** Lines a villager says on its own (not as an answer): their topics are listed under "topics villager". */
+    static boolean isVillagerTopic(DialogueBank bank, DialogueLine reply) {
+        List<String> own = bank.topicsByDir.get("villager");
+        if (own == null) {
+            return false;
+        }
+        for (String t : reply.topics) {
+            if (own.contains(t)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     // ---------------------------------------------------------------- one evaluation
@@ -295,6 +323,9 @@ public final class DialogueSim {
             String dealer = job.equals("shady") ? new String[] {"smooth", "twitchy", "showman"}[world.nextInt(3)] : null;
             String personality = PERSONALITIES[world.nextInt(PERSONALITIES.length)];
             // some conversations happen mid-chase: you after it, or it after you
+            // a quarter of conversations are with a villager standing in a group
+            String groupKind = job.equals("shady") || world.nextDouble() >= 0.25 ? null
+                    : new String[] {"pair", "pair", "pair", "trio", "trio", "quad"}[world.nextInt(6)];
             String chaseKind = world.nextDouble() < 0.12 ? (world.nextBoolean() ? "you" : "it") : null;
             int[] score = {pickScore(world)};
             ArrayDeque<Integer> villagerRecent = new ArrayDeque<Integer>();
@@ -321,6 +352,9 @@ public final class DialogueSim {
                 now.add("personality", personality);
                 if (dealer != null) {
                     now.add("dealer", dealer);
+                }
+                if (groupKind != null) {
+                    now.add("group", groupKind);
                 }
                 if (chaseKind != null && !job.equals("shady")) {
                     now.add("chase", chaseKind);
@@ -944,7 +978,7 @@ public final class DialogueSim {
             }
             boolean reachable = false;
             // Lines the villager says on its own (ending a conversation, brushing you off) just need to fit.
-            if (reply.topics.contains("dismiss") || reply.topics.contains("ignoring") || reply.topics.contains("help") || reply.topics.contains("chased") || reply.topics.contains("following")) {
+            if (isVillagerTopic(bank, reply)) {
                 for (String mood : moodsFor(reply)) {
                     Facts f = new Facts();
                     merge(f, reply);
