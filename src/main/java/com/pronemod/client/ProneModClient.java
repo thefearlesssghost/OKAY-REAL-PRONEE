@@ -532,6 +532,13 @@ public class ProneModClient implements ClientModInitializer {
         if (personality == null || personality.isEmpty()) {
             return m;
         }
-        return Component.translatable("talk.pronemod.personality." + personality).getString() + " \u00b7 " + m;
+        // "grumpy+wry+event": the personality, then tags (a dry wit, a villager in the middle of an event)
+        String[] parts = personality.split("\\+");
+        StringBuilder label = new StringBuilder(
+                Component.translatable("talk.pronemod.personality." + parts[0]).getString());
+        for (int i = 1; i < parts.length; i++) {
+            label.append(" \u00b7 ").append(Component.translatable("talk.pronemod.tag." + parts[i]).getString());
+        }
+        return label + " \u00b7 " + m;
     }
 }

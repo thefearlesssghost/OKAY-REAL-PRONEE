@@ -28,6 +28,9 @@
 #   personality  cheerful, grumpy, shy, chatty, proud   (each villager has one for life)
 #   group    pair, trio, quad     (the villager is standing with 1, 2 or 3 others)
 #   cause    player, monster      (what a group is deciding about: g_ lines only)
+#   humor    dry (a wit: about one villager in four; the Shady Villager always is; a group is dry if any member
+#                is), sincere (everyone else). Sarcastic lines say humor=dry, so only wits say them
+#   callback a held item (sword, bread...) a wit joked about last time: they bring it up when you hold it again
 #   thread   what an overheard conversation is about (opened by an overheard line's sets=thread:x)
 #   route    the route tag the villager is walking: curious_wander, evening_stroll, ... (see RouteTag.java)
 #   chase    you, it              (you're running after the villager / the villager is following you)
@@ -43,7 +46,7 @@
 topics greet      | hello* how_are_you compliment weather business news offer_food night_chat apology followup chase_call chase_back
 topics antagonize | jab* insult_looks insult_smell insult_prices insult_brains insult_village mock_voice threat show_off tease_food night_taunt followup chase_taunt chase_shoo interrupt
 topics goodbye    | goodbye
-topics villager   | dismiss ignoring help chased following chime backup g_interrupt g_bye g_dismiss g_standup g_standup_reply g_backdown g_backdown_reply g_run g_run_reply g_rally g_rally_reply hangout hangout_reply overheard overheard_you overheard_reply overheard_end route_start route_blocked route_rain route_danger route_curious
+topics villager   | dismiss ignoring help chased following chime backup g_interrupt g_bye g_dismiss g_standup g_standup_reply g_backdown g_backdown_reply g_run g_run_reply g_rally g_rally_reply hangout hangout_reply overheard overheard_you overheard_reply overheard_end route_start route_blocked route_rain route_danger route_curious duet duet_reply duet_end aside straight wit_respect joke_gossip joke_gossip_reply beg_call beg_ask beg_thanks beg_tip beg_refused beg_bye beg_giveup lost_ask lost_wait lost_thanks lost_rude lost_bye lost_giveup rude_insult rude_reply rude_you rude_greet rude_back rude_bye rude_end
 
 # =====================================================================================================
 # WHAT YOU SAY: GREET
@@ -3752,3 +3755,346 @@ reply | hangout_reply | humor=dry | I'd comment, but I'm saving my strength for 
 reply | hangout_reply | humor=dry | Funny, that's exactly what I was thinking. I wasn't thinking anything.
 reply | hangout_reply | humor=dry | Same time tomorrow? Not that we have other plans.
 reply | g_rally | cause=player humor=dry | Remember: we're a village. We panic in an orderly fashion.
+
+# =====================================================================================================
+# THE SINCERE ONES: warm, earnest answers from villagers who aren't wits (humor=sincere)
+# =====================================================================================================
+
+reply | hello | humor=sincere personality=shy,cheerful history=first_meeting last=none mood=friendly,neutral | Oh! Hello. It's nice of you to say hi. Not everyone does.
+reply | hello | humor=sincere personality=shy history=first_meeting last=none mood=friendly,neutral | H-hello. I'm glad you stopped. I'm bad at starting these.
+reply | hello | humor=sincere personality=cheerful history=first_meeting last=none mood=friendly,neutral | A new face! Welcome! I hope you like it here.
+reply | hello | humor=sincere personality=shy mood=friendly | You remembered me. That makes my whole day, honestly.
+reply | hello | humor=sincere personality=cheerful mood=friendly | There you are! I was hoping you'd come by.
+reply | how_are_you | humor=sincere personality=cheerful mood=friendly,neutral | I'm wonderful, thank you for asking! And you?
+reply | how_are_you | humor=sincere personality=shy mood=friendly,neutral | Better now. Thank you for asking. People don't, usually.
+reply | how_are_you | humor=sincere personality=shy,cheerful mood=friendly | Honestly? Happy. It's a good week.
+reply | compliment | humor=sincere personality=shy mood=friendly,neutral | Oh. Oh, that's kind. I'm going to think about that all night.
+reply | compliment | humor=sincere personality=cheerful mood=friendly,neutral | Aw, thank you! You've got a good heart, you know that?
+reply | compliment | humor=sincere personality=shy,cheerful mood=friendly | That means a lot. Truly. Thank you.
+reply | weather | humor=sincere personality=cheerful mood=friendly,neutral | It really is lovely, isn't it? I could stand in it all day.
+reply | weather | humor=sincere personality=shy mood=friendly,neutral | I like it too. It's quiet. I like quiet days.
+reply | business | humor=sincere personality=cheerful mood=friendly,neutral | Business is good, thanks for asking! Come look, I'll give you a fair deal.
+reply | business | humor=sincere personality=shy mood=friendly,neutral | Oh. Um. Yes, I can trade. Take your time. I'm not in a hurry.
+reply | news | humor=sincere personality=cheerful mood=friendly,neutral | Oh, there's always something! Someone's baking, someone's building, someone's sweet on someone.
+reply | news | humor=sincere personality=shy mood=friendly,neutral | I don't hear much. But I heard the new door is nearly done. That's nice.
+reply | offer_food | humor=sincere personality=shy,cheerful mood=friendly,neutral | You're sharing with me? That's so thoughtful. Thank you.
+reply | night_chat | humor=sincere personality=shy mood=friendly,neutral time=night | The stars are out. I like talking when it's dark. It's easier.
+reply | night_chat | humor=sincere personality=cheerful mood=friendly,neutral time=night | A night walk! I love them. Stay close to the lights, though.
+reply | apology | humor=sincere personality=shy,cheerful mood=neutral,annoyed | Thank you for saying that. I know it wasn't easy. We're fine.
+reply | @greet | humor=sincere personality=shy awkward=mild mood=friendly | You really like saying hello. It's sweet. A little much, but sweet.
+reply | @antagonize | humor=sincere personality=cheerful mood=friendly | Oh. That wasn't very nice. I think you're better than that.
+reply | @antagonize | humor=sincere personality=shy mood=friendly,neutral | That hurt a little. I'll be okay. Maybe be gentler next time?
+
+# =====================================================================================================
+# THE SHADY VILLAGER: a permanent wit (job=shady humor=dry)
+# =====================================================================================================
+
+reply | hello | job=shady humor=dry mood=friendly,neutral | A customer. Or a lost tourist. Either way, you're holding emeralds, I hope.
+reply | hello | job=shady humor=dry mood=friendly,neutral | Welcome. Please don't touch the merchandise. It bites.
+reply | business | job=shady humor=dry mood=friendly,neutral | Everything's legal. Mostly. In some villages. Today.
+reply | business | job=shady humor=dry mood=friendly,neutral | I don't do refunds. I do regrets. Same price.
+reply | business | job=shady humor=dry mood=friendly,neutral | Quality guaranteed. By whom, I won't say.
+reply | compliment | job=shady humor=dry mood=friendly,neutral | Flattery is a form of currency. Sadly, a worthless one.
+reply | news | job=shady humor=dry mood=friendly,neutral | I only hear what's whispered. Right now it's mostly you being noisy.
+reply | @antagonize | job=shady humor=dry mood=friendly,neutral | Careful. I know a lot of people who owe me favors. You're not one of them yet.
+reply | @antagonize | job=shady humor=dry mood=neutral,annoyed | Every insult goes on the tab. The interest is brutal.
+reply | @greet | job=shady humor=dry last=greet mood=friendly,neutral | You're making this suspicious. And I'm the suspicious one here.
+reply | show_off | job=shady humor=dry mood=friendly,neutral | Impressive. Do it where my customers can see. Not that I have any.
+
+# =====================================================================================================
+# RUNNING BITS: a wit remembers what they joked about last time (callback=<what you were holding>)
+# =====================================================================================================
+
+reply | @greet | humor=dry callback=sword last=none mood=friendly,neutral | Still carrying that sword, I see. Compensating for something?
+reply | @greet | humor=dry callback=sword last=none mood=friendly,neutral | The sword's back. Have you taught it to behave yet?
+reply | @greet | humor=dry callback=bow last=none mood=friendly,neutral | The bow again. Do you aim, or just hope?
+reply | @greet | humor=dry callback=axe last=none mood=friendly,neutral | That axe still attached to you? I assumed someone had confiscated it.
+reply | @greet | humor=dry callback=emerald last=none mood=friendly,neutral | Look, emeralds. Funny how you only visit when you're holding some.
+reply | @greet | humor=dry callback=diamond last=none mood=friendly,neutral | Oh, the diamond again. I'll pretend I'm not staring.
+reply | @greet | humor=dry callback=flower last=none mood=friendly,neutral | Same flower, I see. Commitment. I respect it.
+reply | @greet | humor=dry callback=bread last=none mood=friendly,neutral | You've got bread. I've got hunger. Funny how that works.
+reply | @greet | humor=dry callback=book last=none mood=friendly,neutral | The book again. Have you gotten past the first page?
+reply | @greet | humor=dry callback=map last=none mood=friendly,neutral | Still lost, then? That map clearly isn't helping.
+reply | @greet | humor=dry callback=fishing_rod last=none mood=friendly,neutral | Fishing rod. Catch anything, or just look the part?
+reply | @greet | humor=dry callback=pickaxe last=none mood=friendly,neutral | The pickaxe is back. Dug yourself out of anything interesting?
+reply | @greet | humor=dry callback=fish last=none mood=friendly,neutral | That fish again? It smells like it's the same one.
+reply | @greet | humor=dry callback=cake last=none mood=friendly,neutral | Cake. Of course. You never come with a good reason, only dessert.
+reply | @greet | humor=dry callback=torch last=none mood=friendly,neutral | Holding a torch again. Afraid of the dark, or just dramatic?
+reply | @greet | humor=dry callback=shears last=none mood=friendly,neutral | Shears. Make sure you're pointing those at sheep, not me.
+reply | @greet | humor=dry callback=potion last=none mood=friendly,neutral | Another potion. At least this time I'm not pretending to be interested.
+reply | @greet | humor=dry callback=hoe last=none mood=friendly,neutral | The hoe again. Farming, or just posing?
+reply | @greet | humor=dry callback=golden_apple last=none mood=friendly,neutral | Golden apple. Showing off again. I'll act impressed. Sort of.
+reply | @antagonize | humor=dry callback=sword last=none mood=friendly,neutral | That sword hasn't helped your manners at all, has it?
+reply | @antagonize | humor=dry callback=bread last=none mood=friendly,neutral | You still have bread and still no point. Impressive consistency.
+reply | @antagonize | humor=dry callback=emerald last=none mood=friendly,neutral | Insulting me while holding emeralds? Brave. And a little rude.
+reply | @antagonize | humor=dry callback=book last=none mood=friendly,neutral | You and that book. You should read the chapter on manners.
+reply | @antagonize | humor=dry callback=map last=none mood=friendly,neutral | Same map, same attitude. At least one of you is lost.
+
+# =====================================================================================================
+# WIT-ON-WIT: roast a wit well and they respect it
+# =====================================================================================================
+
+reply | wit_respect | humor=dry | Fine. That one was good. I hate that it was good.
+reply | wit_respect | humor=dry | Okay. Okay! Not bad. You've clearly been practicing.
+reply | wit_respect | humor=dry | Oh, you're funny. I wasn't expecting that. Don't let it go to your head.
+reply | wit_respect | humor=dry | Touché. I'd bow, but that would be admitting it.
+reply | wit_respect | humor=dry | That was almost clever. I'm going to steal it.
+reply | wit_respect | humor=dry | Hm. A worthy opponent. I'll need to up my game. Tomorrow. Maybe.
+reply | wit_respect | humor=dry | Ha. Fair. You win that round. There'll be other rounds.
+reply | wit_respect | humor=dry | I'd say I'm offended, but that was honestly well done.
+reply | wit_respect | humor=dry | Careful. Keep this up and we'll end up liking each other.
+reply | wit_respect | humor=dry | Not bad. For an amateur. Which you are. But still.
+reply | wit_respect | humor=dry | Good one. Don't tell anyone I laughed. I didn't. Face's just stuck.
+reply | wit_respect | humor=dry | You know, a lot of people try that. You're the first one to land it.
+
+# =====================================================================================================
+# THE STRAIGHT MAN: someone in the group who isn't in on it (humor=sincere, in a group)
+# =====================================================================================================
+
+reply | straight | humor=sincere group=pair,trio,quad | Please don't encourage them.
+reply | straight | humor=sincere group=pair,trio,quad | I'm so sorry. They're like this with everyone.
+reply | straight | humor=sincere group=pair,trio,quad | Ignore them. They think they're funny.
+reply | straight | humor=sincere group=pair,trio,quad | That's not how we speak to guests. I apologize on their behalf.
+reply | straight | humor=sincere group=pair,trio,quad | Can we please be nice? Just once?
+reply | straight | humor=sincere group=pair,trio,quad | They don't mean it. Mostly.
+reply | straight | humor=sincere group=pair,trio,quad | I swear we were raised better than this.
+reply | straight | humor=sincere group=pair,trio,quad | Oh no. Here we go again.
+reply | straight | humor=sincere group=pair,trio,quad | Sorry, sorry. It's a coping mechanism. For them. I'm coping differently.
+reply | straight | humor=sincere group=pair,trio,quad | You get used to it. Eventually. I'm not there yet.
+reply | straight | humor=sincere group=pair,trio,quad | I'd correct them, but I've tried. It's like arguing with weather.
+reply | straight | humor=sincere group=pair,trio,quad | Lovely to meet you. The rest of this wasn't my idea.
+
+# =====================================================================================================
+# GOSSIP ABOUT A JOKE: a neighbour retells it. {wit} is who said it, {target} who it was said to, {joke} what.
+# =====================================================================================================
+
+reply | joke_gossip | | Did you hear what {wit} said to {target}? "{joke}"
+reply | joke_gossip | | I heard {wit} told {target}: "{joke}"
+reply | joke_gossip | | You missed it. {wit} said to {target}, and I quote: "{joke}"
+reply | joke_gossip | | Word is, {wit} had a go at {target}. "{joke}"
+reply | joke_gossip | | Somebody told me {wit} said this to {target}: "{joke}"
+reply | joke_gossip | | The whole village is talking. {wit} told {target}: "{joke}"
+reply | joke_gossip | | And then {wit} turned to {target} and said: "{joke}"
+reply | joke_gossip | | You'll love this. {wit} to {target}: "{joke}"
+reply | joke_gossip_reply | | Ha! That sounds exactly like them.
+reply | joke_gossip_reply | | No. They did not. They did.
+reply | joke_gossip_reply | | I wish I'd been there.
+reply | joke_gossip_reply | | Savage. In a quiet, villager way.
+reply | joke_gossip_reply | | I'm going to use that. Don't tell them.
+reply | joke_gossip_reply | | And they just took it? Brave.
+reply | joke_gossip_reply | | Mm-hm. That's why we love them. And fear them.
+reply | joke_gossip_reply | | I'd have laughed. Then run.
+
+# =====================================================================================================
+# DEADPAN ASIDES: a wit adds a remark nobody asked for, after an overheard conversation (humor=dry)
+# =====================================================================================================
+
+reply | aside | humor=dry | I'm not listening. I'm just standing here at an angle.
+reply | aside | humor=dry | Please, continue. Nobody here has anything better to do.
+reply | aside | humor=dry | Riveting. I'm writing this down. Mentally. In disappointment.
+reply | aside | humor=dry | Wonderful. Another conversation I'll be thinking about at 3 a.m.
+reply | aside | humor=dry | Don't mind me. I'm just the furniture with opinions.
+reply | aside | humor=dry | And that's the news. In case anyone wondered.
+reply | aside | humor=dry | I'd weigh in, but I'm saving my strength for next Tuesday.
+reply | aside | humor=dry | This is the highlight of my day. Let that sink in.
+reply | aside | humor=dry | Ah yes. Village life. So glamorous.
+reply | aside | humor=dry | If I pretend I'm not here, will it stop?
+reply | aside | humor=dry | I'll just be over here. Not caring in a very visible way.
+reply | aside | humor=dry | Brilliant. A conversation without a single useful fact.
+reply | aside | humor=dry | It's like watching a cow think. Slow, and a little sad.
+reply | aside | humor=dry | Noted. Filed. Ignored.
+
+# =====================================================================================================
+# DUETS: two wits trade quips (an opener that starts a thread, a comeback, sometimes the last word)
+# =====================================================================================================
+
+reply | duet | humor=dry sets=thread:duet_weather | Lovely weather. Terrible company, but lovely weather.
+reply | duet_reply | humor=dry thread=duet_weather | I'm doing the company a favor by standing here.
+reply | duet_end | humor=dry thread=duet_weather | I'll write you a thank-you note. And never send it.
+reply | duet | humor=dry sets=thread:duet_work | How's work going?
+reply | duet_reply | humor=dry thread=duet_work | Exactly as exciting as it sounds.
+reply | duet_end | humor=dry thread=duet_work | So thrilling, then. Don't let it go to your head.
+reply | duet | humor=dry sets=thread:duet_nose | Nice nose.
+reply | duet_reply | humor=dry thread=duet_nose | It's the family nose. We don't discuss it.
+reply | duet_end | humor=dry thread=duet_nose | Right. We just point at it. Quietly.
+reply | duet | humor=dry sets=thread:duet_bell | Did you hear the bell this morning?
+reply | duet_reply | humor=dry thread=duet_bell | I hear it every morning. I flinch on schedule.
+reply | duet_end | humor=dry thread=duet_bell | Be grateful. It's the only thing in this village that's on time.
+reply | duet | humor=dry sets=thread:duet_golem | The golem looked at me funny today.
+reply | duet_reply | humor=dry thread=duet_golem | That's just his face.
+reply | duet_end | humor=dry thread=duet_golem | Then he's been making that face at me for years. On purpose.
+reply | duet | humor=dry sets=thread:duet_bed | I slept wonderfully last night.
+reply | duet_reply | humor=dry thread=duet_bed | You say that every day and you look terrible every day.
+reply | duet_end | humor=dry thread=duet_bed | That's what wonderful looks like on me.
+reply | duet | humor=dry sets=thread:duet_trade | I got a great deal today.
+reply | duet_reply | humor=dry thread=duet_trade | You paid emeralds for a stick.
+reply | duet_end | humor=dry thread=duet_trade | A premium stick. Locally sourced.
+reply | duet | humor=dry sets=thread:duet_gossip | I never gossip.
+reply | duet_reply | humor=dry thread=duet_gossip | You just told me three secrets.
+reply | duet_end | humor=dry thread=duet_gossip | That was news. News is a public service.
+reply | duet | humor=dry sets=thread:duet_robe | Is that a new robe?
+reply | duet_reply | humor=dry thread=duet_robe | Same robe. I washed it.
+reply | duet_end | humor=dry thread=duet_robe | Then it's a new robe. Congratulations.
+reply | duet | humor=dry sets=thread:duet_nap | You look tired.
+reply | duet_reply | humor=dry thread=duet_nap | I'm resting my eyes. Standing up. It's an art.
+reply | duet_end | humor=dry thread=duet_nap | Wake me when the art is over.
+reply | duet | humor=dry sets=thread:duet_time | What time is it?
+reply | duet_reply | humor=dry thread=duet_time | Sometime. Probably.
+reply | duet_end | humor=dry thread=duet_time | Always a pleasure, wasting your time.
+reply | duet | humor=dry sets=thread:duet_door | Have you noticed we never lock the doors?
+reply | duet_reply | humor=dry thread=duet_door | We never have anything worth stealing. Besides, nobody here can aim.
+reply | duet_end | humor=dry thread=duet_door | Security through incompetence. It's our best feature.
+
+# =====================================================================================================
+# RANDOM EVENTS
+# =====================================================================================================
+
+# ---- the beggar: alone on the street asking for an emerald ----
+reply | beg_call | | Spare an emerald? Just one. For a hungry villager.
+reply | beg_call | | Excuse me. Anyone? An emerald would change my day.
+reply | beg_call | | Kind traveller! Have you got an emerald to spare?
+reply | beg_call | | Not asking for much. One emerald. Maybe two, if you're feeling grand.
+reply | beg_call | | I lost my last emerald to a bad trade. Could you help me out?
+reply | beg_call | | Hello! Yes, you. The one with the pockets. An emerald, please?
+reply | beg_call | | A little help? I'll remember your face. In a nice way.
+reply | beg_call | | Anything helps. Preferably an emerald. Specifically an emerald.
+reply | beg_ask | | An emerald would do. Hold one in your hand and say hello.
+reply | beg_ask | | I'm only asking for one. It's not much. Hold it out and greet me.
+reply | beg_ask | | Not even a small one? Hold an emerald and say hello. Please.
+reply | beg_ask | | Just one emerald. I'll know it when I see it in your hand.
+reply | beg_ask | | I'm not fussy. An emerald in your hand will do. Say hello.
+reply | beg_ask | | Don't have one? That's all right. Come back if you do.
+reply | beg_thanks | | Thank you! You're a good soul. I mean it.
+reply | beg_thanks | | An emerald! Bless you. I'll eat tonight.
+reply | beg_thanks | | You didn't have to. I'm so grateful. Truly.
+reply | beg_thanks | | That's the nicest thing anyone's done all week. Thank you, {player}.
+reply | beg_thanks | | I won't forget this. Not ever. And I forget everything.
+reply | beg_thanks | | Thanks. I'll pay it forward. I'll even pay it back, someday.
+reply | beg_thanks | | You're kind. Don't let anyone talk you out of it.
+reply | beg_thanks | | Oh, thank you. Truly. Today just got better.
+reply | beg_tip | | Here. It's not much, but it was lucky for me once.
+reply | beg_tip | | Take this. It's all I've got. It was my good-luck charm.
+reply | beg_tip | | I found this on the road. You might as well have it. For luck.
+reply | beg_tip | | Please take it. A kindness deserves a kindness.
+reply | beg_refused | | Well. That was uncalled for. I only asked.
+reply | beg_refused | | I only wanted an emerald. Not a lecture.
+reply | beg_refused | | I'll remember that. I won't like it, but I'll remember.
+reply | beg_refused | | You didn't have to be unkind. Goodbye.
+reply | beg_refused | | Right. I'll find someone with manners.
+reply | beg_refused | | That stung. Go on. Off with you.
+reply | beg_bye | | Take care. And if you find an emerald, you know where I am.
+reply | beg_bye | | Goodbye. Walk safe. Spare something if you can.
+reply | beg_bye | | Off you go. I'll be here. Hoping.
+reply | beg_bye | | Safe travels. Maybe next time, then.
+reply | beg_giveup | | Never mind, then. I'll find something to eat. Somewhere. Eventually.
+reply | beg_giveup | | Nobody has an emerald today. I understand. Mostly.
+reply | beg_giveup | | I'll try the market. Someone there must have a heart.
+reply | beg_giveup | | Well. Back to normal, then. Hungrier than before.
+reply | beg_giveup | | Right. Giving up. This is me, giving up. Very quietly.
+
+# ---- the lost item: "I lost {item}, could you find it?" ----
+reply | lost_ask | | Oh! Could you help me? I lost {item}. I think it's {where}.
+reply | lost_ask | | Excuse me, {player}. I've lost {item}. It's somewhere {where}. Would you look?
+reply | lost_ask | | I've misplaced {item}. I was {where} last. Could you find it and bring it to me?
+reply | lost_ask | | Please, I need help. {item} is gone. It must be {where}.
+reply | lost_ask | | I lost {item}. I'd look myself, but I'd only get lost. It's {where}.
+reply | lost_ask | | Hey, you look capable. Could you find {item}? I think it's {where}.
+reply | lost_ask | | I can't find {item} anywhere. Try {where}. I'll make it worth your while.
+reply | lost_ask | | Have you got a moment? {item} has vanished. I'd bet it's {where}.
+reply | lost_wait | | Any luck with {item}? It's {where}. It might be shiny.
+reply | lost_wait | | Still looking? Try {where}. I'd be so grateful.
+reply | lost_wait | | I haven't got it back yet. Remember: {where}.
+reply | lost_wait | | If you find {item}, hold it and say hello. I'll know it.
+reply | lost_wait | | Please keep looking. It's {where}. It means a lot to me.
+reply | lost_wait | | It'll be sitting somewhere out there, {where}. Waiting for someone kind.
+reply | lost_thanks | | You found it! Oh, thank you! Here, take these emeralds. You earned them.
+reply | lost_thanks | | That's it! That's really it! I could hug you. I won't. Take these instead.
+reply | lost_thanks | | I thought I'd never see it again. You're a lifesaver, {player}. Here, for your trouble.
+reply | lost_thanks | | You actually did it. Thank you. Please, take these.
+reply | lost_thanks | | Wonderful! I owe you. These emeralds are a start.
+reply | lost_thanks | | Where was it? Never mind, doesn't matter. Thank you!
+reply | lost_thanks | | Finders keepers is a lie. Returners get paid. Here you go.
+reply | lost_rude | | Wow. I'm asking for help and you do that? Fine.
+reply | lost_rude | | That wasn't nice. I'm only trying to find {item}.
+reply | lost_rude | | Is that really necessary? I'm already having a bad day.
+reply | lost_rude | | If you aren't going to help, you could at least be polite.
+reply | lost_rude | | I lost {item}. You're not helping. Please go away.
+reply | lost_bye | | Goodbye. Please remember {item}. It's {where}.
+reply | lost_bye | | If you find it, come right back. I'll be here.
+reply | lost_bye | | Safe travels. And if you pass {where}, keep your eyes open.
+reply | lost_bye | | Thanks for listening. It's more than most would do.
+reply | lost_giveup | | I'll never find {item}. I'll just buy another. Eventually.
+reply | lost_giveup | | It's gone. It's probably for the best. That's what I keep telling myself.
+reply | lost_giveup | | Well. Whoever finds it can have it. I'll miss it.
+reply | lost_giveup | | I've stopped looking. It hurts less that way.
+reply | lost_giveup | | Fine. Let it be lost. I'm choosing to be okay with it.
+
+# ---- the rude villager: a mood. Insults for neighbours, replies from them, a few for you ----
+reply | rude_insult | | Nice hat. Said no one, ever. And you don't even have a hat.
+reply | rude_insult | | Your farm looks like a disappointed turnip.
+reply | rude_insult | | You walk like a cow in a hurry.
+reply | rude_insult | | I'd call you a genius, but I don't lie before noon.
+reply | rude_insult | | Your trades are the reason this village is poor.
+reply | rude_insult | | I've seen golems with better posture.
+reply | rude_insult | | You smell like a wet sheep. A sad one.
+reply | rude_insult | | Honestly, your door is a better conversationalist.
+reply | rude_insult | | I'd insult your cooking, but there's nothing there to insult.
+reply | rude_insult | | You're the reason we have a bell. To signal when you're coming.
+reply | rude_insult | | Your nose has entered the room. The rest of you will follow.
+reply | rude_insult | | I've met pigs with more ambition.
+reply | rude_insult | | That robe. Really? Did you lose a bet?
+reply | rude_insult | | Honestly, I've had better conversations with a fence.
+reply | rude_insult | | You're about as useful as a bell in a quiet village.
+reply | rude_insult | | I'd say it's a pleasure, but you're standing there.
+reply | rude_insult | | You trade like you think. Slowly, and badly.
+reply | rude_insult | | Whoever raised you did their best. It wasn't enough.
+reply | rude_reply | | Excuse me?! I'll have you know my farm is thriving.
+reply | rude_reply | | Rude. And wrong. Mostly wrong.
+reply | rude_reply | | You've got some nerve. I'd say more, but I'm too offended.
+reply | rude_reply | | That's rich, coming from you.
+reply | rude_reply | | I'm telling the golem. I'm actually telling the golem.
+reply | rude_reply | | Oh, that's what we're doing? Fine. You look like a lumpy potato.
+reply | rude_reply | | I can't believe you said that out loud.
+reply | rude_reply | | Funny. You weren't this brave yesterday.
+reply | rude_reply | | I'll pretend I didn't hear that. Loudly.
+reply | rude_reply | | Wow. Okay. I'm going to remember this.
+reply | rude_reply | | Who hurt you? Truly. I'd like to know.
+reply | rude_reply | | You're in a mood. I'm going to leave you in it.
+reply | rude_reply | | Take it back. Take it all back.
+reply | rude_reply | | Some of us are trying to have a nice day.
+reply | rude_you | | And what are you looking at, {player}?
+reply | rude_you | | Oh, it's {player}. Keep walking.
+reply | rude_you | | You, with the face. Move along.
+reply | rude_you | | {player}. Wonderful. My day was too quiet.
+reply | rude_you | | Don't stare. It's rude. I should know.
+reply | rude_you | | Nice outfit, {player}. Did you dress in the dark?
+reply | rude_you | | Got a problem? I've got three. Pick one.
+reply | rude_you | | I'd tell you what I think, but you'd cry.
+reply | rude_you | | Look at you. Standing there. Like a lamp post with opinions.
+reply | rude_you | | Hello, {player}. I'm in a mood. You're in the way.
+reply | rude_greet | | What do you want, {player}? I'm busy being unpleasant.
+reply | rude_greet | | Oh, wonderful. A friendly one. Go away.
+reply | rude_greet | | Hello? That's your opening? Embarrassing.
+reply | rude_greet | | Don't be nice to me. I'm not in the mood.
+reply | rude_greet | | Hi. Now leave. I have insults to deliver.
+reply | rude_greet | | Is that your best? Because it's pathetic.
+reply | rude_greet | | I'm in a mood. Don't take it personally. Take it a little personally.
+reply | rude_greet | | Greetings. Now stand over there where I can't see you.
+reply | rude_back | | Oh. Oh, that was good. Finally, someone who plays along.
+reply | rude_back | | Ha! There it is. Spirit. I like that.
+reply | rude_back | | Now we're talking. Say another.
+reply | rude_back | | Not bad. Not bad at all. I'm almost proud.
+reply | rude_back | | Finally, someone with a pulse. Carry on.
+reply | rude_back | | You've got a mouth on you. I like that in a stranger.
+reply | rude_back | | Well, well. Somebody woke up with a sharp tongue.
+reply | rude_back | | That's the first honest thing anyone's said all day.
+reply | rude_bye | | Good. Leave. I was getting bored of you.
+reply | rude_bye | | Off you go. The door's right there. So is my patience. Gone.
+reply | rude_bye | | Goodbye. Try to be less of a disappointment next time.
+reply | rude_bye | | Don't let the door hit you. It's been waiting.
+reply | rude_end | | Ahem. Sorry about that. I got carried away. A little.
+reply | rude_end | | Right. That's out of my system. Mostly.
+reply | rude_end | | I'm feeling better now. Don't tell anyone.
+reply | rude_end | | Forgive me. It's the heat. Or the stress. Or me.
+reply | rude_end | | Done. I've been awful and now I'm done. Carry on.
+reply | rude_end | | I'm calm now. Mostly. Please, nobody speak.

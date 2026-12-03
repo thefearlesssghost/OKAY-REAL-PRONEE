@@ -123,6 +123,17 @@ public final class Overheard {
         Villager a = order.get(0);
         Villager b = order.get(1);
         Villager c = order.size() > 2 ? order.get(2) : a;
+        long nowTick = level.getGameTime();
+        // two wits together trade quips
+        List<Villager> wits = VillagerGroups.wits(order);
+        if (wits.size() >= 2 && RAND.nextInt(100) < 45 && duet(level, members, wits.get(0), wits.get(1))) {
+            return true;
+        }
+        // or a neighbour repeats something a wit said lately
+        if (VillagerChat.gossipJoke(a, b, nowTick)) {
+            groupNext.put(GroupRule.lead(members).getUUID(), nowTick + 1400L + RAND.nextInt(800));
+            return true;
+        }
         ServerPlayer about = passer != null && !passer.isSpectator() && passer.distanceToSqr(a) < 14.0D * 14.0D
                 && RAND.nextInt(100) < 35 ? passer : null;
         DialogueLine opener = null;
@@ -149,6 +160,24 @@ public final class Overheard {
         }
         if (RAND.nextInt(100) < 50) {
             VillagerChat.murmur(RAND.nextBoolean() ? a : b, about, "overheard_end", thread, 20);
+        }
+        // a wit who hasn't said anything adds a deadpan aside
+        if (!wits.isEmpty() && RAND.nextInt(100) < 22) {
+            VillagerChat.murmur(wits.get(RAND.nextInt(wits.size())), about, "aside", Map.of(), 40);
+        }
+        return true;
+    }
+
+    /** Two wits: a quip, a comeback, and sometimes the last word. */
+    private static boolean duet(ServerLevel level, List<Villager> members, Villager a, Villager b) {
+        DialogueLine opener = VillagerChat.murmur(a, null, "duet", Map.of(), 4);
+        if (opener == null || opener.sets.get("thread") == null) {
+            return opener != null;
+        }
+        groupNext.put(GroupRule.lead(members).getUUID(), level.getGameTime() + 1400L + RAND.nextInt(800));
+        Map<String, String> thread = Map.of("thread", opener.sets.get("thread"));
+        if (VillagerChat.murmur(b, null, "duet_reply", thread, 20) != null && RAND.nextInt(100) < 70) {
+            VillagerChat.murmur(a, null, "duet_end", thread, 20);
         }
         return true;
     }

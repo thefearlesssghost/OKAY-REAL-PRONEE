@@ -119,6 +119,8 @@ public class ConfigScreen extends Screen {
         toggle("overheard", () -> cfg.overheard, v -> cfg.overheard = v);
         slider("activeRange", 16, 96, " blocks", () -> cfg.activeRange, v -> cfg.activeRange = v);
         slider("maxHangouts", 0, 12, "", () -> cfg.maxHangouts, v -> cfg.maxHangouts = v);
+        toggle("events", () -> cfg.events, v -> cfg.events = v);
+        slider("eventGap", 1, 30, " min", () -> cfg.eventGap, v -> cfg.eventGap = v);
         toggle("performanceMode", () -> cfg.performanceMode, v -> cfg.performanceMode = v);
         int rows = (adders.size() + 1) / 2;
         rowH = Math.max(21, Math.min(24, (height - 36 - 36) / Math.max(1, rows)));

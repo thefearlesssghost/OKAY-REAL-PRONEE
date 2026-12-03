@@ -124,6 +124,17 @@ public final class VillagerGroups {
         return VillagerMemory.humorous(v);
     }
 
+    /** The wits among these villagers. */
+    public static List<Villager> wits(List<Villager> members) {
+        List<Villager> out = new ArrayList<>();
+        for (Villager m : members) {
+            if (VillagerMemory.humorous(m)) {
+                out.add(m);
+            }
+        }
+        return out;
+    }
+
     public static List<Villager> liveParty(Villager v) {
         if (!enabled() || !GroupRule.usable(v)) {
             return List.of(v);
@@ -196,7 +207,7 @@ public final class VillagerGroups {
             List<Villager> all = new ArrayList<>();
             for (ServerPlayer player : level.players()) {
                 for (Villager v : level.getEntitiesOfClass(Villager.class, player.getBoundingBox().inflate(range, 12.0D,
-                        range), GroupRule::usable)) {
+                        range), v -> GroupRule.usable(v) && !com.pronemod.events.RandomEvents.tagged(v))) {
                     if (seen.add(v)) {
                         all.add(v);
                     }

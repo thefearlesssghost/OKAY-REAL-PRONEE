@@ -629,6 +629,7 @@ public final class VillagerRoutes {
      */
     private static boolean free(Villager v, RouteTag tag, long now) {
         if (!usable(v) || v.isBaby() || v.getTradingPlayer() != null || VillagerChat.talkingTo(v)
+                || com.pronemod.events.RandomEvents.tagged(v)
                 || VillagerGroups.isHanging(v) || v.getBrain().isActive(Activity.PANIC)) {
             return false;
         }

@@ -48,6 +48,9 @@ public class VillagerMemory {
         /** When neighbours last told it something bad / good about you (saved). */
         long heardBadAt = Long.MIN_VALUE / 2;
         long heardGoodAt = Long.MIN_VALUE / 2;
+        /** The held item of the last joke this villager made at you (a running bit), and when (saved). */
+        String callback;
+        long callbackAt = Long.MIN_VALUE / 2;
 
         /** A copy of this opinion with another score: how a group sees you (everyone's average) for what it says. */
         public Opinion view(int withScore) {
@@ -62,6 +65,8 @@ public class VillagerMemory {
             o.kindness = kindness;
             o.heardBadAt = heardBadAt;
             o.heardGoodAt = heardGoodAt;
+            o.callback = callback;
+            o.callbackAt = callbackAt;
             return o;
         }
 
@@ -73,8 +78,10 @@ public class VillagerMemory {
                 Codec.INT.optionalFieldOf("insults", 0).forGetter(o -> o.insults),
                 Codec.INT.optionalFieldOf("kindness", 0).forGetter(o -> o.kindness),
                 Codec.LONG.optionalFieldOf("heardBad", Long.MIN_VALUE / 2).forGetter(o -> o.heardBadAt),
-                Codec.LONG.optionalFieldOf("heardGood", Long.MIN_VALUE / 2).forGetter(o -> o.heardGoodAt)
-        ).apply(i, (score, updated, shopped, witnessed, insults, kindness, heardBad, heardGood) -> {
+                Codec.LONG.optionalFieldOf("heardGood", Long.MIN_VALUE / 2).forGetter(o -> o.heardGoodAt),
+                Codec.STRING.optionalFieldOf("callback", "").forGetter(o -> o.callback == null ? "" : o.callback),
+                Codec.LONG.optionalFieldOf("callbackAt", Long.MIN_VALUE / 2).forGetter(o -> o.callbackAt)
+        ).apply(i, (score, updated, shopped, witnessed, insults, kindness, heardBad, heardGood, callback, callbackAt) -> {
             Opinion o = new Opinion();
             o.score = score;
             o.updated = updated;
@@ -84,6 +91,8 @@ public class VillagerMemory {
             o.kindness = kindness;
             o.heardBadAt = heardBad;
             o.heardGoodAt = heardGood;
+            o.callback = callback.isEmpty() ? null : callback;
+            o.callbackAt = callbackAt;
             return o;
         }));
     }
@@ -194,6 +203,9 @@ public class VillagerMemory {
      * the grumpy and the proud, rarely the shy.
      */
     public static boolean humorous(Villager villager) {
+        if (villager instanceof ShadyVillager) {
+            return true; // the dealer is always a wit
+        }
         long bits = villager.getUUID().getMostSignificantBits() * 0x9E3779B97F4A7C15L
                 ^ villager.getUUID().getLeastSignificantBits();
         int roll = (int) Math.floorMod(Long.rotateLeft(bits, 23) ^ (bits >>> 11), 100L);

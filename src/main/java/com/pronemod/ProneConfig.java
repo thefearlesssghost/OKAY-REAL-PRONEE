@@ -55,6 +55,10 @@ public final class ProneConfig {
     public int activeRange = 40;
     /** The most hangouts going at once. */
     public int maxHangouts = 4;
+    /** Random events: a beggar, a lost keepsake, a villager in a mood. How many at once, and minutes between them. */
+    public boolean events = true;
+    public int maxEvents = 2;
+    public int eventGap = 6;
     /** Lighter on the CPU: checks run half as often and fewer things start each tick. */
     public boolean performanceMode = false;
 
@@ -114,5 +118,7 @@ public final class ProneConfig {
         walkPace = Math.max(50, Math.min(100, walkPace));
         activeRange = Math.max(16, Math.min(96, activeRange));
         maxHangouts = Math.max(0, Math.min(12, maxHangouts));
+        maxEvents = Math.max(0, Math.min(6, maxEvents));
+        eventGap = Math.max(1, Math.min(30, eventGap));
     }
 }

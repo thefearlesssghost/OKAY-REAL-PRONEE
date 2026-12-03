@@ -482,7 +482,7 @@ public final class DialogueSelector {
                 score += 3;
             } else if (key.equals("time") || key.equals("weather")) {
                 score += 2;
-            } else if (key.equals("story") || key.equals("ask")) {
+            } else if (key.equals("story") || key.equals("ask") || key.equals("callback")) {
                 score += 3;
             } else if (key.equals("awkward") || key.equals("dealer") || key.equals("chase")
                     || key.equals("group") || key.equals("cause")) {

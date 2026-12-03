@@ -71,5 +71,9 @@
   "config.pronemod.activeRange": "Active Range",
   "config.pronemod.maxHangouts": "Max Hangouts",
   "config.pronemod.performanceMode": "Performance Mode",
-  "talk.pronemod.you": "You"
+  "talk.pronemod.you": "You",
+  "config.pronemod.events": "Random Events",
+  "config.pronemod.eventGap": "Time Between Events",
+  "talk.pronemod.tag.wry": "wry",
+  "talk.pronemod.tag.event": "Event"
 }

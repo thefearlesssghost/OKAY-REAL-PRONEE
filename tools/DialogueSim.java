@@ -91,7 +91,9 @@ public final class DialogueSim {
         VOCAB.put("cause", set("player", "monster"));
         VOCAB.put("personality", set("cheerful", "grumpy", "shy", "chatty", "proud"));
         VOCAB.put("last", set("greet", "antagonize", "none"));
-        VOCAB.put("humor", set("dry"));
+        VOCAB.put("humor", set("dry", "sincere"));
+        VOCAB.put("callback", set("sword", "bow", "axe", "emerald", "diamond", "flower", "bread", "book", "map",
+                "fishing_rod", "pickaxe", "fish", "cake", "torch", "shears", "potion", "hoe", "golden_apple"));
         VOCAB.put("awkward", set("mild", "very"));
         VOCAB.put("chase", set("you", "it"));
         VOCAB.put("dealer", set("smooth", "twitchy", "showman"));
@@ -356,9 +358,7 @@ public final class DialogueSim {
                 now.get("mood").clear();
                 now.add("mood", mood(score[0]));
                 now.add("personality", personality);
-                if (humorous) {
-                    now.add("humor", "dry");
-                }
+                now.add("humor", humorous ? "dry" : "sincere");
                 if (dealer != null) {
                     now.add("dealer", dealer);
                 }

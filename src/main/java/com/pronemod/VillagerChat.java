@@ -290,6 +290,10 @@ public class VillagerChat {
         if (villager instanceof ShadyVillager shady && ShadyDeals.followUp(player, shady, action)) {
             return;
         }
+        // A random event the villager is in the middle of gets the first say.
+        if (com.pronemod.events.RandomEvents.onTalk(player, villager, action)) {
+            return;
+        }
         // Villagers standing together are talked to as one: one conversation, one opinion of you, several voices.
         List<Villager> party = partyFor(player, villager);
         VillagerGroups.sync(party, player, now);
@@ -396,10 +400,18 @@ public class VillagerChat {
 
         // ...and how they answer depends on how they feel after hearing it (all of them heard it)
         String before = VillagerMemory.mood(look(party, player, now).score);
+        boolean respected = false;
         if (antagonize) {
             boolean joke = said.topic().equals("interrupt");
+            // roast a wit and they sometimes respect it
+            respected = !joke && !group && VillagerMemory.humorous(villager) && !before.equals("annoyed")
+                    && RAND.nextInt(100) < 25;
             for (Villager m : party) {
                 VillagerMemory.Opinion o = VillagerMemory.get(m).opinion(player, now);
+                if (respected && m == villager) {
+                    VillagerMemory.change(o, 1);
+                    continue;
+                }
                 VillagerMemory.change(o, joke ? -1 : VillagerMemory.insultCost(VillagerMemory.personality(m)));
                 if (!joke) {
                     o.insults++;
@@ -438,7 +450,10 @@ public class VillagerChat {
             facts.add(e.getKey(), e.getValue());
         }
 
-        DialogueLine reply = selector.pickReply(facts, said, RAND, memory.recentLines);
+        DialogueLine reply = respected ? selector.pickTopic(facts, "wit_respect", RAND, memory.recentLines) : null;
+        if (reply == null) {
+            reply = selector.pickReply(facts, said, RAND, memory.recentLines);
+        }
         if (reply == null) {
             return null;
         }
@@ -448,7 +463,23 @@ public class VillagerChat {
         for (Villager m : party) {
             lookAt(m, player);
         }
-        queue(new Pending(villager, player, fill(reply.text, player), mood, antagonize, REPLY_DELAY));
+        String replyText = fill(reply.text, player);
+        queue(new Pending(villager, player, replyText, mood, antagonize && !respected,
+                REPLY_DELAY + beat(reply)));
+        noteJoke(villager, player, memory, reply, replyText, now);
+        if (group && isDry(reply) && RAND.nextInt(100) < 35) {
+            // somebody in the group who isn't in on it
+            List<Villager> straight = new ArrayList<>();
+            for (Villager m : party) {
+                if (m != villager && !VillagerMemory.humorous(m)) {
+                    straight.add(m);
+                }
+            }
+            if (!straight.isEmpty()) {
+                speakTopic(straight.get(RAND.nextInt(straight.size())), player, "straight", null,
+                        REPLY_DELAY + beat(reply) + 30);
+            }
+        }
 
         // Keep track of the conversation.
         if (goodbye || mood.equals("furious")) {
@@ -612,8 +643,10 @@ public class VillagerChat {
             known |= VillagerMemory.get(m).knows(player);
         }
         String mood = known ? VillagerMemory.mood(look(party, player, now).score) : "neutral";
-        ServerPlayNetworking.send(player, new MoodPayload(villager.getId(), mood,
-                group ? "" : VillagerMemory.personality(villager), state, party.size()));
+        String tags = group ? "" : VillagerMemory.personality(villager)
+                + (VillagerMemory.humorous(villager) ? "+wry" : "")
+                + (com.pronemod.events.RandomEvents.tagged(villager) ? "+event" : "");
+        ServerPlayNetworking.send(player, new MoodPayload(villager.getId(), mood, tags, state, party.size()));
     }
 
     /** A villager in the middle of a conversation with a player: it stays close and faces them. */
@@ -718,6 +751,12 @@ public class VillagerChat {
 
     private static DialogueLine speak(Villager v, ServerPlayer player, String topic, Map<String, String> extra,
                                       int delay, boolean overheard) {
+        return speakWith(v, player, topic, extra, delay, overheard, Map.of());
+    }
+
+    /** The same, with {name} blanks in the line filled from subs (an event's item, a joke being retold). */
+    public static DialogueLine speakWith(Villager v, ServerPlayer player, String topic, Map<String, String> extra,
+                                  int delay, boolean overheard, Map<String, String> subs) {
         if (selector == null) {
             return null;
         }
@@ -749,6 +788,7 @@ public class VillagerChat {
             f.add(e.getKey(), e.getValue());
         }
         if (!f.has("humor", "dry") && groupTopic(topic) && VillagerGroups.hasWit(v)) {
+            f.get("humor").clear();
             f.add("humor", "dry"); // one wit sets the tone for the whole group
         }
         DialogueLine line = selector.pickTopic(f, topic, RAND, memory.recentLines);
@@ -756,10 +796,82 @@ public class VillagerChat {
             return null;
         }
         memory.remember(line.id);
-        String text = player != null ? fill(line.text, player) : line.text.replace("{player}", "that one");
-        Pending p = new Pending(v, overheard ? null : player, text, mood, false, delay);
+        String raw = line.text;
+        for (Map.Entry<String, String> e : subs.entrySet()) {
+            raw = raw.replace("{" + e.getKey() + "}", e.getValue());
+        }
+        String text = player != null ? fill(raw, player) : raw.replace("{player}", "that one");
+        Pending p = new Pending(v, overheard ? null : player, text, mood, false, delay + beat(line));
         queue(overheard ? p.overheard() : p);
         return line;
+    }
+
+    /** A wit waits a beat before the punchline. */
+    static int beat(DialogueLine line) {
+        return line != null && line.conditions.getOrDefault("humor", Set.of()).contains("dry") ? 16 : 0;
+    }
+
+    private static boolean isDry(DialogueLine line) {
+        return line != null && line.conditions.getOrDefault("humor", Set.of()).contains("dry");
+    }
+
+    /** Held items a wit can make a running bit of. */
+    private static final Set<String> CALLBACKS = Set.of("sword", "bow", "axe", "emerald", "diamond", "flower",
+            "bread", "book", "map", "fishing_rod", "pickaxe", "fish", "cake", "torch", "shears", "potion", "hoe",
+            "golden_apple");
+
+    /** The latest joke a wit made at someone: neighbours may repeat it (not saved). */
+    private record Joke(String witJob, String target, String text, long at) {
+    }
+
+    private static Joke lastJoke;
+
+    /** After a wit's reply: remember it for later (a callback next visit, gossip around the village). */
+    private static void noteJoke(Villager v, ServerPlayer player, VillagerMemory memory, DialogueLine reply,
+                                 String text, long now) {
+        VillagerMemory.Opinion o = memory.opinion(player, now);
+        if (reply.conditions.containsKey("callback")) {
+            o.callback = null; // delivered
+        }
+        if (!isDry(reply)) {
+            return;
+        }
+        lastJoke = new Joke(job(v), player.getName().getString(), text, now);
+        if (!reply.conditions.containsKey("callback")) {
+            for (String tag : held(player.getMainHandItem())) {
+                if (CALLBACKS.contains(tag)) {
+                    o.callback = tag;
+                    o.callbackAt = now;
+                    break;
+                }
+            }
+        }
+    }
+
+    /**
+     * A neighbour repeats a wit's recent joke to the one beside them. Returns whether it did (a chance, and only
+     * for a joke from the last few minutes).
+     */
+    static boolean gossipJoke(Villager teller, Villager listener, long now) {
+        Joke j = lastJoke;
+        if (selector == null || j == null || now - j.at() < 400L || now - j.at() > 12000L
+                || RAND.nextInt(100) >= 14) {
+            return false;
+        }
+        String who = switch (j.witJob()) {
+            case "none" -> "a neighbour";
+            case "nitwit" -> "the nitwit";
+            case "shady" -> "the hooded one";
+            default -> "the " + j.witJob();
+        };
+        DialogueLine line = speakWith(teller, null, "joke_gossip", Map.of(), 4, true,
+                Map.of("wit", who, "joke", j.text(), "target", j.target()));
+        if (line == null) {
+            return false;
+        }
+        lastJoke = null;
+        speakWith(listener, null, "joke_gossip_reply", Map.of(), 24, true, Map.of());
+        return true;
     }
 
     /** Topics a group says as a group (decisions, chorus, hangout chatter). */
@@ -774,9 +886,7 @@ public class VillagerChat {
         Facts f = new Facts();
         f.add("mood", "neutral");
         f.add("personality", VillagerMemory.personality(v));
-        if (VillagerMemory.humorous(v)) {
-            f.add("humor", "dry");
-        }
+        f.add("humor", VillagerMemory.humorous(v) ? "dry" : "sincere");
         f.add("age", v.isBaby() ? "baby" : "adult");
         f.add("job", job(v));
         f.add("time", level.isDay() ? "day" : "night");
@@ -840,6 +950,7 @@ public class VillagerChat {
         VillagerGroups.tick(server);
         com.pronemod.routes.VillagerRoutes.tick(server);
         Overheard.tick(server);
+        com.pronemod.events.RandomEvents.tick(server);
         tickNods();
         if (server.getTickCount() % 10 == 0 && !resumes.isEmpty()) {
             resumeWalks(server.overworld().getGameTime());
@@ -934,7 +1045,7 @@ public class VillagerChat {
         }
     }
 
-    private static void lookAt(Villager villager, Player player) {
+    public static void lookAt(Villager villager, Player player) {
         villager.getLookControl().setLookAt(player, 30.0F, 30.0F);
         villager.getBrain().setMemory(MemoryModuleType.LOOK_TARGET, new EntityTracker(player, true));
     }
@@ -1306,12 +1417,20 @@ public class VillagerChat {
             f.add("lean", lean);
         }
         f.add("personality", personality);
-        if (VillagerMemory.humorous(villager)) {
-            f.add("humor", "dry");
-        }
+        f.add("humor", VillagerMemory.humorous(villager) ? "dry" : "sincere");
         if (convo != null) {
             if (convo.last == null) {
                 f.add("last", "none"); // nothing said yet this conversation: the very first words
+                // a wit's running bit: you're holding what they joked about last time
+                if (opinion.callback != null && now - opinion.callbackAt >= 1200L
+                        && now - opinion.callbackAt < 240000L) {
+                    for (String tag : held(player.getMainHandItem())) {
+                        if (tag.equals(opinion.callback)) {
+                            f.add("callback", tag);
+                            break;
+                        }
+                    }
+                }
             }
             String awkward = convo.awkward(now);
             if (awkward != null) {
