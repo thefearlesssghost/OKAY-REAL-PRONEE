@@ -156,7 +156,8 @@ public class ShadyScreen extends Screen {
         super.render(g, mx, my, partial);
 
         g.drawString(font, this.title, left + PAD, top + PAD, NAME, true);
-        Component level = Component.translatable("shady.pronemod.level." + data.shadiness());
+        Component level = Component.translatable("shady.pronemod.type." + data.type()).append(" \u00b7 ")
+                .append(Component.translatable("shady.pronemod.level." + data.shadiness()));
         g.drawString(font, level, left + W - PAD - font.width(level), top + PAD, DIM, true);
         g.drawString(font, Component.translatable("shady.pronemod.hint"), left + PAD, top + PAD + 12, DIM, false);
 

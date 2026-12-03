@@ -65,6 +65,8 @@ public class VillagerMemory {
     public final ArrayDeque<Integer> recentLines = new ArrayDeque<>();
     /** World time of the last trade refusal, so clicking repeatedly doesn't flood the chat. */
     public long lastRefusal = Long.MIN_VALUE / 2;
+    /** When this villager last shouted for an iron golem (not saved). */
+    public long lastHelp = Long.MIN_VALUE / 2;
     /** The conversation going on with each player (not saved: it ends when you walk away anyway). */
     private final Map<String, Conversation> conversations = new HashMap<>();
 

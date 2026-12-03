@@ -37,7 +37,7 @@
 topics greet      | hello* how_are_you compliment weather business news offer_food night_chat apology followup
 topics antagonize | jab* insult_looks insult_smell insult_prices insult_brains insult_village mock_voice threat show_off tease_food night_taunt followup
 topics goodbye    | goodbye
-topics villager   | dismiss ignoring
+topics villager   | dismiss ignoring help
 
 # =====================================================================================================
 # WHAT YOU SAY: GREET
@@ -2581,3 +2581,105 @@ reply | goodbye | mood=neutral lean=cool | Goodbye. Be nicer next time. Please.
 reply | how_are_you | mood=neutral lean=cool | I've been better. You know why.
 reply | apology | mood=neutral lean=cool | Hm. Thank you. That helps. A bit.
 reply | apology | mood=neutral lean=warm | Oh, you don't have to. But thank you. It's nice.
+
+# =====================================================================================================
+# PUSHED TOO FAR: shouting for the iron golem (help), and an annoyed villager walking away (dismiss)
+# =====================================================================================================
+reply | help | mood=furious | GOLEM! GOLEM! Over here! This one's gone too far!
+reply | help | mood=furious | Help! Somebody get the big iron guy!
+reply | help | mood=furious | That's it. IRON GOLEM! Deal with {player}!
+reply | help | mood=furious | I'm calling the golem! You hear that? The golem!
+reply | help | mood=furious | Big iron friend, I need you! Now!
+reply | help | mood=furious | You've done it now. GOLEM!
+reply | help | mood=furious | Golem! Over here! Bring the flowers and the fists!
+reply | help | mood=furious | I hope you can run. I'm sending for the golem.
+reply | help | mood=furious | HELP! Violent... rude... person! Golem, please!
+reply | help | mood=furious | Enough! Someone get the iron giant! Fast!
+reply | help | mood=furious | Golem! Wake up! There's a menace over here!
+reply | help | mood=furious | Oh, you'll regret this. GOLEM!
+reply | help | mood=furious personality=proud | You dare? Golem! Remove this person from my sight!
+reply | help | mood=furious personality=shy | G-golem! Please! Help! I can't do this alone!
+reply | help | mood=furious personality=grumpy | Fine. Golem! Make them go away. Permanently, if possible.
+reply | help | mood=furious personality=cheerful | I didn't want to do this, but GOLEM! Please!
+reply | help | mood=furious personality=chatty | Golem! I've told you about this person, haven't I? Well, now's the time!
+reply | help | mood=furious age=baby | GOLEM! GOLEM! HELP! MEAN PERSON!
+reply | help | mood=furious time=night | Even at night! I'm calling the golem! Even at night!
+reply | help | mood=furious weather=rain | I'm soaked and you're awful. GOLEM!
+reply | help | mood=furious job=armorer | I make armor and I'm still calling the golem. Think about that.
+reply | help | mood=furious job=librarian | There are books about people like you. Golem!
+reply | help | mood=furious job=cleric | I forgive you. The golem might not. GOLEM!
+reply | help | mood=furious job=farmer | I'll not have this near my crops. Golem, please!
+reply | dismiss | mood=annoyed | I'm walking away now. Don't follow me.
+reply | dismiss | mood=annoyed | That's it, I'm leaving. Try not to follow.
+reply | dismiss | mood=annoyed | I have somewhere to be. Anywhere but here.
+reply | dismiss | mood=annoyed | Goodbye. And I mean it this time.
+reply | dismiss | mood=annoyed | I'm done talking. Watch me leave.
+reply | dismiss | mood=annoyed | If you need me, I'll be somewhere far away from you.
+reply | dismiss | mood=annoyed personality=proud | I shall remove myself from this conversation. And this vicinity.
+reply | dismiss | mood=annoyed personality=shy | I'm just... going to go. Over there. Far.
+reply | dismiss | mood=annoyed personality=grumpy | Out. I'm out. Enjoy the quiet, if you can stand it.
+reply | dismiss | mood=annoyed personality=chatty | You know what, I'm going to tell the neighbors about this. Bye!
+
+# =====================================================================================================
+# THE SHADY VILLAGER, BY TYPE (dealer=twitchy / showman; smooth uses the lines above)
+# =====================================================================================================
+reply | hello @greet | job=shady dealer=twitchy mood=friendly,neutral | Hello! Shh! Hello. Don't say my name. I mean, don't say anyone's name.
+reply | hello @greet | job=shady dealer=twitchy mood=friendly,neutral | Oh! It's you. Wait, who are you? Okay, fine, hi, please don't shout.
+reply | hello @greet | job=shady dealer=twitchy mood=friendly,neutral | Hello. Did you see anyone on the way here? Anyone strange? Stranger than me?
+reply | hello @greet | job=shady dealer=twitchy mood=friendly,neutral | Hi, hi, quiet, quiet. Walls have ears. We're outside. Bushes have ears.
+reply | hello @greet | job=shady dealer=twitchy mood=friendly | You came back! That's good. That's very good. Nobody follows me. I like that.
+reply | hello @greet | job=shady dealer=twitchy mood=neutral | Hello? Is this a trap? You can say if it's a trap.
+reply | hello @greet | job=shady dealer=twitchy mood=annoyed | Not now! I'm on edge! Don't greet me! Don't do anything!
+reply | @open | job=shady dealer=twitchy mood=friendly,neutral | Mm-hm. Quiet. Keep going. Watch the bushes.
+reply | @open | job=shady dealer=twitchy mood=friendly,neutral | Yes, yes. Look, I need to leave soon. Do you want something or not?
+reply | @open | job=shady dealer=twitchy mood=annoyed | Stop making noise. Please. For the love of everything.
+reply | how_are_you | job=shady dealer=twitchy mood=friendly,neutral | Me? Fine. Totally fine. Not nervous. Why, do I seem nervous?
+reply | how_are_you | job=shady dealer=twitchy mood=friendly,neutral | I'm great! Slightly terrified, mostly great. Mostly.
+reply | how_are_you | job=shady dealer=twitchy mood=annoyed | You're asking me that now? With witnesses around?
+reply | business | job=shady dealer=twitchy mood=friendly,neutral | Business! Yes! Quick business. Right-click. Please. Before anyone shows up.
+reply | business | job=shady dealer=twitchy mood=friendly,neutral | I do business fast and quiet. Fast. Quiet. Say nothing. Buy something.
+reply | goodbye | job=shady dealer=twitchy mood=friendly,neutral | Yes. Go. Quietly. Don't tell anyone you saw me. Thank you.
+reply | goodbye | job=shady dealer=twitchy mood=friendly,neutral | Bye! Bye. Don't look back. Looking back is suspicious.
+reply | goodbye | job=shady dealer=twitchy mood=annoyed | Go. Go! I don't need this stress!
+reply | compliment | job=shady dealer=twitchy mood=friendly,neutral | Oh. Thank you. That's... nobody says that. I don't know where to look.
+reply | weather | job=shady dealer=twitchy mood=friendly,neutral | I like the dark. Fewer eyes. Fewer questions.
+reply | night_chat | job=shady dealer=twitchy mood=friendly,neutral | Shhh. Not so loud. Something's out there. Something's always out there.
+reply | news | job=shady dealer=twitchy mood=friendly,neutral | I heard... things. I can't say. Okay, I can. Not here. Buy a map.
+reply | apology | job=shady dealer=twitchy mood=friendly,neutral | It's fine! It's okay! Just... please don't do it again. I'm fragile.
+reply | @antagonize | job=shady dealer=twitchy mood=friendly,neutral | Ow. Okay. That hurt. Please don't be mean. I'm already on edge.
+reply | @antagonize | job=shady dealer=twitchy mood=friendly,neutral | Why would you say that? Are you trying to get me caught?
+reply | @antagonize | job=shady dealer=twitchy mood=neutral | Stop! Stop that! Do you want the whole village to hear?
+reply | @antagonize | job=shady dealer=twitchy mood=annoyed | I'm going to go now. Quickly. If you follow me, I'll scream.
+reply | @antagonize | job=shady dealer=twitchy mood=annoyed | You're making me very, very nervous. And I'm already very nervous.
+reply | threat | job=shady dealer=twitchy mood=friendly,neutral,annoyed | PLEASE don't! I have a family! Somewhere! Several families!
+reply | jab | job=shady dealer=twitchy mood=friendly,neutral | Don't! I'm sensitive! I'm delicate! I'm in a cloak!
+reply | hello @greet | job=shady dealer=showman mood=friendly,neutral | Ahh, a greeting from the audience! Lovely! Now, the first act!
+reply | hello @greet | job=shady dealer=showman mood=friendly,neutral | Hello, hello, HELLO! I accept your hello with open arms and an open cloak!
+reply | hello @greet | job=shady dealer=showman mood=friendly,neutral | A fine evening for a fine greeting! Let me return it in style!
+reply | hello @greet | job=shady dealer=showman mood=friendly,neutral | Hello, my friend! You may applaud! Or buy! Preferably both!
+reply | hello @greet | job=shady dealer=showman mood=friendly | The star returns! No wait, that's me. The AUDIENCE returns! Marvelous!
+reply | hello @greet | job=shady dealer=showman mood=neutral | A greeting? From you? How... understated. I'll build on it.
+reply | hello @greet | job=shady dealer=showman mood=annoyed | Oh, hello, hello. A cold, flat hello. The critics were right about you.
+reply | @open | job=shady dealer=showman mood=friendly,neutral | Go on! The stage is yours! I'm a patient showman. Mostly.
+reply | @open | job=shady dealer=showman mood=friendly,neutral | Fascinating! Do continue! I live for an audience!
+reply | @open | job=shady dealer=showman mood=annoyed | Ah, the heckler. I've dealt with worse. Get on with it.
+reply | how_are_you | job=shady dealer=showman mood=friendly,neutral | Magnificent! Spectacular! Always! The show must go on!
+reply | how_are_you | job=shady dealer=showman mood=friendly,neutral | I'm FANTASTIC. Thank you for asking. It's so rare to be asked.
+reply | how_are_you | job=shady dealer=showman mood=annoyed | Tragic. Tragic and betrayed. By a lackluster audience.
+reply | business | job=shady dealer=showman mood=friendly,neutral | BUSINESS! My favorite word! Right-click and witness the spectacle!
+reply | business | job=shady dealer=showman mood=friendly,neutral | I don't sell items. I sell experiences. With items. Look!
+reply | goodbye | job=shady dealer=showman mood=friendly,neutral | Leaving? And on such a high note! Farewell, my brilliant patron!
+reply | goodbye | job=shady dealer=showman mood=friendly,neutral | An exit! Dramatic! I approve! Come back for the encore!
+reply | goodbye | job=shady dealer=showman mood=annoyed | Go, then! Exit stage left! The show will survive without you!
+reply | compliment | job=shady dealer=showman mood=friendly,neutral | You see? A person of refined taste! I'll feature you in my memoirs!
+reply | weather | job=shady dealer=showman mood=friendly,neutral | The weather is merely a backdrop! The drama is within us!
+reply | night_chat | job=shady dealer=showman mood=friendly,neutral | Night! The perfect stage! Dark, mysterious, with a hint of danger!
+reply | news | job=shady dealer=showman mood=friendly,neutral | News? I AM the news! Also, there's a temple. Buy a map!
+reply | apology | job=shady dealer=showman mood=friendly,neutral | A public apology! How brave! I accept! Take a bow!
+reply | @antagonize | job=shady dealer=showman mood=friendly,neutral | A heckler! I welcome the challenge! Is that your best?
+reply | @antagonize | job=shady dealer=showman mood=friendly,neutral | Ha! Criticism! The sign of a true artist!
+reply | @antagonize | job=shady dealer=showman mood=neutral | Boo! Boo! Thank you! I accept your boo! Do it louder!
+reply | @antagonize | job=shady dealer=showman mood=annoyed | Silence! You are a poor audience! A very poor audience!
+reply | @antagonize | job=shady dealer=showman mood=annoyed | This will be remembered! In my memoir! Under "Villains"!
+reply | threat | job=shady dealer=showman mood=friendly,neutral,annoyed | A threat! How dramatic! I'd applaud, but I'm too busy being terrified!
+reply | jab | job=shady dealer=showman mood=friendly,neutral | Ha! Pointed! I'll use that in the act!

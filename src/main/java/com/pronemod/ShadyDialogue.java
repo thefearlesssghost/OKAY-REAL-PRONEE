@@ -54,16 +54,34 @@ public final class ShadyDialogue {
 
     /** A random line of this kind (never the same one twice running), with {player} filled in. */
     public static String pick(String kind, String player) {
-        List<String> list = LINES.get(kind);
+        return choose(kind, player);
+    }
+
+    /**
+     * A line in this dealer type's own voice (kind_type in shady_lines.txt) three times in four, when he has one;
+     * otherwise a general line. "smooth" is the general voice.
+     */
+    public static String pick(String kind, String type, String player) {
+        if (!type.equals("smooth")) {
+            List<String> typed = LINES.get(kind + "_" + type);
+            if (typed != null && !typed.isEmpty() && RAND.nextInt(100) < 75) {
+                return choose(kind + "_" + type, player);
+            }
+        }
+        return choose(kind, player);
+    }
+
+    private static String choose(String key, String player) {
+        List<String> list = LINES.get(key);
         if (list == null || list.isEmpty()) {
             return "...";
         }
         int i = RAND.nextInt(list.size());
-        Integer last = LAST.get(kind);
+        Integer last = LAST.get(key);
         if (list.size() > 1 && last != null && last == i) {
             i = (i + 1) % list.size();
         }
-        LAST.put(kind, i);
+        LAST.put(key, i);
         return list.get(i).replace("{player}", player);
     }
 }

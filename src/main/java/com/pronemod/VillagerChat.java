@@ -160,6 +160,10 @@ public class VillagerChat {
             return;
         }
         lastTalk.put(player.getUUID(), now);
+        // Just bought something from the Shady Villager? He'd rather talk about that.
+        if (villager instanceof ShadyVillager shady && ShadyDeals.followUp(player, shady, action)) {
+            return;
+        }
         ArrayDeque<Integer> mine = playerLines.computeIfAbsent(player.getUUID(), k -> new ArrayDeque<>());
 
         VillagerMemory memory = VillagerMemory.get(villager);
@@ -248,6 +252,9 @@ public class VillagerChat {
         if (goodbye || mood.equals("furious")) {
             convo.end();
             holding.remove(villager.getUUID());
+            if (mood.equals("furious")) {
+                callGolem(villager, player, memory, facts, now);
+            }
             return;
         }
         convo.exchanges++;
@@ -280,11 +287,59 @@ public class VillagerChat {
             }
             convo.end();
             convo.ignoreUntil = now + (mood.equals("annoyed") ? 400L : mood.equals("friendly") ? 80L : 160L);
+            if (mood.equals("annoyed")) {
+                walkAway(villager, player);
+            }
         }
         if (convo.active(now)) {
             holding.put(villager.getUUID(), new Hold(villager, player));
         } else {
             holding.remove(villager.getUUID());
+        }
+    }
+
+    /** An annoyed villager who's had enough of you strolls off. (The Shady Villager just stands there.) */
+    private static void walkAway(Villager villager, Player player) {
+        if (villager instanceof ShadyVillager) {
+            return;
+        }
+        Vec3 away = DefaultRandomPos.getPosAway(villager, 10, 4, player.position());
+        if (away != null) {
+            villager.getBrain().setMemory(MemoryModuleType.WALK_TARGET, new WalkTarget(away, 0.6F, 1));
+        }
+    }
+
+    /** Pushed too far: the villager shouts for the nearest iron golem, which comes for you. */
+    private static void callGolem(Villager villager, ServerPlayer player, VillagerMemory memory, Facts facts,
+                                  long now) {
+        if (villager instanceof ShadyVillager || player.isCreative() || player.isSpectator()
+                || now - memory.lastHelp < 600L) {
+            return;
+        }
+        IronGolem nearest = null;
+        double best = Double.MAX_VALUE;
+        for (IronGolem golem : villager.level().getEntitiesOfClass(IronGolem.class,
+                villager.getBoundingBox().inflate(32.0D), Entity::isAlive)) {
+            double d = golem.distanceToSqr(villager);
+            if (d < best) {
+                best = d;
+                nearest = golem;
+            }
+        }
+        if (nearest == null) {
+            return;
+        }
+        memory.lastHelp = now;
+        nearest.setTarget(player);
+        nearest.setPersistentAngerTarget(player.getUUID());
+        nearest.startPersistentAngerTimer();
+        if (selector != null) {
+            DialogueLine line = selector.pickTopic(facts, "help", RAND, memory.recentLines);
+            if (line != null) {
+                memory.remember(line.id);
+                pending.add(new Pending(villager, player, fill(line.text, player), "furious", true,
+                        REPLY_DELAY + 20));
+            }
         }
     }
 
@@ -358,6 +413,18 @@ public class VillagerChat {
                 v.getBrain().eraseMemory(MemoryModuleType.WALK_TARGET);
             }
         }
+    }
+
+    /** The player says something in chat (the same "<Name> text" form as every other line). */
+    static void playerSay(ServerPlayer player, String text) {
+        say(player.level(), player, player.getDisplayName(), text);
+    }
+
+    /** A villager will answer in a moment (after the usual pause), looking at the player meanwhile. */
+    static void queueSay(Villager villager, ServerPlayer player, String text, String mood, boolean antagonized) {
+        villager.getNavigation().stop();
+        lookAt(villager, player);
+        pending.add(new Pending(villager, player, text, mood, antagonized, REPLY_DELAY));
     }
 
     /** The Shady Villager says something in chat (same form as any villager, with a low, muttering voice). */
@@ -522,6 +589,9 @@ public class VillagerChat {
             VillagerMemory.Opinion o = memory.opinion(player, now);
             VillagerMemory.change(o, v == victim ? -5 : -3);
             VillagerMemory.witnessed(o, now);
+            if (v == victim && player instanceof ServerPlayer sp && VillagerMemory.mood(o.score).equals("furious")) {
+                callGolem(v, sp, memory, facts(player, v, o, false, now, VillagerMemory.personality(v), null), now);
+            }
         }
     }
 
@@ -551,6 +621,9 @@ public class VillagerChat {
         }
         f.add("age", villager.isBaby() ? "baby" : "adult");
         f.add("job", job(villager));
+        if (villager instanceof ShadyVillager shady) {
+            f.add("dealer", shady.typeName());
+        }
         for (String tag : held(player.getMainHandItem())) {
             f.add("held", tag);
         }

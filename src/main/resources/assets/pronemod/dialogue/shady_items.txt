@@ -1,0 +1,350 @@
+# key | g (friendly follow-up) or a (accusing follow-up) | what the player says | what the dealer answers
+# Each side is a chain: the 1st greet / antagonize after a purchase gets the 1st pair, the next gets the 2nd, and so on.
+wet-sponge | g | *Squeezes the sponge* Is this actually wet? | Dripping. Feel it. Gently. It's emotional.
+wet-sponge | g | It stays wet even when I hold it still. How? | Premium moisture retention. You can't get that anywhere. Well, you just did.
+wet-sponge | g | Okay, it's a pretty decent sponge. | It's a GREAT sponge. Tell your friends. Tell your enemies. Tell the sponge.
+wet-sponge | a | Two emeralds. For a wet sponge. | And it's STILL wet! That's two emeralds of value right there.
+wet-sponge | a | Any sponge is wet if I hold it near water. | Not like this one. This one brings its own wet.
+wet-sponge | a | That's robbery. | Robbery is when you don't get a sponge. You got a sponge.
+premium-mulch | g | *Sniffs the bag* This smells a bit like dead bush. | Premium dead bush. Aged to perfection. The nose never lies.
+premium-mulch | g | What am I even supposed to do with mulch? | Mulch things. Sprinkle. Dream. The garden knows.
+premium-mulch | g | Well. I guess my flowerpot could use it. | There you go! A visionary. I knew you had a garden in you.
+premium-mulch | a | This is three dead bushes. | Three PREMIUM dead bushes. Don't make it sound cheap.
+premium-mulch | a | Dead bushes don't grow anything. | That's the beauty. They've already done the hard work.
+premium-mulch | a | You are literally selling me garbage. | I'm selling you potential. Garbage is what happens if you waste it.
+artisanal-sticks | g | These look like normal sticks. | Normal sticks fall. These were selected. Personally. By hand.
+artisanal-sticks | g | Which tree did they come from? | Oak. Probably. I didn't ask. Respect the tree's privacy.
+artisanal-sticks | g | Fine, sixteen sticks is sixteen sticks. | Sixteen artisanal sticks. You'll feel the difference. Maybe. In a spiritual way.
+artisanal-sticks | a | These are just sticks! | Artisanal sticks! There's a difference. I charged you extra for the difference.
+artisanal-sticks | a | I could have punched a tree for these. | You could. You didn't. That's what the emerald is for. Convenience.
+artisanal-sticks | a | I want my emerald back. | The sticks are yours. The emerald is mine. That's called commerce.
+cheese-potato | g | The label said cheese potato. This is green. | Aged cheese. The green is flavor. Don't lick it.
+cheese-potato | g | Should I eat this? | I would never tell a customer what to do. But I wouldn't. Just so you know.
+cheese-potato | g | Okay, I'll hold on to it. For science. | Science! Love that. Keep it in a cool place. Away from people you like.
+cheese-potato | a | This is a poisonous potato! | A potato. Of cheese. That happens to be poisonous. A potato of strong opinions.
+cheese-potato | a | It literally says poisonous in the name! | The name is a warning. A very caring warning. I care.
+cheese-potato | a | You could've killed me! | If you eat it. Which I didn't tell you to. Check the receipt. No receipt. Still true.
+gently-aged-beef | g | This beef smells like it's... older than me. | Gently aged. Gently. Notice how I didn't say fresh. That's honesty.
+gently-aged-beef | g | Are you sure this is beef? | It was beef. At one point. Everyone starts somewhere.
+gently-aged-beef | g | Do you think a zombie would eat this? | A zombie would write a poem about it. Please don't feed it to anything you like.
+gently-aged-beef | a | This is rotten flesh! | Gently aged! The word is gently! Please be gentle with my brand.
+gently-aged-beef | a | There's nothing gentle about this smell. | The smell is the aging. The aging is the quality. The quality is a matter of opinion.
+gently-aged-beef | a | I'm not eating this. | I never said you should. I said you should own it. Own it.
+handwoven-ghost-cloth | g | This is a cobweb. | A cobweb is what a spider would call it. A ghost calls it art.
+handwoven-ghost-cloth | g | Can I actually make anything with this? | You can make a lovely nothing. Nothing is very in right now.
+handwoven-ghost-cloth | g | I'll put it somewhere dramatic. | Yes! Hang it somewhere dark. Add a candle. Add suspicion.
+handwoven-ghost-cloth | a | Admit it, you took this off a ceiling. | Off a ceiling that was haunted. That's called provenance.
+handwoven-ghost-cloth | a | There's a spider on this one. | He's the weaver. Say hello. Pay him later. I'm not involved.
+handwoven-ghost-cloth | a | I'm filing a complaint with the ghost. | Good luck. He's very hard to reach. I've tried. For other reasons.
+sealed-air-from-1-8-9 | g | So there's actual air in these bottles? | Sealed air! From the old days. Do not open. It's very nostalgic.
+sealed-air-from-1-8-9 | g | What does 1.8.9 air smell like? | Like nothing. Like a time when people hit each other more and sat down less.
+sealed-air-from-1-8-9 | g | I'll just keep them closed. | Smart. The moment you open it, it's just air. Sealed, it's history.
+sealed-air-from-1-8-9 | a | These are empty bottles. | Full of air! The finest air! Don't spill it.
+sealed-air-from-1-8-9 | a | How do I know it's actually from back then? | You don't. That's what makes it special. Belief is the real product.
+sealed-air-from-1-8-9 | a | You sold me nothing in a bottle. | A very old nothing. In an elegant bottle. Three of them.
+diamond-probably | g | This looks like coal. | It looks like coal now. At the time, it was blinding. Probably.
+diamond-probably | g | When did it stop being a diamond? | Slowly. Sadly. Over a few days. Everyone ages.
+diamond-probably | g | Should I keep it just in case? | Always. If it was a diamond once, who's to say it won't be again? Optimism.
+diamond-probably | a | That's coal, not a diamond. | The name says Probably. Look at the name. I was honest.
+diamond-probably | a | It's coal! It's black! | Diamonds are just coal with confidence. This one's still working on it.
+diamond-probably | a | That emerald is gone and I got coal. | You got a lump of potential. Emeralds are ordinary. Potential is rare.
+dragon-tooth | g | Whose tooth is this really? | A dragon. A real one. A very small one. He was shy.
+dragon-tooth | g | Wait, is it flint? | It's dragon flint. They're related. By tooth.
+dragon-tooth | g | I'll tell people it's a real dragon tooth. | Perfect. Tell them with confidence. The confidence is the real tooth.
+dragon-tooth | a | This is a piece of flint. | A piece of dragon. In flint form. They evolve.
+dragon-tooth | a | Dragons don't have teeth like this. | That's because this dragon is from a very different dragon family. Shy cousins.
+dragon-tooth | a | I overpaid for a rock. | A TOOTH. And you overpaid for a tooth. Say it right, please.
+frog-real-estate | g | So this lily pad is a plot of land? | Waterfront. Great views. Excellent insects. A growing neighborhood.
+frog-real-estate | g | Do I get a deed? | A deed! Wonderful, no. But you get a handshake. A big one.
+frog-real-estate | g | Where should I put my new property? | Anywhere wet. The frogs will find it. They always find it. They're everywhere.
+frog-real-estate | a | You sold me two lily pads, not real estate! | Two plots! In an up-and-coming pond! You're a landlord now!
+frog-real-estate | a | There's no frog on it. | The frog is on vacation. It's in the contract. Section none.
+frog-real-estate | a | A lily pad isn't land. | Floating land! The newest trend. Ask anyone. Ask a frog.
+mystery-eggs | g | What kind of eggs are these, actually? | Mystery. That's the brand. That's also the entire description.
+mystery-eggs | g | Will anything hatch if I throw one? | Possibly a chicken. Possibly an apology. Stand back.
+mystery-eggs | g | Okay, I'll keep them. | A fine idea. Don't drop them. Or do. I'm not your mother.
+mystery-eggs | a | They're just chicken eggs! | You don't know that. I don't know that. That's the mystery. Together.
+mystery-eggs | a | I want to know what's in them! | Then crack one. Don't tell me. I want it to stay a mystery.
+mystery-eggs | a | You scammed me with eggs. | I sold you six chances. Chances are a feature.
+cake-real | g | Is this cake actually real? | Real! Mostly. The last one wasn't. I learned a lot from that cake.
+cake-real | g | Can I eat it right away? | It's cake. It's right there. I'd do it before it gets shy.
+cake-real | g | It looks pretty good actually. | Thank you! I take pride in my cake. Not in my cakes. Just in this one.
+cake-real | a | This cake looks fake. | The label says real. Parentheses. A legal gesture. It means real.
+cake-real | a | You said the last cake wasn't real! | And I said this one is! Different cake. Different integrity. Move on.
+cake-real | a | If this is fake I'm coming back. | Then it's real. Because I don't believe in refunds. Cake, then. Enjoy.
+bread | g | *Tears off a piece* This is actually decent bread. | Of course it is. It fell off a very nice cart. The nicest.
+bread | g | Which cart did it fall off, exactly? | A cart. Of the baker kind. Thoughtfully abandoned.
+bread | g | I'll take it for the road. | Wise. Bread is the world's most portable optimism.
+bread | a | Are you sure this bread isn't stolen? | Fell. It FELL. Gravity did the crime. I just collected.
+bread | a | A baker is going to come looking for me. | Then you've got a delicious alibi. Eat the evidence.
+bread | a | Eight loaves for an emerald, that's suspicious. | It's volume pricing. Please don't ask what the volume is of.
+cooked-beef | g | The steak is still warm. | Fresh off the cow! Or the cart! Or the grill I found!
+cooked-beef | g | Did you cook this yourself? | I supervised. Something else cooked it. Don't ask what. A friend.
+cooked-beef | g | It smells good. I'll save some for later. | Smart. Steak keeps well. Mostly emotionally.
+cooked-beef | a | Where did you get all this steak? | A cow. A very generous one. Don't ask for its name.
+cooked-beef | a | There's no way this fell off a cow. | A cart, then. Cows don't ride carts. Unless they do. Don't tell anyone.
+cooked-beef | a | Nuggets of gold for steak. I smell a scam. | You smell steak. The scam is a fragrance. Mm.
+arrow | g | These arrows feel a bit used. | Pre-flown. Preloved. They know where they're going.
+arrow | g | Why do they smell like bones? | A skeleton donated them. Willingly. Under duress. Under no duress at all.
+arrow | g | Thirty-two should last me a while. | Thirty-two bad decisions, ready to fly. Aim well.
+arrow | a | These are skeleton arrows! | Fell off a skeleton! That's different! It's recycling!
+arrow | a | Half the feathers are missing. | Aerodynamic. Fewer feathers. Faster arrows. Science.
+arrow | a | If these miss I'm blaming you. | They'll miss because of you. They'll hit because of me. Standard policy.
+torch | g | These torches are still warm. | Recently lit! Recently extinguished! Best quality control in the biz.
+torch | g | Why are they smoking a little? | Passion. They're passionate. Don't stand too close.
+torch | g | I'll put these in my cave. | Excellent. Light is the best investment. And the cheapest. Technically.
+torch | a | I found these lying around the village! | Then they fit right in. Which I never denied.
+torch | a | You took these from someone's wall. | I took them from the dark. The dark was ungrateful.
+torch | a | You better not be selling me a house fire. | Only a small fire. Metaphorically. Mostly metaphorically.
+iron-ingot | g | These ingots look fairly real. | Fairly! Look at that. You're a natural judge of metal.
+iron-ingot | g | Where did the iron come from? | A mine. A friend's mine. A friend I'm currently avoiding.
+iron-ingot | g | Six ingots should come in handy. | Handy, hefty, hammer-ready. I love a satisfied customer.
+iron-ingot | a | Are these ingots even iron? | Well, they're ingots. They're iron-adjacent. Close enough to be loved.
+iron-ingot | a | The golem is looking at me funny. | Don't look at the golem. Don't look at me. Look at your ingots.
+iron-ingot | a | Three emeralds for six ingots? That's too good. | It's a good deal. Don't think about why. Thinking is expensive.
+golden-carrot | g | A golden carrot! This looks nice. | Glitter included! No extra charge! Trust me, the glitter is the best part.
+golden-carrot | g | Can I use these to brew something? | You can use them for dinner. Or brewing. Or both at once. Be creative.
+golden-carrot | g | I'll keep a couple for a horse. | A horse of taste! A finer investment than a horse of nothing.
+golden-carrot | a | A gold ingot for four carrots? That's too expensive. | Gold is expensive. Carrots are golden. The math is beautiful.
+golden-carrot | a | Is this actually gold? | It's gold-flavored. Adjacent. A carrot that looks like gold. Fancier than most.
+golden-carrot | a | These better actually work in potions. | If they don't, they work in the recipe for regret.
+lead | g | The leads look a bit chewed. | Lightly. Lightly chewed. Barely. By very small teeth.
+lead | g | Who chewed them? | A previous customer. A cow. A cow with a past.
+lead | g | I'll find something to put on a leash. | That's the spirit. Start small. Dream big. Leash big.
+lead | a | These have bite marks all over them. | Character marks. They're antiques now. Slightly wet antiques.
+lead | a | Did you get these from a stable? | A stable. A barn. A field. Somewhere with a cow with a lot to say.
+lead | a | If these snap I'm coming for you. | They won't snap. They'll gently disappoint. A pleasant letdown.
+bucket | g | The bucket seems to leak a little. | Not much. Barely. A modest, thoughtful leak.
+bucket | g | How many drops per minute? | A confident few. Don't count. Counting makes it worse.
+bucket | g | I suppose water doesn't go far anyway. | See? You understand. Buckets are a state of mind.
+bucket | a | There's a hole in this bucket! | It's a feature! A drain feature! Built in! At no charge!
+bucket | a | It doesn't hold water. | It holds some water. For a while. A brief, beautiful while.
+bucket | a | Two ingots for a leaky bucket. | Two ingots for a bucket with character. Typical overpay for such a thing.
+name-tag | g | Does this name tag actually work? | It works for most things. Pets. Cows. Sudden regrets.
+name-tag | g | What should I name my first one? | Something dignified. Something they'll hate. A name is a lifelong thing.
+name-tag | g | I'll name my horse. | Brave. May he forgive you. May he forget it.
+name-tag | a | Three emeralds for a name tag? | Three emeralds for the right to name a thing forever. Cheap, really.
+name-tag | a | You could get these for free in a dungeon. | In a dungeon. Where you'd have to FIGHT. I saved you the trouble.
+name-tag | a | If this doesn't work I'll rename you something rude. | I'm legally nameless. It doesn't work on me. I checked.
+fishing-rod | g | The fishing rod is a bit bent. | Used by a professional. A very busy professional.
+fishing-rod | g | Has it caught anything? | Fish. A boot. A mild lawsuit. A very satisfying range.
+fishing-rod | g | I'll give it a go by the river. | Excellent. A wise decision. Possibly the last wise one of the day.
+fishing-rod | a | The line is almost fraying off! | It's a patina. Lines get shy with age.
+fishing-rod | a | One emerald for a broken rod. | The best kind of broken. The kind you can still use. Eventually.
+fishing-rod | a | You sold me a stick with string. | A stick with string and DREAMS. Don't leave out the dreams.
+shears | g | These shears aren't very sharp. | They were sharp. They'll be sharp again. In spirit.
+shears | g | Can they still cut wool? | In a gentle, persuasive way. The sheep will barely notice.
+shears | g | I'll try them on a sheep nearby. | A fine plan. The sheep may disagree. They have opinions.
+shears | a | These are blunt! | Pre-blunted for safety! A thoughtful touch. Think about it.
+shears | a | Two emeralds for broken shears? | Two emeralds for shears with a story. Mostly a sad one.
+shears | a | I'm going to look like a fool with these. | You'll look like a shepherd with a plan. Much better. Much better.
+points-somewhere-honest | g | I walked a bit and the compass spins in circles. | It points somewhere. Honest. It's just not where you're standing.
+points-somewhere-honest | g | Somewhere where, exactly? | Somewhere. A very good one. I wouldn't lie. I would only omit.
+points-somewhere-honest | g | I'll follow it for a while. | A man of faith. May your faith be well rewarded. Possibly with a cliff.
+points-somewhere-honest | a | This compass isn't pointing at anything! | It's pointing at everything. That's different. That's better.
+points-somewhere-honest | a | It points the wrong way! | The compass doesn't do wrong. It does DIFFERENT. Ask anyone.
+points-somewhere-honest | a | You sold me a broken compass. | I sold you a compass with ambition. Somewhere, it's right.
+elixir-of-vigor | g | Is this actually safe to drink? | Safe is such a heavy word. It's drinkable. Let's start there.
+elixir-of-vigor | g | What does vigor feel like? | Mostly thirst. Sometimes a surprising sense of confidence. Don't operate machinery.
+elixir-of-vigor | g | I'll save it for an emergency. | Save it for a bad idea. Those are the real emergencies.
+elixir-of-vigor | a | This potion is just water. | Premium water! Lightly vigorous! Enhanced by marketing!
+elixir-of-vigor | a | I drank some and nothing happened. | Vigor takes time. Give it a week. Or a month. Or a lifetime.
+elixir-of-vigor | a | If it poisons me I'm coming for you. | Then you'd have vigor. And a motive. That's a lot of vigor.
+definitely-real-treasure-map | g | *Just bought a totally real treasure map* Uhh so is this really legit? | Uhhh yeah... for sure! Definitely real. Look at the name. It says definitely.
+definitely-real-treasure-map | g | The X is right on top of a village. | Treasure under a village! The best place! Nobody ever looks there.
+definitely-real-treasure-map | g | Okay, I'll follow it. | Go with confidence. Dig with courage. Report back never.
+definitely-real-treasure-map | a | This map is obviously fake! | It says definitely real! In writing! Legally binding in some places.
+definitely-real-treasure-map | a | The ink is still wet. | It's fresh. The treasure hasn't had time to dry out. Yet.
+definitely-real-treasure-map | a | I want my emeralds back. | The map is the refund. Follow it. It'll all make sense. Probably.
+mystery-crate | g | *Shakes the crate* Do you know what's in this? | Not at all. That's the best part. We both get a surprise.
+mystery-crate | g | It's making a noise. | Good noise or bad noise? Don't tell me. Open it somewhere sturdy.
+mystery-crate | g | Okay, I'll open it later. | Wise. Suspense is the real product. The rest is just stuff.
+mystery-crate | a | You must know what's in this crate. | I know nothing. Absolutely nothing. That's honesty. Be proud of it.
+mystery-crate | a | If this explodes I'm coming back. | If it explodes, I'll be very far away. And so will my forwarding address.
+mystery-crate | a | Three emeralds for a box of nothing? | Three emeralds for a box of EVERYTHING. And possibly nothing. Statistically.
+dented-iron-chestplate | g | This chestplate has a huge dent in it. | Dragon dent. A small dragon. Very enthusiastic.
+dented-iron-chestplate | g | Will it still protect me? | In the spots without the dent. Which are plentiful. Mostly.
+dented-iron-chestplate | g | I'll wear it anyway. | A true adventurer. Wear it proudly. Face the dent first.
+dented-iron-chestplate | a | This armor is broken! | It's dented. Broken is much more serious. Learn the vocabulary.
+dented-iron-chestplate | a | You hid the dent from me. | I put it in the NAME. Dented. In the title. Check the receipt.
+dented-iron-chestplate | a | Five emeralds for this? | Five for a battle-tested chestplate. The battles were not kind. It still stands.
+sword-of-mild-justice | g | The sword is... rather dull. | Mild justice. Not harsh. Not sharp. Mostly a stern tap.
+sword-of-mild-justice | g | Has it ever won a fight? | A disagreement. Once. With a very small bush.
+sword-of-mild-justice | g | I guess it'll do for zombies. | Zombies will be mildly impressed. Mildly. That's the idea.
+sword-of-mild-justice | a | This sword is useless! | It's mild. Justice is mild now. That's the new justice.
+sword-of-mild-justice | a | It's practically a stick. | An iron stick. With an opinion. Don't undersell it.
+sword-of-mild-justice | a | If this sword fails me, I'm done with you. | Then it was never meant to be. We had a nice run. A mild one.
+bow | g | There's something strange about this bow. | It's got a little mystery in it. A pinch of magic. A smidge of curse.
+bow | g | It keeps trying to vanish. | It's shy! It likes to disappear when the world stares. Shy bow. Sweet bow.
+bow | g | I'll use it while I still have it. | Perfect attitude. Shoot first. Mourn later. Preferably much later.
+bow | a | This bow is cursed! | A little curse. A tiny, charming, vanishing curse. It's character.
+bow | a | I looked at it and it nearly disappeared. | It does that. Don't think about it. It gets nervous.
+bow | a | You sold me a ghost bow! | A discreet bow! Many people pay extra for discreet.
+shield | g | The shield looks a little cracked. | Well-loved. Well-hit. Well-experienced. Cracks are just wisdom.
+shield | g | Will it hold up against arrows? | Against most arrows. Against all arrows? That would be a lie. I'd never.
+shield | g | I'll take it for now. | Wise. A cracked shield is better than a perfect nothing.
+shield | a | It splintered the first time I used it. | That's the shield saying hello. It gets less shy.
+shield | a | Three emeralds for a shield that breaks? | Three emeralds for a shield that has seen things. It's very emotional.
+shield | a | I got hit by a skeleton and it didn't work. | Then it worked on everything else. Think of it as a very specialized shield.
+golden-apple | g | Is this a real golden apple? | The realest. Fresh from the golden tree. The tree is not real, but the apple is.
+golden-apple | g | It's a bit shiny. Is that normal? | Normal for gold. Normal for apples. A rare moment of agreement.
+golden-apple | g | I'll keep it for emergencies. | The wise investor. Gold goes down well. Apple goes down better.
+golden-apple | a | Four gold ingots for an apple? | A golden apple. With gold in it. You can't put a price on a snack with benefits.
+golden-apple | a | Did you steal this from someone's fridge? | From a tree. A mythical tree. Mythical trees are public property.
+golden-apple | a | If this is just paint I'm coming back. | It's not paint. It's gold. It's definitely gold. Or very ambitious paint.
+far-seeing-device | g | This spyglass shows me things I shouldn't see. | That's what I said! Things you shouldn't. Things I try not to.
+far-seeing-device | g | I just saw a pillager camp through it. | Far-seeing! That's the name! Please don't tell them I'm here.
+far-seeing-device | g | I'll keep it handy. | You'll thank me later. Or you'll curse me. Both are a sign of use.
+far-seeing-device | a | You knew about the pillager camp! | I knew about everything. That's the product. The knowing.
+far-seeing-device | a | This spyglass is cracked. | It's a prism feature. Everything is a bit more... poetic.
+far-seeing-device | a | Four emeralds for a toy telescope? | Four emeralds for a telescope with ambition. Nobody sells those.
+ender-pearl | g | Is this a real ender pearl? | Fell off an enderman. He didn't mind. He was busy staring at a wall.
+ender-pearl | g | Does it really teleport me? | It teleports you somewhere. Usually where you throw it. Sometimes elsewhere. Mostly where.
+ender-pearl | g | I'll save it for an escape. | A man with a plan. A very good plan. Throw it far.
+ender-pearl | a | You stole this from an enderman! | He wasn't looking. And technically, he looked at everything but me.
+ender-pearl | a | Six emeralds for one pearl? | Six emeralds for a portable exit. Priceless, really.
+ender-pearl | a | If it hurts me when I throw it, I'm blaming you. | It's a bit of damage. It's a fee. Teleportation always has a fee.
+bottled-wisdom | g | The bottle glows a little. | Pure wisdom. Squeezed from a thoughtful librarian. He's fine. Mostly.
+bottled-wisdom | g | Will this actually make me wiser? | You'll feel more experienced. Which, honestly, is the same thing.
+bottled-wisdom | g | I'll smash one when I need it. | Very wise. And a little messy. The two usually go together.
+bottled-wisdom | a | You didn't squeeze a librarian! | A thoughtful one! And we only borrowed a little. He's been returned.
+bottled-wisdom | a | Four emeralds for experience? That's too much. | It's wisdom! You can't put a price on it. I put one on it anyway.
+bottled-wisdom | a | What if this is just glowing water? | Then you've just purchased a very wise, very bright water.
+saddle | g | The saddle looks well used. | Previously owned. Previously ridden. Previously... complicated.
+saddle | g | Whose saddle was it? | The previous owner is unclear. Please don't ask. Please. Ask something else.
+saddle | g | It fits most animals, right? | Most animals. Some animals dispute that. I don't listen to them.
+saddle | a | Where did you get a saddle? | A... stable. A stable situation. Never mind.
+saddle | a | Six emeralds for a used saddle? | Six emeralds for a saddle with history. And you get the history free.
+saddle | a | If a horse bucks me off, it's on you. | The horse is the one in charge. I just sell what rides.
+wind-charge | g | These wind charges feel unstable. | Bottled gust! Pure energy! They get a bit dramatic when stressed.
+wind-charge | g | What does a wind charge actually do? | It makes a very strong breeze. A breeze with a bad attitude.
+wind-charge | g | I'll try one outside. | Outside! Yes! Don't try it in a library. Please. I'm begging.
+wind-charge | a | One of these blew my hat off! | That's what we call a free gift. The hat is a thank-you.
+wind-charge | a | Eight charges for three emeralds is suspicious. | Wholesale gust. Very suspicious. Very affordable.
+wind-charge | a | If this launches me into a lake, I'm done. | Then you've learned. And hydrated. A fine adventure.
+treasure-map-slightly-used | g | *Just bought a treasure map* This is really real, right? | Real! Mostly. If the treasure's gone, that's on the treasure.
+treasure-map-slightly-used | g | The map has coffee stains. | Slightly used. A seasoned explorer left it. Possibly a wet one.
+treasure-map-slightly-used | g | I'll go look for the treasure. | A bold decision. May the map lead you. May the map be right. May the map be.
+treasure-map-slightly-used | a | This map looks used. | Slightly. The name says slightly. Slightly used, slightly lost.
+treasure-map-slightly-used | a | If there's no treasure I'm coming back. | There's treasure. There's always treasure. There might not be YOUR treasure.
+treasure-map-slightly-used | a | Eight emeralds for a stained map. | Eight for adventure. Eight for a story. Eight for the stain.
+book-of-mild-protection | g | This book feels a bit warm. | The protection is working. Mildly. Like a hug from a distant cousin.
+book-of-mild-protection | g | What does feather falling actually do? | It cushions your landing. Mildly. Like a very reluctant pillow.
+book-of-mild-protection | g | I'll put it on my boots. | A natural. Soft landings forever. Well, mostly soft. Often soft.
+book-of-mild-protection | a | Eight emeralds for a book that protects mildly? | Mild protection is still protection. Think of what you'd pay for severe protection.
+book-of-mild-protection | a | I tried it and still broke my ankle. | It did mildly protect you. Notice the ankle isn't gone.
+book-of-mild-protection | a | This book is overpriced. | This book is gently underpriced. You're welcome. Please clap mildly.
+book-of-longevity | g | This book looks pretty old. | Longevity! It's lasted this long. It'll last you even longer.
+book-of-longevity | g | What does unbreaking do again? | Makes your things last. Mostly. Not forever. Mostly.
+book-of-longevity | g | I'll apply it to my pickaxe. | The wisest of choices. You'll thank it. In the long run.
+book-of-longevity | a | Nine emeralds for a book of lasting? | A lifetime of lasting! Ish. Lasting for the foreseeable future.
+book-of-longevity | a | I put it on a sword and it broke anyway. | It lasted longer than it would have. Count the days.
+book-of-longevity | a | It could've been a trick. | It could. It also might not. That's what makes it magic.
+slightly-used-pickaxe | g | The pickaxe looks like it's about to fall apart. | Slightly used. I did say slightly. It still has a few swings left.
+slightly-used-pickaxe | g | How many swings, would you say? | Seven. Maybe nine. Mine carefully. Mine romantically.
+slightly-used-pickaxe | g | Okay, I'll make them count. | The attitude of a legend. Choose your ore wisely.
+slightly-used-pickaxe | a | This pickaxe is almost broken! | Almost. Not broken. Almost. The word almost is doing wonderful work here.
+slightly-used-pickaxe | a | It keeps trying to vanish from my hand! | Shy pickaxe. The vanishing is spiritual. Mostly.
+slightly-used-pickaxe | a | Ten emeralds for seven swings. | Seven diamond swings. That's a bargain at any price. Don't check the price.
+diamond-helmet | g | The helmet's pretty beat up. | Knocks. A few knocks. A diamond is only a rock with a good career.
+diamond-helmet | g | Will it protect my head? | The parts of it that are still there. That is most of it.
+diamond-helmet | g | I'll wear it with pride. | And a bit of luck. Mostly luck. Wear it anyway.
+diamond-helmet | a | Seven emeralds for a damaged helmet? | A damaged DIAMOND helmet. Don't forget the diamond. It's a feature.
+diamond-helmet | a | There's a crack right on top. | Ventilation. Fancy helmets have it. You're welcome.
+diamond-helmet | a | This is a scam. | This is a diamond helmet with a past. Everyone has a past. Move on.
+diamond-boots | g | These boots are worn through. | They've walked a lot. A lot of walls. A lot of roads.
+diamond-boots | g | Will they protect my feet at all? | A good amount. Not all. The sole is more of a suggestion.
+diamond-boots | g | I'll wear them anyway. | Walk boldly! Walk long! Walk toward the nearest cobbler.
+diamond-boots | a | Six emeralds for broken boots! | Six for diamond boots! Please say the word diamond. It helps me.
+diamond-boots | a | My toes can feel the wind. | Natural cooling. Premium feature. You're welcome.
+diamond-boots | a | These were stolen from somebody! | They were found. On a road. Walking. By themselves. I followed.
+diamond-leggings | g | There's a tear in the leggings. | In places you won't notice. Unless you notice. Then it's very noticeable.
+diamond-leggings | g | Where exactly is the tear? | Somewhere. Don't look too hard. Looking makes it bigger.
+diamond-leggings | g | I'll just wear them carefully. | Careful! Smart! A careful customer is a happy customer.
+diamond-leggings | a | Nine emeralds for torn leggings? | Torn diamond leggings! They tear beautifully. Few others tear beautifully.
+diamond-leggings | a | There's a breeze in places I wasn't expecting. | A breeze. Included. At no extra charge. An all-inclusive deal.
+diamond-leggings | a | You sold me broken armor. | I sold you armor with ventilation. Entirely different.
+the-sword-is-fine | g | The sword looks like it's falling apart. | The sword is fine. The title says so. I rest my case.
+the-sword-is-fine | g | Why does it say the sword is fine? | Because it is. And it wants you to know. It's anxious.
+the-sword-is-fine | g | Alright, I'll trust it. | Wonderful. The sword has a good feeling about you.
+the-sword-is-fine | a | This sword is clearly not fine! | It's fine. It's been fine. It's fine. Don't make me say it again.
+the-sword-is-fine | a | It's cracked in three places! | Character. Those are character lines. Warrior lines.
+the-sword-is-fine | a | Nine emeralds for a sword that is not fine! | A sword that's FINE. You're confusing fine with perfect. Different words.
+book-of-endless-repair | g | Is this really a book of mending? | The real thing! The legendary book! Previously held by a very tired knight.
+book-of-endless-repair | g | How does mending actually work? | You collect experience and your gear fixes itself. It's practically witchcraft. Which it is.
+book-of-endless-repair | g | I'll put it on my best tool. | The perfect decision. It will never forget you. Or fail you. Or bill you.
+book-of-endless-repair | a | Four diamonds for a book? | Four diamonds for ETERNITY. You'd pay more for a bad sword.
+book-of-endless-repair | a | I bet this isn't actually mending. | Then why does it say Endless Repair? Look at the cover. Look at the cover.
+book-of-endless-repair | a | If this is fake I'm done with you. | It's not fake. It's endless. That's why it's costly. Think of the endlessness.
+book-of-hurting | g | The book is warm and a bit angry. | Sharpness. The angry book. It makes your sword mean. Meaner than most.
+book-of-hurting | g | Will my sword really hurt things more? | It will hurt things deeply. Spiritually and physically. A premium hurt.
+book-of-hurting | g | I'll put it on my sword. | The decision of a champion. Be gentle with your enemies. Don't be gentle.
+book-of-hurting | a | Fourteen emeralds for a sharpness book? | Fourteen for hurting. Think of how much hurting you can do for fourteen.
+book-of-hurting | a | I tried it and my sword is still weak. | Then you're weak. The book is fine. The book is a very good book.
+book-of-hurting | a | I'm suspicious of this book. | You should be. It hurts. In a good way. Mostly.
+totem-of-undying | g | A real totem of undying? Are you sure? | The previous owner tried it. He's fine. Mostly. Walk gently.
+totem-of-undying | g | What happened to the previous owner? | Alive. Sort of. Twice. He wasn't very grateful.
+totem-of-undying | g | I'll keep it in my off-hand. | A sensible way to be mortal. Treat it kindly. It lasts once.
+totem-of-undying | a | Twenty emeralds for one life? | A SECOND LIFE. That's one more than most customers get. Be grateful.
+totem-of-undying | a | I think you took this off a dead illager. | He's not dead. He's thoughtful. And he left it. Willingly.
+totem-of-undying | a | If this fails I'll haunt you. | Good. A ghost with a receipt is an ideal customer. I'll hide.
+very-mystery-crate | g | *Shakes the crate* This is surprisingly heavy. | Very heavy! Very mystery! Maybe gold! Maybe an anvil. Don't lift it with your back.
+very-mystery-crate | g | Do you really not know what's in it? | The seal says very mystery. That means I don't know. Very.
+very-mystery-crate | g | I'll open it somewhere safe. | A smart move. Lots of space. Lots of exits. Possibly lots of regret.
+very-mystery-crate | a | A diamond for a crate of nothing! | A diamond for a crate of EVERYTHING. And maybe nothing. Still worth it.
+very-mystery-crate | a | You know what's inside. | I swear on my cloak, I don't. That's the most honest thing I've ever said.
+very-mystery-crate | a | If it's junk I'm demanding a refund. | Then you've bought an extremely valuable story. Very mystery. Very valuable.
+fancy-apple | g | This apple glows. Is that normal? | Fancy! Very fancy! Don't ask where I got it. A wall. An important one.
+fancy-apple | g | Is it an enchanted golden apple? | It's a fancy apple. That's all I'm legally allowed to say.
+fancy-apple | g | I'll save it for a rainy day. | A rainy, desperate, ravaged day. Hold on to it. Nibble at the right moment.
+fancy-apple | a | Three diamonds for an apple! | A FANCY apple! Don't say it plain. Say fancy.
+fancy-apple | a | Did you steal this from a vault? | A wall. Not a vault. It was just a wall. Quite open. Remarkably open.
+fancy-apple | a | If someone comes asking where I got this... | Say a friend. Say a tree. Say nothing. Say nothing, mostly. Nothing is safe.
+diamond-chestplate-honest | g | The chestplate is cursed, isn't it? | A mild curse. Honest. It says honest. Right in the name.
+diamond-chestplate-honest | g | It won't come off! | Loyal! A loyal chestplate. It loves you. Don't be rude about it.
+diamond-chestplate-honest | g | Fine, it's still diamond armor. | Diamond! You see? You understand value. Wear it, love it, be stuck with it.
+diamond-chestplate-honest | a | This is cursed armor! | Honest armor. Honest! Honestly cursed! It's right on the label.
+diamond-chestplate-honest | a | I can't take it off! | It's committed. Support it. Be a good partner. Be less of a quitter.
+diamond-chestplate-honest | a | You tricked me. | I wrote Honest in the name! In writing! In parentheses! A legal statement!
+basically-wings | g | These wings look almost completely worn. | Minor tears. Very minor. The wind won't mind. The wind is polite.
+basically-wings | g | Will they actually let me fly? | In a manner. For a bit. It's called gliding with confidence.
+basically-wings | g | I'll try them off a small hill. | Perfect. Begin small. End dramatically.
+basically-wings | a | These wings are barely hanging on! | They hang. That's all you need. Hanging is half of flying.
+basically-wings | a | Four diamonds for ruined wings? | Four for BASICALLY wings. The word basically is the whole deal.
+basically-wings | a | I just fell off a cliff! | Did you glide first? Of course. A glorious, short glide. Say it!
+definitely-not-gravel | g | This looks a lot like gravel. | Definitely not gravel. The name says so. You wouldn't argue with a name.
+definitely-not-gravel | g | Is it actually netherite scrap? | It's very legal. Extremely legal. Don't ask how. Ask nothing.
+definitely-not-gravel | g | I'll smelt it carefully. | The most careful. The most netherite. The most mysterious.
+definitely-not-gravel | a | Sixteen gold ingots for gravel! | NOT gravel. Definitely. Please read the label.
+definitely-not-gravel | a | It looks like I've been scammed. | You've been enriched. There's a difference. Don't blur the lines.
+definitely-not-gravel | a | If this is gravel I'm telling everyone. | Tell them! I'll be gone! And the gravel will be gone! And so will your emeralds!
+found-in-a-fountain | g | This trident is still wet. | Found it in a fountain. The fountain was somebody's. Probably.
+found-in-a-fountain | g | Whose fountain was it? | A noble's. A very distracted noble. Don't look surprised.
+found-in-a-fountain | g | I'll use it by the sea. | Where it belongs! The sea will remember you. Possibly fondly.
+found-in-a-fountain | a | You stole this from a fountain! | I found it. In a fountain. It was waiting. We agreed.
+found-in-a-fountain | a | There's a royal crest on this trident. | A coincidence. They put crests on everything now. Don't look up.
+found-in-a-fountain | a | Three diamonds for stolen property? | Three diamonds for a retrieval fee. A finder's fee. A fee with a conscience.
+mystery-vinyl | g | A pigstep disc? Where did you get this? | Very rare. Plays a very hot song. Don't ask where I found it. A very hot place.
+mystery-vinyl | g | It's warm. Is that supposed to happen? | It's a hot track. The heat is the music. Treat it with respect.
+mystery-vinyl | g | I'll play it tonight. | Do. Do it loudly. Do it once. It's a lot.
+mystery-vinyl | a | Five diamonds for a record? | It's not a record! It's a MYSTERY vinyl. You can't put a price on a mystery.
+mystery-vinyl | a | You stole this from a bastion! | It was just lying there. Guarded by a number of angry people. Entirely coincidental.
+mystery-vinyl | a | If it's scratched I'm coming back. | It's pre-scratched. It adds texture. Texture is value.
+diamond-chestplate | g | Two diamonds for diamond armor? Seriously? | An insult to the armor. I know. I felt bad. For maybe a second.
+diamond-chestplate | g | Why is it so cheap? | It has a past. A hard one. Better not to dwell.
+diamond-chestplate | g | I'll wear it with caution. | A person of taste and self-preservation. The best kind.
+diamond-chestplate | a | This is stolen, isn't it? | It's recovered. From someone who wasn't using it. Well. Wasn't using it correctly.
+diamond-chestplate | a | It's almost destroyed! | Half destroyed! It's a half-full chestplate! Have some optimism.
+diamond-chestplate | a | Where did you get it for this price? | A friend. A friend in a hole. A friend who owed me a favor.
+book-of-the-greedy | g | A book of looting! Does it work on any sword? | Any sword! It makes monsters drop more. They don't know why. They mind.
+book-of-the-greedy | g | Is it greedy to want more drops? | The book is greedy. You're merely hardworking. There's a difference.
+book-of-the-greedy | g | I'll put it on my diamond sword. | That's what I like to hear. A greedy sword for a good customer.
+book-of-the-greedy | a | Five diamonds for a book of greed? | Five diamonds to earn ten more. A sound investment. Look it up.
+book-of-the-greedy | a | You must have looted this yourself. | Obviously. I'm a man of my product. It's called experience.
+book-of-the-greedy | a | If the mobs don't drop more I'm coming back. | The mobs always drop more. In some universes. Probably this one.
+efficient-pickaxe | g | A very good pickaxe, you said. How good, exactly? | Good! Efficient! It breaks stone like a dream. It's seen stone. It's wrecked it.
+efficient-pickaxe | g | It's got a bit of wear, I see. | Hardly any. Less than a mountain. More than a hill. Hardly any.
+efficient-pickaxe | g | I'll take it to the mines. | Go! Dig! Be glorious! Come back wealthy and generous.
+efficient-pickaxe | a | Three diamonds for a pickaxe? | An efficient one! Efficient! A rare breed. Three diamonds is a gift.
+efficient-pickaxe | a | Is it stolen from a miner? | From a mine. Of a miner. Of a different era. It's been returned to the earth. By me.
+efficient-pickaxe | a | If this thing breaks I'm furious. | It won't break. It'll retire. Like a champion. Gracefully.

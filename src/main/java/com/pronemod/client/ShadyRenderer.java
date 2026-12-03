@@ -8,10 +8,12 @@ import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.MobRenderer;
 import net.minecraft.resources.ResourceLocation;
 
-/** Draws the Shady Villager: the villager model in a dark hooded cloak, eyes covered by a band. */
+/** Draws the Shady Villager: the villager model in a hooded cloak, eyes covered. One skin per dealer type. */
 public class ShadyRenderer extends MobRenderer<ShadyVillager, VillagerModel<ShadyVillager>> {
-    private static final ResourceLocation TEXTURE =
-            ResourceLocation.fromNamespaceAndPath(ProneMod.MOD_ID, "textures/entity/shady_villager.png");
+    private static final ResourceLocation[] TEXTURES = {
+            ResourceLocation.fromNamespaceAndPath(ProneMod.MOD_ID, "textures/entity/shady_villager.png"),
+            ResourceLocation.fromNamespaceAndPath(ProneMod.MOD_ID, "textures/entity/shady_villager_twitchy.png"),
+            ResourceLocation.fromNamespaceAndPath(ProneMod.MOD_ID, "textures/entity/shady_villager_showman.png")};
 
     public ShadyRenderer(EntityRendererProvider.Context context) {
         super(context, new VillagerModel<>(context.bakeLayer(ModelLayers.VILLAGER)), 0.5F);
@@ -19,6 +21,6 @@ public class ShadyRenderer extends MobRenderer<ShadyVillager, VillagerModel<Shad
 
     @Override
     public ResourceLocation getTextureLocation(ShadyVillager entity) {
-        return TEXTURE;
+        return TEXTURES[entity.dealerType()];
     }
 }

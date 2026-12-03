@@ -90,6 +90,7 @@ public final class DialogueSim {
         VOCAB.put("personality", set("cheerful", "grumpy", "shy", "chatty", "proud"));
         VOCAB.put("last", set("greet", "antagonize"));
         VOCAB.put("awkward", set("mild", "very"));
+        VOCAB.put("dealer", set("smooth", "twitchy", "showman"));
         VOCAB.put("lean", set("warm", "cool"));
     }
 
@@ -290,6 +291,7 @@ public final class DialogueSim {
             boolean baby = world.nextDouble() < 0.12;
             String job = baby ? "none" : world.nextInt(12) == 0 ? "shady" : JOBS[world.nextInt(JOBS.length)];
             String age = baby ? "baby" : "adult";
+            String dealer = job.equals("shady") ? new String[] {"smooth", "twitchy", "showman"}[world.nextInt(3)] : null;
             String personality = PERSONALITIES[world.nextInt(PERSONALITIES.length)];
             int[] score = {pickScore(world)};
             ArrayDeque<Integer> villagerRecent = new ArrayDeque<Integer>();
@@ -314,6 +316,9 @@ public final class DialogueSim {
                 now.get("mood").clear();
                 now.add("mood", mood(score[0]));
                 now.add("personality", personality);
+                if (dealer != null) {
+                    now.add("dealer", dealer);
+                }
                 if (last != null) {
                     now.add("last", last);
                 }
@@ -933,7 +938,7 @@ public final class DialogueSim {
             }
             boolean reachable = false;
             // Lines the villager says on its own (ending a conversation, brushing you off) just need to fit.
-            if (reply.topics.contains("dismiss") || reply.topics.contains("ignoring")) {
+            if (reply.topics.contains("dismiss") || reply.topics.contains("ignoring") || reply.topics.contains("help")) {
                 for (String mood : moodsFor(reply)) {
                     Facts f = new Facts();
                     merge(f, reply);

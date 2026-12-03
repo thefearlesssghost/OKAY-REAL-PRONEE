@@ -10,7 +10,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.npc.Villager;
 
 /**
- * The talk popup: a dark stone plate in the bottom-right corner, shown while you crouch facing a villager
+ * The talk popup: a dark stone plate in the bottom-right corner, shown while its menu is open (tap shift facing a villager)
  * within reach. Villager's name, how it feels about you, and the Greet / Antagonize keys. It eases in slowly and
  * hangs around a moment after you look away, so it never flickers.
  */
@@ -45,7 +45,7 @@ public final class TalkHud {
     private TalkHud() {
     }
 
-    /** Called every client tick with the villager you're crouching toward (or null). */
+    /** Called every client tick with the villager whose menu is open (or null). */
     static void tick(Villager target) {
         prevShown = shown;
         if (target != null) {

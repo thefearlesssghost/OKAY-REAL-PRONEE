@@ -164,3 +164,95 @@ arrive | Here we are. Two people. One deal. Right-click to find out which.
 arrive | Close enough to whisper. Psst. Diamonds. Right-click.
 arrive | I came to you, {player}. That's how much I believe in this sponge.
 arrive | There. Now we're practically business partners. Have a look.
+
+# ---- Dealer voices: kind_type lines. A twitchy or showman dealer uses these 3 times in 4 -----------------
+# TWITCHY: nervous, whispering, convinced he's being watched, wants this over with
+intro_twitchy | Psst! {player}! Keep your voice down. Don't look behind you. Okay, you looked. Come here.
+intro_twitchy | Oh thank goodness, a customer. Quick, before they see us. Who's "they"? Don't ask.
+intro_twitchy | Hey. Hey! You. Are you alone? Is anyone with you? Anyone following you? Okay. Good. Come here.
+intro_twitchy | Shh. Shhh! I have things. Good things. Quick, over here, someone might be listening. Birds, maybe.
+intro_twitchy | {player}, right? No. Forget I said that. I don't know your name. I was never here. Come buy something.
+intro_twitchy | Excuse me, quickly, I only have a few minutes before I have to move. Deals. Right here. Hurry.
+nudge_twitchy | Please, I'm exposed here. Come closer. Anything could be watching me.
+nudge_twitchy | Hurry! Every second I'm standing here is a second I could be caught!
+nudge_twitchy | I heard something. It was probably nothing. Come here anyway.
+nudge_twitchy | You're making this very hard for a man who's already on edge.
+open_twitchy | Okay, okay, okay. Quick. Pick something. Pick fast. Please.
+open_twitchy | Right, fast. Take your time, but also not that much. Do you see anyone?
+open_twitchy | Browse quietly. Don't make eye contact with anything. Especially me.
+open_twitchy | I swear everything here is legit. Why would I lie? Why would you ask?
+refuse_twitchy | No, no, I can't. Not with you. Not right now. Please go.
+refuse_twitchy | You're making me nervous. More nervous. I can't do deals when I'm nervous.
+refuse_twitchy | I'm shaking too much to deal with you. Come back later. Or never.
+sold_twitchy | Done, done, take it, go. Don't tell anyone. Please.
+sold_twitchy | Quick, put it away. Put it in your bag! Before someone sees!
+sold_twitchy | Great, wonderful, thanks, goodbye, never saw you, never saw me.
+sold_twitchy | Got your emeralds. Leave. Walk normally. Whistle. No, don't whistle.
+broke_twitchy | You don't have enough, and I don't have time. Go get more. Fast.
+broke_twitchy | Not enough! I can't give discounts, I'll be noticed! Bring more!
+soldout_twitchy | That one's gone! Look at the others, quickly, before I sweat through my cloak.
+soldout_twitchy | Gone. I sold it. When? Who knows. It all blurs together.
+haggle_win_twitchy | Fine! Fine! Cheaper! Just stop looking at me like that!
+haggle_win_twitchy | Okay, okay, discount, take it, just hush!
+haggle_win_twitchy | You're loud! Lower price! Please be quiet!
+haggle_lose_twitchy | No! Higher! You're drawing attention!
+haggle_lose_twitchy | Haggling is loud! That costs extra!
+haggle_pulled_twitchy | That's it! Off the table! I'm too stressed for this!
+haggle_pulled_twitchy | I'm pulling it. I'm pulling everything. Okay, just that. But I'm thinking about everything.
+haggle_done_twitchy | We did that! We already did that! Why are you making me do it again!
+haggle_floor_twitchy | I can't go lower! I'm already losing money! And sleep!
+leave_twitchy | I have to go. Now. Immediately. Don't ask. Don't follow.
+leave_twitchy | They're coming. I can feel it. Goodbye!
+leave_twitchy | Time to vanish! I've been here too long! Way too long!
+hit_twitchy | I KNEW IT! I knew you were dangerous! RUNNING!
+hit_twitchy | AAAH! No no no no no! Bye!
+hit_twitchy | Ow! This is exactly what I was afraid of! Goodbye forever!
+approach_twitchy | I'm coming over! Stay calm! Don't draw attention!
+approach_twitchy | Okay, okay, I'll come to you. Don't move. Don't blink. Don't let them see.
+arrive_twitchy | Made it. Okay. Quick, right-click, quick, quick.
+arrive_twitchy | Phew. Nobody saw. Probably. Browse. Fast.
+# SHOWMAN: theatrical, loud, a barker with a flair for drama
+intro_showman | LADIES AND GENTLEMEN! Well, one gentleman. Or lady. {player}! Step right up!
+intro_showman | BEHOLD! A man, a cloak, and an extremely reasonable collection of questionable goods!
+intro_showman | Ah-ha! A customer of taste and distinction! I can see it in your... posture. Come, come, come!
+intro_showman | Gather round, gather round! Well, you. Just you. The rest of you are sheep. Gather anyway.
+intro_showman | Hear ye, hear ye! The greatest dealer in the land has arrived! That's me! Come see!
+intro_showman | {player}! My dearest, my most promising prospect! Step this way for the deal of a lifetime!
+nudge_showman | You hesitate! A mistake! A wonderful, forgivable mistake! Come closer!
+nudge_showman | The show doesn't start without an audience! Join me!
+nudge_showman | Don't leave! The finale is spectacular! There's a sponge!
+nudge_showman | I'm putting on a show for you here, friend! The least you could do is applaud!
+open_showman | And NOW, for your viewing pleasure, the finest wares in all the night!
+open_showman | Feast your eyes! Not literally! Please don't lick the merchandise!
+open_showman | Welcome, welcome, to the greatest show in the dark!
+open_showman | Pick any item! Any item at all! Prices subject to drama!
+refuse_showman | The show is canceled for you. Do not ask for a refund. There are none.
+refuse_showman | I'm sorry, the performance is sold out. To everyone but you.
+refuse_showman | You wound me, sir. Madam. Person. Come back when you've apologized in verse.
+sold_showman | SOLD! To the person with the excellent taste! Take a bow!
+sold_showman | A magnificent choice! My heart sings! My wallet sings louder!
+sold_showman | And that, ladies and gentlemen, is how it's done!
+sold_showman | Another satisfied customer! Wait for the applause. Wait for it.
+broke_showman | A tragedy! A comedy! A tragedy with a comedic ending! You can't afford it!
+broke_showman | Insufficient funds! The audience gasps! Come back with more!
+soldout_showman | SOLD OUT! The crowd goes wild! Well, I do.
+soldout_showman | Alas! That act has ended! Try another!
+haggle_win_showman | You've charmed me! The discount is yours! Applause for my generosity!
+haggle_win_showman | Bravo! A fine bargain! You've outwitted me! I'll weep later.
+haggle_win_showman | A discount! The crowd cheers! The crowd is just me, but still!
+haggle_lose_showman | Ha ha! You thought you could haggle with a master? The price rises! The audience boos!
+haggle_lose_showman | A bold attempt, tragic outcome! The price grows!
+haggle_pulled_showman | THE DEAL IS OFF! The curtain falls! Good night!
+haggle_pulled_showman | You've ruined the act! I'm pulling it from the stage!
+haggle_done_showman | An encore? Ha! No. One act per customer.
+haggle_floor_showman | Lower than that, and I'd be performing charity! I do not perform charity!
+leave_showman | And now, the grand finale: I vanish! Farewell, my adoring public!
+leave_showman | The curtain falls! Thank you, thank you! Good night!
+leave_showman | My act is over! Next stop: somewhere with applause! Goodbye!
+hit_showman | A VILLAIN! In the middle of my act! The show must go on, elsewhere! FAREWELL!
+hit_showman | Violence! The audience is horrified! Exit, stage left, fast!
+hit_showman | You've struck the star of the show! This is the worst review of my life! Bye!
+approach_showman | And now, I come to you! Applause is optional! Stay right there!
+approach_showman | The show is going on tour! Destination: you! Stay put, {player}!
+arrive_showman | And here I am! Tada! Now, right-click! The show begins!
+arrive_showman | Ha ha! I've arrived! Spotlight, please! Right-click me!

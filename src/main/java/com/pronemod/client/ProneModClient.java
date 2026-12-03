@@ -28,8 +28,9 @@ import org.lwjgl.glfw.GLFW;
 /**
  * The Greet (G) and Antagonize (H) keys, and the talk popup.
  *
- * Hold crouch and face a villager within your normal entity reach (the same reach as trading with it) to talk to
- * it. The popup shows in the bottom-right corner, and once you're talking your view is gently pulled toward it.
+ * Face a villager within your normal entity reach (the same reach as trading with it) and tap shift: the talk
+ * menu opens in the bottom-right corner. Tap shift again, or walk out of reach, and it goes away. While you're
+ * talking, your view is gently pulled toward the villager.
  */
 public class ProneModClient implements ClientModInitializer {
     private static final String CATEGORY = "key.categories.pronemod";
@@ -37,10 +38,9 @@ public class ProneModClient implements ClientModInitializer {
     public static final double HINT_RANGE = 15.0D;
     /** How often (ticks) to ask the server how the villager you're looking at feels about you. */
     private static final int MOOD_REFRESH = 40;
-    /** How squarely you must face a villager to pick it (cosine of the angle), and to keep it once picked. */
+    /** How squarely you must face a villager to open its menu (cosine of the angle). */
     private static final double FACE_COS = Math.cos(Math.toRadians(30.0D));
-    private static final double KEEP_COS = Math.cos(Math.toRadians(50.0D));
-    /** Extra reach (blocks) for keeping the villager you're already talking to. */
+    /** Extra reach (blocks) before an open menu closes because you walked away. */
     private static final double KEEP_REACH = 1.0D;
     /** The look pull: fraction of the gap closed per tick, with a cap (degrees per tick) and a dead zone. */
     private static final float PULL_YAW = 0.06F;
@@ -54,7 +54,9 @@ public class ProneModClient implements ClientModInitializer {
     private static KeyMapping pullKey;
     private static boolean pullEnabled = true;
     private static boolean warnedNoServerMod;
-    private static Villager current;
+    /** The villager whose talk menu is open (null = no menu), and whether shift was down last tick. */
+    private static Villager menuTarget;
+    private static boolean wasShift;
     /** Until this game tick, you count as mid-conversation even before the server's mood update says so. */
     private static long engagedUntil;
 
@@ -98,7 +100,7 @@ public class ProneModClient implements ClientModInitializer {
         });
 
         ClientTickEvents.END_CLIENT_TICK.register(mc -> {
-            Villager target = targetVillager(mc);
+            Villager target = updateMenu(mc);
             TalkHud.tick(target);
             if (target != null) {
                 askMood(mc, target);
@@ -171,25 +173,39 @@ public class ProneModClient implements ClientModInitializer {
     }
 
     /**
-     * The villager you're facing while crouched, if it's within your entity reach and you can see it. You pick the
-     * one you're facing most squarely; once you're talking to it, you keep it through a wider angle and a little
-     * extra reach, so it doesn't drop out while you shuffle around.
+     * Tapping shift opens the talk menu for the villager you're facing, and tapping it again closes it. The menu
+     * also closes if the villager goes away or you walk out of reach. Returns the villager whose menu is open.
      */
-    private static Villager targetVillager(Minecraft mc) {
+    private static Villager updateMenu(Minecraft mc) {
         LocalPlayer player = mc.player;
-        if (player == null || mc.level == null || mc.screen != null || player.isSpectator()
-                || !(player.isShiftKeyDown() || player.isCrouching())) {
-            current = null;
+        if (player == null || mc.level == null || mc.screen != null || player.isSpectator()) {
+            menuTarget = null;
+            wasShift = player != null && player.isShiftKeyDown();
             return null;
         }
+        boolean shift = player.isShiftKeyDown();
+        boolean tapped = shift && !wasShift;
+        wasShift = shift;
+        if (menuTarget != null && (!menuTarget.isAlive() || menuTarget.isRemoved()
+                || !player.canInteractWithEntity(menuTarget, KEEP_REACH))) {
+            menuTarget = null; // walked away
+        }
+        if (tapped) {
+            menuTarget = menuTarget != null ? null : facing(mc);
+        }
+        return menuTarget;
+    }
+
+    /** The villager you're facing most squarely, within your entity reach and in sight, or null. */
+    private static Villager facing(Minecraft mc) {
+        LocalPlayer player = mc.player;
         Vec3 eye = player.getEyePosition();
         Vec3 look = player.getLookAngle();
         Villager best = null;
         double bestCos = -2.0D;
         AABB around = player.getBoundingBox().inflate(8.0D);
         for (Villager v : mc.level.getEntitiesOfClass(Villager.class, around, Entity::isAlive)) {
-            boolean engaged = v == current || inConversation(v);
-            if (!player.canInteractWithEntity(v, engaged ? KEEP_REACH : 0.0D)) {
+            if (!player.canInteractWithEntity(v, 0.0D)) {
                 continue;
             }
             Vec3 to = v.position().add(0.0D, v.getBbHeight() * 0.6D, 0.0D).subtract(eye);
@@ -198,23 +214,16 @@ public class ProneModClient implements ClientModInitializer {
                 continue;
             }
             double cos = look.dot(to) / len;
-            if (cos < (engaged ? KEEP_COS : FACE_COS) || !player.hasLineOfSight(v)) {
-                continue;
-            }
-            if (v == current) {
-                cos += 0.05D;
-            }
-            if (cos > bestCos) {
+            if (cos >= FACE_COS && cos > bestCos && player.hasLineOfSight(v)) {
                 bestCos = cos;
                 best = v;
             }
         }
-        current = best;
         return best;
     }
 
     /**
-     * While you're crouched and talking to a villager, your view drifts gently toward it. It's a nudge, not a lock:
+     * While the menu is open and you're talking to the villager, your view drifts gently toward it. It's a nudge, not a lock:
      * a small dead zone leaves you free to look around, and turning well away drops the villager and the pull.
      */
     private static void pull(Minecraft mc, Villager target) {

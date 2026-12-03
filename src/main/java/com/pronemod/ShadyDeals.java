@@ -6,10 +6,12 @@ import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Random;
+import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
@@ -17,6 +19,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
@@ -42,6 +45,8 @@ import org.slf4j.Logger;
  */
 public final class ShadyDeals {
     public static final class Deal {
+        /** Names this deal in shady_items.txt: its box name (or item) in lowercase letters and dashes. */
+        public final String key;
         public final int tier;
         final String resultId;
         final int resultCount;
@@ -51,8 +56,9 @@ public final class ShadyDeals {
         final List<String> pitches;
         final List<String> solds;
 
-        Deal(int tier, String resultId, int resultCount, String priceId, int priceCount, Map<String, String> flags,
+        Deal(String key, int tier, String resultId, int resultCount, String priceId, int priceCount, Map<String, String> flags,
              List<String> pitches, List<String> solds) {
+            this.key = key;
             this.tier = tier;
             this.resultId = resultId;
             this.resultCount = resultCount;
@@ -99,6 +105,7 @@ public final class ShadyDeals {
                 return;
             }
             BufferedReader r = new BufferedReader(new InputStreamReader(in, StandardCharsets.UTF_8));
+            Set<String> keys = new HashSet<>();
             String row;
             while ((row = r.readLine()) != null) {
                 row = row.trim();
@@ -125,7 +132,14 @@ public final class ShadyDeals {
                         flags.put(flag.trim(), "");
                     }
                 }
-                DEALS.add(new Deal(Integer.parseInt(f[1].trim()), res.group(1),
+                String base = flags.containsKey("name") ? flags.get("name") : res.group(1).substring(res.group(1).indexOf(':') + 1);
+                String slug = base.toLowerCase().replaceAll("[^a-z0-9]+", "-").replaceAll("^-|-$", "");
+                String key = slug;
+                for (int n = 2; keys.contains(key); n++) {
+                    key = slug + "-" + n;
+                }
+                keys.add(key);
+                DEALS.add(new Deal(key, Integer.parseInt(f[1].trim()), res.group(1),
                         res.group(2) == null ? 1 : Integer.parseInt(res.group(2)),
                         price.group(1), price.group(2) == null ? 1 : Integer.parseInt(price.group(2)), flags,
                         split(f[5]), split(f[6])));
@@ -134,6 +148,113 @@ public final class ShadyDeals {
         } catch (Exception e) {
             log.error("Couldn't read shady_deals.txt", e);
         }
+        loadItemChats(log);
+    }
+
+    // ---- talking about what you just bought ----------------------------------------------------------
+
+    /** How long after buying (and after each follow-up) you can keep chatting about it, in ticks. */
+    private static final long CHAT_TICKS = 1200L;
+    private static final long CHAT_KEEP = 600L;
+
+    /** What a player just bought from one dealer, and how far along the two chains of follow-ups they are. */
+    public static final class Purchase {
+        final String key;
+        long until;
+        int greets;
+        int insults;
+
+        Purchase(String key, long until) {
+            this.key = key;
+            this.until = until;
+        }
+    }
+
+    /** deal key -> "g" (friendly) or "a" (accusing) -> the chain of [what you say, what he answers]. */
+    private static final Map<String, Map<String, List<String[]>>> ITEM_CHATS = new HashMap<>();
+
+    private static void loadItemChats(Logger log) {
+        ITEM_CHATS.clear();
+        try (InputStream in = ShadyDeals.class.getResourceAsStream("/assets/pronemod/dialogue/shady_items.txt")) {
+            if (in == null) {
+                log.warn("Couldn't find shady_items.txt; the shady guy won't chat about what you buy");
+                return;
+            }
+            BufferedReader r = new BufferedReader(new InputStreamReader(in, StandardCharsets.UTF_8));
+            String row;
+            int count = 0;
+            while ((row = r.readLine()) != null) {
+                row = row.trim();
+                if (row.isEmpty() || row.startsWith("#")) {
+                    continue;
+                }
+                String[] f = row.split("\\|", -1);
+                if (f.length != 4 || !(f[1].trim().equals("g") || f[1].trim().equals("a"))
+                        || f[2].trim().isEmpty() || f[3].trim().isEmpty()) {
+                    log.warn("Shady item chat not understood: " + row);
+                    continue;
+                }
+                ITEM_CHATS.computeIfAbsent(f[0].trim(), k -> new HashMap<>())
+                        .computeIfAbsent(f[1].trim(), k -> new ArrayList<>())
+                        .add(new String[] {f[2].trim(), f[3].trim()});
+                count++;
+            }
+            for (String key : ITEM_CHATS.keySet()) {
+                if (DEALS.stream().noneMatch(d -> d.key.equals(key))) {
+                    log.warn("Shady item chat for a deal that doesn't exist: " + key);
+                }
+            }
+            for (Deal d : DEALS) {
+                if (!ITEM_CHATS.containsKey(d.key)) {
+                    log.warn("Shady deal with no item chat: " + d.key);
+                }
+            }
+            log.info("Loaded " + count + " shady item chat lines");
+        } catch (Exception e) {
+            log.error("Couldn't read shady_items.txt", e);
+        }
+    }
+
+    /**
+     * Greet or Antagonize while it's fresh: you say something about what you bought, and he answers it.
+     * Each side is a chain (the 1st greet gets the 1st pair, the next greet the 2nd...). Insulting him over
+     * a purchase costs nothing: it's part of the deal. Returns false when the normal conversation should run.
+     */
+    static boolean followUp(ServerPlayer player, ShadyVillager shady, int action) {
+        if (action != TalkPayload.GREET && action != TalkPayload.ANTAGONIZE) {
+            return false;
+        }
+        Map<java.util.UUID, Purchase> mine = shady.purchases();
+        Purchase p = mine.get(player.getUUID());
+        if (p == null) {
+            return false;
+        }
+        long now = player.level().getGameTime();
+        if (now > p.until) {
+            mine.remove(player.getUUID());
+            return false;
+        }
+        String mood = moodOf(player, shady);
+        if (mood.equals("annoyed") || mood.equals("furious")) {
+            return false;
+        }
+        boolean insult = action == TalkPayload.ANTAGONIZE;
+        Map<String, List<String[]>> chats = ITEM_CHATS.get(p.key);
+        List<String[]> chain = chats == null ? null : chats.get(insult ? "a" : "g");
+        int step = insult ? p.insults : p.greets;
+        if (chain == null || step >= chain.size()) {
+            return false;
+        }
+        String[] pair = chain.get(step);
+        if (insult) {
+            p.insults++;
+        } else {
+            p.greets++;
+        }
+        p.until = Math.max(p.until, now + CHAT_KEEP);
+        VillagerChat.playerSay(player, pair[0].replace("{player}", player.getName().getString()));
+        VillagerChat.queueSay(shady, player, pair[1].replace("{player}", player.getName().getString()), mood, insult);
+        return true;
     }
 
     private static List<String> split(String text) {
@@ -320,7 +441,7 @@ public final class ShadyDeals {
             entries.add(new ShadyOpenPayload.Entry(preview(d), new ItemStack(item(d.priceId), price),
                     shady.stock[i], haggle));
         }
-        ServerPlayNetworking.send(player, new ShadyOpenPayload(shady.getId(), shady.shadiness, line, entries));
+        ServerPlayNetworking.send(player, new ShadyOpenPayload(shady.getId(), shady.shadiness, shady.dealerType(), line, entries));
     }
 
     private static String pitchOf(Deal d, String player) {
@@ -336,14 +457,14 @@ public final class ShadyDeals {
         if (mood.equals("annoyed") || mood.equals("furious")) {
             if (now - memory.lastRefusal >= 40L) {
                 memory.lastRefusal = now;
-                VillagerChat.shadySay(shady, ShadyDialogue.pick("refuse", name));
+                VillagerChat.shadySay(shady, ShadyDialogue.pick("refuse", shady.typeName(), name));
             }
             return InteractionResult.SUCCESS;
         }
         List<Offer> offers = shady.offers();
         if (offers.isEmpty()) {
             // shady_deals.txt didn't load: nothing to sell, so don't open an empty screen
-            VillagerChat.shadySay(shady, ShadyDialogue.pick("soldout", name));
+            VillagerChat.shadySay(shady, ShadyDialogue.pick("soldout", shady.typeName(), name));
             return InteractionResult.SUCCESS;
         }
         int feature = 0;
@@ -353,7 +474,7 @@ public final class ShadyDeals {
             }
         }
         String pitch = pitchOf(offers.get(feature).deal, name);
-        VillagerChat.shadySay(shady, ShadyDialogue.pick("open", name));
+        VillagerChat.shadySay(shady, ShadyDialogue.pick("open", shady.typeName(), name));
         VillagerChat.shadySay(shady, pitch);
         sendOpen(player, shady, pitch);
         return InteractionResult.SUCCESS;
@@ -378,7 +499,7 @@ public final class ShadyDeals {
         if (kind == ShadyActPayload.ASK) {
             line = pitchOf(offer.deal, name);
         } else if (shady.stock[index] <= 0) {
-            line = ShadyDialogue.pick("soldout", name);
+            line = ShadyDialogue.pick("soldout", shady.typeName(), name);
         } else if (kind == ShadyActPayload.HAGGLE) {
             line = haggle(shady, index, mood, name);
         } else {
@@ -390,24 +511,26 @@ public final class ShadyDeals {
 
     private static String haggle(ShadyVillager shady, int index, String mood, String name) {
         if (shady.haggle[index] != 0) {
-            return ShadyDialogue.pick("haggle_done", name);
+            return ShadyDialogue.pick("haggle_done", shady.typeName(), name);
         }
         if (priceOf(shady, index, mood) <= 1) {
-            return ShadyDialogue.pick("haggle_floor", name);
+            return ShadyDialogue.pick("haggle_floor", shady.typeName(), name);
         }
-        double chance = 0.45D + (mood.equals("friendly") ? 0.15D : 0.0D) + (shady.shadiness <= 2 ? 0.05D : 0.0D);
+        // Twitchy dealers cave quickly (they want to be gone); showmen love an audience and hold out.
+        double chance = 0.45D + (mood.equals("friendly") ? 0.15D : 0.0D) + (shady.shadiness <= 2 ? 0.05D : 0.0D)
+                + (shady.dealerType() == 1 ? 0.10D : shady.dealerType() == 2 ? -0.10D : 0.0D);
         double roll = RAND.nextDouble();
         if (roll < chance) {
             shady.haggle[index] = 1;
-            return ShadyDialogue.pick("haggle_win", name);
+            return ShadyDialogue.pick("haggle_win", shady.typeName(), name);
         }
         if (roll < chance + 0.40D) {
             shady.haggle[index] = 2;
-            return ShadyDialogue.pick("haggle_lose", name);
+            return ShadyDialogue.pick("haggle_lose", shady.typeName(), name);
         }
         shady.haggle[index] = 3;
         shady.stock[index] = 0;
-        return ShadyDialogue.pick("haggle_pulled", name);
+        return ShadyDialogue.pick("haggle_pulled", shady.typeName(), name);
     }
 
     private static String buy(ServerPlayer player, ShadyVillager shady, int index, String mood, String name) {
@@ -417,7 +540,7 @@ public final class ShadyDeals {
         int have = player.getInventory().clearOrCountMatchingItems(s -> s.is(pay), 0,
                 player.inventoryMenu.getCraftSlots());
         if (have < price) {
-            return ShadyDialogue.pick("broke", name);
+            return ShadyDialogue.pick("broke", shady.typeName(), name);
         }
         player.getInventory().clearOrCountMatchingItems(s -> s.is(pay), price, player.inventoryMenu.getCraftSlots());
         player.containerMenu.broadcastChanges();
@@ -426,9 +549,12 @@ public final class ShadyDeals {
             player.drop(goods, false);
         }
         shady.stock[index]--;
+        shady.purchases().put(player.getUUID(), new Purchase(d.key, player.level().getGameTime() + CHAT_TICKS));
+        player.sendSystemMessage(Component.literal("You bought ").append(goods.getHoverName())
+                .append(goods.getCount() > 1 ? " x" + goods.getCount() : "").withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC));
         if (!d.solds.isEmpty() && RAND.nextInt(10) < 7) {
             return d.solds.get(RAND.nextInt(d.solds.size())).replace("{player}", name);
         }
-        return ShadyDialogue.pick("sold", name);
+        return ShadyDialogue.pick("sold", shady.typeName(), name);
     }
 }

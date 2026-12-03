@@ -8,6 +8,10 @@ import java.util.UUID;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.util.Mth;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -28,9 +32,10 @@ import net.minecraft.world.phys.Vec3;
  * He only runs when you hit him.
  */
 public class ShadyVillager extends Villager {
-    /** How long he hangs around (ticks) while nobody is close. */
-    public static final int LIFE_TICKS = 12000;
-    private static final double INTRO_RANGE = 14.0D;
+    /** The kinds of dealer: how he talks, how he looks (a skin each), how pushy and how easy to haggle with. */
+    public static final String[] TYPES = {"smooth", "twitchy", "showman"};
+    private static final EntityDataAccessor<Integer> DATA_TYPE =
+            SynchedEntityData.defineId(ShadyVillager.class, EntityDataSerializers.INT);
     private static final Random RAND = new Random();
 
     public int shadiness = 0;
@@ -48,8 +53,12 @@ public class ShadyVillager extends Villager {
     /** Walking over to someone he's pitching: who, and for how much longer. */
     private UUID approaching;
     private int approachTicks;
-    /** Some dealers are pushy: they come to you instead of waiting. */
-    private final boolean pushy = RAND.nextInt(100) < 40;
+    /** What each player just bought from him (for the follow-up chat), by player. */
+    private final Map<UUID, ShadyDeals.Purchase> purchases = new HashMap<>();
+
+    public Map<UUID, ShadyDeals.Purchase> purchases() {
+        return purchases;
+    }
     /** Per player: [stage, next tick]. Stage 0 = not pitched yet, 1 = introduced, 2 and 3 = nudged. */
     private final Map<UUID, int[]> pitched = new HashMap<>();
 
@@ -57,9 +66,40 @@ public class ShadyVillager extends Villager {
         super(type, level);
     }
 
+    @Override
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
+        builder.define(DATA_TYPE, 0);
+    }
+
+    /** 0 smooth (purple cloak), 1 twitchy (olive hood, red blindfold), 2 showman (burgundy coat, white blindfold). */
+    public int dealerType() {
+        return Mth.clamp(this.entityData.get(DATA_TYPE), 0, TYPES.length - 1);
+    }
+
+    public String typeName() {
+        return TYPES[dealerType()];
+    }
+
+    /** How long he hangs around (ticks) while nobody is close. */
+    private int lifeTicks() {
+        return dealerType() == 1 ? 8000 : dealerType() == 2 ? 14000 : 12000;
+    }
+
+    private double introRange() {
+        return dealerType() == 1 ? 12.0D : dealerType() == 2 ? 18.0D : 14.0D;
+    }
+
+    /** Pushy dealers come to you. Fixed per dealer (from his id): showmen always, smooth often, twitchy rarely. */
+    private boolean isPushy() {
+        int chance = dealerType() == 1 ? 10 : dealerType() == 2 ? 100 : 40;
+        return Math.floorMod(getUUID().hashCode(), 100) < chance;
+    }
+
     /** Rolls how shady he is (1 to 5) and what he has. */
     public void setup(int level) {
         this.shadiness = level;
+        this.entityData.set(DATA_TYPE, RAND.nextInt(TYPES.length));
         this.seed = RAND.nextLong() | 1L;
         this.offers = null;
         this.stock = new int[0];
@@ -131,11 +171,11 @@ public class ShadyVillager extends Villager {
         if (nearest == null || nearest.distanceToSqr(this) > 36.0D) {
             life++;
         }
-        if (life >= LIFE_TICKS) {
+        if (life >= lifeTicks()) {
             leaving = true;
             leaveTicks = 50;
             if (nearest != null && nearest.distanceToSqr(this) < 400.0D) {
-                VillagerChat.shadySay(this, ShadyDialogue.pick("leave", nearest.getName().getString()));
+                VillagerChat.shadySay(this, ShadyDialogue.pick("leave", typeName(), nearest.getName().getString()));
             }
             return;
         }
@@ -159,7 +199,7 @@ public class ShadyVillager extends Villager {
         if (target.distanceToSqr(this) <= 9.0D) {
             approaching = null;
             getNavigation().stop();
-            VillagerChat.shadySay(this, ShadyDialogue.pick("arrive", target.getName().getString()));
+            VillagerChat.shadySay(this, ShadyDialogue.pick("arrive", typeName(), target.getName().getString()));
         } else if (tickCount % 10 == 0) {
             getNavigation().moveTo(target, 0.55D);
         }
@@ -168,7 +208,7 @@ public class ShadyVillager extends Villager {
     private void startApproach(ServerPlayer player) {
         approaching = player.getUUID();
         approachTicks = 300;
-        VillagerChat.shadySay(this, ShadyDialogue.pick("approach", player.getName().getString()));
+        VillagerChat.shadySay(this, ShadyDialogue.pick("approach", typeName(), player.getName().getString()));
     }
 
     /** Spots you, calls you over, and keeps at it (twice) if you hang back. */
@@ -177,7 +217,7 @@ public class ShadyVillager extends Villager {
         double best = Double.MAX_VALUE;
         for (ServerPlayer p : server.players()) {
             double d = p.distanceToSqr(this);
-            if (p.isSpectator() || !p.isAlive() || d > INTRO_RANGE * INTRO_RANGE || d >= best) {
+            if (p.isSpectator() || !p.isAlive() || d > introRange() * introRange() || d >= best) {
                 continue;
             }
             if (d > 49.0D && !hasLineOfSight(p)) {
@@ -193,15 +233,15 @@ public class ShadyVillager extends Villager {
         int[] state = pitched.computeIfAbsent(closest.getUUID(), k -> new int[] {0, 0});
         String name = closest.getName().getString();
         if (state[0] == 0) {
-            VillagerChat.shadySay(this, ShadyDialogue.pick("intro", name));
+            VillagerChat.shadySay(this, ShadyDialogue.pick("intro", typeName(), name));
             state[0] = 1;
-            state[1] = tickCount + (pushy ? 140 : 260);
+            state[1] = tickCount + (isPushy() ? 140 : 260);
         } else if (state[0] < 3 && tickCount >= state[1] && best > 25.0D && approaching == null) {
             // You're hanging back. Pushy ones come over (and sometimes the others do too); else he calls again.
-            if (pushy || RAND.nextInt(100) < 35) {
+            if (isPushy() || RAND.nextInt(100) < 35) {
                 startApproach(closest);
             } else {
-                VillagerChat.shadySay(this, ShadyDialogue.pick("nudge", name));
+                VillagerChat.shadySay(this, ShadyDialogue.pick("nudge", typeName(), name));
             }
             state[0]++;
             state[1] = tickCount + 500;
@@ -216,7 +256,7 @@ public class ShadyVillager extends Villager {
         fleeFrom = attacker.position();
         fleeTicks = 70;
         approaching = null;
-        VillagerChat.shadySay(this, ShadyDialogue.pick("hit", attacker.getName().getString()));
+        VillagerChat.shadySay(this, ShadyDialogue.pick("hit", typeName(), attacker.getName().getString()));
     }
 
     private void vanish(ServerLevel server) {
@@ -231,6 +271,7 @@ public class ShadyVillager extends Villager {
         offers();
         tag.putLong("ShadySeed", seed);
         tag.putInt("ShadyLevel", shadiness);
+        tag.putInt("ShadyType", dealerType());
         tag.putIntArray("ShadyStock", stock);
         tag.putIntArray("ShadyHaggle", haggle);
         tag.putInt("ShadyLife", life);
@@ -242,6 +283,7 @@ public class ShadyVillager extends Villager {
         if (tag.contains("ShadySeed")) {
             seed = tag.getLong("ShadySeed");
             shadiness = tag.getInt("ShadyLevel");
+            this.entityData.set(DATA_TYPE, tag.getInt("ShadyType"));
             stock = tag.getIntArray("ShadyStock");
             haggle = tag.getIntArray("ShadyHaggle");
             life = tag.getInt("ShadyLife");
