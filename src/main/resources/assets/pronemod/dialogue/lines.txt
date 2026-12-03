@@ -2074,7 +2074,7 @@ reply | how_are_you | time=night mood=friendly,neutral | Tired, but still standi
 reply | how_are_you | personality=cheerful mood=friendly | Wonderful! The crops are up, the sun's out, and you're here!
 reply | how_are_you | job=farmer mood=friendly,neutral | The crops are coming in nicely. Could be better. Could be worse.
 reply | how_are_you | job=none mood=neutral | Restless. Nothing to do and nowhere to go. You?
-reply | weather | time=night mood=friendly,neutral | Clear night. The stars are out. Good for sleeping, bad for sleeping. Ha.
+reply | weather | time=night weather=clear mood=friendly,neutral | Clear night. The stars are out. Good for sleeping, bad for sleeping. Ha.
 reply | weather | weather=thunder mood=neutral,annoyed | Thunder's loud. Let's make it quick before the lightning comes.
 reply | weather | weather=clear mood=friendly | Beautiful day, really. Shame I'm stuck talking to you.
 reply | news | time=night mood=friendly,neutral | News at night? Usually that means someone got eaten.
@@ -3779,7 +3779,7 @@ reply | business | humor=sincere personality=shy mood=friendly,neutral | Oh. Um.
 reply | news | humor=sincere personality=cheerful mood=friendly,neutral | Oh, there's always something! Someone's baking, someone's building, someone's sweet on someone.
 reply | news | humor=sincere personality=shy mood=friendly,neutral | I don't hear much. But I heard the new door is nearly done. That's nice.
 reply | offer_food | humor=sincere personality=shy,cheerful mood=friendly,neutral | You're sharing with me? That's so thoughtful. Thank you.
-reply | night_chat | humor=sincere personality=shy mood=friendly,neutral time=night | The stars are out. I like talking when it's dark. It's easier.
+reply | night_chat | humor=sincere weather=clear personality=shy mood=friendly,neutral time=night | The stars are out. I like talking when it's dark. It's easier.
 reply | night_chat | humor=sincere personality=cheerful mood=friendly,neutral time=night | A night walk! I love them. Stay close to the lights, though.
 reply | apology | humor=sincere personality=shy,cheerful mood=neutral,annoyed | Thank you for saying that. I know it wasn't easy. We're fine.
 reply | @greet | humor=sincere personality=shy awkward=mild mood=friendly | You really like saying hello. It's sweet. A little much, but sweet.
