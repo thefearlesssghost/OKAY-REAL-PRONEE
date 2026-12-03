@@ -1,0 +1,798 @@
+# Prone: villager Greet / Antagonize lines
+#
+#   kind | topics | conditions | text
+#
+# kind:        greet / antagonize (what YOU say), reply (what the villager says back),
+#              refuse (an annoyed villager instead of trading)
+# topics:      for your lines, what the line is about. For replies, every topic it answers:
+#              a topic name, @greet / @antagonize (a general answer to anything in that direction),
+#              @open (a remark that fits after any opener like "Hello."), or * (anything at all)
+# conditions:  key=value, commas mean "any of", spaces mean "and". Keys:
+#   mood     friendly, neutral, annoyed, furious  (how the villager feels about you)
+#   age      adult, baby                        (replies are grown-ups only unless they say age=baby)
+#   job      farmer, librarian, priest, blacksmith, butcher
+#   held     meat_cooked meat_raw burger bacon marshmallow marshmallow_golden marshmallow_burnt rotten_flesh
+#            knife sword bow axe explosive emerald diamond gold golden_apple flower bread cake sweets book
+#            fishing_rod pickaxe hoe potion map fish egg torch milk none
+#   state    prone sitting seated by_campfire sneaking low_health hungry burning wet pumpkin_head
+#            diamond_armor no_armor mounted
+#   time     day, night            weather  clear, rain, thunder
+#   near     zombie, golem         history  first_meeting, shopped, witnessed
+#
+# Replies without a mood are never used by a furious villager (they only run). {player} is your name.
+# The picker and its scoring are in DialogueSelector.java; tools/DialogueSim.java tests this file.
+
+topics greet      | hello* how_are_you compliment weather business news offer_food night_chat apology
+topics antagonize | jab* insult_looks insult_smell insult_prices insult_brains insult_village mock_voice threat show_off tease_food night_taunt
+
+# =====================================================================================================
+# WHAT YOU SAY: GREET
+# =====================================================================================================
+
+greet | hello |  | Good day!
+greet | hello |  | Hello there, neighbor.
+greet | hello |  | Hey! Long time no see.
+greet | hello |  | Greetings, good villager.
+greet | hello |  | Hi! I promise I'm not here to steal anything.
+greet | hello |  | Nice to see a friendly face.
+greet | hello |  | Morning! Or evening. Whatever it is.
+greet | hello |  | Hello, hello!
+greet | hello | history=first_meeting | Hi there! I don't think we've met.
+greet | hello | history=first_meeting | Hello! New in town. Well, new to you.
+greet | hello | age=baby | Hey there, little one.
+greet | hello | age=baby | Well hello, kiddo!
+greet | hello | state=prone | Don't mind me. Just... down here.
+greet | hello | state=sitting,seated | Pull up a seat. Well, the ground. Pull up some ground.
+greet | hello | state=by_campfire | Come warm up by the fire!
+greet | hello | mood=friendly | There's my favorite villager!
+
+greet | how_are_you |  | Hey, how's it going?
+greet | how_are_you |  | How are you today?
+greet | how_are_you |  | How's village life treating you?
+greet | how_are_you |  | Doing alright?
+greet | how_are_you |  | What's new with you?
+greet | how_are_you | age=baby | Having fun, little one?
+
+greet | compliment |  | You're looking well. Very... green.
+greet | compliment |  | That's a fine robe you've got.
+greet | compliment |  | Nice village. Really nice.
+greet | compliment |  | You've got a very... distinguished nose.
+greet | compliment |  | I like your eyebrow. Singular.
+greet | compliment | age=baby | You're getting so big!
+greet | compliment | job=farmer | Your crops look fantastic this year.
+greet | compliment | job=librarian | You look like someone who's read a lot of books.
+greet | compliment | job=blacksmith | Those are some strong arms. Well, arm. You keep them folded.
+
+greet | weather | weather=clear time=day | Fine weather we're having.
+greet | weather | weather=clear time=day | Beautiful day, isn't it?
+greet | weather | weather=clear time=night | Lovely night. Look at those stars.
+greet | weather | weather=rain | Bit wet today, huh?
+greet | weather | weather=rain | Some rain we're having.
+greet | weather | weather=thunder | Quite a storm, isn't it?
+
+greet | business |  | How's business?
+greet | business |  | Selling anything good today?
+greet | business |  | Got any deals for me?
+greet | business | job=farmer | How are the crops coming along?
+greet | business | job=librarian | Read any good books lately?
+greet | business | job=priest | Any blessings to spare today?
+greet | business | job=blacksmith | Forge running hot today?
+greet | business | job=butcher | What's fresh today?
+greet | business | history=shopped | Back again! Still got those deals?
+
+greet | news |  | Anything new around here?
+greet | news |  | Heard any good gossip lately?
+greet | news |  | What's the news in the village?
+greet | news |  | Seen anything interesting today?
+
+greet | offer_food | held=meat_cooked,burger,bacon,bread,cake,sweets,marshmallow_golden | Hungry? I've got plenty.
+greet | offer_food | held=meat_cooked,burger,bacon,bread,cake,sweets,marshmallow_golden | Want a bite? Freshly made.
+greet | offer_food | held=meat_cooked,bacon,burger | Fresh off the fire. Want some?
+greet | offer_food | held=cake,sweets,marshmallow_golden | Care for something sweet?
+
+greet | night_chat | time=night | Evening! Hope the zombies stay away tonight.
+greet | night_chat | time=night | Out late, aren't you?
+greet | night_chat | time=night | Can't sleep either?
+
+greet | apology | mood=annoyed,furious | Sorry about earlier. I was out of line.
+greet | apology | mood=annoyed,furious | Look... I'm sorry. Truly.
+greet | apology | mood=annoyed,furious | Can we start over? I apologize.
+
+# =====================================================================================================
+# WHAT YOU SAY: ANTAGONIZE
+# =====================================================================================================
+
+antagonize | jab |  | What are you looking at?
+antagonize | jab |  | Move, I'm walking here.
+antagonize | jab |  | Nobody asked for your opinion. Not that you have one.
+antagonize | jab |  | Do you ever do anything besides stand around?
+antagonize | jab |  | Go stare at a wall. Oh wait, you already do.
+antagonize | jab |  | I've met zombies with better manners.
+antagonize | jab |  | Ugh. You again.
+antagonize | jab | age=baby | Shouldn't you be in bed, shorty?
+antagonize | jab | state=prone | Even from down here, you're ugly.
+antagonize | jab | state=sitting,seated | I'm not getting up for you.
+antagonize | jab | history=first_meeting | Who are you supposed to be?
+
+antagonize | insult_looks |  | Nice nose. Can you smell next week with that thing?
+antagonize | insult_looks |  | Is that robe a fashion choice or a cry for help?
+antagonize | insult_looks |  | You look like a potato that learned to stand.
+antagonize | insult_looks |  | Your eyebrow is having a bad day. Every day.
+antagonize | insult_looks |  | Nice arms. Do they ever unfold?
+antagonize | insult_looks | age=baby | Your head's too big for your body, kid.
+
+antagonize | insult_smell |  | Your village smells like wet wheat.
+antagonize | insult_smell |  | Do you bathe, or just stand in the rain?
+antagonize | insult_smell |  | What's that smell? Oh. It's you.
+antagonize | insult_smell | job=butcher | You smell like old pork chops.
+antagonize | insult_smell | job=farmer | You smell like a compost bin.
+
+antagonize | insult_prices |  | Your prices are a crime, you know that?
+antagonize | insult_prices |  | Twenty emeralds? For THAT? Robbery.
+antagonize | insult_prices |  | I've seen witches with fairer deals.
+antagonize | insult_prices | history=shopped | I want a refund. On principle.
+
+antagonize | insult_brains |  | Hrmm. That's the whole thought, isn't it?
+antagonize | insult_brains |  | Ever had an idea? Just one?
+antagonize | insult_brains |  | I've met smarter chickens.
+antagonize | insult_brains | job=librarian | All those books and you still can't count.
+
+antagonize | insult_village |  | This village is a dump.
+antagonize | insult_village |  | Who built this place? A blind creeper?
+antagonize | insult_village |  | Your walls wouldn't stop a slow zombie.
+antagonize | insult_village | near=golem | Your golem's a pushover, by the way.
+
+antagonize | mock_voice |  | Hrmm. Hrmm. That's you. That's all you say.
+antagonize | mock_voice |  | Hrrrmmm? Hrrmm! Did I say it right?
+antagonize | mock_voice |  | Hmm-hmm-hmm. Riveting conversation.
+
+antagonize | threat |  | Watch yourself.
+antagonize | threat |  | Keep talking and see what happens.
+antagonize | threat |  | I'd sleep with one eye open if I were you.
+antagonize | threat | held=sword,knife,axe | Nervous yet?
+antagonize | threat | held=sword,knife,axe | This could get messy.
+antagonize | threat | held=bow | One step closer and you're a pincushion.
+antagonize | threat | held=explosive | Got any idea what this does? I do.
+
+antagonize | show_off | held=emerald | See these emeralds? Never yours.
+antagonize | show_off | held=diamond | Look at this. You'll never touch one.
+antagonize | show_off | held=gold,golden_apple | Gold. Real gold. Bet you wish.
+antagonize | show_off | state=diamond_armor | Like the armor? It cost more than your house.
+
+antagonize | tease_food | held=meat_cooked,burger,bacon,bread,cake,sweets,marshmallow_golden | Want some? Too bad.
+antagonize | tease_food | held=meat_cooked,burger,bacon,bread,cake,sweets,marshmallow_golden | Mmm. Shame you can't afford this.
+antagonize | tease_food | held=meat_cooked,burger,bacon | Smell that? That's what real food smells like.
+
+antagonize | night_taunt | time=night | Sleep tight. Don't let the zombies bite.
+antagonize | night_taunt | time=night | Hear that groaning? They're coming for you.
+antagonize | night_taunt | time=night | Dark out. Hope your door holds.
+
+# =====================================================================================================
+# REPLIES: GREET TOPICS
+# =====================================================================================================
+
+# ---- hello ----
+reply | hello | mood=friendly | Hrmm! Always good to see you.
+reply | hello | mood=friendly | Ah, you again! The good kind of again.
+reply | hello | mood=friendly | Good day to you too, {player}!
+reply | hello | mood=friendly | My favorite customer. Don't tell the others.
+reply | hello | mood=neutral | Hrmm. Hello.
+reply | hello | mood=neutral | Hello, stranger. Wipe your feet.
+reply | hello | mood=neutral | Mm-hm. Greetings and all that.
+reply | hello | mood=neutral | Hrmm. You need something?
+reply | hello | mood=annoyed | Oh. It's you.
+reply | hello | mood=annoyed | Don't "hello" me after what you said.
+reply | hello | mood=annoyed | Keep walking.
+reply | hello | history=first_meeting mood=friendly,neutral | A new face. Hrmm. Wipe your feet.
+reply | hello | history=first_meeting mood=friendly,neutral | Hrmm? Haven't seen you before. Behave yourself.
+
+# ---- how are you ----
+reply | how_are_you | mood=friendly | Better now that you're here!
+reply | how_are_you | mood=friendly | Can't complain. Well, I can. I won't. For you.
+reply | how_are_you | mood=friendly | Wonderful! The sun's out and nobody's exploded yet.
+reply | how_are_you | mood=neutral | Fine, just bored.
+reply | how_are_you | mood=neutral | Could be worse. Could be raining. Could be zombies.
+reply | how_are_you | mood=neutral | Hrmm. Same as yesterday. And the day before.
+reply | how_are_you | mood=neutral | Oh, you know. Standing. Walking. Standing again.
+reply | how_are_you | mood=annoyed | Worse now that you're here.
+reply | how_are_you | mood=annoyed | Don't ask.
+reply | how_are_you | mood=annoyed | Why do you care all of a sudden?
+reply | how_are_you | job=farmer mood=friendly,neutral | Fine, just bored. Watching wheat grow is less exciting than it sounds.
+reply | how_are_you | job=librarian mood=friendly,neutral | Quietly. As always. Very quietly.
+reply | how_are_you | job=priest mood=friendly,neutral | Blessed, mostly. Tired of blessing, partly.
+reply | how_are_you | job=blacksmith mood=friendly,neutral | Hot. It's always hot. I work next to lava.
+reply | how_are_you | job=butcher mood=friendly,neutral | Busy. The pigs don't chop themselves.
+reply | how_are_you | weather=rain mood=friendly,neutral | Damp. Thank you for asking. I'm damp.
+reply | how_are_you | time=night mood=friendly,neutral | Nervous. It's dark, in case you hadn't noticed.
+reply | how_are_you | near=golem mood=friendly,neutral | Safe, thanks to the big fellow over there.
+
+# ---- compliment ----
+reply | compliment | mood=friendly | Hrmm! You're too kind. Keep going.
+reply | compliment | mood=friendly | Flattery! My favorite currency, after emeralds.
+reply | compliment | mood=friendly | Why thank you. I do try.
+reply | compliment | mood=neutral | Hrmm. Are you buttering me up for a discount?
+reply | compliment | mood=neutral | Thanks. I suppose.
+reply | compliment | mood=neutral | That's... nice? Nobody's ever said that before.
+reply | compliment | mood=annoyed | Nice try. Still not forgiving you.
+reply | compliment | mood=annoyed | Flattery won't fix what you said.
+reply | compliment | mood=annoyed | Hrmm. Save it.
+reply | compliment | job=farmer mood=friendly,neutral | It's all in the bonemeal. Don't tell anyone.
+reply | compliment | job=blacksmith mood=friendly,neutral | Hrmm. Fifty years at the anvil will do that.
+reply | compliment | job=librarian mood=friendly,neutral | I have read every book here. Twice.
+
+# ---- weather ----
+reply | weather | weather=clear time=day mood=friendly | Perfect day for... standing around, mostly.
+reply | weather | weather=clear time=day mood=friendly | Beautiful! The crops love it. I love it.
+reply | weather | weather=clear time=day mood=neutral | Hrmm. Sunny. It does that.
+reply | weather | weather=clear time=day mood=neutral | It's fine. Don't jinx it.
+reply | weather | weather=clear time=day mood=annoyed | It was, until you showed up.
+reply | weather | weather=clear time=day mood=annoyed | The weather's fine. The company isn't.
+reply | weather | weather=clear time=night mood=friendly,neutral | Pretty, yes. Also full of skeletons.
+reply | weather | weather=clear time=night mood=friendly,neutral | The stars are nice. The zombies under them, less so.
+reply | weather | weather=clear time=night mood=annoyed | Go look at them somewhere else.
+reply | weather | weather=rain mood=friendly | Good for the crops! Bad for my robe.
+reply | weather | weather=rain mood=friendly,neutral | Wet. Very wet. Thank you for noticing.
+reply | weather | weather=rain mood=neutral | Hrmm. My roof leaks, if you must know.
+reply | weather | weather=rain mood=annoyed | Yes, it's raining. Go stand in it.
+reply | weather | weather=rain mood=annoyed | You're dripping on my doorstep.
+reply | weather | weather=thunder mood=friendly,neutral | Storm, yes. Lightning makes the pigs funny. Stay away from the pigs.
+reply | weather | weather=thunder mood=friendly,neutral | Lovely weather for standing around chatting. Truly.
+reply | weather | weather=thunder mood=annoyed | Are you blind or just stupid? Get inside.
+reply | weather | weather=thunder mood=annoyed | Hope the lightning finds you first.
+reply | weather | weather=thunder mood=friendly,neutral | Hrmm! Every time it thunders, a witch shows up. Every time.
+reply | weather | weather=clear time=day mood=friendly | Lovely! Even the golem looks happy. Hard to tell. But I think so.
+reply | weather | weather=clear time=day mood=neutral | Hrmm. Sun's out. Creepers are hiding. Good day all round.
+reply | weather | weather=clear time=day mood=annoyed | Don't talk to me about the weather. Don't talk to me at all.
+reply | weather | weather=clear time=night mood=friendly | Hrmm! The moon's bright tonight. Good for spotting zombies.
+reply | weather | weather=clear time=night mood=neutral | Stars are fine. I'd rather look at them from behind a door.
+reply | weather | weather=clear time=night mood=annoyed | Lovely night for you to go away.
+reply | weather | weather=clear time=night mood=annoyed | The stars don't want to be looked at by you either.
+reply | weather | weather=rain mood=friendly | Hrmm! The wheat's drinking well today, at least.
+reply | weather | weather=rain mood=neutral | Wet, gray, and slippery. Like a squid.
+reply | weather | weather=rain mood=annoyed | It's raining and you're here. Two bad things at once.
+reply | weather | weather=thunder mood=annoyed | Go stand under a tall tree. Trust me.
+
+# ---- business ----
+reply | business | mood=friendly | Booming! Well, steady. Well, it exists.
+reply | business | mood=friendly | For you? I might even have a deal.
+reply | business | mood=friendly | Better now that my best customer's here.
+reply | business | mood=neutral | Slow. Everyone's out mining.
+reply | business | mood=neutral | Hrmm. Same prices as always. Fair ones.
+reply | business | mood=neutral | Emeralds in, goods out. That's business.
+reply | business | mood=annoyed | Not for you, it isn't.
+reply | business | mood=annoyed | Closed. For rude people.
+reply | business | mood=annoyed | Business is fine. Your manners aren't.
+reply | business | job=farmer mood=friendly,neutral | The wheat's high and the carrots are... carroting. It's going well.
+reply | business | job=farmer mood=friendly,neutral | Crops are fine. Something keeps trampling them. Was it you?
+reply | business | job=librarian mood=friendly,neutral | Slow. Nobody reads anymore.
+reply | business | job=librarian mood=friendly,neutral | I just finished a book about a book. It was okay.
+reply | business | job=priest mood=friendly,neutral | Blessings are free. Enchanting supplies are not.
+reply | business | job=priest mood=friendly,neutral | Redstone's up, ender pearls are up, faith is steady.
+reply | business | job=blacksmith mood=friendly,neutral | Hot and loud. My favorite kind of day.
+reply | business | job=blacksmith mood=friendly,neutral | Everyone wants diamond. Nobody wants to pay for diamond.
+reply | business | job=butcher mood=friendly,neutral | Fresh pork. Fresher than you'd like to know.
+reply | business | job=butcher mood=friendly,neutral | The pigs are nervous. That means business is good.
+reply | business | history=shopped mood=friendly,neutral | Back again? My prices haven't gotten any worse. Yet.
+
+# ---- news ----
+reply | news | mood=friendly | The farmer says a chicken looked at him funny. Big news.
+reply | news | mood=friendly | Someone built a dirt hut on the hill. We're all very worried.
+reply | news | mood=friendly | Rumor has it there's a temple out in the desert. With traps. Don't go.
+reply | news | mood=neutral | Nothing. Nothing ever happens here. That's the point.
+reply | news | mood=neutral | A zombie got stuck in a door last night. Very exciting.
+reply | news | mood=neutral | Hrmm. Somebody's been stealing carrots. Was it you?
+reply | news | mood=neutral | The golem's been staring at the flowers again.
+reply | news | mood=annoyed | The news is there's a rude traveler in town.
+reply | news | mood=annoyed | Gossip? About you, mostly.
+reply | news | mood=annoyed | Nothing I'd tell you.
+reply | news | history=witnessed mood=friendly,neutral,annoyed | Someone's been hitting villagers. Seen anyone like that? Hrmm?
+
+# ---- offer food ----
+reply | offer_food | mood=friendly | For me? Hrmm! You shouldn't have. Hand it over.
+reply | offer_food | mood=friendly | You really are the best customer.
+reply | offer_food | mood=friendly | Hrmm, if you insist. I always insist.
+reply | offer_food | mood=neutral | Is there a catch? There's always a catch.
+reply | offer_food | mood=neutral | Hrmm. What do you want for it?
+reply | offer_food | mood=neutral | Free food from a stranger. My mother warned me about this.
+reply | offer_food | mood=annoyed | I don't want your food.
+reply | offer_food | mood=annoyed | Poisoned, probably. No thanks.
+reply | offer_food | mood=annoyed | Food won't buy you forgiveness. Bread might. No, not even bread.
+reply | offer_food | held=meat_cooked,bacon,burger mood=friendly,neutral | Is that pork? Smells better than anything my wife's ever made. Don't tell her.
+reply | offer_food | held=burger mood=friendly,neutral | I don't know what that is, but I want it.
+reply | offer_food | held=cake mood=friendly,neutral | Cake! Is it someone's birthday? Is it MINE?
+reply | offer_food | held=bread mood=friendly,neutral | Ah, honest food. My kind of traveler.
+reply | offer_food | held=marshmallow_golden mood=friendly,neutral | Perfectly toasted! You have patience I can only dream of.
+reply | offer_food | held=sweets mood=friendly,neutral | Sweets! Don't tell the priest. He says they're sinful.
+reply | offer_food | job=butcher held=meat_cooked,bacon,burger mood=friendly,neutral | Thanks, but I see enough meat at work.
+reply | offer_food | job=butcher held=meat_cooked,bacon,burger mood=friendly,neutral | Hrmm. Cooked it a bit long. I'll eat it anyway. Professional courtesy.
+reply | offer_food | job=butcher held=meat_cooked,bacon,burger mood=friendly | From my own shop, I bet. Hrmm. I'll take it back.
+reply | offer_food | job=farmer mood=friendly,neutral | Hrmm. Did you grow it yourself? No? Then it's probably fine.
+
+# ---- night chat ----
+reply | night_chat | time=night mood=friendly | Evening! Stay close to the torches, friend.
+reply | night_chat | time=night mood=friendly | Hrmm! You're braver than me, out at night.
+reply | night_chat | time=night mood=friendly,neutral | Can't sleep. Something keeps knocking on my door.
+reply | night_chat | time=night mood=neutral | It's dark. Normal people are in bed. Normal people with doors.
+reply | night_chat | time=night mood=neutral | Hrmm. Out late. Suspicious.
+reply | night_chat | time=night mood=neutral | Go home. Or a house. Any house. Not mine.
+reply | night_chat | time=night mood=annoyed | Go away. The zombies can have you.
+reply | night_chat | time=night mood=annoyed | I'd rather talk to the zombie.
+reply | night_chat | time=night mood=annoyed | Not tonight. Not ever.
+reply | night_chat | near=zombie time=night mood=friendly,neutral,annoyed | There's a zombie RIGHT THERE and you want to chat?
+
+# ---- apology ----
+reply | apology | mood=annoyed | Hmph. Fine. Apology... noted.
+reply | apology | mood=annoyed | Hrmm. I'll think about it.
+reply | apology | mood=annoyed | Words are cheap. Emeralds aren't. But fine.
+reply | apology | mood=annoyed | Well. That's a start.
+reply | apology | mood=neutral | Hrmm. Alright. We're even. Mostly.
+reply | apology | mood=neutral | Apology accepted. Don't make me regret it.
+reply | apology | mood=neutral | Fine. Fresh start. Wipe your feet this time.
+reply | apology | mood=friendly | Already forgotten! Mostly.
+reply | apology | mood=friendly | Hrmm! Water under the bridge.
+reply | apology | mood=friendly | Apology accepted. You're alright, {player}.
+
+# =====================================================================================================
+# REPLIES: ANTAGONIZE TOPICS
+# (friendly = they liked you a moment ago, so they're hurt; neutral = indignant; annoyed = done with you)
+# =====================================================================================================
+
+# ---- jab ----
+reply | jab | mood=friendly | Hrmm? I thought we were friends.
+reply | jab | mood=friendly | Bad day? I'll let that one slide.
+reply | jab | mood=friendly | Ouch. I'll pretend I didn't hear that.
+reply | jab | mood=neutral | Hrmm! How dare you!
+reply | jab | mood=neutral | Rude. Very rude.
+reply | jab | mood=neutral | And here I thought you were civilized.
+reply | jab | mood=neutral | Go bother a pig.
+reply | jab | mood=annoyed | That's it. No trades for you.
+reply | jab | mood=annoyed | Hrmm! Get away from me!
+reply | jab | mood=annoyed | Leave. Now.
+reply | jab | mood=annoyed | I'm not listening. La la la. Hrmm.
+
+# ---- insult looks ----
+reply | insult_looks | mood=friendly | Hrmm... is it the nose? It's the nose, isn't it.
+reply | insult_looks | mood=friendly | That hurt. My mother said I was handsome.
+reply | insult_looks | mood=friendly | Wow. And I gave you a discount once. Mentally.
+reply | insult_looks | mood=neutral | Have you looked in a pond lately? Yourself?
+reply | insult_looks | mood=neutral | This nose has smelled things you couldn't imagine.
+reply | insult_looks | mood=neutral | Hrmm! At least I don't look like a block of dirt with legs.
+reply | insult_looks | mood=neutral | My robe is a classic. You wouldn't understand.
+reply | insult_looks | mood=annoyed | Says the one who dresses like a zombie's leftovers.
+reply | insult_looks | mood=annoyed | Get out of my sight. Your face is ruining my day.
+reply | insult_looks | mood=annoyed | Golem! Someone's being ugly at me! Uglier than usual!
+reply | insult_looks | state=pumpkin_head mood=friendly,neutral,annoyed | You're wearing a PUMPKIN. On your HEAD. And you're judging ME?
+reply | insult_looks | state=no_armor mood=neutral,annoyed | Big words from someone dressed in nothing but confidence.
+
+# ---- insult smell ----
+reply | insult_smell | mood=friendly | Hrmm? I bathed last week! ...Last month.
+reply | insult_smell | mood=friendly | That's just the farm. Mostly.
+reply | insult_smell | mood=friendly | Rude. True, maybe. But rude.
+reply | insult_smell | mood=neutral | You've been in a cave for three days. You don't get to talk.
+reply | insult_smell | mood=neutral | That smell is hard work. Try it sometime.
+reply | insult_smell | mood=neutral | Hrmm! It's called "rustic".
+reply | insult_smell | mood=annoyed | At least I don't smell like zombie guts and gunpowder.
+reply | insult_smell | mood=annoyed | Then stand further away. Much further.
+reply | insult_smell | mood=annoyed | Smell this: goodbye.
+reply | insult_smell | job=butcher mood=friendly,neutral,annoyed | I work with MEAT. What did you expect, roses?
+reply | insult_smell | job=farmer mood=friendly,neutral,annoyed | That's the smell of food being grown. You're welcome.
+reply | insult_smell | state=wet mood=neutral,annoyed | You smell like a wet wolf, for the record.
+
+# ---- insult prices ----
+reply | insult_prices | mood=friendly | Hrmm... for you, I'll think about it.
+reply | insult_prices | mood=friendly | Fair! But I have a family. Of six. Of nine.
+reply | insult_prices | mood=friendly | Ouch. I priced those myself.
+reply | insult_prices | mood=neutral | My prices are fair, you cheapskate.
+reply | insult_prices | mood=neutral | Then go trade with a zombie.
+reply | insult_prices | mood=neutral | Hrmm! Quality costs emeralds.
+reply | insult_prices | mood=neutral | Supply and demand. I supply. You demand. Loudly.
+reply | insult_prices | mood=annoyed | They just went up. For you.
+reply | insult_prices | mood=annoyed | Price check: you're banned.
+reply | insult_prices | mood=annoyed | Complain to the golem.
+reply | insult_prices | job=librarian mood=friendly,neutral | Enchanted books don't write themselves. I write them. Slowly.
+reply | insult_prices | job=blacksmith mood=friendly,neutral | You try smelting iron all day for one emerald.
+reply | insult_prices | history=shopped mood=friendly,neutral,annoyed | You bought it anyway, didn't you? Hrmm.
+
+# ---- insult brains ----
+reply | insult_brains | mood=friendly | Hrmm... that's mean. Accurate, maybe. Mean.
+reply | insult_brains | mood=friendly | I know three whole words! Hrmm, hrmm, and hrmm.
+reply | insult_brains | mood=friendly | I'll have you know I once counted to forty.
+reply | insult_brains | mood=neutral | Says the one who punches trees for a living.
+reply | insult_brains | mood=neutral | I'm smart enough not to dig straight down.
+reply | insult_brains | mood=neutral | Hrmm! I run a business. You fall in lava.
+reply | insult_brains | mood=annoyed | Smart enough to stop talking to you.
+reply | insult_brains | mood=annoyed | Bright idea: leave.
+reply | insult_brains | mood=annoyed | You're the expert on stupid. I'll take your word for it.
+reply | insult_brains | job=librarian mood=friendly,neutral,annoyed | I have read every book in this village. What have YOU read?
+reply | insult_brains | job=priest mood=friendly,neutral,annoyed | I will pray for you. You clearly need it.
+reply | insult_brains | held=explosive mood=neutral,annoyed | Says the one holding TNT next to a stranger.
+
+# ---- insult village ----
+reply | insult_village | mood=friendly | Hrmm. It's not much. But it's home.
+reply | insult_village | mood=friendly | We're working on it! The well's new.
+reply | insult_village | mood=friendly | That hurts. I built that fence.
+reply | insult_village | mood=neutral | Then leave. The path goes both ways.
+reply | insult_village | mood=neutral | Better than your dirt hut.
+reply | insult_village | mood=neutral | Hrmm! We've survived a hundred zombie nights. What have you survived?
+reply | insult_village | mood=annoyed | Then get out of it.
+reply | insult_village | mood=annoyed | The village doesn't like you either.
+reply | insult_village | mood=annoyed | Say that to the golem.
+reply | insult_village | near=golem mood=friendly,neutral,annoyed | Hrmm. Say that louder. The golem's listening.
+reply | insult_village | job=farmer mood=friendly,neutral,annoyed | You'll miss this "dump" when you're starving. Who grows your bread?
+
+# ---- mock voice ----
+reply | mock_voice | mood=friendly | Hrmm! That was... actually pretty good.
+reply | mock_voice | mood=friendly | Hrmm? Hrmm. Hrmm! That means "very funny".
+reply | mock_voice | mood=friendly | Not bad. Work on the nose.
+reply | mock_voice | mood=neutral | That's not even how it sounds.
+reply | mock_voice | mood=neutral | Hrmm. That means something very rude, by the way.
+reply | mock_voice | mood=neutral | You just insulted my grandmother in Villager.
+reply | mock_voice | mood=annoyed | HRMM. That one means "get lost".
+reply | mock_voice | mood=annoyed | Mock me again. I dare you.
+reply | mock_voice | mood=annoyed | You sound like a sick cow.
+
+# ---- threat ----
+reply | threat | mood=friendly | Hrmm? You're joking. You're joking, right?
+reply | threat | mood=friendly | That's not funny, {player}.
+reply | threat | mood=friendly | I thought we had something special!
+reply | threat | mood=neutral | Hrmm! Golem! GOLEM!
+reply | threat | mood=neutral | You wouldn't dare.
+reply | threat | mood=neutral | I'm going to pretend you didn't say that. Very loudly.
+reply | threat | mood=annoyed | Go ahead. The golem's been bored.
+reply | threat | mood=annoyed | I'm telling everyone about you.
+reply | threat | mood=annoyed | Get. Away. From. Me.
+reply | threat | held=sword mood=friendly,neutral,annoyed | Put the sword down. Slowly. Hrmm. Slower.
+reply | threat | held=axe mood=friendly,neutral,annoyed | That axe is for TREES. I am not a tree.
+reply | threat | held=knife mood=friendly,neutral,annoyed | Why are you holding a knife like that? Why are you holding a knife at ALL?
+reply | threat | held=bow mood=friendly,neutral,annoyed | Point that somewhere else. Anywhere else.
+reply | threat | held=explosive mood=friendly,neutral,annoyed | No. Absolutely not. Not in my village.
+reply | threat | near=golem mood=neutral,annoyed | Look behind you. He heard that.
+
+# ---- show off ----
+reply | show_off | mood=friendly | Hrmm! Shiny! You're rich AND mean today.
+reply | show_off | mood=friendly | Show-off. Can I hold it?
+reply | show_off | mood=friendly | Lucky. Share some with a friend?
+reply | show_off | mood=neutral | Show-off.
+reply | show_off | mood=neutral | Hrmm. Must be nice.
+reply | show_off | mood=neutral | Money can't buy manners, apparently.
+reply | show_off | mood=annoyed | I don't want your shiny rocks.
+reply | show_off | mood=annoyed | Keep it. Keep walking, too.
+reply | show_off | mood=annoyed | Rich and rude. Lovely combination.
+reply | show_off | held=emerald mood=friendly,neutral | Hrmm! Emeralds! Why, you're my favorite person today. Even like this.
+reply | show_off | held=emerald mood=friendly,neutral,annoyed | Those emeralds would look better in my shop. Just saying.
+reply | show_off | held=golden_apple mood=friendly,neutral,annoyed | You're eating gold? Must be nice.
+reply | show_off | state=diamond_armor mood=neutral,annoyed | Expecting a war? Or just compensating for something?
+
+# ---- tease food ----
+reply | tease_food | mood=friendly | Hrmm... that's cruel. Smells so good, too.
+reply | tease_food | mood=friendly | I'm not hungry. Hrmm. I'm a little hungry.
+reply | tease_food | mood=friendly | You'd really eat that in front of me? Friend?
+reply | tease_food | mood=neutral | I have food. Better food. Hrmm.
+reply | tease_food | mood=neutral | Eat it, then. Choke on it, preferably.
+reply | tease_food | mood=neutral | Enjoy it. Chew with your mouth closed, for once.
+reply | tease_food | mood=annoyed | I hope it's raw in the middle.
+reply | tease_food | mood=annoyed | Keep your food. Keep your face, too. Away from me.
+reply | tease_food | mood=annoyed | Hrmm. Spoiled. Like you.
+reply | tease_food | held=bacon,burger mood=friendly,neutral,annoyed | Hrmm. The smell of bacon. I'd trade my best emerald for that. I won't. I'd consider it.
+reply | tease_food | held=cake mood=friendly,neutral,annoyed | Waving a whole cake around. Who raised you?
+reply | tease_food | job=butcher held=meat_cooked,bacon,burger mood=friendly,neutral,annoyed | I cut that meat. I could cut you a worse deal, too.
+reply | tease_food | job=butcher held=meat_cooked,bacon,burger mood=friendly,neutral,annoyed | Teasing a butcher with meat. Hrmm. Bold. Stupid, but bold.
+reply | tease_food | job=butcher held=meat_cooked,bacon,burger mood=friendly,neutral,annoyed | I have a whole shop of that. Overcooked, by the way. Yours, not mine.
+reply | tease_food | job=farmer held=bread mood=friendly,neutral,annoyed | That bread came from MY wheat, you ungrateful lump.
+
+# ---- night taunt ----
+reply | night_taunt | time=night mood=friendly | Hrmm! Don't say that. Not at night. Please.
+reply | night_taunt | time=night mood=friendly | That's not funny when it's dark.
+reply | night_taunt | time=night mood=friendly | You'll protect me, though. Right? Right?
+reply | night_taunt | time=night mood=neutral | My door is iron. Probably.
+reply | night_taunt | time=night mood=neutral | Hrmm. The zombies would eat you first. You're slower.
+reply | night_taunt | time=night mood=neutral | I'm going inside. Away from you AND the zombies.
+reply | night_taunt | time=night mood=annoyed | If a zombie gets me, I'm haunting you.
+reply | night_taunt | time=night mood=annoyed | The only monster I see is you.
+reply | night_taunt | time=night mood=annoyed | Golem! There's a creep out here! Not the green kind!
+reply | night_taunt | near=zombie time=night mood=friendly,neutral,annoyed | It's RIGHT THERE! Stop talking and DO something!
+
+# =====================================================================================================
+# REMARKS ABOUT YOUR SITUATION
+# These answer the openers (hello / jab): after "Hello." a villager comments on what you're holding or doing.
+# "hello" = only after a friendly opener; "hello jab" = works after either.
+# =====================================================================================================
+
+# ---- what's in your hand ----
+reply | hello | held=meat_cooked mood=friendly,neutral | Is that pork? Smells better than anything my wife's ever made. Don't tell her.
+reply | hello | held=meat_cooked mood=friendly,neutral | Wow, that meat sure smells good. Hrmm.
+reply | hello | held=meat_cooked mood=friendly | Hey, what are you eating? Can I have some?
+reply | hello jab | held=meat_cooked | Eating in front of people. Bold.
+reply | hello jab | held=meat_raw | You planning to cook that, or just carry it around for company?
+reply | hello jab | held=meat_raw | Hrmm. That's raw. You know that's raw, right?
+reply | hello jab | held=meat_raw | Put that on a fire before it starts smelling. Before it starts smelling more.
+reply | hello jab | held=burger | What in the Nether is that? Bread with a... meat roof?
+reply | hello | held=burger mood=friendly,neutral | Hrmm! Is that one of those "burgers"? The butcher's been talking about them.
+reply | hello jab | held=burger | That's a lot of food in one bite. Show-off.
+reply | hello | held=bacon mood=friendly,neutral | Hrmm. The smell of bacon. I'd trade my best emerald for that. I won't. I'd consider it.
+reply | hello jab | held=bacon | Is that bacon? From a pig? From OUR pigs?
+reply | hello | held=bacon mood=friendly | Bacon! You know the way to a villager's heart.
+reply | hello jab | held=marshmallow | Hrmm? A puff of sugar on a stick. You people eat strange things.
+reply | hello jab | held=marshmallow | That's raw. Toast it first. Everyone knows that.
+reply | hello | held=marshmallow mood=friendly,neutral | Going to roast that? Mind if I watch? It's the most exciting thing all week.
+reply | hello | held=marshmallow_golden mood=friendly,neutral | A perfectly toasted marshmallow. You have patience I can only dream of.
+reply | hello jab | held=marshmallow_golden | Golden brown. Hrmm. Fine, I'm impressed.
+reply | hello | held=marshmallow_golden mood=friendly | Is that for me? It's for me, isn't it.
+reply | hello jab | held=marshmallow_burnt | Did you roast that, or did it lose a fight with a blaze?
+reply | hello jab | held=marshmallow_burnt | Hrmm. That's charcoal on a stick.
+reply | hello jab | held=marshmallow_burnt | You're supposed to take it OUT of the fire.
+reply | hello jab | held=rotten_flesh | Put that away. The flies are starting to follow you instead of me.
+reply | hello jab | held=rotten_flesh | Hrmm! Is that... zombie? Why are you HOLDING it?
+reply | hello jab | held=rotten_flesh | I'm not buying that. Nobody's buying that. Well, the priest might.
+reply | hello jab | held=knife | Why are you holding a knife like that? Why are you holding a knife at all?
+reply | hello jab | held=knife | Hrmm. Nice knife. Please keep it pointed at the ground.
+reply | hello jab | held=knife | Is that from the butcher? Did you pay for it?
+reply | hello jab | held=sword | You do know this is a village, not a dungeon?
+reply | hello jab | held=sword | Hrmm. Sharp. Point it at the zombies, not at me.
+reply | hello jab | held=sword | Expecting trouble? Or bringing it?
+reply | hello jab | held=axe | Hrmm. That axe is for trees, right? Only trees?
+reply | hello jab | held=axe | Don't you dare touch the houses with that thing.
+reply | hello jab | held=axe | Lumberjack, are you? Or something worse?
+reply | hello jab | held=bow | Point that somewhere else. Anywhere else.
+reply | hello jab | held=bow | Hrmm. Hunting? Hunt far away from me.
+reply | hello jab | held=bow | Shoot many skeletons with that? Or just chickens?
+reply | hello jab | held=explosive | No. Absolutely not. Not in my village.
+reply | hello jab | held=explosive | Hrmm! Put that away before someone gets hurt. Me. Before I get hurt.
+reply | hello jab | held=explosive | Every time someone brings one of those, we lose a house.
+reply | hello | held=emerald mood=friendly,neutral | Hrmm! Emeralds! Why, you're my favorite person today.
+reply | hello jab | held=emerald | Are those emeralds? Are they for me? They could be for me.
+reply | hello | held=emerald mood=friendly,neutral | Shiny! Let's talk business, you and I.
+reply | hello jab | held=diamond | Show-off.
+reply | hello jab | held=diamond | Hrmm. A diamond. Must have dug deep for that.
+reply | hello | held=diamond mood=friendly,neutral | Ooh. What are you going to make with that?
+reply | hello jab | held=gold | Gold? Hrmm. Too soft for tools. Pretty, though.
+reply | hello | held=gold mood=friendly,neutral | Gold! The priest would love a word with you.
+reply | hello jab | held=gold | Waving gold around in public. Brave.
+reply | hello jab | held=golden_apple | You're eating gold? Must be nice.
+reply | hello jab | held=golden_apple | Hrmm. A golden apple. Did you rob a dungeon?
+reply | hello | held=golden_apple mood=friendly,neutral | That apple's worth more than my house.
+reply | hello | held=flower mood=friendly,neutral | For me? ...No? Then why wave it in my face?
+reply | hello | held=flower mood=friendly | Hrmm! A flower! The golem will be jealous.
+reply | hello jab | held=flower | Picking the flowers again? The golem won't like that.
+reply | hello | held=bread mood=friendly,neutral | Ah, honest food. My kind of traveler.
+reply | hello jab | held=bread | Is that our bread? It looks like our bread.
+reply | hello | held=bread mood=friendly | Fresh bread! The farmer will be proud.
+reply | hello | held=cake mood=friendly,neutral | Is it someone's birthday? Is it MY birthday?
+reply | hello jab | held=cake | You're carrying a whole cake. In your hand. Hrmm.
+reply | hello | held=cake mood=friendly | Cake! Hrmm! Do we have plates? We don't have plates.
+reply | hello | held=sweets mood=friendly,neutral | Sweets! Hrmm. Don't tell the priest.
+reply | hello jab | held=sweets | Too much sugar will rot that grin right off.
+reply | hello | held=sweets mood=friendly | Is that a cookie? I would sell a cousin for a cookie.
+reply | hello | held=book mood=friendly,neutral | A reader! Finally, someone around here who doesn't just stare at crops.
+reply | hello jab | held=book | Hrmm. Can you actually read, or do you just carry it around?
+reply | hello | held=book job=librarian mood=friendly,neutral | Ooh! Let me see the cover. Is it a good one?
+reply | hello jab | held=fishing_rod | Catch anything? Besides boots, I mean.
+reply | hello | held=fishing_rod mood=friendly,neutral | Going fishing? Bring me back something. Not a boot.
+reply | hello jab | held=fishing_rod | Hrmm. Don't fish in the well. Again.
+reply | hello jab | held=pickaxe | Going mining? Bring back emeralds. Bring them to me.
+reply | hello | held=pickaxe mood=friendly,neutral | Hrmm. Find any diamonds down there?
+reply | hello jab | held=pickaxe | Don't dig under my house. Last guy did that.
+reply | hello | held=hoe mood=friendly,neutral | A fellow farmer! Hrmm! Finally, someone useful.
+reply | hello jab | held=hoe | Hrmm. Are you going to use that, or just carry it?
+reply | hello | held=hoe job=farmer mood=friendly,neutral | Ah, a hoe! Do you want to help with the wheat? You don't. Nobody does.
+reply | hello jab | held=potion | What's in the bottle? Hrmm? Is it a witch thing?
+reply | hello jab | held=potion | Don't drink that near me. Or throw it near me.
+reply | hello | held=potion job=priest mood=friendly,neutral | A potion! Brewed it yourself? Hrmm. Respectable.
+reply | hello jab | held=map | Lost? Hrmm. The village is here. You're in it.
+reply | hello | held=map mood=friendly,neutral | Going exploring? There's a big world out there. Mostly trees.
+reply | hello jab | held=map | Need directions? Away. Go that way. Away.
+reply | hello jab | held=fish | You smell like the river.
+reply | hello | held=fish mood=friendly,neutral | Fresh fish! Hrmm. Is it fresh? It's a little fresh.
+reply | hello jab | held=fish | Did you catch that or did you find it?
+reply | hello jab | held=egg | Hrmm. Don't throw that. Last time we got a chicken in the bakery.
+reply | hello jab | held=egg | Is that an egg? Are you going to throw it? You have that look.
+reply | hello | held=egg mood=friendly,neutral | An egg! Cake's coming, is it?
+reply | hello | held=torch mood=friendly,neutral | Good. Light. Hrmm. Stick some on my house, would you?
+reply | hello jab | held=torch | Careful with that. My roof's made of wood.
+reply | hello jab | held=torch | Hrmm. Planning to burn something?
+reply | hello jab | held=milk | A whole bucket of milk? Did you rob a cow?
+reply | hello | held=milk mood=friendly,neutral | Milk! Hrmm. Cake's coming, is it?
+reply | hello jab | held=milk | Don't spill that on my doorstep.
+
+# ---- how you look and what you're doing ----
+reply | hello jab | state=prone | Have you... lost something down there?
+reply | hello jab | state=prone | Hrmm. Why are you on the ground?
+reply | hello jab | state=prone | Get up. You're making the village look untidy.
+reply | hello jab | state=sitting | Comfortable down there?
+reply | hello | state=sitting mood=friendly,neutral | Taking a break? Hrmm. I've been on a break for forty years.
+reply | hello jab | state=sitting | The ground's not a chair. We have chairs. Well, stairs.
+reply | hello | state=seated mood=friendly,neutral | Comfy? That's a good seat. I've sat there. Not today.
+reply | hello jab | state=seated | Don't get too comfortable.
+reply | hello jab | state=seated | Hrmm. Sitting on our stairs again.
+reply | hello | state=by_campfire mood=friendly,neutral | Room for one more by the fire? No? I'll just stand here, then.
+reply | hello | state=by_campfire mood=friendly | Ahh, a campfire. Hrmm. That's nice. Got any marshmallows?
+reply | hello jab | state=by_campfire | Don't burn the village down with that fire.
+reply | hello jab | state=sneaking | I can still see you, you know.
+reply | hello jab | state=sneaking | Hrmm. Why are you creeping?
+reply | hello jab | state=sneaking | Sneaking around my house? Very suspicious.
+reply | hello jab | state=low_health | You look awful. Have you tried not getting hit?
+reply | hello | state=low_health mood=friendly,neutral | Hrmm! You're hurt! Go see the priest. Or a bed. Or both.
+reply | hello jab | state=low_health | You're bleeding on my path.
+reply | hello jab | state=hungry | Your stomach is louder than my brother's snoring.
+reply | hello | state=hungry mood=friendly,neutral | You look hungry. The farmer has bread. For emeralds. Obviously.
+reply | hello jab | state=hungry | Hrmm. Eat something. You're getting cranky.
+reply | hello jab | state=wet | You look like a drowned rat.
+reply | hello jab | state=wet held=sword | You look like a drowned rat. A drowned rat with a sword.
+reply | hello jab | state=wet | You're dripping on my doorstep.
+reply | hello | state=wet mood=friendly,neutral | Hrmm! Soaked! Go dry off by a fire.
+reply | hello jab | state=pumpkin_head | ...I'm not even going to ask.
+reply | hello jab | state=pumpkin_head | Hrmm. Is that a pumpkin? On your head? On purpose?
+reply | hello jab | state=pumpkin_head | Is it a holiday? Nobody told me it was a holiday.
+reply | hello jab | state=diamond_armor | Expecting a war? Or just compensating for something?
+reply | hello | state=diamond_armor mood=friendly,neutral | Hrmm! Shiny armor. You must be very brave. Or very scared.
+reply | hello jab | state=diamond_armor | Clank, clank. We heard you coming a mile away.
+reply | hello jab | state=no_armor | Brave of you to walk around like that. Or foolish. Probably foolish.
+reply | hello jab | state=no_armor | Hrmm. No armor? Do you WANT to be zombie food?
+reply | hello | state=no_armor mood=friendly,neutral | Traveling light, I see. The blacksmith can fix that. For emeralds.
+reply | hello jab | state=mounted | Nice ride. Does it know where it's going? Because you don't look like you do.
+reply | hello jab | state=mounted | Hrmm! Keep that animal off my crops.
+reply | hello | state=mounted mood=friendly,neutral | What a fine animal! Better looking than you, honestly.
+
+# ---- time, weather, who's around ----
+reply | hello jab | time=night | It's dark. Normal people are in bed. Normal people with doors.
+reply | hello | time=night mood=friendly,neutral | Hrmm! Out at night? You're braver than me.
+reply | hello jab | time=night | Shouldn't you be inside? Shouldn't I be inside? Why are we both out here?
+reply | hello jab | weather=thunder | Lovely weather for standing around chatting. Truly.
+reply | hello jab | weather=thunder | Hrmm! Lightning! Inside! Everyone inside!
+reply | hello jab | weather=rain | You're getting rain all over my conversation.
+reply | hello | weather=rain mood=friendly,neutral | Wet enough for you? Hrmm.
+reply | hello | near=golem mood=friendly,neutral | Careful. He doesn't like troublemakers. I'm just saying.
+reply | hello jab | near=golem | The golem's watching you. I'm watching you. Everyone's watching you.
+reply | jab | near=golem mood=neutral,annoyed | Say that again. The golem's right there.
+
+# ---- what's happened between you ----
+reply | hello | history=shopped mood=friendly,neutral | Back again? My prices haven't gotten any worse. Yet.
+reply | hello | history=shopped mood=friendly | My best customer! Come to spend more?
+reply | jab | history=shopped mood=friendly,neutral,annoyed | You weren't this rude when you were buying my stuff.
+reply | hello jab | history=first_meeting | A new face. Hrmm. Wipe your feet.
+reply | jab | history=first_meeting mood=neutral,annoyed | Charming first impression. Really.
+reply | hello | history=first_meeting mood=friendly,neutral | Welcome, stranger. Hrmm. Don't touch anything.
+reply | hello | mood=friendly | Ah, my favorite traveler! Mostly favorite. Top five.
+
+# ---- job flavor (when there's nothing more specific to say) ----
+reply | hello | job=farmer mood=friendly,neutral | Mind the crops. Every carrot has a name.
+reply | hello | job=farmer mood=friendly,neutral | Hrmm. Watch your step. That's the potato patch.
+reply | hello | job=librarian mood=friendly,neutral | Shh. Even out here, I'd prefer quiet.
+reply | hello | job=librarian mood=friendly,neutral | Hrmm. Speak softly. I'm thinking about books.
+reply | hello | job=priest mood=friendly,neutral | May the Overworld bless you. Or at least ignore you.
+reply | hello | job=priest mood=friendly,neutral | Hrmm. Have you confessed your griefing lately?
+reply | hello | job=blacksmith mood=friendly,neutral | Need something sharpened? Besides your wit, I mean.
+reply | hello | job=blacksmith mood=friendly,neutral | Hrmm! Mind the forge. It bites.
+reply | hello | job=butcher mood=friendly,neutral | Don't look at the cleaver. Everyone looks at the cleaver.
+reply | hello | job=butcher mood=friendly,neutral | Hrmm. Fresh pork today. Very fresh. Don't ask how fresh.
+reply | jab | job=butcher mood=neutral,annoyed | I have a cleaver. Just so you know.
+reply | jab | job=librarian mood=neutral,annoyed | Shh! Rudeness is ALSO too loud.
+reply | jab | job=priest mood=neutral,annoyed | I'll pray for your manners. They need it.
+
+# =====================================================================================================
+# THINGS THAT CAN'T WAIT (these win over answering you)
+# =====================================================================================================
+reply | * | state=burning mood=friendly,neutral,annoyed | You're on fire! Why are you TALKING to me?
+reply | * | state=burning mood=friendly,neutral,annoyed | Hrmm! FIRE! You are ON FIRE! Water! Find water!
+reply | * | state=burning mood=friendly,neutral,annoyed | Stop, drop, and roll! Well, mostly drop!
+reply | * | near=zombie mood=friendly,neutral | Hrmm? HRMM! Behind you! Do something useful for once!
+reply | * | near=zombie mood=friendly,neutral,annoyed | Zombie! ZOMBIE! Talk later, swing now!
+reply | * | near=zombie mood=annoyed | There's a zombie, and of course YOU'RE here too. Great.
+reply | * | history=witnessed mood=friendly,neutral,annoyed | I saw what you did to that villager. Stay away from me.
+reply | * | history=witnessed mood=friendly,neutral,annoyed | Hrmm! You hit one of us! I saw it! Everyone saw it!
+reply | * | history=witnessed mood=friendly,neutral,annoyed | Don't you talk to me after what you did.
+
+# =====================================================================================================
+# GENERAL ANSWERS (only used when nothing better fits)
+# =====================================================================================================
+reply | @greet | mood=friendly | Hrmm! Good to see you, {player}.
+reply | @greet | mood=friendly | Always a pleasure.
+reply | @greet | mood=neutral | Hrmm. Yes. Hello.
+reply | @greet | mood=neutral | Mm-hm.
+reply | @greet | mood=annoyed | Hrmm. Whatever.
+reply | @greet | mood=annoyed | I'm not talking to you.
+reply | @antagonize | mood=friendly | Hrmm? Why would you say that?
+reply | @antagonize | mood=neutral | Rude!
+reply | @antagonize | mood=annoyed | That's it. I'm done with you.
+
+# =====================================================================================================
+# FURIOUS: they only run (a furious villager runs from you whatever you say)
+# =====================================================================================================
+reply | * | mood=furious | Help! Someone! The rude one is back!
+reply | * | mood=furious | Stay away! STAY AWAY!
+reply | * | mood=furious | Not again! Run, everyone!
+reply | * | mood=furious | I'm not stopping until you're gone!
+reply | * | mood=furious | Golem! GOLEM! It's THEM!
+reply | * | mood=furious | Hrmm! HRMM! Nope! Nope nope nope!
+reply | * | mood=furious age=baby | MOOOOM! It's the mean one!
+reply | * | mood=furious age=baby | Waaah! Leave me alone!
+
+# =====================================================================================================
+# REFUSING TO TRADE (right-clicking a villager that's annoyed with you)
+# =====================================================================================================
+refuse | - |  | Trade with you? I'd rather trade with a creeper.
+refuse | - |  | Shop's closed. For you, anyway.
+refuse | - |  | No. Hrmm. Absolutely not.
+refuse | - |  | Apologize first. Then we'll talk emeralds.
+refuse | - |  | My prices are fair. My customers are polite. You're not one of them.
+refuse | - |  | Hrmm. Come back when you've learned some manners.
+refuse | - | job=butcher | No meat for mean people.
+refuse | - | job=librarian | My books are not for the likes of you.
+refuse | - | job=farmer | Grow your own wheat.
+refuse | - | job=priest | Not even the Overworld would bless this trade.
+refuse | - | job=blacksmith | I'll sharpen your manners first. Then we'll see.
+
+# =====================================================================================================
+# BABY VILLAGERS (kids don't hold grudges for long, so these don't depend on mood)
+# =====================================================================================================
+reply | hello | age=baby | Hrmm! You're tall!
+reply | hello | age=baby | Hi! Hi! Hi! Wanna play tag?
+reply | hello | age=baby | Mom says I'm not supposed to talk to strangers. Hi!
+reply | hello | age=baby | Hrmm? Are you an adventurer? Are you? ARE YOU?
+reply | jab | age=baby | I'm telling my mom!
+reply | jab | age=baby | You're mean! Meanie!
+reply | jab | age=baby | Hrmm! Takes one to know one!
+reply | jab | age=baby | I'm gonna get the golem on you!
+reply | how_are_you | age=baby | Great! I found a stick! It's the best stick.
+reply | how_are_you | age=baby | Bored. There's nothing to do here. Ever.
+reply | how_are_you | age=baby | Hrmm! I ran around the well forty times!
+reply | compliment | age=baby | I know! I'm the biggest kid in the village!
+reply | compliment | age=baby | Hrmm! Mom says I'll have a nose as big as Dad's someday!
+reply | compliment | age=baby | Thanks! You're kinda tall. That's cool.
+reply | weather | age=baby | Rain means puddles! Puddles mean jumping!
+reply | weather | age=baby | Hrmm! I like the sun. I like the moon less. The moon has zombies.
+reply | weather | age=baby | Mom says I have to go in when it rains. I don't wanna.
+reply | business | age=baby | I don't have a shop. I have a stick.
+reply | business | age=baby | Hrmm! I sell rocks! One emerald each. They're very good rocks.
+reply | business | age=baby | You have to ask my mom about trading.
+reply | news | age=baby | The farmer fell in the pond! It was so funny!
+reply | news | age=baby | I saw a creeper once! Well, a bush. It looked like a creeper.
+reply | news | age=baby | Hrmm! I'm not supposed to tell. ...The baker's in love with the librarian.
+reply | offer_food | age=baby | For me?! Hrmm! Thank you thank you thank you!
+reply | offer_food | age=baby | Mom says no snacks before dinner. ...She's not looking.
+reply | offer_food | age=baby | Yay! I'm gonna eat it ALL.
+reply | night_chat | age=baby | I'm not tired! I'm NOT tired!
+reply | night_chat | age=baby | Hrmm... is that a zombie? I'm gonna go hide.
+reply | night_chat | age=baby | I'm supposed to be in bed. Don't tell.
+reply | apology | age=baby | Okay! I forgive you! Wanna play?
+reply | apology | age=baby | Hrmm. Fine. But you have to say it to my mom too.
+reply | apology | age=baby | Pinky promise you won't be mean again?
+reply | insult_looks | age=baby | Hey! I look GREAT! Mom says so!
+reply | insult_looks | age=baby | You look like a zombie! A dumb one!
+reply | insult_looks | age=baby | Hrmm! I'm gonna grow up and be bigger than you!
+reply | insult_smell | age=baby | You smell worse! You smell like a cave!
+reply | insult_smell | age=baby | I took a bath last week! Mom made me!
+reply | insult_smell | age=baby | Hrmm! I smell like cookies! You smell like dirt!
+reply | insult_prices | age=baby | I don't even HAVE prices!
+reply | insult_prices | age=baby | Hrmm? I'm a kid! I don't sell stuff!
+reply | insult_prices | age=baby | Take it up with my dad!
+reply | insult_brains | age=baby | I can count to TEN! Can you?
+reply | insult_brains | age=baby | I'm smarter than you! I know where the diamonds are! ...No I don't.
+reply | insult_brains | age=baby | Hrmm! You're the dumb one!
+reply | insult_village | age=baby | It's the best village in the WORLD!
+reply | insult_village | age=baby | Hrmm! My dad built that house! Take it back!
+reply | insult_village | age=baby | Your house is probably made of DIRT!
+reply | mock_voice | age=baby | Hrmm! That's my line!
+reply | mock_voice | age=baby | Hehe! Do it again! Do it again!
+reply | mock_voice | age=baby | That's not how it goes! It goes HRRMM!
+reply | threat | age=baby | MOOOOM!
+reply | threat | age=baby | I'm not scared of you! ...I'm a little scared.
+reply | threat | age=baby | Hrmm! The golem's gonna squash you!
+reply | show_off | age=baby | Ooh! Shiny! Can I have it?
+reply | show_off | age=baby | I have a shiny rock too! It's gray.
+reply | show_off | age=baby | Hrmm! When I grow up I'm gonna have a HUNDRED of those!
+reply | tease_food | age=baby | That's not fair! I'm hungry!
+reply | tease_food | age=baby | Meanie! I'm telling!
+reply | tease_food | age=baby | Hrmm... can I have just a little bit?
+reply | night_taunt | age=baby | Stop it! You're scaring me!
+reply | night_taunt | age=baby | Zombies aren't real! ...Are they real?
+reply | night_taunt | age=baby | I'm gonna sleep with the torch on!
+reply | hello jab | age=baby held=sword,knife,axe,bow | Whoa! Can I hold it? Can I? Please?
+reply | hello jab | age=baby held=meat_cooked,burger,bacon,cake,sweets,bread,marshmallow_golden | Ooh! Food! Can I have some?
+reply | hello jab | age=baby state=prone | Are we playing hide and seek? I see you!
+reply | hello jab | age=baby state=pumpkin_head | Hehe! You have a pumpkin on your head!
+reply | hello jab | age=baby state=mounted | Can I ride too? Pleeease?
+reply | * | age=baby state=burning | You're ON FIRE! MOOOOM!
+reply | * | age=baby near=zombie | ZOMBIE! Hide me! HIDE ME!
+reply | @greet | age=baby | Hrmm! Hi!
+reply | @antagonize | age=baby | Meanie!

@@ -1,0 +1,46 @@
+{
+ "variants": {
+  "axis=x,variant=oak": {
+   "model": "pronemod:log_seat_oak",
+   "y": 90
+  },
+  "axis=z,variant=oak": {
+   "model": "pronemod:log_seat_oak"
+  },
+  "axis=x,variant=spruce": {
+   "model": "pronemod:log_seat_spruce",
+   "y": 90
+  },
+  "axis=z,variant=spruce": {
+   "model": "pronemod:log_seat_spruce"
+  },
+  "axis=x,variant=birch": {
+   "model": "pronemod:log_seat_birch",
+   "y": 90
+  },
+  "axis=z,variant=birch": {
+   "model": "pronemod:log_seat_birch"
+  },
+  "axis=x,variant=jungle": {
+   "model": "pronemod:log_seat_jungle",
+   "y": 90
+  },
+  "axis=z,variant=jungle": {
+   "model": "pronemod:log_seat_jungle"
+  },
+  "axis=x,variant=acacia": {
+   "model": "pronemod:log_seat_acacia",
+   "y": 90
+  },
+  "axis=z,variant=acacia": {
+   "model": "pronemod:log_seat_acacia"
+  },
+  "axis=x,variant=dark_oak": {
+   "model": "pronemod:log_seat_dark_oak",
+   "y": 90
+  },
+  "axis=z,variant=dark_oak": {
+   "model": "pronemod:log_seat_dark_oak"
+  }
+ }
+}
