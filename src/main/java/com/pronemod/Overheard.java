@@ -93,9 +93,20 @@ public final class Overheard {
         if (!members.isEmpty()) {
             near = level.getNearestPlayer(members.get(0), 14.0D) instanceof ServerPlayer sp ? sp : null;
         }
-        if (near != null) {
-            converse(level, members, near);
+        if (near == null) {
+            return;
         }
+        if (members.size() > 1 && RAND.nextInt(100) < 40) {
+            // plain loitering talk: a remark and an answer, no thread
+            List<Villager> order = new ArrayList<>(members);
+            java.util.Collections.shuffle(order, RAND);
+            if (VillagerChat.murmur(order.get(0), null, "hangout", Map.of(), 4) != null) {
+                groupNext.put(GroupRule.lead(members).getUUID(), level.getGameTime() + 1400L + RAND.nextInt(800));
+                VillagerChat.murmur(order.get(1), null, "hangout_reply", Map.of(), 20);
+                return;
+            }
+        }
+        converse(level, members, near);
     }
 
     /**

@@ -3699,3 +3699,56 @@ reply | show_off | humor=dry mood=friendly,neutral | Excellent point. Terrible d
 reply | @antagonize | humor=dry mood=friendly,neutral | Sure, I'll take that under advisement. Right under the pile of other things.
 reply | jab | humor=dry mood=friendly,neutral,annoyed | If I had a nugget for every time I've heard that, I'd still be poor.
 reply | @antagonize | humor=dry mood=neutral,annoyed | I've seen golems with more tact. They throw people. That's still more tact.
+
+# ---- groups with a wit in them: the group takes on its dry tone (humor=dry is true for a group if ANY member is a wit) ----
+
+reply | g_interrupt | group=pair,trio,quad humor=dry mood=friendly,neutral,annoyed | We're in a meeting. The agenda is standing right here. You're not on it.
+reply | g_interrupt | group=pair,trio,quad humor=dry mood=friendly,neutral,annoyed | Oh, please, go ahead. We only have the entire day to ourselves.
+reply | g_interrupt | group=pair,trio,quad humor=dry mood=friendly,neutral,annoyed | Rude. We were having a moment. A boring moment, but ours.
+reply | g_interrupt | group=pair,trio,quad humor=dry mood=friendly,neutral,annoyed | And here we thought the bell was the loudest thing in town.
+reply | g_interrupt | group=pair,trio,quad humor=dry mood=friendly,neutral,annoyed | Funny how the loudest person always arrives right after the quiet part.
+reply | g_interrupt | group=pair,trio,quad humor=dry mood=friendly,neutral,annoyed | I had a point. It left when you arrived.
+reply | g_interrupt | group=pair,trio,quad humor=dry mood=friendly,neutral,annoyed | Sure, interrupt us. It's not like we've been practicing this chat for weeks.
+reply | g_interrupt | group=pair,trio,quad humor=dry mood=friendly,neutral,annoyed | We have a system here. You just broke it.
+reply | g_interrupt | group=pair,trio,quad humor=dry mood=friendly,neutral,annoyed | Oh, are we letting anyone talk now?
+reply | g_interrupt | group=pair,trio,quad humor=dry mood=friendly,neutral,annoyed | Just one thing: no.
+reply | g_bye | group=pair,trio,quad humor=dry mood=friendly,neutral | Well. That was the most interesting thing to happen all week. Which isn't saying much.
+reply | g_bye | group=pair,trio,quad humor=dry mood=friendly,neutral | Off you go, then. We'll act like we didn't enjoy it.
+reply | g_bye | group=pair,trio,quad humor=dry mood=friendly,neutral | Goodbye. We'll hold a small ceremony. In silence.
+reply | g_bye | group=pair,trio,quad humor=dry mood=friendly,neutral | Bye. Don't be a stranger. Be a slightly less loud stranger.
+reply | g_bye | group=pair,trio,quad humor=dry mood=friendly,neutral | And now we return to our regularly scheduled loitering.
+reply | g_bye | group=pair,trio,quad humor=dry mood=friendly,neutral | He's leaving. Everybody act normal. Too late.
+reply | g_dismiss | group=pair,trio,quad humor=dry mood=neutral,annoyed | Shall we? Let's pretend they're not there. We're good at that.
+reply | g_dismiss | group=pair,trio,quad humor=dry mood=neutral,annoyed | Yes, thank you, that's enough. We'll take it from here.
+reply | g_dismiss | group=pair,trio,quad humor=dry mood=neutral,annoyed | Come on, everyone. Walk away slowly. Dramatically.
+reply | g_dismiss | group=pair,trio,quad humor=dry mood=neutral,annoyed | You've had your turn. We'll file it under noise.
+reply | g_dismiss | group=pair,trio,quad humor=dry mood=neutral,annoyed | Don't engage. That's how they win.
+reply | g_standup | cause=player humor=dry | One of us is going to say something. Who's it going to be? Not me.
+reply | g_standup | cause=player humor=dry | Go on, tell them. You were so brave a minute ago.
+reply | g_standup | cause=player humor=dry | I'm not saying we're scared. I'm saying someone should go first.
+reply | g_standup | cause=player humor=dry | Right. Together, then. On three. One. Two. Actually, you go.
+reply | g_backdown | cause=player humor=dry | That was bolder in my head.
+reply | g_backdown | cause=player humor=dry | On second thought, they seem lovely.
+reply | g_backdown | cause=player humor=dry | We were joking. Mostly. Please don't hold it against us.
+reply | g_backdown | cause=player humor=dry | I'll be over here. Not looking.
+reply | g_run | cause=player,monster humor=dry | Everyone remain calm. And by calm, I mean run.
+reply | g_run | cause=player,monster humor=dry | Whoever's slowest explains this to the golem.
+reply | g_run | cause=player,monster humor=dry | This is a tactical retreat. Very tactical. Mostly running.
+reply | g_run | cause=player,monster humor=dry | Nobody panic. That's my job.
+reply | g_rally | cause=player humor=dry | Stay together, stay loud, and let them figure it out.
+reply | g_rally | cause=player humor=dry | We outnumber them. In theory.
+reply | g_rally | cause=player humor=dry | Fine. We are a village. We stand firm. Somebody grab the baby.
+reply | g_rally | cause=player humor=dry | If we go down, we go down muttering.
+reply | hangout | humor=dry | I counted the bricks on that wall twice. Do you want to know the total?
+reply | hangout | humor=dry | We're not lazy. We're conserving energy for a crisis.
+reply | hangout | humor=dry | If anyone asks, we're on a very important break.
+reply | hangout | humor=dry | Remember when something happened here? Neither do I.
+reply | hangout | humor=dry time=day | Nice day. Not that we'd go out and enjoy it.
+reply | hangout | humor=dry | Somebody has to hold up this wall. We volunteered.
+reply | hangout_reply | humor=dry | That's the third time you've told that story. It's gotten shorter.
+reply | hangout_reply | humor=dry | You say that every day. And every day I disagree. Quietly.
+reply | hangout_reply | humor=dry | Fascinating. Truly. I felt my eyes close in awe.
+reply | hangout_reply | humor=dry | I'd comment, but I'm saving my strength for lunch.
+reply | hangout_reply | humor=dry | Funny, that's exactly what I was thinking. I wasn't thinking anything.
+reply | hangout_reply | humor=dry | Same time tomorrow? Not that we have other plans.
+reply | g_rally | cause=player humor=dry | Remember: we're a village. We panic in an orderly fashion.

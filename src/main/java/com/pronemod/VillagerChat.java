@@ -748,6 +748,9 @@ public class VillagerChat {
         for (Map.Entry<String, String> e : extra.entrySet()) {
             f.add(e.getKey(), e.getValue());
         }
+        if (!f.has("humor", "dry") && groupTopic(topic) && VillagerGroups.hasWit(v)) {
+            f.add("humor", "dry"); // one wit sets the tone for the whole group
+        }
         DialogueLine line = selector.pickTopic(f, topic, RAND, memory.recentLines);
         if (line == null) {
             return null;
@@ -757,6 +760,12 @@ public class VillagerChat {
         Pending p = new Pending(v, overheard ? null : player, text, mood, false, delay);
         queue(overheard ? p.overheard() : p);
         return line;
+    }
+
+    /** Topics a group says as a group (decisions, chorus, hangout chatter). */
+    private static boolean groupTopic(String topic) {
+        return topic.startsWith("g_") || topic.equals("chime") || topic.equals("backup")
+                || topic.equals("hangout") || topic.equals("hangout_reply");
     }
 
     /** What's true about a villager with nobody talking to it: for chatter between villagers. */

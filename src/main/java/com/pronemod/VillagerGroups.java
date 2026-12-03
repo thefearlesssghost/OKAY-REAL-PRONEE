@@ -114,6 +114,16 @@ public final class VillagerGroups {
      * The group worked out right now (cached for the tick). Talking uses this, so the group you talk to is exactly
      * the one your screen shows.
      */
+    /** Whether anyone in this villager's group (or the villager) has a dry sense of humor. */
+    public static boolean hasWit(Villager v) {
+        for (Villager m : party(v)) {
+            if (VillagerMemory.humorous(m)) {
+                return true;
+            }
+        }
+        return VillagerMemory.humorous(v);
+    }
+
     public static List<Villager> liveParty(Villager v) {
         if (!enabled() || !GroupRule.usable(v)) {
             return List.of(v);
