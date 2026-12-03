@@ -795,7 +795,7 @@ public final class VillagerGroups {
             // Overheard chatter, now and then, only if someone's close enough to hear it
             if (arrived >= 2 && now >= h.chatAt) {
                 h.chatAt = now + 400L + RAND.nextInt(500);
-                Overheard.converse(h.level, h.members, false);
+                Overheard.chatter(h.level, h.members);
             }
         }
     }

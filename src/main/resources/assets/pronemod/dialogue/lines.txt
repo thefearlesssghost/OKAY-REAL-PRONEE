@@ -47,7 +47,7 @@
 topics greet      | hello* how_are_you compliment weather business news offer_food night_chat apology followup chase_call chase_back
 topics antagonize | jab* insult_looks insult_smell insult_prices insult_brains insult_village mock_voice threat show_off tease_food night_taunt followup chase_taunt chase_shoo interrupt
 topics goodbye    | goodbye
-topics villager   | dismiss ignoring help chased following chime backup g_interrupt g_bye g_dismiss g_standup g_standup_reply g_backdown g_backdown_reply g_run g_run_reply g_rally g_rally_reply hangout hangout_reply overheard overheard_you overheard_reply overheard_end route_start route_blocked route_rain route_danger route_curious duet duet_reply duet_end aside straight wit_respect joke_gossip joke_gossip_reply beg_call beg_ask beg_thanks beg_tip beg_refused beg_bye beg_giveup lost_ask lost_wait lost_thanks lost_rude lost_bye lost_giveup rude_insult rude_reply rude_you rude_greet rude_back rude_bye rude_end ev_ask ev_yes ev_no ev_nudge ev_hint ev_wait ev_done ev_receive ev_late ev_after
+topics villager   | dismiss ignoring help chased following chime backup g_interrupt g_bye g_dismiss g_standup g_standup_reply g_backdown g_backdown_reply g_run g_run_reply g_rally g_rally_reply hangout hangout_reply overheard overheard_you overheard_reply overheard_end route_start route_blocked route_rain route_danger route_curious duet duet_reply duet_end aside straight wit_respect joke_gossip joke_gossip_reply beg_call beg_ask beg_thanks beg_tip beg_refused beg_bye beg_giveup rude_insult rude_reply rude_you rude_greet rude_back rude_bye rude_end ev_ask ev_yes ev_no ev_nudge ev_hint ev_wait ev_done ev_receive ev_late ev_after
 
 # =====================================================================================================
 # WHAT YOU SAY: GREET
@@ -3994,41 +3994,6 @@ reply | beg_giveup | | Well. Back to normal, then. Hungrier than before.
 reply | beg_giveup | | Right. Giving up. This is me, giving up. Very quietly.
 
 # ---- the lost item: "I lost {item}, could you find it?" ----
-reply | lost_ask | | Oh! Could you help me? I lost {item}. I think it's {where}.
-reply | lost_ask | | Excuse me, {player}. I've lost {item}. It's somewhere {where}. Would you look?
-reply | lost_ask | | I've misplaced {item}. I was {where} last. Could you find it and bring it to me?
-reply | lost_ask | | Please, I need help. {item} is gone. It must be {where}.
-reply | lost_ask | | I lost {item}. I'd look myself, but I'd only get lost. It's {where}.
-reply | lost_ask | | Hey, you look capable. Could you find {item}? I think it's {where}.
-reply | lost_ask | | I can't find {item} anywhere. Try {where}. I'll make it worth your while.
-reply | lost_ask | | Have you got a moment? {item} has vanished. I'd bet it's {where}.
-reply | lost_wait | | Any luck with {item}? It's {where}. It might be shiny.
-reply | lost_wait | | Still looking? Try {where}. I'd be so grateful.
-reply | lost_wait | | I haven't got it back yet. Remember: {where}.
-reply | lost_wait | | If you find {item}, hold it and say hello. I'll know it.
-reply | lost_wait | | Please keep looking. It's {where}. It means a lot to me.
-reply | lost_wait | | It'll be sitting somewhere out there, {where}. Waiting for someone kind.
-reply | lost_thanks | | You found it! Oh, thank you! Here, take these emeralds. You earned them.
-reply | lost_thanks | | That's it! That's really it! I could hug you. I won't. Take these instead.
-reply | lost_thanks | | I thought I'd never see it again. You're a lifesaver, {player}. Here, for your trouble.
-reply | lost_thanks | | You actually did it. Thank you. Please, take these.
-reply | lost_thanks | | Wonderful! I owe you. These emeralds are a start.
-reply | lost_thanks | | Where was it? Never mind, doesn't matter. Thank you!
-reply | lost_thanks | | Finders keepers is a lie. Returners get paid. Here you go.
-reply | lost_rude | | Wow. I'm asking for help and you do that? Fine.
-reply | lost_rude | | That wasn't nice. I'm only trying to find {item}.
-reply | lost_rude | | Is that really necessary? I'm already having a bad day.
-reply | lost_rude | | If you aren't going to help, you could at least be polite.
-reply | lost_rude | | I lost {item}. You're not helping. Please go away.
-reply | lost_bye | | Goodbye. Please remember {item}. It's {where}.
-reply | lost_bye | | If you find it, come right back. I'll be here.
-reply | lost_bye | | Safe travels. And if you pass {where}, keep your eyes open.
-reply | lost_bye | | Thanks for listening. It's more than most would do.
-reply | lost_giveup | | I'll never find {item}. I'll just buy another. Eventually.
-reply | lost_giveup | | It's gone. It's probably for the best. That's what I keep telling myself.
-reply | lost_giveup | | Well. Whoever finds it can have it. I'll miss it.
-reply | lost_giveup | | I've stopped looking. It hurts less that way.
-reply | lost_giveup | | Fine. Let it be lost. I'm choosing to be okay with it.
 
 # ---- the rude villager: a mood. Insults for neighbours, replies from them, a few for you ----
 reply | rude_insult | | Nice hat. Said no one, ever. And you don't even have a hat.

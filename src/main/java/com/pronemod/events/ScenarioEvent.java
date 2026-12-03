@@ -48,7 +48,7 @@ import net.minecraft.world.level.levelgen.Heightmap;
  * refused, failed) is remembered by the villager and brought up on a later visit.
  */
 public final class ScenarioEvent extends RandomEvent {
-    private static final String KEY = "prone_event";
+    static final String KEY = "prone_event";
     private static final String[] COMPASS = {"east", "southeast", "south", "southwest", "west", "northwest", "north",
             "northeast"};
 
@@ -66,12 +66,12 @@ public final class ScenarioEvent extends RandomEvent {
     private boolean accepted;
     private boolean following;
     private String choice;
-    private String outcome;
     private long nextAsk;
     private long nextNudge;
 
     private ScenarioEvent(Scenario sc, Villager v, long now, String biome, Villager partner, BlockPos spot) {
         super(v, now, lasts(sc));
+        RandomEvents.itemIssued(itemId);
         this.sc = sc;
         this.biome = biome;
         this.partner = partner;
@@ -559,15 +559,24 @@ public final class ScenarioEvent extends RandomEvent {
 
     @Override
     protected void cleanup(ServerLevel level) {
+        RandomEvents.itemRetired(itemId);
         if (itemEntity != null && level.getEntity(itemEntity) instanceof ItemEntity ie) {
             ie.discard();
+        }
+        // a parcel never delivered, or a find picked up and never handed in, goes back with the event
+        for (ServerPlayer p : level.players()) {
+            net.minecraft.world.entity.player.Inventory inv = p.getInventory();
+            for (int i = 0; i < inv.getContainerSize(); i++) {
+                if (isTheItem(inv.getItem(i))) {
+                    inv.setItem(i, ItemStack.EMPTY);
+                }
+            }
         }
     }
 
     // ---- results -------------------------------------------------------------------------------------
 
     private void end(ServerPlayer player, String how, long now) {
-        outcome = how;
         VillagerMemory.noteEvent(villager, player, now, sc.category, how);
         following = false;
         finish();

@@ -16,6 +16,11 @@ public final class Scenario {
     public static final List<String> CATEGORIES = List.of("requests", "trade", "drama", "comedy", "mystery",
             "nature", "danger");
     public static final List<String> MECHANICS = List.of("carry", "find", "supply", "escort", "choice");
+    /** The words BiomeKind gives a place (the game, the scenario file and the checkers all use these). */
+    public static final List<String> BIOMES = List.of("plains", "forest", "desert", "snow", "taiga", "savanna",
+            "jungle", "swamp", "badlands", "mountain", "shore");
+    /** How an event can end, as a villager remembers it. */
+    public static final List<String> OUTCOMES = List.of("helped", "refused", "failed");
 
     public final String id;
     public final String category;

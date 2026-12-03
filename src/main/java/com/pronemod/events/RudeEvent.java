@@ -43,10 +43,11 @@ public final class RudeEvent extends RandomEvent {
         if (target == null && player == null) {
             return;
         }
-        Object goal = target != null ? target : player;
-        double d2 = target != null ? villager.distanceToSqr(target) : villager.distanceToSqr(player);
-        if (d2 > 3.5D * 3.5D) {
-            villager.getNavigation().moveTo((net.minecraft.world.entity.Entity) goal, 0.5D);
+        net.minecraft.world.entity.Entity goal = target != null ? target : player;
+        if (villager.distanceToSqr(goal) > 3.5D * 3.5D) {
+            if (villager.getNavigation().isDone()) {
+                villager.getNavigation().moveTo(goal, 0.5D);
+            }
             return;
         }
         villager.getNavigation().stop();

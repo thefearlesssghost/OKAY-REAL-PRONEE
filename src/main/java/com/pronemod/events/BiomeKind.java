@@ -11,8 +11,7 @@ import net.minecraft.world.level.biome.Biomes;
 /** What kind of country a place is, in the few words the event scenarios care about. */
 public final class BiomeKind {
     /** Every value {@link #of} can return (the scenario files and the checker use the same words). */
-    public static final List<String> ALL = List.of("plains", "forest", "desert", "snow", "taiga", "savanna",
-            "jungle", "swamp", "badlands", "mountain", "shore");
+    public static final List<String> ALL = com.pronemod.dialogue.Scenario.BIOMES;
 
     private BiomeKind() {
     }

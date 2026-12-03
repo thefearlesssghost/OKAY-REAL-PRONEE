@@ -41,7 +41,51 @@ public final class RandomEvents {
                 || (!partners.isEmpty() && partners.containsKey(v.getUUID()));
     }
 
+    // ---- event items: a parcel or a lost thing only means anything while its event is running ----
+
+    /** Ids of the items running events have handed out or hidden. */
+    private static final java.util.Set<String> liveItems = new java.util.HashSet<>();
+    /** Leftover event items found loading in (a chunk saved mid-event, a restart): removed next tick. */
+    private static final List<net.minecraft.world.entity.Entity> stale = new ArrayList<>();
+
+    static void itemIssued(String id) {
+        liveItems.add(id);
+    }
+
+    static void itemRetired(String id) {
+        liveItems.remove(id);
+    }
+
+    /** The event id on an item stack, or null if it isn't an event item. */
+    static String itemId(net.minecraft.world.item.ItemStack stack) {
+        net.minecraft.world.item.component.CustomData data = stack.get(
+                net.minecraft.core.component.DataComponents.CUSTOM_DATA);
+        if (data == null) {
+            return null;
+        }
+        net.minecraft.nbt.CompoundTag tag = data.copyTag();
+        return tag.contains(ScenarioEvent.KEY) ? tag.getString(ScenarioEvent.KEY) : null;
+    }
+
+    /** Called for every entity loading in: an event item whose event is over is swept away. */
+    public static void onEntityLoad(net.minecraft.world.entity.Entity entity) {
+        if (entity instanceof net.minecraft.world.entity.item.ItemEntity ie) {
+            String id = itemId(ie.getItem());
+            if (id != null && !liveItems.contains(id)) {
+                stale.add(ie);
+            }
+        }
+    }
+
+    /** The server is stopping: end every event now, so nothing it placed in the world gets saved. */
+    public static void stop() {
+        endAll();
+        clear();
+    }
+
     public static void clear() {
+        liveItems.clear();
+        stale.clear();
         active.clear();
         partners.clear();
         recentScenarios.clear();
@@ -60,6 +104,12 @@ public final class RandomEvents {
     }
 
     public static void tick(MinecraftServer server) {
+        if (!stale.isEmpty()) {
+            for (net.minecraft.world.entity.Entity e : stale) {
+                e.discard();
+            }
+            stale.clear();
+        }
         ProneConfig cfg = ProneConfig.get();
         if (!cfg.events) {
             endAll();
@@ -181,19 +231,9 @@ public final class RandomEvents {
                 return sc;
             }
         }
-        int roll = RAND.nextInt(100);
-        int[] order = roll < 35 ? new int[] {0, 1, 2} : roll < 70 ? new int[] {1, 0, 2} : new int[] {2, 0, 1};
-        for (int kind : order) {
-            RandomEvent e = switch (kind) {
-                case 0 -> beggar(level, pool, now);
-                case 1 -> lost(level, pool, now);
-                default -> rude(level, pool, now);
-            };
-            if (e != null) {
-                return e;
-            }
-        }
-        return null;
+        boolean beggarFirst = RAND.nextBoolean();
+        RandomEvent e = beggarFirst ? beggar(level, pool, now) : rude(level, pool, now);
+        return e != null ? e : beggarFirst ? rude(level, pool, now) : beggar(level, pool, now);
     }
 
     private static RandomEvent beggar(ServerLevel level, List<Villager> pool, long now) {
@@ -213,13 +253,6 @@ public final class RandomEvents {
         }
         List<Villager> from = !idle.isEmpty() ? idle : outside;
         return from.isEmpty() ? null : new BeggarEvent(from.get(RAND.nextInt(from.size())), now);
-    }
-
-    private static RandomEvent lost(ServerLevel level, List<Villager> pool, long now) {
-        if (!level.isDay()) {
-            return null;
-        }
-        return LostItemEvent.create(level, pool.get(RAND.nextInt(pool.size())), now);
     }
 
     private static RandomEvent rude(ServerLevel level, List<Villager> pool, long now) {

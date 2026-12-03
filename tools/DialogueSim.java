@@ -95,13 +95,12 @@ public final class DialogueSim {
         VOCAB.put("callback", set("sword", "bow", "axe", "emerald", "diamond", "flower", "bread", "book", "map",
                 "fishing_rod", "pickaxe", "fish", "cake", "torch", "shears", "potion", "hoe", "golden_apple"));
         // random-event tags (events.txt, scenarios.txt)
-        VOCAB.put("event", set("requests", "trade", "drama", "comedy", "mystery", "nature", "danger"));
-        VOCAB.put("past", set("requests", "trade", "drama", "comedy", "mystery", "nature", "danger"));
-        VOCAB.put("outcome", set("helped", "refused", "failed"));
-        VOCAB.put("mechanic", set("carry", "find", "supply", "escort", "choice"));
+        VOCAB.put("event", new HashSet<String>(com.pronemod.dialogue.Scenario.CATEGORIES));
+        VOCAB.put("past", new HashSet<String>(com.pronemod.dialogue.Scenario.CATEGORIES));
+        VOCAB.put("outcome", new HashSet<String>(com.pronemod.dialogue.Scenario.OUTCOMES));
+        VOCAB.put("mechanic", new HashSet<String>(com.pronemod.dialogue.Scenario.MECHANICS));
         VOCAB.put("choice", set("a", "b"));
-        VOCAB.put("biome", set("plains", "forest", "desert", "snow", "taiga", "savanna", "jungle", "swamp",
-                "badlands", "mountain", "shore"));
+        VOCAB.put("biome", new HashSet<String>(com.pronemod.dialogue.Scenario.BIOMES));
         VOCAB.put("scenario", new HashSet<String>());
         VOCAB.put("awkward", set("mild", "very"));
         VOCAB.put("chase", set("you", "it"));

@@ -829,7 +829,7 @@ public class VillagerChat {
 
     /** A wit waits a beat before the punchline. */
     static int beat(DialogueLine line) {
-        return line != null && line.conditions.getOrDefault("humor", Set.of()).contains("dry") ? 16 : 0;
+        return isDry(line) ? 16 : 0;
     }
 
     private static boolean isDry(DialogueLine line) {

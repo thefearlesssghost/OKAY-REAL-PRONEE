@@ -15,7 +15,6 @@ import com.pronemod.TalkPayload;
 public final class BeggarEvent extends RandomEvent {
     private long nextCall;
     private boolean given;
-    private int asks;
 
     public BeggarEvent(net.minecraft.world.entity.npc.Villager villager, long now) {
         super(villager, now, 6000L);
@@ -77,7 +76,6 @@ public final class BeggarEvent extends RandomEvent {
             nextCall = now + 200L; // then they go about their day
             return true;
         }
-        asks++;
         say(player, "beg_ask", Map.of(), 25);
         return true;
     }

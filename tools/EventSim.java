@@ -13,7 +13,6 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.HashSet;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
@@ -42,8 +41,14 @@ public final class EventSim {
     static final String[] WEATHER = {"clear", "clear", "clear", "rain", "thunder"};
     static final String[] TIME = {"day", "day", "night"};
     static final String[] MOODS = {"friendly", "neutral", "neutral", "annoyed"};
-    static final String[] BIOMES = {"plains", "plains", "forest", "desert", "snow", "taiga", "savanna", "jungle",
-            "swamp", "badlands", "mountain", "shore"};
+    /** Plains twice: it's the commonest village country. */
+    static final String[] BIOMES = withPlains();
+
+    static String[] withPlains() {
+        List<String> b = new ArrayList<String>(Scenario.BIOMES);
+        b.add("plains");
+        return b.toArray(new String[0]);
+    }
     static final String[] JOBS = {"none", "nitwit", "armorer", "butcher", "cartographer", "cleric", "farmer",
             "fisherman", "fletcher", "leatherworker", "librarian", "mason", "shepherd", "toolsmith", "weaponsmith"};
     static final String[] PERSONALITIES = {"cheerful", "grumpy", "shy", "chatty", "proud"};
@@ -68,7 +73,6 @@ public final class EventSim {
     final List<String> problems = new ArrayList<String>();
     final List<String> report = new ArrayList<String>();
     final Set<Integer> said = new HashSet<Integer>();
-    final Map<String, Integer> lineUses = new HashMap<String, Integer>();
 
     EventSim(DialogueBank bank, ScenarioBank scenarios) {
         this.bank = bank;
@@ -335,7 +339,6 @@ public final class EventSim {
     void cycleAll(int cycles) {
         Random rand = new Random(20261203L);
         Map<String, Integer> stageMisses = new TreeMap<String, Integer>();
-        Map<String, double[]> perScenario = new LinkedHashMap<String, double[]>();
         int total = 0;
         for (Scenario s : scenarios.scenarios) {
             int ran = 0;
@@ -354,7 +357,6 @@ public final class EventSim {
             if (ran == 0) {
                 problems.add(s + " never fits any situation (its 'when' can't be true)");
             }
-            perScenario.put(s.id, new double[] {ran, used.size()});
         }
         report.add("## Cycles");
         report.add("");
@@ -405,7 +407,6 @@ public final class EventSim {
                 check(s, f, line, stage, misses);
                 used.add(line.id);
                 said.add(line.id);
-                lineUses.merge(s.id + "/" + stage, 1, Integer::sum);
             }
             // a choice ends with a last word (ev_after): it's optional, but if there is one it must hold
             if (choice != null) {
@@ -473,7 +474,7 @@ public final class EventSim {
             for (Scenario s : scenarios.inCategory(cat)) {
                 canFail |= !s.mechanic.equals("choice");
             }
-            for (String outcome : new String[] {"helped", "refused", "failed"}) {
+            for (String outcome : Scenario.OUTCOMES) {
                 if (outcome.equals("failed") && !canFail) {
                     continue;
                 }

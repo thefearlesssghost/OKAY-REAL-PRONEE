@@ -88,7 +88,7 @@ public final class Overheard {
     }
 
     /** A hangout's members chatting (anyone near may overhear). */
-    static void converse(ServerLevel level, List<Villager> members, boolean unused) {
+    static void chatter(ServerLevel level, List<Villager> members) {
         ServerPlayer near = null;
         if (!members.isEmpty()) {
             near = level.getNearestPlayer(members.get(0), 14.0D) instanceof ServerPlayer sp ? sp : null;

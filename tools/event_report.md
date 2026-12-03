@@ -10,7 +10,7 @@ Every category has a line for every outcome and mood a villager can remember it 
 
 ## Cycles
 
-33600 runs: each scenario played through its stages in random situations that fit its 'when'.
+25200 runs: each scenario played through its stages in random situations that fit its 'when'.
 Every stage found a line, every line held in its situation, every blank was filled.
 
 ## Coverage
@@ -35,16 +35,16 @@ Event lines that no cycle picked: 0 of 359 (the general ones in a category that 
 | requests | home_by_dark | escort | 25% | 2 |
 | requests | storm_walk | escort | 30% | 2 |
 | requests | need_a_light | supply | 25% | 2 |
-| requests | blanket_wool | supply | 19% | 2 |
+| requests | blanket_wool | supply | 18% | 2 |
 | requests | hungry_hands | supply | 50% | 2 |
-| trade | spice_peddler | supply | 16% | 2 |
-| trade | fur_trader | supply | 19% | 2 |
-| trade | fish_seller | supply | 21% | 2 |
+| trade | spice_peddler | supply | 17% | 2 |
+| trade | fur_trader | supply | 18% | 2 |
+| trade | fish_seller | supply | 20% | 2 |
 | trade | honey_jar | supply | 10% | 2 |
 | trade | rain_hat | supply | 30% | 2 |
-| trade | cactus_deal | supply | 11% | 2 |
+| trade | cactus_deal | supply | 12% | 2 |
 | trade | wheat_buyer | supply | 21% | 2 |
-| trade | coal_buyer | supply | 19% | 2 |
+| trade | coal_buyer | supply | 18% | 2 |
 | trade | carrot_price | choice | 66% | 3 |
 | trade | cheap_hat | choice | 59% | 3 |
 | trade | overpriced_bell | choice | 100% | 3 |
@@ -68,10 +68,10 @@ Event lines that no cycle picked: 0 of 359 (the general ones in a category that 
 | comedy | hat_contest | choice | 40% | 3 |
 | comedy | rain_dance | choice | 40% | 3 |
 | comedy | snow_sculpture | choice | 25% | 3 |
-| comedy | sunburn_pride | choice | 9% | 3 |
+| comedy | sunburn_pride | choice | 10% | 3 |
 | comedy | secret_recipe | supply | 50% | 2 |
 | comedy | whisper_day | choice | 75% | 3 |
-| comedy | chicken_trial | choice | 28% | 3 |
+| comedy | chicken_trial | choice | 27% | 3 |
 | comedy | night_karaoke | choice | 33% | 3 |
 | mystery | bell_clapper | find | 50% | 2 |
 | mystery | rusted_key | find | 37% | 2 |
@@ -85,11 +85,11 @@ Event lines that no cycle picked: 0 of 359 (the general ones in a category that 
 | mystery | moved_scarecrow | choice | 28% | 3 |
 | mystery | locked_door | choice | 75% | 3 |
 | mystery | baker_ghost | choice | 33% | 3 |
-| nature | first_snow_cocoa | supply | 13% | 2 |
+| nature | first_snow_cocoa | supply | 12% | 2 |
 | nature | dry_well | supply | 7% | 2 |
 | nature | mud_boards | supply | 12% | 2 |
 | nature | shade_cloth | supply | 7% | 2 |
-| nature | lost_lamb | find | 37% | 2 |
+| nature | lost_lamb | find | 38% | 2 |
 | nature | net_float | find | 37% | 2 |
 | nature | sun_hat | find | 29% | 2 |
 | nature | runaway_kite | find | 29% | 2 |
@@ -107,7 +107,7 @@ Event lines that no cycle picked: 0 of 359 (the general ones in a category that 
 | danger | pillager_scout | choice | 66% | 3 |
 | danger | creeper_hole | choice | 66% | 3 |
 | danger | lightning_fire | choice | 18% | 3 |
-| danger | wolf_howls | choice | 13% | 3 |
+| danger | wolf_howls | choice | 14% | 3 |
 | danger | bridge_unsafe | choice | 100% | 3 |
 
 ## Category chains
