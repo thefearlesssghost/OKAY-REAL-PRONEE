@@ -49,6 +49,22 @@ public class VillagerMemory {
         long heardBadAt = Long.MIN_VALUE / 2;
         long heardGoodAt = Long.MIN_VALUE / 2;
 
+        /** A copy of this opinion with another score: how a group sees you (everyone's average) for what it says. */
+        public Opinion view(int withScore) {
+            Opinion o = new Opinion();
+            o.score = withScore;
+            o.updated = updated;
+            o.lastGreetGain = lastGreetGain;
+            o.lastApology = lastApology;
+            o.shoppedAt = shoppedAt;
+            o.witnessedAt = witnessedAt;
+            o.insults = insults;
+            o.kindness = kindness;
+            o.heardBadAt = heardBadAt;
+            o.heardGoodAt = heardGoodAt;
+            return o;
+        }
+
         static final Codec<Opinion> CODEC = RecordCodecBuilder.create(i -> i.group(
                 Codec.INT.fieldOf("score").forGetter(o -> o.score),
                 Codec.LONG.fieldOf("updated").forGetter(o -> o.updated),
@@ -122,6 +138,20 @@ public class VillagerMemory {
                 greetStreak = 0;
             }
             return greetStreak >= 5 ? "very" : greetStreak >= 3 ? "mild" : null;
+        }
+
+        /** Takes over another conversation's state, so a whole group is in the same conversation. */
+        public void copyFrom(Conversation c) {
+            lastAt = c.lastAt;
+            exchanges = c.exchanges;
+            last = c.last;
+            story = c.story;
+            storyUntil = c.storyUntil;
+            followUps = c.followUps;
+            goodbyeUntil = c.goodbyeUntil;
+            ignoreUntil = c.ignoreUntil;
+            greetStreak = c.greetStreak;
+            greetStreakAt = c.greetStreakAt;
         }
 
         public boolean active(long now) {

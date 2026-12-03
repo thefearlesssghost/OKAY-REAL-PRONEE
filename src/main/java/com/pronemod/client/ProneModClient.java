@@ -1,6 +1,7 @@
 package com.pronemod.client;
 
 import com.mojang.blaze3d.platform.InputConstants;
+import com.pronemod.GroupRule;
 import com.pronemod.MoodPayload;
 import com.pronemod.MoodQueryPayload;
 import com.pronemod.ProneConfig;
@@ -28,6 +29,9 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.npc.Villager;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 import org.lwjgl.glfw.GLFW;
 
 /**
@@ -84,6 +88,12 @@ public class ProneModClient implements ClientModInitializer {
     private static String mood;
     private static String personality;
     private static int state;
+    /** How many villagers the server says are in the group it answered for (1 = alone). */
+    private static int serverGroup;
+    /** The villager you're looking at right now (a member of the group, if it's one). */
+    private static Villager lookedAt;
+    private static long clusterTick = -1;
+    private static final Map<Integer, List<Villager>> clusters = new HashMap<>();
     private static int queriedFor = -1;
     private static long queriedAt = Long.MIN_VALUE / 2;
 
@@ -125,6 +135,7 @@ public class ProneModClient implements ClientModInitializer {
             mood = payload.mood();
             personality = payload.personality();
             state = payload.state();
+            serverGroup = payload.group();
         });
 
         ClientTickEvents.END_CLIENT_TICK.register(mc -> {
@@ -205,14 +216,14 @@ public class ProneModClient implements ClientModInitializer {
         if (action == TalkPayload.GOODBYE) {
             // Done talking: let go of the view right away, don't wait for the server's update.
             engagedUntil = 0L;
-            if (target.getId() == moodFor) {
+            if (moodIsFor(target)) {
                 state = MoodPayload.IDLE;
             }
         } else {
             engagedUntil = now + VillagerChat.REPLY_DELAY + 40L;
         }
         player.swing(InteractionHand.MAIN_HAND);
-        ClientPlayNetworking.send(new TalkPayload(target.getId(), action));
+        ClientPlayNetworking.send(new TalkPayload(spokenTo(target).getId(), action));
         // Their mood may change once they answer: ask again shortly after.
         queriedAt = now - MOOD_REFRESH + VillagerChat.REPLY_DELAY + 5;
     }
@@ -227,17 +238,20 @@ public class ProneModClient implements ClientModInitializer {
         if (player == null || mc.level == null || mc.screen != null || player.isSpectator()) {
             menuTarget = null;
             prompt = null;
+            lookedAt = null;
             holdTarget = null;
             holdTicks = 0;
             holdSpent = player != null && talkKey.isDown();
             return null;
         }
         if (menuTarget != null && (!menuTarget.isAlive() || menuTarget.isRemoved()
-                || !player.canInteractWithEntity(menuTarget, KEEP_REACH))) {
+                || !anyInReach(player, membersOf(menuTarget)))) {
             menuTarget = null; // walked away
         }
         boolean down = talkKey.isDown();
-        Villager aim = menuTarget != null ? menuTarget : facing(mc);
+        lookedAt = facing(mc);
+        // Villagers standing together are one target: whichever of them you look at, you're talking to the group.
+        Villager aim = menuTarget != null ? menuTarget : lookedAt == null ? null : leadOf(lookedAt);
         if (down && !holdSpent && aim != null) {
             if (holdTarget != aim) {
                 holdTarget = aim;
@@ -252,8 +266,9 @@ public class ProneModClient implements ClientModInitializer {
             if (holdTicks >= holdTicksNeeded()) {
                 if (menuTarget == null && cantTalk(aim)) {
                     sound(mc, SoundEvents.NOTE_BLOCK_BASS, 0.7F);
-                    player.displayClientMessage(
-                            Component.translatable("talk.pronemod.notalking", aim.getDisplayName()), true);
+                    player.displayClientMessage(membersOf(aim).size() > 1
+                            ? Component.translatable("talk.pronemod.notalking.group")
+                            : Component.translatable("talk.pronemod.notalking", aim.getDisplayName()), true);
                 } else {
                     menuTarget = menuTarget != null ? null : aim;
                     sound(mc, SoundEvents.NOTE_BLOCK_CHIME, menuTarget != null ? 1.4F : 1.0F);
@@ -287,7 +302,91 @@ public class ProneModClient implements ClientModInitializer {
 
     /** They've stopped talking to you, or they're furious and running: no point opening the menu. */
     static boolean cantTalk(Villager v) {
-        return ignoringYou(v) || (v.getId() == moodFor && "furious".equals(mood));
+        return ignoringYou(v) || (moodIsFor(v) && "furious".equals(mood));
+    }
+
+    // ---- groups: villagers standing together are one thing to talk to ---------------------------------
+
+    /** The villager and the neighbours it stands with (itself first), the same group the server works out. */
+    static List<Villager> membersOf(Villager v) {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.level == null || !ProneConfig.get().groups || (v.getId() == moodFor && serverGroup == 1)) {
+            return List.of(v);
+        }
+        long t = mc.level.getGameTime();
+        if (t != clusterTick) {
+            clusters.clear();
+            clusterTick = t;
+        }
+        List<Villager> out = clusters.get(v.getId());
+        if (out == null) {
+            List<Villager> pool = mc.level.getEntitiesOfClass(Villager.class,
+                    v.getBoundingBox().inflate(GroupRule.SEARCH, 4.0D, GroupRule.SEARCH), GroupRule::usable);
+            out = List.copyOf(GroupRule.cluster(v, pool));
+            clusters.put(v.getId(), out);
+        }
+        return out;
+    }
+
+    /** The member a group is keyed on: the same villager whichever of them you look at. */
+    static Villager leadOf(Villager v) {
+        List<Villager> members = membersOf(v);
+        return members.size() > 1 ? GroupRule.lead(members) : v;
+    }
+
+    private static boolean anyInReach(LocalPlayer player, List<Villager> members) {
+        for (Villager m : members) {
+            if (m.isAlive() && !m.isRemoved() && player.canInteractWithEntity(m, KEEP_REACH)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** Who you speak to: the group member you're looking at, or the group's lead if you've looked away. */
+    private static Villager spokenTo(Villager lead) {
+        if (lookedAt != null && lookedAt.isAlive() && membersOf(lead).contains(lookedAt)) {
+            return lookedAt;
+        }
+        return lead;
+    }
+
+    /** The middle of the group (or the villager), interpolated for smooth drawing. */
+    static Vec3 centerOf(Villager lead, float partial, double heightFactor) {
+        List<Villager> members = membersOf(lead);
+        double x = 0;
+        double y = 0;
+        double z = 0;
+        for (Villager m : members) {
+            Vec3 p = m.getPosition(partial);
+            x += p.x;
+            y += p.y + m.getBbHeight() * heightFactor;
+            z += p.z;
+        }
+        return new Vec3(x / members.size(), y / members.size(), z / members.size());
+    }
+
+    /** How far (blocks) the group's members spread out from its middle. */
+    static double radiusOf(Villager lead) {
+        Vec3 c = centerOf(lead, 1.0F, 0.0D);
+        double r = 0.0D;
+        for (Villager m : membersOf(lead)) {
+            r = Math.max(r, Math.hypot(m.getX() - c.x, m.getZ() - c.z));
+        }
+        return r;
+    }
+
+    /** Whether the server's last mood update was about this villager or one standing with it. */
+    static boolean moodIsFor(Villager v) {
+        if (v.getId() == moodFor) {
+            return true;
+        }
+        for (Villager m : membersOf(v)) {
+            if (m.getId() == moodFor) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private static float holdProgress() {
@@ -330,7 +429,7 @@ public class ProneModClient implements ClientModInitializer {
                 || !(inConversation(target) || mc.level.getGameTime() < engagedUntil)) {
             return;
         }
-        Vec3 d = target.position().add(0.0D, target.getBbHeight() * 0.75D, 0.0D).subtract(player.getEyePosition());
+        Vec3 d = centerOf(target, 1.0F, 0.75D).subtract(player.getEyePosition());
         double flat = Math.sqrt(d.x * d.x + d.z * d.z);
         float wantYaw = (float) (Mth.atan2(d.z, d.x) * 180.0D / Math.PI) - 90.0F;
         float wantPitch = (float) -(Mth.atan2(d.y, flat) * 180.0D / Math.PI);
@@ -396,21 +495,21 @@ public class ProneModClient implements ClientModInitializer {
     }
 
     static boolean inConversation(Villager v) {
-        return v.getId() == moodFor && state == MoodPayload.TALKING;
+        return moodIsFor(v) && state == MoodPayload.TALKING;
     }
 
     /** Goodbye works mid-conversation and for a minute or two after you started one. */
     static boolean canSayGoodbye(Villager v) {
-        return v.getId() == moodFor && (state == MoodPayload.TALKING || state == MoodPayload.WINDOW);
+        return moodIsFor(v) && (state == MoodPayload.TALKING || state == MoodPayload.WINDOW);
     }
 
     static boolean ignoringYou(Villager v) {
-        return v.getId() == moodFor && state == MoodPayload.IGNORING;
+        return moodIsFor(v) && state == MoodPayload.IGNORING;
     }
 
     /** "Grumpy · Neutral" for this villager, "Not talking" if it's ignoring you, or null if not known yet. */
     static String moodOf(Villager v) {
-        if (v.getId() != moodFor || mood == null) {
+        if (!moodIsFor(v) || mood == null) {
             return null;
         }
         if (state == MoodPayload.IGNORING) {

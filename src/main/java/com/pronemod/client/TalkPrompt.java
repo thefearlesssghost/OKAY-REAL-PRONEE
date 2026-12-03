@@ -65,8 +65,11 @@ public final class TalkPrompt {
         Vector3f left = cam.getLeftVector();
         Vector3f look = cam.getLookVector();
         Vector3f up = cam.getUpVector();
-        Vec3 anchor = shownOn.getPosition(partial).add(0.0D, shownOn.getBbHeight() * 0.85D, 0.0D)
-                .subtract(left.x() * SIDE, left.y() * SIDE, left.z() * SIDE);
+        // A group gets one prompt, hovering over the middle of it and clear of the villager on your right.
+        int members = ProneModClient.membersOf(shownOn).size();
+        double side = SIDE + (members > 1 ? ProneModClient.radiusOf(shownOn) : 0.0D);
+        Vec3 anchor = ProneModClient.centerOf(shownOn, partial, members > 1 ? 1.0D : 0.85D)
+                .subtract(left.x() * side, left.y() * side, left.z() * side);
         Vec3 rel = anchor.subtract(cam.getPosition());
         double depth = rel.x * look.x() + rel.y * look.y() + rel.z * look.z();
         if (depth < 0.3D) {
@@ -127,6 +130,17 @@ public final class TalkPrompt {
         for (int i = 0; i < path.size(); i++) {
             int[] dot = path.get(i);
             g.fill(dot[0], dot[1], dot[0] + 1, dot[1] + 1, alpha(i < lit ? RING_FILL : RING_BACK, f));
+        }
+        // One small pip per villager under the ring: this is a group.
+        if (members > 1) {
+            int pip = 3;
+            int gap = 2;
+            int total = members * pip + (members - 1) * gap;
+            int px = mid - total / 2;
+            for (int i = 0; i < members; i++) {
+                int ax = px + i * (pip + gap);
+                g.fill(ax, ry1 + 4, ax + pip, ry1 + 4 + pip, alpha(blocked ? RING_BACK : RING_FILL, f));
+            }
         }
     }
 }

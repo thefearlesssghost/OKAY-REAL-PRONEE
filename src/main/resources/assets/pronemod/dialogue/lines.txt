@@ -41,7 +41,7 @@
 topics greet      | hello* how_are_you compliment weather business news offer_food night_chat apology followup chase_call chase_back
 topics antagonize | jab* insult_looks insult_smell insult_prices insult_brains insult_village mock_voice threat show_off tease_food night_taunt followup chase_taunt chase_shoo
 topics goodbye    | goodbye
-topics villager   | dismiss ignoring help chased following chime backup g_standup g_standup_reply g_backdown g_backdown_reply g_run g_run_reply g_rally g_rally_reply hangout hangout_reply
+topics villager   | dismiss ignoring help chased following chime backup g_bye g_dismiss g_standup g_standup_reply g_backdown g_backdown_reply g_run g_run_reply g_rally g_rally_reply hangout hangout_reply
 
 # =====================================================================================================
 # WHAT YOU SAY: GREET
@@ -3264,3 +3264,103 @@ reply | followup | ask=gf2 mood=friendly,neutral | Whenever we agree on a date. 
 antagonize | followup | story=g_feast sets=ask:gf3 | A feast of arguing? Sounds miserable.
 reply | followup | ask=gf3 mood=friendly,neutral,annoyed | It's tradition! The arguing's the best part! Don't ruin it for us!
 reply | followup | ask=gf3 mood=friendly,neutral,annoyed | You're not invited. We voted. It was unanimous. Three to nothing.
+
+# ---- talking to a group as a whole: what you say to several villagers at once ----
+greet | how_are_you | group=pair,trio,quad | How's everybody doing today?
+greet | how_are_you | group=trio,quad | The whole gang's here. How are we all?
+greet | business | group=pair,trio,quad | Busy morning for you lot?
+greet | business | group=pair,trio,quad | Anyone got a job going? Or are you all just standing about?
+greet | news | group=pair,trio,quad | You three... I mean, you lot. Heard anything good?
+greet | news | group=pair,trio,quad | Gossip! Who's got the good gossip?
+greet | weather | group=pair,trio,quad weather=clear time=day | Lovely day for a get-together, isn't it?
+greet | weather | group=pair,trio,quad weather=rain | Standing in the rain together? Bold choice.
+greet | weather | group=pair,trio,quad weather=thunder | Is it wise to stand around together in a storm?
+greet | weather | group=pair,trio,quad weather=clear time=night | Nice night for a group chat under the stars.
+greet | offer_food | group=pair,trio,quad held=meat_cooked,burger,bacon,bread,cake,sweets,marshmallow_golden | Anyone hungry? I've got enough to share.
+greet | offer_food | group=pair,trio,quad held=meat_cooked,burger,bacon,bread,cake,sweets,marshmallow_golden | Plenty here. Who wants a bite?
+greet | night_chat | group=pair,trio,quad time=night | You're all out late. Safety in numbers, huh?
+greet | night_chat | group=pair,trio,quad time=night | Too dark to be out alone. Good thing you've got each other.
+greet | apology | group=pair,trio,quad mood=annoyed,furious | I owe you all an apology. I'm sorry.
+greet | apology | group=pair,trio,quad mood=annoyed,furious | All of you: I was out of line. Truly sorry.
+greet | compliment | group=pair,trio,quad | You're the friendliest bunch in the village.
+antagonize | insult_looks | group=pair,trio,quad | Matching noses. Do you share them, or is it a coincidence?
+antagonize | insult_looks | group=pair,trio,quad | Look at you all. A parade of potatoes.
+antagonize | insult_smell | group=pair,trio,quad | Do all of you share one bath, or what?
+antagonize | insult_smell | group=pair,trio,quad | The smell I noticed: it's all of you.
+antagonize | insult_prices | group=pair,trio,quad | You all gang up on prices, too? Robbery, the lot of you.
+antagonize | insult_prices | group=pair,trio,quad | Who's the cheapest of you? That's a trick question. It's all of you.
+antagonize | insult_brains | group=pair,trio,quad | Put your brains together and you still don't have one.
+antagonize | insult_brains | group=pair,trio,quad | Three minds? More like three halves of a thought.
+antagonize | insult_village | group=pair,trio,quad | Of course the village is a dump. Look who lives in it.
+antagonize | insult_village | group=pair,trio,quad | Who built this place? You lot? It shows.
+antagonize | mock_voice | group=pair,trio,quad | Hrmm! Hrmm! Hrmm! Hrmm! All together now!
+antagonize | show_off | group=pair,trio,quad held=emerald,diamond,gold,golden_apple | Look, all of you. Something none of you will ever own.
+antagonize | show_off | group=pair,trio,quad held=emerald,diamond,gold,golden_apple | Go on, all of you. Wish. It's free.
+antagonize | tease_food | group=pair,trio,quad held=meat_cooked,burger,bacon,bread,cake,sweets,marshmallow_golden | Smells great, doesn't it? None for you. Any of you.
+antagonize | tease_food | group=pair,trio,quad held=meat_cooked,burger,bacon,bread,cake,sweets,marshmallow_golden | Hungry, the whole bunch of you? Too bad.
+antagonize | night_taunt | group=pair,trio,quad time=night | Out in the dark, all together. Easier for the zombies.
+antagonize | night_taunt | group=pair,trio,quad time=night | Safety in numbers? More for the zombies to eat.
+goodbye | goodbye | group=pair,trio,quad | Right, I'll leave you to it. Bye, everyone.
+goodbye | goodbye | group=pair,trio,quad | Take care, all of you.
+goodbye | goodbye | group=pair,trio,quad | See you all around.
+goodbye | goodbye | group=pair,trio,quad mood=friendly | Lovely chatting with all of you.
+goodbye | goodbye | group=pair,trio,quad last=antagonize | And that's all of you dealt with. Bye.
+goodbye | goodbye | group=pair,trio,quad time=night | Stay together tonight, all of you. Watch for zombies.
+
+# ---- how a group says goodbye ----
+reply | goodbye | group=pair,trio,quad mood=friendly | Bye, {player}! Come back and see us all soon!
+reply | goodbye | group=pair,trio,quad mood=friendly | Safe travels, friend. We'll be right here.
+reply | goodbye | group=pair,trio,quad mood=friendly | Goodbye! It's always fun with all of us here.
+reply | goodbye | group=pair,trio,quad mood=friendly personality=cheerful | Bye-bye! Wave, everyone! Wave!
+reply | goodbye | group=pair,trio,quad mood=friendly personality=chatty | Oh, going already? We were just getting started! Bye!
+reply | goodbye | group=pair,trio,quad mood=neutral | Goodbye. We'll be here.
+reply | goodbye | group=pair,trio,quad mood=neutral | Hrmm. Off you go, then.
+reply | goodbye | group=pair,trio,quad mood=neutral | Safe travels, {player}. Don't forget us.
+reply | goodbye | group=pair,trio,quad mood=neutral personality=grumpy | Fine. Go. We'll hold the fort.
+reply | goodbye | group=pair,trio,quad mood=neutral personality=shy | ...Bye. Um. Bye, from all of us.
+reply | goodbye | group=pair,trio,quad mood=annoyed | Finally. All of us can relax.
+reply | goodbye | group=pair,trio,quad mood=annoyed | Don't hurry back. Any of you. Singular. You.
+reply | goodbye | group=pair,trio,quad last=antagonize mood=friendly,neutral | We'll say goodbye. But we'll also remember that.
+reply | goodbye | group=pair,trio,quad time=night mood=friendly,neutral | Take care out there. It's dark. We'll stay together.
+reply | g_bye | group=pair,trio,quad mood=friendly | Bye now!
+reply | g_bye | group=pair,trio,quad mood=friendly | Come back soon! We mean it!
+reply | g_bye | group=pair,trio,quad mood=friendly | Take care, friend!
+reply | g_bye | group=pair,trio,quad mood=friendly personality=cheerful | Bye! Smile on the way out!
+reply | g_bye | group=pair,trio,quad mood=friendly personality=chatty | Oh, and one more thing... never mind. Bye!
+reply | g_bye | group=pair,trio,quad mood=neutral | Bye.
+reply | g_bye | group=pair,trio,quad mood=neutral | See you around.
+reply | g_bye | group=pair,trio,quad mood=neutral | Hrmm. Take care.
+reply | g_bye | group=pair,trio,quad mood=neutral personality=shy | ...Bye. Bye.
+reply | g_bye | group=pair,trio,quad mood=annoyed | Yes. Go.
+reply | g_bye | group=pair,trio,quad mood=annoyed | Close the door on your way out. There's no door. Just go.
+
+# ---- a group ends the conversation: dismiss (the one you were talking to), g_dismiss (somebody else agrees) ----
+reply | dismiss | group=pair,trio,quad mood=friendly | That's enough chatter from us. Work to do, all of us. Later!
+reply | dismiss | group=pair,trio,quad mood=friendly | We'd love to stay and chat, but we've got things to do. All of us.
+reply | dismiss | group=pair,trio,quad mood=friendly | Lovely talking, truly. But the village won't run itself.
+reply | dismiss | group=pair,trio,quad mood=neutral | Hrmm. That's all from us. Goodbye.
+reply | dismiss | group=pair,trio,quad mood=neutral | We've said our piece, haven't we? Go on.
+reply | dismiss | group=pair,trio,quad mood=neutral | Right. Enough standing around. Back to it.
+reply | dismiss | group=pair,trio,quad mood=annoyed | We're done here. All of us. Done.
+reply | dismiss | group=pair,trio,quad mood=annoyed | That's it. The conversation's over, and we're all agreed.
+reply | dismiss | group=pair,trio,quad mood=annoyed personality=proud | We've heard enough from you. The conversation is over.
+reply | dismiss | group=pair,trio,quad mood=annoyed personality=grumpy | That's it. We're leaving. Come on, everyone.
+reply | g_dismiss | group=pair,trio,quad mood=friendly | Yes, that's right. Come back later!
+reply | g_dismiss | group=pair,trio,quad mood=friendly | Mmhm. We'll see you around, friend.
+reply | g_dismiss | group=pair,trio,quad mood=neutral | Agreed. Off we go.
+reply | g_dismiss | group=pair,trio,quad mood=neutral | Yeah. That's enough, I think.
+reply | g_dismiss | group=pair,trio,quad mood=neutral personality=shy | ...Yes. Please. That's enough.
+reply | g_dismiss | group=pair,trio,quad mood=annoyed | Exactly. Not another word.
+reply | g_dismiss | group=pair,trio,quad mood=annoyed | What they said. Go away.
+reply | g_dismiss | group=pair,trio,quad mood=annoyed personality=grumpy | Finally somebody said it.
+reply | g_dismiss | group=pair,trio,quad mood=annoyed personality=proud | We are in complete agreement. Leave us.
+
+# ---- a group that's stopped talking to you ----
+reply | ignoring | group=pair,trio,quad mood=friendly,neutral | We're not talking right now. Any of us. Later.
+reply | ignoring | group=pair,trio,quad mood=friendly,neutral | Hrmm. Give us a minute. All of us.
+reply | ignoring | group=pair,trio,quad mood=friendly,neutral | We said goodbye already. All of us.
+reply | ignoring | group=pair,trio,quad mood=annoyed | We're not listening. Any of us.
+reply | ignoring | group=pair,trio,quad mood=annoyed | Don't answer him. Don't even look. He'll go away.
+reply | ignoring | group=pair,trio,quad mood=annoyed | La la la. All of us. La la la.
+reply | ignoring | group=pair,trio,quad mood=annoyed personality=proud | We do not recall granting you another audience. Collectively.
+reply | ignoring | group=pair,trio,quad mood=annoyed personality=grumpy | Talk to the golem. All of us agree.

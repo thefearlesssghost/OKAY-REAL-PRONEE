@@ -19,6 +19,7 @@ import net.minecraft.world.entity.ai.memory.WalkTarget;
 import net.minecraft.world.entity.ai.util.DefaultRandomPos;
 import net.minecraft.world.entity.animal.IronGolem;
 import net.minecraft.world.entity.monster.Enemy;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.npc.Villager;
 import net.minecraft.world.entity.schedule.Activity;
 import net.minecraft.world.level.block.Block;
@@ -28,33 +29,26 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * Villagers in small groups. Two to four villagers close together count as a group (usually a pair; a quartet is
- * rare). A group has its own way of talking: a neighbour backs you up or chimes in, and when things get tense the
- * group decides together whether to stand firm, back down or run. Neighbours also gossip about how you treated
- * one of them.
+ * rare), and a group is something you talk to as a whole: the whole group faces you, shares one conversation (and
+ * one opinion of you), and answers in turn, each in their own voice. When things get tense the group decides
+ * together whether to stand firm, back down or run. Neighbours also gossip about how you treated one of them.
  *
  * Groups form on their own and through "hangouts": now and then a few idle villagers wander out to the side of
  * a street and relax there together for a minute or two. Idle villagers also stroll along the roads.
  */
 public final class VillagerGroups {
     private static final Random RAND = new Random();
-    /** Villagers this close (blocks) belong together. */
-    private static final double LINK = 4.0D;
-    private static final int MAX_GROUP = 4;
     /** Ticks between group decisions for the same group. */
     private static final long DECISION_GAP = 500L;
 
-    /** A cluster of villagers. */
-    static final class Group {
-        final List<Villager> members;
-        long decidedAt = Long.MIN_VALUE / 2;
+    /** When each villager's group last made a decision (so a group doesn't keep deciding). */
+    private static final Map<UUID, Long> decided = new HashMap<>();
 
-        Group(List<Villager> members) {
-            this.members = members;
-        }
+    /** The group around a villager, worked out at most once a tick. */
+    private record Cached(long at, List<Villager> members) {
     }
 
-    private static final Map<UUID, Group> groups = new HashMap<>();
-    private static final Map<UUID, Long> decided = new HashMap<>();
+    private static final Map<UUID, Cached> cache = new HashMap<>();
 
     /** A few villagers relaxing together at the side of a street. */
     private static final class Hangout {
@@ -84,40 +78,98 @@ public final class VillagerGroups {
         return ProneConfig.get().groups;
     }
 
-    /** "pair", "trio" or "quad" if this villager is in a group, otherwise null. */
-    public static String sizeName(Villager v) {
-        if (!enabled()) {
-            return null;
+    /** This villager and the neighbours it's standing with (itself first); just itself if it's alone. */
+    public static List<Villager> party(Villager v) {
+        if (!enabled() || !GroupRule.usable(v)) {
+            return List.of(v);
         }
-        Group g = groups.get(v.getUUID());
-        if (g == null) {
-            return null;
+        long now = v.level().getGameTime();
+        Cached c = cache.get(v.getUUID());
+        if (c != null && c.at() == now) {
+            return c.members();
         }
-        int n = alive(g).size();
-        return n >= 4 ? "quad" : n == 3 ? "trio" : n == 2 ? "pair" : null;
+        List<Villager> pool = v.level().getEntitiesOfClass(Villager.class,
+                v.getBoundingBox().inflate(GroupRule.SEARCH, 4.0D, GroupRule.SEARCH), GroupRule::usable);
+        List<Villager> members = List.copyOf(GroupRule.cluster(v, pool));
+        if (cache.size() > 400) {
+            cache.clear();
+        }
+        cache.put(v.getUUID(), new Cached(now, members));
+        return members;
     }
 
-    private static List<Villager> alive(Group g) {
-        List<Villager> out = new ArrayList<>();
-        for (Villager m : g.members) {
-            if (m.isAlive() && !m.isRemoved()) {
-                out.add(m);
-            }
-        }
-        return out;
+    /** "pair", "trio" or "quad" if this villager is in a group, otherwise null. */
+    public static String sizeName(Villager v) {
+        return GroupRule.sizeName(party(v).size());
     }
 
     static List<Villager> mates(Villager v) {
-        List<Villager> out = new ArrayList<>();
-        Group g = enabled() ? groups.get(v.getUUID()) : null;
-        if (g != null) {
-            for (Villager m : alive(g)) {
-                if (m != v) {
-                    out.add(m);
-                }
+        List<Villager> out = new ArrayList<>(party(v));
+        out.remove(v);
+        return out;
+    }
+
+    /**
+     * What the group as a whole thinks of you: the average of its members' opinions (a stranger counts as 0).
+     * It's what the group's lines go by, so a pair where one likes you and one doesn't comes out in between.
+     */
+    public static int groupScore(List<Villager> party, Player player, long now) {
+        int sum = 0;
+        for (Villager m : party) {
+            VillagerMemory memory = VillagerMemory.get(m);
+            sum += memory.knows(player) ? memory.opinion(player, now).score : 0;
+        }
+        return Math.round((float) sum / party.size());
+    }
+
+    /**
+     * Puts the whole group in one conversation with this player: the most recent conversation among its members
+     * wins, a "not talking to you" from any of them applies to all, and everyone ends up with the same state.
+     * Returns the first member's (now shared) conversation.
+     */
+    public static VillagerMemory.Conversation sync(List<Villager> party, Player player, long now) {
+        VillagerMemory.Conversation mine = VillagerMemory.get(party.get(0)).conversation(player, now);
+        if (party.size() < 2) {
+            return mine;
+        }
+        VillagerMemory.Conversation best = mine;
+        long ignore = mine.ignoreUntil;
+        long bye = mine.goodbyeUntil;
+        VillagerMemory.Conversation streak = mine;
+        for (Villager m : party) {
+            VillagerMemory.Conversation c = VillagerMemory.get(m).conversation(player, now);
+            ignore = Math.max(ignore, c.ignoreUntil);
+            bye = Math.max(bye, c.goodbyeUntil);
+            if (c.exchanges > 0 && (best.exchanges == 0 || c.lastAt > best.lastAt)) {
+                best = c;
+            }
+            if (c.greetStreakAt > streak.greetStreakAt) {
+                streak = c;
             }
         }
-        return out;
+        if (best != mine) {
+            mine.copyFrom(best);
+        }
+        mine.ignoreUntil = ignore;
+        mine.goodbyeUntil = bye;
+        mine.greetStreak = streak.greetStreak;
+        mine.greetStreakAt = streak.greetStreakAt;
+        share(party, player, now);
+        return mine;
+    }
+
+    /** Gives every member of the group the first member's conversation state (after it's changed). */
+    public static void share(List<Villager> party, Player player, long now) {
+        if (party.size() < 2) {
+            return;
+        }
+        VillagerMemory.Conversation mine = VillagerMemory.get(party.get(0)).conversation(player, now);
+        for (Villager m : party) {
+            VillagerMemory.Conversation c = VillagerMemory.get(m).conversation(player, now);
+            if (c != mine) {
+                c.copyFrom(mine);
+            }
+        }
     }
 
     // ---- the tick ----------------------------------------------------------------------------------
@@ -125,8 +177,7 @@ public final class VillagerGroups {
     public static void tick(MinecraftServer server) {
         int t = server.getTickCount();
         if (t % 20 == 0) {
-            detect(server);
-            monsters(server);
+            scan(server);
         }
         if (t % 20 == 10) {
             upkeepHangouts(server);
@@ -136,11 +187,13 @@ public final class VillagerGroups {
                 wander(level);
             }
         }
+        if (t % 2400 == 0 && decided.size() > 400) {
+            decided.clear();
+        }
     }
 
-    /** Groups villagers by who's standing near whom (nearest four if a crowd). */
-    private static void detect(MinecraftServer server) {
-        groups.clear();
+    /** Monsters turning up near a group make it decide (stand together, or run). */
+    private static void scan(MinecraftServer server) {
         if (!enabled()) {
             return;
         }
@@ -148,53 +201,43 @@ public final class VillagerGroups {
             Set<Villager> pool = new HashSet<>();
             for (ServerPlayer player : level.players()) {
                 pool.addAll(level.getEntitiesOfClass(Villager.class, player.getBoundingBox().inflate(48.0D),
-                        v -> v.isAlive() && !(v instanceof ShadyVillager)));
+                        GroupRule::usable));
             }
             Set<Villager> done = new HashSet<>();
-            for (Villager seed : pool) {
-                if (done.contains(seed)) {
+            long now = level.getGameTime();
+            for (Villager v : pool) {
+                if (done.contains(v)) {
                     continue;
                 }
-                List<Villager> cluster = new ArrayList<>();
-                List<Villager> queue = new ArrayList<>();
-                queue.add(seed);
-                done.add(seed);
-                while (!queue.isEmpty()) {
-                    Villager cur = queue.remove(queue.size() - 1);
-                    cluster.add(cur);
-                    for (Villager other : pool) {
-                        if (!done.contains(other) && other.distanceToSqr(cur) <= LINK * LINK
-                                && Math.abs(other.getY() - cur.getY()) < 3.0D) {
-                            done.add(other);
-                            queue.add(other);
-                        }
-                    }
-                }
-                if (cluster.size() < 2) {
+                List<Villager> party = party(v);
+                done.addAll(party);
+                if (party.size() < 2 || now - lastDecision(party) < DECISION_GAP) {
                     continue;
                 }
-                if (cluster.size() > MAX_GROUP) {
-                    cluster.sort((a, b) -> Double.compare(a.distanceToSqr(seed), b.distanceToSqr(seed)));
-                    cluster = new ArrayList<>(cluster.subList(0, MAX_GROUP));
-                }
-                Group g = new Group(cluster);
-                for (Villager m : cluster) {
-                    g.decidedAt = Math.max(g.decidedAt, decided.getOrDefault(m.getUUID(), Long.MIN_VALUE / 2));
-                    groups.put(m.getUUID(), g);
+                if (!level.getEntitiesOfClass(net.minecraft.world.entity.LivingEntity.class,
+                        v.getBoundingBox().inflate(9.0D), e -> e instanceof Enemy && e.isAlive()).isEmpty()) {
+                    decide(v, null, "monster", false, now);
                 }
             }
         }
-        decided.values().removeIf(at -> at < 0);
+    }
+
+    private static long lastDecision(List<Villager> party) {
+        long at = Long.MIN_VALUE / 2;
+        for (Villager m : party) {
+            at = Math.max(at, decided.getOrDefault(m.getUUID(), Long.MIN_VALUE / 2));
+        }
+        return at;
     }
 
     // ---- memory: neighbours talk ---------------------------------------------------------------------
 
     /**
      * What happened to one villager gets around its group: they remember you were rude (or kind) to their friend.
-     * Something nasty also rubs off a little on how they feel about you.
+     * Something nasty also rubs off a little on how they feel about you. (When you talk to a group, all of them
+     * hear it directly, so this is for what one villager saw: a hit.)
      */
-    static void gossip(Villager source, net.minecraft.world.entity.player.Player player, int delta, boolean bad,
-                       long now) {
+    static void gossip(Villager source, Player player, int delta, boolean bad, long now) {
         for (Villager m : mates(source)) {
             VillagerMemory.Opinion o = VillagerMemory.get(m).opinion(player, now);
             VillagerMemory.gossip(o, now, bad);
@@ -207,23 +250,36 @@ public final class VillagerGroups {
     // ---- talking as a group --------------------------------------------------------------------------
 
     /**
-     * After a villager answers you: if it's in a group, a neighbour may add something (backing it up if you were
-     * rude), and if you've made them annoyed or worse, the group decides what to do about you.
+     * After the villager you spoke to answers: the rest of the group joins in, one after another, each in their
+     * own voice (backing it up if you were rude), and if you've made them annoyed or worse, the group decides
+     * what to do about you. A bigger group says more, and says it more readily when you're being rude.
      */
-    static void afterReply(Villager speaker, ServerPlayer player, boolean antagonized, String mood, long now) {
-        List<Villager> mates = mates(speaker);
-        if (mates.isEmpty() || mood.equals("furious")) {
-            if (!mates.isEmpty()) {
-                decide(speaker, player, "player", false, now);
-            }
+    static void afterReply(Villager speaker, List<Villager> party, ServerPlayer player, boolean antagonized,
+                           String topic, String mood, long now) {
+        List<Villager> mates = new ArrayList<>(party);
+        mates.remove(speaker);
+        if (mates.isEmpty()) {
             return;
         }
-        if (RAND.nextInt(100) < (antagonized ? 80 : 50)) {
-            Villager chimer = mates.get(RAND.nextInt(mates.size()));
-            VillagerChat.speakTopic(chimer, player, antagonized ? "backup" : "chime", null,
-                    VillagerChat.REPLY_DELAY + 24);
+        if (mood.equals("furious")) {
+            decide(speaker, player, "player", false, now);
+            return;
         }
-        if (antagonized && (mood.equals("annoyed"))) {
+        boolean opener = topic.equals("hello") || topic.equals("how_are_you");
+        double first = antagonized ? 0.92D : opener ? 0.82D : 0.62D;
+        double more = antagonized ? 0.55D : opener ? 0.5D : 0.3D;
+        int extras = RAND.nextDouble() < first ? 1 : 0;
+        for (int i = 1; i < mates.size() && extras >= i; i++) {
+            if (RAND.nextDouble() < more) {
+                extras++;
+            }
+        }
+        java.util.Collections.shuffle(mates, RAND);
+        for (int i = 0; i < extras; i++) {
+            VillagerChat.speakTopic(mates.get(i), player, antagonized ? "backup" : "chime", null,
+                    VillagerChat.REPLY_DELAY + 26 * (i + 1) + RAND.nextInt(10));
+        }
+        if (antagonized && mood.equals("annoyed")) {
             decide(speaker, player, "player", false, now);
         }
     }
@@ -268,12 +324,8 @@ public final class VillagerGroups {
         if (!enabled()) {
             return;
         }
-        Group g = groups.get(trigger.getUUID());
-        if (g == null || now - g.decidedAt < DECISION_GAP) {
-            return;
-        }
-        List<Villager> members = alive(g);
-        if (members.size() < 2) {
+        List<Villager> members = party(trigger);
+        if (members.size() < 2 || now - lastDecision(members) < DECISION_GAP) {
             return;
         }
         int threat = cause.equals("player") && player != null ? threatOf(player, hit) : monsterThreat(members.get(0));
@@ -292,7 +344,6 @@ public final class VillagerGroups {
         int margin = courage - threat;
         String decision = margin >= 5 && members.size() >= 3 ? "rally" : margin >= 1 ? "standup"
                 : margin >= -2 ? "backdown" : "run";
-        g.decidedAt = now;
         for (Villager m : members) {
             decided.put(m.getUUID(), now);
         }
@@ -305,6 +356,11 @@ public final class VillagerGroups {
             VillagerChat.speakTopic(answerer, player, "g_" + decision + "_reply", cause, 80);
         }
         Vec3 from = player != null && cause.equals("player") ? player.position() : centroid(members);
+        if (decision.equals("run") || decision.equals("backdown")) {
+            // the conversation is over: they let go of you and go (a retreat takes a while to forgive)
+            VillagerChat.releaseTalk(members, cause.equals("player") ? player : null,
+                    decision.equals("run") ? 500L : 260L);
+        }
         for (Villager m : members) {
             switch (decision) {
                 case "run" -> go(m, from, 16, 0.85F);
@@ -346,33 +402,6 @@ public final class VillagerGroups {
         Vec3 away = DefaultRandomPos.getPosAway(v, dist, 7, from);
         if (away != null) {
             v.getBrain().setMemory(MemoryModuleType.WALK_TARGET, new WalkTarget(away, speed, 0));
-        }
-    }
-
-    /** Monsters turning up near a group make it decide (stand together, or run). */
-    private static void monsters(MinecraftServer server) {
-        if (!enabled()) {
-            return;
-        }
-        Set<Group> seen = new HashSet<>();
-        for (Group g : groups.values()) {
-            if (!seen.add(g)) {
-                continue;
-            }
-            Villager first = null;
-            for (Villager m : alive(g)) {
-                first = m;
-                break;
-            }
-            if (first == null) {
-                continue;
-            }
-            long now = first.level().getGameTime();
-            if (now - g.decidedAt >= DECISION_GAP && !first.level().getEntitiesOfClass(
-                    net.minecraft.world.entity.LivingEntity.class, first.getBoundingBox().inflate(9.0D),
-                    e -> e instanceof Enemy && e.isAlive()).isEmpty()) {
-                decide(first, null, "monster", false, now);
-            }
         }
     }
 

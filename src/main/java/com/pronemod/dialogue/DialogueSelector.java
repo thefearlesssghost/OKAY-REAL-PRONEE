@@ -94,6 +94,8 @@ public final class DialogueSelector {
         }
     }
 
+    /** How often, talking to a group, you speak to the whole group when there's a line for what you're doing. */
+    public static final float GROUP_ADDRESS = 0.88F;
     public static final int EXACT = 10;
     public static final int EXACT_OPEN = 4;
     public static final int GROUP = 2;
@@ -165,6 +167,24 @@ public final class DialogueSelector {
         if (!followUps.isEmpty()) {
             general = followUps;
             situational = new ArrayList<DialogueLine>();
+        }
+        // Talking to a group, you mostly address the group ("Hello, everyone!") where there's a line for it.
+        if (followUps.isEmpty() && !facts.get("group").isEmpty()) {
+            List<DialogueLine> toGroup = new ArrayList<DialogueLine>();
+            for (DialogueLine line : situational) {
+                if (line.conditions.containsKey("group")) {
+                    toGroup.add(line);
+                }
+            }
+            for (DialogueLine line : general) {
+                if (line.conditions.containsKey("group")) {
+                    toGroup.add(line);
+                }
+            }
+            if (!toGroup.isEmpty() && rand.nextFloat() < GROUP_ADDRESS && !allRecent(toGroup, recent)) {
+                general = toGroup;
+                situational = new ArrayList<DialogueLine>();
+            }
         }
         // Mid-chase, what you say is mostly about the chase.
         List<DialogueLine> chase = new ArrayList<DialogueLine>();

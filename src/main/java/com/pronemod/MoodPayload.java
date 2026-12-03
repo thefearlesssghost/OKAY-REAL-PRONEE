@@ -8,9 +8,10 @@ import net.minecraft.resources.ResourceLocation;
 
 /**
  * Server to client, for the talk popup: this villager's mood toward you (friendly, neutral, annoyed, furious),
- * its personality, and whether you're in a conversation (TALKING) or it has stopped talking to you (IGNORING).
+ * its personality, how many villagers are in the group it stands with (1 = alone; the mood is then the group's
+ * average), and whether you're in a conversation (TALKING) or it has stopped talking to you (IGNORING).
  */
-public record MoodPayload(int entityId, String mood, String personality, int state) implements CustomPacketPayload {
+public record MoodPayload(int entityId, String mood, String personality, int state, int group) implements CustomPacketPayload {
     public static final int IDLE = 0;
     public static final int TALKING = 1;
     public static final int IGNORING = 2;
@@ -25,6 +26,7 @@ public record MoodPayload(int entityId, String mood, String personality, int sta
             ByteBufCodecs.STRING_UTF8, MoodPayload::mood,
             ByteBufCodecs.STRING_UTF8, MoodPayload::personality,
             ByteBufCodecs.VAR_INT, MoodPayload::state,
+            ByteBufCodecs.VAR_INT, MoodPayload::group,
             MoodPayload::new);
 
     @Override

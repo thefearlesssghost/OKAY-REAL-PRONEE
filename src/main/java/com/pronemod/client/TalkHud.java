@@ -77,7 +77,22 @@ public final class TalkHud {
         long now = mc.level == null ? 0 : mc.level.getGameTime();
         boolean cooling = ProneModClient.onCooldown(now);
 
-        Component name = lastTarget.getDisplayName();
+        java.util.List<Villager> members = ProneModClient.membersOf(lastTarget);
+        boolean group = members.size() > 1;
+        Component name = group ? Component.translatable("talk.pronemod.group." + members.size())
+                : lastTarget.getDisplayName();
+        String who = null;
+        if (group) {
+            // who's in it: "Farmer, Librarian, Cleric", shortened to fit
+            StringBuilder sb = new StringBuilder();
+            for (Villager m : members) {
+                sb.append(sb.length() == 0 ? "" : ", ").append(m.getDisplayName().getString());
+            }
+            who = font.plainSubstrByWidth(sb.toString(), 150);
+            if (who.length() < sb.length()) {
+                who = who.substring(0, Math.max(0, who.length() - 1)) + "\u2026";
+            }
+        }
         String moodText = ProneModClient.moodOf(lastTarget);
         Component greet = Component.translatable("talk.pronemod.greet");
         Component antagonize = Component.translatable("talk.pronemod.antagonize");
@@ -92,10 +107,11 @@ public final class TalkHud {
         if (talking) {
             keyW = Math.max(keyW, keyWidth(font, byeKey));
         }
-        int header = font.width(name) + (moodText == null ? 0 : 12 + font.width(moodText));
+        int header = Math.max(font.width(name) + (moodText == null ? 0 : 12 + font.width(moodText)),
+                who == null ? 0 : font.width(who));
         int rows = keyW + 6 + Math.max(font.width(greet), Math.max(font.width(antagonize), font.width(bye)));
         int innerW = Math.max(header, rows) + 12;
-        int innerH = 6 + 9 + 4 + 2 + 4 + 12 + 2 + 12 + 5 + (talking ? 14 : 0);
+        int innerH = 6 + 9 + 4 + 2 + 4 + 12 + 2 + 12 + 5 + (talking ? 14 : 0) + (who == null ? 0 : 11);
         int w = innerW + 4;
         int h = innerH + 4;
 
@@ -118,6 +134,10 @@ public final class TalkHud {
             g.drawString(font, moodText, x + w - 2 - 6 - font.width(moodText), cy, MOOD, true);
         }
         cy += 9 + 4;
+        if (who != null) {
+            g.drawString(font, who, cx, cy - 2, MOOD, false);
+            cy += 11;
+        }
         g.fill(cx - 2, cy, x + w - 2 - 4, cy + 2, DIVIDER);
         cy += 2 + 4;
 

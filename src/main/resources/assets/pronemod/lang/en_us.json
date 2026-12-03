@@ -53,5 +53,9 @@
   "config.pronemod.groupFrequency": "Group Frequency",
   "config.pronemod.chatRange": "Chat Range",
   "key.pronemod.config": "Open Prone Settings",
-  "talk.pronemod.notalking": "%s isn't talking to you right now"
+  "talk.pronemod.notalking": "%s isn't talking to you right now",
+  "talk.pronemod.group.2": "Pair of villagers",
+  "talk.pronemod.group.3": "Trio of villagers",
+  "talk.pronemod.group.4": "Quartet of villagers",
+  "talk.pronemod.notalking.group": "The villagers aren't talking to you right now"
 }

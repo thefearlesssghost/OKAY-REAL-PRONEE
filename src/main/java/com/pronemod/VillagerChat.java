@@ -214,11 +214,61 @@ public class VillagerChat {
         if (villager instanceof ShadyVillager shady && ShadyDeals.followUp(player, shady, action)) {
             return;
         }
+        // Villagers standing together are talked to as one: one conversation, one opinion of you, several voices.
+        List<Villager> party = partyFor(player, villager);
+        VillagerGroups.sync(party, player, now);
+        Outcome outcome = converse(player, villager, party, action, now);
+        VillagerGroups.share(party, player, now);
+        if (outcome != null && outcome.chorus && party.size() > 1) {
+            VillagerGroups.afterReply(villager, party, player, outcome.antagonized, outcome.topic, outcome.mood, now);
+        }
+    }
+
+    /** What came of one exchange, for the rest of a group to react to. */
+    private record Outcome(String topic, String mood, boolean antagonized, boolean chorus) {
+    }
+
+    /** The group around a villager that's within earshot of the player (the villager first), or just the villager. */
+    static List<Villager> partyFor(Player player, Villager villager) {
+        List<Villager> out = new ArrayList<>();
+        for (Villager m : VillagerGroups.party(villager)) {
+            if (m == villager || (m.level() == player.level()
+                    && player.distanceToSqr(m) <= (TALK_RANGE + 8.0D) * (TALK_RANGE + 8.0D))) {
+                out.add(m);
+            }
+        }
+        if (!out.contains(villager)) {
+            out.add(0, villager);
+        }
+        return out;
+    }
+
+    /** The group's opinion of the player, for what it says: its own when alone, the average when in a group. */
+    private static VillagerMemory.Opinion look(List<Villager> party, Player player, long now) {
+        VillagerMemory.Opinion mine = VillagerMemory.get(party.get(0)).opinion(player, now);
+        return party.size() > 1 ? mine.view(VillagerGroups.groupScore(party, player, now)) : mine;
+    }
+
+    /** How long a group puts up with you: the members' patience averaged, a little longer in company. */
+    private static int patience(List<Villager> party, String mood) {
+        int sum = 0;
+        for (Villager m : party) {
+            sum += VillagerMemory.patience(VillagerMemory.personality(m), mood);
+        }
+        return Math.round((float) sum / party.size()) + (party.size() > 1 ? 1 : 0);
+    }
+
+    private static Outcome converse(ServerPlayer player, Villager villager, List<Villager> party, int action,
+                                    long now) {
+        Level level = player.level();
+        boolean group = party.size() > 1;
         ArrayDeque<Integer> mine = playerLines.computeIfAbsent(player.getUUID(), k -> new ArrayDeque<>());
 
         VillagerMemory memory = VillagerMemory.get(villager);
-        boolean firstMeeting = !memory.knows(player);
-        VillagerMemory.Opinion opinion = memory.opinion(player, now);
+        boolean firstMeeting = true;
+        for (Villager m : party) {
+            firstMeeting &= !VillagerMemory.get(m).knows(player);
+        }
         VillagerMemory.Conversation convo = memory.conversation(player, now);
         String personality = VillagerMemory.personality(villager);
         boolean goodbye = action == TalkPayload.GOODBYE;
@@ -228,60 +278,69 @@ public class VillagerChat {
         // They've stopped talking to you: they just brush you off (and insults still sting a little).
         if (convo.ignoring(now)) {
             if (goodbye) {
-                return;
+                return null;
             }
             countGreeting(convo, action, now);
             if (antagonize) {
-                VillagerMemory.change(opinion, -1);
+                for (Villager m : party) {
+                    VillagerMemory.change(VillagerMemory.get(m).opinion(player, now), -1);
+                }
             }
-            Facts facts = facts(player, villager, opinion, firstMeeting, now, personality, convo);
+            VillagerMemory.Opinion view = look(party, player, now);
+            Facts facts = facts(player, villager, view, firstMeeting, now, personality, convo);
             DialogueLine line = selector.pickTopic(facts, "ignoring", RAND, memory.recentLines);
             if (line != null) {
                 memory.remember(line.id);
-                pending.add(new Pending(villager, player, fill(line.text, player), VillagerMemory.mood(opinion.score),
+                pending.add(new Pending(villager, player, fill(line.text, player), VillagerMemory.mood(view.score),
                         true, 10));
             }
-            return;
+            return null;
         }
         // Nothing to say goodbye to (you can, for a minute or two after you started talking).
         if (goodbye && !convo.active(now) && now >= convo.goodbyeUntil) {
-            return;
+            return null;
         }
 
         // What you say depends on how they felt about you before you said it (that's when you'd apologize)
-        Facts facts = facts(player, villager, opinion, firstMeeting, now, personality, convo);
+        Facts facts = facts(player, villager, look(party, player, now), firstMeeting, now, personality, convo);
         String dir = goodbye ? "goodbye" : antagonize ? "antagonize" : "greet";
         DialogueLine said = selector.pickPlayerLine(facts, dir, RAND, mine);
         if (said == null) {
-            return;
+            return null;
         }
         remember(mine, said.id);
         int streak = convo.greetStreak;
         countGreeting(convo, action, now);
 
-        // ...and how they answer depends on how they feel after hearing it
-        String before = VillagerMemory.mood(opinion.score);
+        // ...and how they answer depends on how they feel after hearing it (all of them heard it)
+        String before = VillagerMemory.mood(look(party, player, now).score);
         if (antagonize) {
-            int cost = VillagerMemory.insultCost(personality);
-            VillagerMemory.change(opinion, cost);
-            opinion.insults++;
-            VillagerGroups.gossip(villager, player, cost, true, now);
+            for (Villager m : party) {
+                VillagerMemory.Opinion o = VillagerMemory.get(m).opinion(player, now);
+                VillagerMemory.change(o, VillagerMemory.insultCost(VillagerMemory.personality(m)));
+                o.insults++;
+            }
         } else if (said.topic().equals("apology")) {
-            VillagerMemory.apologized(opinion, now, personality);
+            for (Villager m : party) {
+                VillagerMemory.apologized(VillagerMemory.get(m).opinion(player, now), now,
+                        VillagerMemory.personality(m));
+            }
         } else if (!goodbye) {
             // Greeting the same villager over and over: it stops helping, then it gets weird.
             if (streak >= 6) {
-                VillagerMemory.change(opinion, -1);
+                for (Villager m : party) {
+                    VillagerMemory.change(VillagerMemory.get(m).opinion(player, now), -1);
+                }
             } else if (streak < 4) {
-                int kind = opinion.kindness;
-                VillagerMemory.greeted(opinion, now, personality);
-                if (opinion.kindness > kind) {
-                    VillagerGroups.gossip(villager, player, 1, false, now);
+                for (Villager m : party) {
+                    VillagerMemory.greeted(VillagerMemory.get(m).opinion(player, now), now,
+                            VillagerMemory.personality(m));
                 }
             }
         }
-        String mood = VillagerMemory.mood(opinion.score);
-        facts = facts(player, villager, opinion, firstMeeting, now, personality, convo);
+        VillagerMemory.Opinion view = look(party, player, now);
+        String mood = VillagerMemory.mood(view.score);
+        facts = facts(player, villager, view, firstMeeting, now, personality, convo);
         facts.get("mood").clear();
         facts.add("mood", mood);
         // (the streak counts this greeting now; the villager reacts to how many came before it)
@@ -296,26 +355,28 @@ public class VillagerChat {
 
         DialogueLine reply = selector.pickReply(facts, said, RAND, memory.recentLines);
         if (reply == null) {
-            return;
+            return null;
         }
         memory.remember(reply.id);
 
         say(level, player, player.getDisplayName(), fill(said.text, player));
-        villager.getNavigation().stop();
-        lookAt(villager, player);
+        for (Villager m : party) {
+            m.getNavigation().stop();
+            lookAt(m, player);
+        }
         pending.add(new Pending(villager, player, fill(reply.text, player), mood, antagonize, REPLY_DELAY));
-        // Not alone? A neighbour may chime in (backing them up if you were rude), or the group makes a decision.
-        VillagerGroups.afterReply(villager, player, antagonize, mood, now);
 
         // Keep track of the conversation.
         if (goodbye || mood.equals("furious")) {
             convo.end();
             convo.goodbyeUntil = Long.MIN_VALUE / 2;
-            holding.remove(villager.getUUID());
+            for (Villager m : party) {
+                holding.remove(m.getUUID());
+            }
             if (mood.equals("furious")) {
                 callGolem(villager, player, memory, facts, now);
             }
-            return;
+            return new Outcome(said.topic(), mood, antagonize, true);
         }
         if (convo.exchanges == 0 && now >= convo.goodbyeUntil) {
             // a new conversation: goodbye stays available for 90 to 120 seconds
@@ -338,9 +399,11 @@ public class VillagerChat {
         }
 
         // Out of patience, or insulted when they were already annoyed: they end it, and won't talk for a while.
+        boolean ended = false;
         boolean fedUp = antagonize && before.equals("annoyed") && mood.equals("annoyed");
-        if (fedUp || convo.exchanges >= VillagerMemory.patience(personality, mood)) {
-            Facts after = facts(player, villager, opinion, firstMeeting, now, personality, convo);
+        if (fedUp || convo.exchanges >= patience(party, mood)) {
+            ended = true;
+            Facts after = facts(player, villager, view, firstMeeting, now, personality, convo);
             after.get("mood").clear();
             after.add("mood", mood);
             DialogueLine dismiss = selector.pickTopic(after, "dismiss", RAND, memory.recentLines);
@@ -348,17 +411,48 @@ public class VillagerChat {
                 memory.remember(dismiss.id);
                 pending.add(new Pending(villager, player, fill(dismiss.text, player), mood, antagonize,
                         REPLY_DELAY + 30));
+                if (group) {
+                    // and somebody else in the group agrees that's that
+                    List<Villager> others = new ArrayList<>(party);
+                    others.remove(villager);
+                    speakTopic(others.get(RAND.nextInt(others.size())), player, "g_dismiss", null,
+                            REPLY_DELAY + 30 + 24 + RAND.nextInt(10));
+                }
             }
             convo.end();
             convo.ignoreUntil = now + (mood.equals("annoyed") ? 400L : mood.equals("friendly") ? 80L : 160L);
             if (mood.equals("annoyed")) {
-                walkAway(villager, player);
+                for (Villager m : party) {
+                    walkAway(m, player);
+                }
             }
         }
         if (convo.active(now)) {
-            holding.put(villager.getUUID(), new Hold(villager, player));
+            for (Villager m : party) {
+                holding.put(m.getUUID(), new Hold(m, player, group));
+            }
         } else {
-            holding.remove(villager.getUUID());
+            for (Villager m : party) {
+                holding.remove(m.getUUID());
+            }
+        }
+        return new Outcome(said.topic(), mood, antagonize, !ended);
+    }
+
+    /**
+     * A group's conversation is over (it ran, or backed off): they let go of you and, if it was you they were
+     * dealing with, won't talk to you for a while.
+     */
+    static void releaseTalk(List<Villager> members, Player player, long ignoreTicks) {
+        for (Villager m : members) {
+            holding.remove(m.getUUID());
+            if (player != null) {
+                long now = m.level().getGameTime();
+                VillagerMemory.Conversation c = VillagerMemory.get(m).conversation(player, now);
+                c.end();
+                c.goodbyeUntil = Long.MIN_VALUE / 2;
+                c.ignoreUntil = Math.max(c.ignoreUntil, now + ignoreTicks);
+            }
         }
     }
 
@@ -416,28 +510,48 @@ public class VillagerChat {
         }
     }
 
-    /** Tells the player how this villager feels about them, for the talk popup. */
+    /**
+     * Tells the player how this villager (or the group it's in) feels about them, for the talk popup. A group
+     * shares one mood (its average) and one conversation, so the popup shows the group as a whole.
+     */
     public static void sendMood(ServerPlayer player, Villager villager) {
         long now = player.level().getGameTime();
-        VillagerMemory memory = VillagerMemory.get(villager);
-        VillagerMemory.Conversation convo = memory.conversation(player, now);
+        List<Villager> party = partyFor(player, villager);
+        VillagerMemory.Conversation convo = VillagerGroups.sync(party, player, now);
         int state = convo.ignoring(now) ? MoodPayload.IGNORING
                 : convo.active(now) ? MoodPayload.TALKING
                 : now < convo.goodbyeUntil ? MoodPayload.WINDOW : MoodPayload.IDLE;
-        ServerPlayNetworking.send(player, new MoodPayload(villager.getId(), memory.moodToward(player, now),
-                VillagerMemory.personality(villager), state));
+        boolean group = party.size() > 1;
+        boolean known = false;
+        for (Villager m : party) {
+            known |= VillagerMemory.get(m).knows(player);
+        }
+        String mood = known ? VillagerMemory.mood(look(party, player, now).score) : "neutral";
+        ServerPlayNetworking.send(player, new MoodPayload(villager.getId(), mood,
+                group ? "" : VillagerMemory.personality(villager), state, party.size()));
     }
 
     /** A villager in the middle of a conversation with a player: it stays close and faces them. */
     private static final class Hold {
         final Villager villager;
         final ServerPlayer player;
+        /** Part of a group: they hold their place in a loose circle instead of crowding in on you. */
+        final boolean group;
 
-        Hold(Villager villager, ServerPlayer player) {
+        Hold(Villager villager, ServerPlayer player, boolean group) {
             this.villager = villager;
             this.player = player;
+            this.group = group;
         }
     }
+
+    /** A group member glancing at whoever in the group is speaking, instead of at the player, for a moment. */
+    private record Glance(Villager speaker, long until) {
+    }
+
+    private static final Map<UUID, Glance> glances = new HashMap<>();
+    /** A group stays this far (blocks) from you; farther than that and its members drift closer. */
+    private static final double HOLD_NEAR_GROUP = 4.5D;
 
     private static final java.util.Map<java.util.UUID, Hold> holding = new java.util.HashMap<>();
     /** A talking villager walks over if you're farther than this, and lets you go beyond HOLD_GIVE_UP. */
@@ -462,7 +576,14 @@ public class VillagerChat {
                 it.remove();
                 continue;
             }
-            lookAt(v, p);
+            Glance glance = glances.get(v.getUUID());
+            if (glance != null && now < glance.until() && glance.speaker().isAlive() && glance.speaker() != v) {
+                v.getLookControl().setLookAt(glance.speaker(), 30.0F, 30.0F);
+                v.getBrain().setMemory(MemoryModuleType.LOOK_TARGET, new EntityTracker(glance.speaker(), true));
+            } else {
+                lookAt(v, p);
+            }
+            double near = h.group ? HOLD_NEAR_GROUP : HOLD_NEAR;
             if (v instanceof ShadyVillager) {
                 // No village brain to steer: walk him with plain navigation.
                 if (v.distanceToSqr(p) > HOLD_NEAR * HOLD_NEAR) {
@@ -470,9 +591,9 @@ public class VillagerChat {
                 } else {
                     v.getNavigation().stop();
                 }
-            } else if (v.distanceToSqr(p) > HOLD_NEAR * HOLD_NEAR) {
+            } else if (v.distanceToSqr(p) > near * near) {
                 v.getBrain().setMemory(MemoryModuleType.WALK_TARGET, new WalkTarget(new EntityTracker(p, false),
-                        0.5F, 2));
+                        0.5F, h.group ? 3 : 2));
             } else {
                 v.getNavigation().stop();
                 v.getBrain().eraseMemory(MemoryModuleType.WALK_TARGET);
@@ -494,7 +615,12 @@ public class VillagerChat {
         Facts f;
         String mood = "neutral";
         if (player != null) {
+            // a group goes by what the group as a whole thinks of you
+            List<Villager> party = partyFor(player, v);
             VillagerMemory.Opinion o = memory.opinion(player, now);
+            if (party.size() > 1) {
+                o = o.view(VillagerGroups.groupScore(party, player, now));
+            }
             mood = VillagerMemory.mood(o.score);
             f = facts(player, v, o, !memory.knows(player), now, VillagerMemory.personality(v),
                     memory.conversation(player, now));
@@ -633,6 +759,20 @@ public class VillagerChat {
         }
         level.playSound(null, v.getX(), v.getY(), v.getZ(), sound, SoundSource.NEUTRAL, 1.0F, pitch);
         startNod(v, p.mood, p.antagonized);
+        if (p.player != null && holding.containsKey(v.getUUID())) {
+            // the rest of the group turns to whoever is speaking, and a friendly group nods along
+            for (Villager m : VillagerGroups.party(v)) {
+                if (m != v && holding.containsKey(m.getUUID())) {
+                    glances.put(m.getUUID(), new Glance(v, level.getGameTime() + 40L));
+                    if (p.mood.equals("friendly") && RAND.nextInt(100) < 35) {
+                        startNod(m, "neutral", false);
+                    }
+                }
+            }
+            if (glances.size() > 200) {
+                glances.values().removeIf(g -> g.until() < level.getGameTime());
+            }
+        }
     }
 
     private static void lookAt(Villager villager, Player player) {
