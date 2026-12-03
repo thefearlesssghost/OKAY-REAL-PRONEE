@@ -63,6 +63,7 @@ public final class BeggarEvent extends RandomEvent {
                 held.shrink(1);
             }
             given = true;
+            EventAdvancements.award(player, "kind_stranger", "done");
             say(player, "beg_thanks", Map.of(), 25);
             favor(player, 3);
             if (RAND.nextInt(100) < 30) {

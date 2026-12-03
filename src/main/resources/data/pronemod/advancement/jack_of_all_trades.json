@@ -1,0 +1,41 @@
+{
+  "display": {
+    "icon": {
+      "id": "minecraft:bell"
+    },
+    "title": {
+      "translate": "advancement.pronemod.jack_of_all_trades.title"
+    },
+    "description": {
+      "translate": "advancement.pronemod.jack_of_all_trades.desc"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "parent": "pronemod:first_favor",
+  "criteria": {
+    "requests": {
+      "trigger": "minecraft:impossible"
+    },
+    "trade": {
+      "trigger": "minecraft:impossible"
+    },
+    "drama": {
+      "trigger": "minecraft:impossible"
+    },
+    "comedy": {
+      "trigger": "minecraft:impossible"
+    },
+    "mystery": {
+      "trigger": "minecraft:impossible"
+    },
+    "nature": {
+      "trigger": "minecraft:impossible"
+    },
+    "danger": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

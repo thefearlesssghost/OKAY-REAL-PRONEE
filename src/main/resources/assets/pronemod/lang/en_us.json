@@ -76,5 +76,21 @@
   "config.pronemod.maxEvents": "Events at Once",
   "config.pronemod.eventGap": "Time Between Events",
   "talk.pronemod.tag.wry": "wry",
-  "talk.pronemod.tag.event": "Event"
+  "talk.pronemod.tag.event": "Event",
+  "advancement.pronemod.root.title": "Prone",
+  "advancement.pronemod.root.desc": "Villagers have a lot more to say than you'd think.",
+  "advancement.pronemod.first_favor.title": "Neighbourly",
+  "advancement.pronemod.first_favor.desc": "Help a villager through one of their random events.",
+  "advancement.pronemod.errand_runner.title": "Special Delivery",
+  "advancement.pronemod.errand_runner.desc": "Carry a parcel from one villager to another.",
+  "advancement.pronemod.pocket_detective.title": "Pocket Detective",
+  "advancement.pronemod.pocket_detective.desc": "Track down a lost thing for a villager with a mystery on their hands.",
+  "advancement.pronemod.bodyguard.title": "Walk Me Home",
+  "advancement.pronemod.bodyguard.desc": "Escort a villager safely home.",
+  "advancement.pronemod.jack_of_all_trades.title": "Jack of All Trades",
+  "advancement.pronemod.jack_of_all_trades.desc": "Help villagers in all seven kinds of event: requests, trade, drama, comedy, mystery, nature and danger.",
+  "advancement.pronemod.kind_stranger.title": "Spare Change",
+  "advancement.pronemod.kind_stranger.desc": "Give a begging villager an emerald.",
+  "advancement.pronemod.worth_a_laugh.title": "Worth a Laugh",
+  "advancement.pronemod.worth_a_laugh.desc": "Roast a villager with a dry wit, and earn their respect."
 }

@@ -578,6 +578,9 @@ public final class ScenarioEvent extends RandomEvent {
 
     private void end(ServerPlayer player, String how, long now) {
         VillagerMemory.noteEvent(villager, player, now, sc.category, how);
+        if (how.equals("helped")) {
+            EventAdvancements.helped(player, sc.category, sc.mechanic);
+        }
         following = false;
         finish();
     }

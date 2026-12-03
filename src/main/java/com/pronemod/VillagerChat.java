@@ -472,6 +472,9 @@ public class VillagerChat {
         }
 
         DialogueLine reply = respected ? selector.pickTopic(facts, "wit_respect", RAND, memory.recentLines) : null;
+        if (reply != null) {
+            com.pronemod.events.EventAdvancements.award(player, "worth_a_laugh", "done");
+        }
         if (reply == null) {
             reply = selector.pickReply(facts, said, RAND, memory.recentLines);
         }
