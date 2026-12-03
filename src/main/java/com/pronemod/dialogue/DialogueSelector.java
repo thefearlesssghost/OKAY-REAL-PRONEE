@@ -39,17 +39,17 @@ public final class DialogueSelector {
     /** The knobs the simulator tunes. Defaults are the tuned values. */
     public static final class Tuning {
         /** How often you bring up your situation when you could. */
-        public float contextChance = 0.63F;
+        public float contextChance = 0.78F;
         /** Extra weight per condition on your own lines (more specific lines come up a bit more). */
-        public float specificityBias = 0.0F;
+        public float specificityBias = 0.59F;
         /** Score points per step of weight falloff. Higher = flatter, more variety. */
-        public float temperature = 18.05F;
+        public float temperature = 2.24F;
         /** Replies more than this many points below the best are never used. Capped at 7 (see clamp). */
-        public int window = 5;
+        public int window = 6;
         /** If fewer replies than this are in the window, it opens up 2 more points (still within the rules). */
-        public int minOptions = 5;
+        public int minOptions = 3;
         /** Weight multiplier for a line this villager said recently. */
-        public float recentPenalty = 0.064F;
+        public float recentPenalty = 0.026F;
 
         public Tuning copy() {
             Tuning t = new Tuning();
