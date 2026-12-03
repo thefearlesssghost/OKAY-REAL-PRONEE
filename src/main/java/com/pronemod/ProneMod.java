@@ -1,9 +1,15 @@
 package com.pronemod;
 
 import net.fabricmc.api.ModInitializer;
+import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.entity.npc.Villager;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -13,11 +19,21 @@ public class ProneMod implements ModInitializer {
     public static final String MOD_ID = "pronemod";
     public static final Logger LOG = LoggerFactory.getLogger("Prone");
 
+    /** The cloaked dealer who turns up at the edge of villages at night. */
+    public static final EntityType<ShadyVillager> SHADY = Registry.register(BuiltInRegistries.ENTITY_TYPE,
+            ResourceLocation.fromNamespaceAndPath(MOD_ID, "shady_villager"),
+            EntityType.Builder.of(ShadyVillager::new, MobCategory.MISC).sized(0.6F, 1.95F).clientTrackingRange(10)
+                    .build("shady_villager"));
+
     @Override
     public void onInitialize() {
         VillagerMemory.register();
         VillagerChat.load(LOG);
         VillagerChat.registerEvents();
+        FabricDefaultAttributeRegistry.register(SHADY, Villager.createAttributes());
+        ShadyDialogue.load(LOG);
+        ShadyDeals.load(LOG);
+        ShadySpawner.register();
 
         PayloadTypeRegistry.playC2S().register(TalkPayload.TYPE, TalkPayload.CODEC);
         ServerPlayNetworking.registerGlobalReceiver(TalkPayload.TYPE, (payload, context) ->
@@ -36,6 +52,17 @@ public class ProneMod implements ModInitializer {
                     Entity target = context.player().level().getEntity(payload.entityId());
                     if (target instanceof Villager villager && context.player().distanceToSqr(villager) <= 100.0D) {
                         VillagerChat.sendMood(context.player(), villager);
+                    }
+                }));
+
+        // The Shady Villager's deal screen.
+        PayloadTypeRegistry.playS2C().register(ShadyOpenPayload.TYPE, ShadyOpenPayload.CODEC);
+        PayloadTypeRegistry.playC2S().register(ShadyActPayload.TYPE, ShadyActPayload.CODEC);
+        ServerPlayNetworking.registerGlobalReceiver(ShadyActPayload.TYPE, (payload, context) ->
+                context.player().getServer().execute(() -> {
+                    Entity target = context.player().level().getEntity(payload.entityId());
+                    if (target instanceof ShadyVillager shady) {
+                        ShadyDeals.act(context.player(), shady, payload.index(), payload.kind());
                     }
                 }));
     }

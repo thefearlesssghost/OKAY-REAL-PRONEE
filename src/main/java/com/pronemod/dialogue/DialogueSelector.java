@@ -228,24 +228,77 @@ public final class DialogueSelector {
             anyExact |= line.topics.contains(said.topic());
         }
 
-        // The hard rules.
+        // The hard rules. (The Shady Villager's own lines count as exact answers: he steers every chat to his deals.)
+        boolean shady = facts.has("job", "shady");
         List<DialogueLine> kept = new ArrayList<DialogueLine>();
         List<Integer> keptScores = new ArrayList<Integer>();
-        int best = Integer.MIN_VALUE;
         for (int i = 0; i < candidates.size(); i++) {
             DialogueLine line = candidates.get(i);
             if (anyUrgent && !isUrgentLine(line)) {
                 continue;
             }
-            if (!anyUrgent && !open && anyExact && !line.topics.contains(said.topic())) {
+            if (!anyUrgent && !open && anyExact && !line.topics.contains(said.topic())
+                    && !(shady && isShadyLine(line))) {
                 continue;
             }
             kept.add(line);
             keptScores.add(scores.get(i));
-            best = Math.max(best, scores.get(i));
         }
 
-        // The window, opened up a little if it's too thin.
+        if (shady) {
+            // Strong bias: his own lines take most of the weight, the basic replies the rest.
+            List<DialogueLine> own = new ArrayList<DialogueLine>();
+            List<Integer> ownScores = new ArrayList<Integer>();
+            List<DialogueLine> basic = new ArrayList<DialogueLine>();
+            List<Integer> basicScores = new ArrayList<Integer>();
+            for (int i = 0; i < kept.size(); i++) {
+                if (isShadyLine(kept.get(i))) {
+                    own.add(kept.get(i));
+                    ownScores.add(keptScores.get(i));
+                } else {
+                    basic.add(kept.get(i));
+                    basicScores.add(keptScores.get(i));
+                }
+            }
+            if (!own.isEmpty() && !basic.isEmpty()) {
+                List<Option> mine = windowed(own, ownScores, recent);
+                List<Option> rest = windowed(basic, basicScores, recent);
+                List<Option> out = new ArrayList<Option>();
+                scaleInto(out, mine, SHADY_OWN_SHARE);
+                scaleInto(out, rest, 1.0D - SHADY_OWN_SHARE);
+                return out;
+            }
+        }
+        return windowed(kept, keptScores, recent);
+    }
+
+    /** Share of a Shady Villager's replies that come from his own lines, when he has any that fit. */
+    public static final double SHADY_OWN_SHARE = 0.85D;
+
+    public static boolean isShadyLine(DialogueLine line) {
+        Set<String> jobs = line.conditions.get("job");
+        return jobs != null && jobs.contains("shady");
+    }
+
+    private static void scaleInto(List<Option> out, List<Option> options, double share) {
+        double total = 0;
+        for (Option o : options) {
+            total += o.weight;
+        }
+        if (total <= 0) {
+            return;
+        }
+        for (Option o : options) {
+            out.add(new Option(o.line, o.score, o.weight / total * share));
+        }
+    }
+
+    /** The window and the weights: replies near the best score, better ones likelier, recent ones much less so. */
+    private List<Option> windowed(List<DialogueLine> kept, List<Integer> keptScores, Collection<Integer> recent) {
+        int best = Integer.MIN_VALUE;
+        for (int score : keptScores) {
+            best = Math.max(best, score);
+        }
         int window = tuning.window;
         int inWindow = countWithin(keptScores, best, window);
         if (inWindow < tuning.minOptions) {

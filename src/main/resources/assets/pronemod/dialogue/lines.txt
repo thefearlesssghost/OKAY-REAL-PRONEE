@@ -12,6 +12,7 @@
 #   age      adult, baby                        (replies are grown-ups only unless they say age=baby)
 #   job      none nitwit armorer butcher cartographer cleric farmer fisherman fletcher leatherworker
 #            librarian mason shepherd toolsmith weaponsmith   (1.21.1 profession ids; none = unemployed)
+#            shady   (the Shady Villager; his job=shady replies are strongly preferred, see DialogueSelector)
 #   held     meat_cooked meat_raw burger bacon marshmallow marshmallow_golden marshmallow_burnt rotten_flesh
 #            knife sword bow axe explosive emerald diamond gold golden_apple flower bread cake sweets book
 #            fishing_rod pickaxe hoe potion map fish egg torch milk none
@@ -2285,3 +2286,115 @@ reply | * | near=golem mood=neutral | The golem's here, so you'd better keep it 
 reply | * | history=first_meeting mood=neutral | I haven't forgotten our first meeting, you know. Still a mess, though.
 reply | * | history=shopped mood=neutral | Want to make another trade? Or just here to talk?
 reply | * | history=witnessed mood=neutral | I heard what happened. Let's not dwell on it.
+
+# =====================================================================================================
+# THE SHADY VILLAGER: replies tagged job=shady are strongly preferred whenever he is the one talking
+# (see DialogueSelector.SHADY_OWN_SHARE). His intro, nudges and deal talk live in shady_lines.txt.
+# =====================================================================================================
+reply | hello @greet | job=shady mood=friendly,neutral | Hello yourself. Now, I have a sponge. Are you interested in a sponge?
+reply | hello @greet | job=shady mood=friendly,neutral | Ah, a greeting. Lovely. Right-click me. Let's skip to the part where you spend things.
+reply | hello @greet | job=shady mood=friendly,neutral | Hello, hello. Don't look directly at the cloak. It's shy.
+reply | hello @greet | job=shady mood=friendly,neutral | Oh good, you're friendly. That's rare in my line of work. Most people just run.
+reply | hello @greet | job=shady mood=friendly,neutral | Greetings, my friend. I'd tell you my name but it's not the one I'm using today.
+reply | hello @greet | job=shady mood=friendly,neutral | Hello. Business is good. By which I mean it's happening. Come, look.
+reply | hello @greet | job=shady mood=friendly | Ah, you're back! I knew you'd come. They always do. Mostly out of curiosity.
+reply | hello @greet | job=shady mood=friendly | A friendly face! Well, a friendly voice. I can't see faces. That's the point.
+reply | hello @greet | job=shady mood=neutral | Hmm. Hello. What are you after? Everyone wants something. What's yours?
+reply | hello @greet | job=shady mood=neutral | Hello. You're not a guard, are you? Say you're not a guard.
+reply | hello @greet | job=shady mood=annoyed | Oh. It's you. I'm busy. I'm always busy. Keep walking.
+reply | hello @greet | job=shady mood=annoyed | Hello. And goodbye. Take your hellos elsewhere.
+reply | @open | job=shady mood=friendly,neutral | Interesting. Continue. Preferably while looking at my wares.
+reply | @open | job=shady mood=friendly,neutral | Yes, yes, I'm listening. I also have a diamond chestplate. Unrelated.
+reply | @open | job=shady mood=friendly,neutral | Fascinating. Anyway, deals. Have you considered deals?
+reply | @open | job=shady mood=friendly,neutral | Go on. I've got all night. Well, a few hours. Then I vanish.
+reply | @open | job=shady mood=friendly,neutral | I'd say more but the walls have ears. Even though we're outside.
+reply | @open | job=shady mood=neutral | Hm. What exactly are you getting at? I don't like being gotten at.
+reply | @open | job=shady mood=annoyed | Talking is free. Goods aren't. Get on with it.
+reply | how_are_you | job=shady mood=friendly,neutral | I'm doing well! Business is thriving. Mostly because nobody checks my books.
+reply | how_are_you | job=shady mood=friendly,neutral | Fantastic. I just sold a sponge to a man who didn't need one. Winning.
+reply | how_are_you | job=shady mood=friendly,neutral | Can't complain. If I could, I'd file it under miscellaneous.
+reply | how_are_you | job=shady mood=friendly | Better now that you're here. You're a good customer. I can sense it. By smell.
+reply | how_are_you | job=shady mood=neutral | Fine. Cold. Hunted. Same as always. And you?
+reply | how_are_you | job=shady mood=annoyed | Terrible. I've been standing in the dark for hours and you ask about my day.
+reply | compliment | job=shady mood=friendly,neutral | Oh, stop. You're making the cloak blush. Wait, it's black. It can't blush. Good.
+reply | compliment | job=shady mood=friendly,neutral | Flattery will get you a ten percent discount. Fine, five. Fine, a nod.
+reply | compliment | job=shady mood=friendly,neutral | You know, you're the first person to say that. The second person was me. In the mirror.
+reply | compliment | job=shady mood=friendly | I like you. I really do. Don't tell the other customers. They get jealous.
+reply | compliment | job=shady mood=neutral | Hm. Smooth. Are you trying to sell me something? Because that's my job.
+reply | weather | job=shady mood=friendly,neutral | Weather's good for business. Dark and cloudy. Nobody sees a thing.
+reply | weather | job=shady mood=friendly,neutral | I love the rain. Footsteps muffled. Receipts washed away.
+reply | weather | job=shady mood=friendly,neutral | Clear night, good for deals. Cloudy night, better. Thunder, best.
+reply | weather | job=shady mood=neutral | Weather? I don't care. I care about the price of a diamond.
+reply | business | job=shady mood=friendly,neutral | Business? Right-click me. I'll show you business. I'll show you a lot of business.
+reply | business | job=shady mood=friendly,neutral | Business is booming. Not literally. That was a different business. Anyway, buy something.
+reply | business | job=shady mood=friendly,neutral | Ah, a person after my own heart. Let's make a deal. A good one. Mine.
+reply | business | job=shady mood=friendly | For you, special prices. For everyone else, normal prices. For you, special special prices.
+reply | business | job=shady mood=neutral | Fair prices, fair dealer. Fair is a strong word. Let's say honest-adjacent.
+reply | news | job=shady mood=friendly,neutral | News? I hear things. I sell things. I don't always sell the things I hear.
+reply | news | job=shady mood=friendly,neutral | Word on the street is I'm the best dealer around. I started that rumor.
+reply | news | job=shady mood=friendly,neutral | There's a rumor about a temple full of treasure. Buy a map and find out. I'll wait.
+reply | news | job=shady mood=neutral | News costs extra. Everything costs extra. That's the cloak talking.
+reply | offer_food | job=shady mood=friendly,neutral | Food? For me? You're too kind. Hand it over. I'll pretend I don't need it.
+reply | offer_food | job=shady mood=friendly,neutral | Bread? I'll take it. I'll eat it. I'll sell you a sponge for it.
+reply | offer_food | job=shady mood=friendly,neutral | Excellent. A gift. I accept gifts. I rarely give them.
+reply | offer_food | job=shady mood=neutral | Hm. Is it poisoned? Don't answer. I'll just assume it's not.
+reply | tease_food | job=shady mood=friendly,neutral | Teasing me with food? Cruel. Cruel and effective. I'm listening.
+reply | tease_food | job=shady mood=annoyed | I'm a growing dealer. Mock my hunger and I'll triple your prices.
+reply | apology | job=shady mood=friendly,neutral | Apology accepted. I'll add it to your tab. Everything goes on the tab.
+reply | apology | job=shady mood=friendly,neutral | You're sorry? Good. Sorry is cheap. Buy something to make it up.
+reply | apology | job=shady mood=neutral | Hmm. I'll consider it. Consider it considered. Anything to buy?
+reply | apology | job=shady mood=annoyed | Sorry doesn't buy diamonds. But it's a start.
+reply | night_chat | job=shady mood=friendly,neutral | Night's the best time. No lines. No guards. No witnesses.
+reply | night_chat | job=shady mood=friendly,neutral | Shhh. Keep your voice down. The shadows have good hearing.
+reply | night_chat | job=shady mood=friendly,neutral | Isn't it peaceful? Nobody's looking. Everyone's asleep. Let's make a deal.
+reply | night_taunt | job=shady mood=neutral,annoyed | Mock the dark? It's my office. Show some respect.
+reply | night_taunt | job=shady mood=friendly,neutral | Brave words from someone standing in my shadow.
+reply | goodbye | job=shady mood=friendly,neutral | Leaving already? Don't go. I have more. I always have more.
+reply | goodbye | job=shady mood=friendly,neutral | Farewell, friend. Forget my face. It's covered, so that's easy.
+reply | goodbye | job=shady mood=friendly,neutral | Go well. Spend wisely. Or at least spend.
+reply | goodbye | job=shady mood=friendly | Come back anytime. I'll be around. Or I won't. That's my charm.
+reply | goodbye | job=shady mood=neutral | Hm. Fine. Go. But you'll be back. They always come back.
+reply | goodbye | job=shady mood=annoyed | Don't let the cloak hit you on the way out. It's dramatic like that.
+reply | dismiss | job=shady mood=friendly,neutral | That's enough talk. Either buy something or let me work.
+reply | dismiss | job=shady mood=friendly,neutral | I've got customers. Well, a customer. Maybe. Move along.
+reply | dismiss | job=shady mood=annoyed | We're done. Go. Shoo. You're bad for business.
+reply | ignoring | job=shady personality=cheerful,grumpy,shy,chatty,proud mood=friendly,neutral | ...Sh. Not now.
+reply | ignoring | job=shady mood=friendly,neutral | I'm not talking. I'm being silent. Very silent. Very shady.
+reply | ignoring | job=shady mood=annoyed | Not listening. La la la.
+reply | @antagonize | job=shady mood=friendly,neutral | Insulting a dealer? Bold. I've heard worse. From customers. Who paid.
+reply | @antagonize | job=shady mood=friendly,neutral | Ha! You're feisty. I like feisty. Feisty customers spend more.
+reply | @antagonize | job=shady mood=friendly,neutral | Careful. I know people. Not many. But I know them well.
+reply | @antagonize | job=shady mood=friendly,neutral | Rude. Very rude. I'll add a rudeness fee to your next purchase.
+reply | @antagonize | job=shady mood=friendly,neutral | Is that how you talk to everyone? Or just the ones with great deals?
+reply | @antagonize | job=shady mood=neutral | I've been insulted by experts. You're an amateur. But promising.
+reply | @antagonize | job=shady mood=neutral | Hm. Noted. I'll remember that. I remember everything. That's a lie. I remember prices.
+reply | @antagonize | job=shady mood=annoyed | You're making a mistake. A small one. I'll make sure it grows.
+reply | @antagonize | job=shady mood=annoyed | Keep going and I'll pull my deals off the table. All of them. Every single one.
+reply | @antagonize | job=shady mood=annoyed | You know, I'm a very patient man. I'm also a very petty one.
+reply | jab | job=shady mood=friendly,neutral | Say that to my face. Oh wait, you can't. It's covered.
+reply | jab | job=shady mood=friendly,neutral | You want insults? I have a lot. They're in the back. Pricey.
+reply | jab | job=shady mood=annoyed | Real mature. Real classy. Real unemployed.
+reply | insult_looks | job=shady mood=friendly,neutral | Looks? I'm in a cloak. It's an art. A dark art. Good for business.
+reply | insult_looks | job=shady mood=annoyed | You'd look better with a blindfold. I'd sell you one. Triple price.
+reply | insult_smell | job=shady mood=friendly,neutral | I smell like opportunity. And damp. Mostly damp.
+reply | insult_smell | job=shady mood=annoyed | That's the smell of success. It smells like a sponge. A wet one.
+reply | insult_prices | job=shady mood=friendly,neutral | My prices are fair. For a person in my position. In a cloak. At night.
+reply | insult_prices | job=shady mood=friendly,neutral | Too expensive? Fine, ten percent off. Don't tell anyone. Especially not me.
+reply | insult_prices | job=shady mood=annoyed | You want cheap? Go to a village. I sell quality. Quality has a price. A high one.
+reply | insult_brains | job=shady mood=friendly,neutral | Brains? I have plenty. They're hidden under the hood. For safety.
+reply | insult_brains | job=shady mood=annoyed | Smart enough to charge you triple. That's brains.
+reply | insult_village | job=shady mood=friendly,neutral | The village? Don't get me started. They hate me. I hate them back.
+reply | insult_village | job=shady mood=neutral | Hm. We agree on something. Rare. Let's celebrate with a purchase.
+reply | threat | job=shady mood=friendly,neutral | Threats? From you? Cute. I've been threatened by better. By creepers.
+reply | threat | job=shady mood=neutral,annoyed | You wouldn't dare. I have friends. Hidden ones. Far away. But still.
+reply | threat | job=shady mood=annoyed | Careful. I run fast. I charge faster. And I'll remember your face. Without looking at it.
+reply | show_off | job=shady mood=friendly,neutral | Impressive. Truly. Does it come in a smaller size? For resale?
+reply | show_off | job=shady mood=friendly,neutral | Oh, nice. What's it worth? I only ask because I'm curious. And greedy.
+reply | show_off | job=shady mood=annoyed | Congratulations. Don't wave it near my merchandise.
+reply | mock_voice | job=shady mood=friendly,neutral | Ha, you do my voice well. Better than I do. I'd hire you. For nothing.
+reply | mock_voice | job=shady mood=annoyed | Stop it. That voice is trademarked. By me. Just now.
+reply | * | job=shady mood=friendly,neutral | Hm. I'm listening. I also have a map. Unrelated.
+reply | * | job=shady mood=friendly,neutral | Mm-hm. And have you considered diamond armor?
+reply | * | job=shady mood=friendly,neutral | Interesting. Shall we talk prices? Prices are my second favorite topic.
+reply | * | job=shady mood=neutral | Hm. A lot of talk. Not a lot of emeralds.
+reply | * | job=shady mood=annoyed | Words are cheap. I don't deal in those. Go.

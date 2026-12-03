@@ -1,0 +1,74 @@
+# The Shady Villager's deals.
+#
+#   deal | tier | result | price | flags | pitches | sold lines
+#
+# tier:    1 to 5. A dealer only has deals up to his shadiness; the shadier, the better (and riskier) the stock.
+# result / price:   "namespace:item xCount"
+# flags (separated by ;):  name=Label shown on the box and the item   damage=0.7 (fraction worn out, a catch)
+#          enchant=namespace:id@level+...   map=fake|treasure   mystery=low|high (a sealed crate: could be anything)
+#          The screen only shows the name; wear, enchantments and what's in the crate are found out after buying.
+# pitches and sold lines: variants separated by ~    {player} is your name
+#
+# ---- Tier 1: junk, sold with confidence ------------------------------------------------------------
+deal | 1 | minecraft:wet_sponge | minecraft:emerald x2 | | Authentic sponge. Still wet. That's how you know it's fresh. ~ One sponge. Wet. Premium. Don't ask what it absorbed. | Enjoy your sponge. Keep it away from water. Or near it. I've never been sure.
+deal | 1 | minecraft:dead_bush x3 | minecraft:emerald x1 | name=Premium Mulch | Premium mulch. Gently expired. Your garden will thank you in a language you can't hear. | Excellent mulch! It's dead, but it's got character.
+deal | 1 | minecraft:stick x16 | minecraft:emerald x1 | name=Artisanal Sticks | Sticks. Hand-selected. Each one personally dropped by a tree. | Sticks! Many of them! Sixteen more than you had.
+deal | 1 | minecraft:poisonous_potato x2 | minecraft:emerald x1 | name=Cheese Potato | Cheese potato. Don't ask which cheese. Don't ask which potato. | Don't eat them. I mean that. Or do. I'm not a doctor.
+deal | 1 | minecraft:rotten_flesh x8 | minecraft:emerald x1 | name=Gently Aged Beef | Gently aged beef. Aged by time. Time was not gentle. | Eight pieces of beef. Don't say I never gave you anything.
+deal | 1 | minecraft:cobweb x4 | minecraft:emerald x1 | name=Handwoven Ghost Cloth | Handwoven. By a very small ghost. He's still angry about the pay. | Four pieces. Be careful, they cling to everything. Including your regrets.
+deal | 1 | minecraft:glass_bottle x3 | minecraft:iron_nugget x2 | name=Sealed Air From 1.8.9 | Air. Sealed. From a simpler time. When people hit each other with swords and called it sport. | Three bottles of nostalgia. Opening them is your problem.
+deal | 1 | minecraft:coal | minecraft:emerald x1 | name=Diamond (Probably) | A diamond. Probably. It was a diamond when I got it. Time passed. | It's a diamond! In spirit. In soul. In a way.
+deal | 1 | minecraft:flint | minecraft:iron_ingot x1 | name=Dragon Tooth | A dragon tooth. From a real dragon. A very small one. A very small dead one. | A dragon tooth! Keep it in a safe place. Or a drawer. Or a bucket.
+deal | 1 | minecraft:lily_pad x2 | minecraft:emerald x1 | name=Frog Real Estate | Premium frog real estate. Waterfront. Great views. Terrible neighbors. | Two lots. Frogs not included. Check your lease.
+deal | 1 | minecraft:egg x6 | minecraft:emerald x1 | name=Mystery Eggs | Mystery eggs. Could be a chicken. Could be a regret. Could be both. | Six eggs! Some of them might be good! I won't say which.
+deal | 1 | minecraft:cake | minecraft:emerald x2 | name=Cake (Real) | The cake is real. Mostly. The last one I sold wasn't. | One cake! It's a good one. Probably. Taste test it, I've already got one.
+# ---- Tier 2: cheap and useful, with a wink -----------------------------------------------------------
+deal | 2 | minecraft:bread x8 | minecraft:emerald x1 | | Bread. Eight loaves. Fell off a cart. A very nice cart. ~ Eight breads. You look hungry. Or is that just how you look? | Eight loaves! Share with a friend. Or don't. They'll never know.
+deal | 2 | minecraft:cooked_beef x6 | minecraft:gold_nugget x4 | | Steak. Six of them. Fell off a cow. I mean, a cart. I mean, I caught it. | Six steaks! Don't ask where they came from. Or do. The answer is a field.
+deal | 2 | minecraft:arrow x32 | minecraft:emerald x2 | | Arrows. Thirty-two. Fell off a skeleton. A very generous skeleton. | Thirty-two arrows! Use them wisely. Or not. I'm not your uncle.
+deal | 2 | minecraft:torch x32 | minecraft:emerald x1 | | Torches. Thirty-two. They were just lying around. Burning. I put them out. | Torches! Light up your life. Or someone else's. It's a free country.
+deal | 2 | minecraft:iron_ingot x6 | minecraft:emerald x3 | | Iron. Six ingots. The real stuff. Well, real enough. | Six ingots! Smelt them. Hammer them. Frame them. Your call.
+deal | 2 | minecraft:golden_carrot x4 | minecraft:gold_ingot x1 | | Golden carrots. Four. The good kind. Glitter included at no extra charge. | Four carrots! They're shiny. They're tasty. They're expensive.
+deal | 2 | minecraft:lead x2 | minecraft:emerald x2 | | Leads. Two of them. Lightly used. Lightly chewed. | Two leads! If you find something to tie up, they're yours.
+deal | 2 | minecraft:bucket | minecraft:iron_ingot x2 | | A bucket. Doesn't leak. Doesn't leak much. Doesn't leak all the time. | A bucket! Fill it with whatever you want. Preferably water.
+deal | 2 | minecraft:name_tag | minecraft:emerald x3 | | A name tag. Name your problems. Then they're yours, forever. | Name tag! Be careful what you name things. Names have power. Mostly over pets.
+deal | 2 | minecraft:fishing_rod | minecraft:emerald x1 | damage=0.7 | A fishing rod. Mostly rod. Some fish. Used by a professional. A professional what, I don't recall. | A rod! May you catch many things. Mostly fish. Occasionally boots.
+deal | 2 | minecraft:shears | minecraft:emerald x2 | damage=0.6 | Shears. Sharp. Sharp enough. Not sharp now, but they were. | Shears! Clip something. Sheep. Hedges. Your bad habits.
+deal | 2 | minecraft:compass | minecraft:emerald x3 | name=Points Somewhere. Honest. | A compass. It points somewhere. Honest. Don't ask where. | A compass! It's never lost. It's just not telling you.
+deal | 2 | minecraft:potion | minecraft:emerald x2 | name=Elixir of Vigor | Elixir of vigor. Drink it and feel something. Mostly thirst. | A fine potion! If it does nothing, you're not drinking it right.
+deal | 2 | minecraft:filled_map | minecraft:emerald x4 | map=fake;name=Definitely Real Treasure Map | A map. To treasure. A lot of treasure. Probably. It's got an X on it. X means treasure. | A map! Follow it. Go on. Follow it. You'll learn something.
+deal | 2 | minecraft:barrel | minecraft:emerald x3 | mystery=low;name=Mystery Crate | A sealed crate. I don't know what's in it. Neither do you. Isn't that exciting? | The crate! Open it somewhere private. And away from me.
+# ---- Tier 3: good stuff, wear and tear --------------------------------------------------------------
+deal | 3 | minecraft:iron_chestplate | minecraft:emerald x5 | name=Dented Iron Chestplate;damage=0.5 | An iron chestplate. Dented. By a dragon. A small dragon. A dragon with a hammer. | A chestplate! The dents add character. And ventilation.
+deal | 3 | minecraft:iron_sword | minecraft:emerald x4 | name=Sword of Mild Justice;damage=0.4 | A sword. Mild justice. It won't solve your problems, but it will complicate them nicely. | The Sword of Mild Justice! Swing it gently. It's seen things.
+deal | 3 | minecraft:bow | minecraft:emerald x3 | damage=0.6;enchant=minecraft:vanishing_curse@1 | A bow. Like new. New to me, anyway. Don't look at the strings. | A bow! Be sure to use it quickly. Things have a way of going missing.
+deal | 3 | minecraft:shield | minecraft:emerald x3 | damage=0.5 | A shield. Blocks things. Some things. The things it was made to block. Sometimes. | A shield! May it block everything but the truth.
+deal | 3 | minecraft:golden_apple | minecraft:gold_ingot x4 | | A golden apple. Fresh from the golden tree. Not a real tree. Real apple though. | A golden apple! Eat it when you really need it. Or when you really want it.
+deal | 3 | minecraft:spyglass | minecraft:emerald x4 | name=Far-Seeing Device | A spyglass. See things far away. Things you shouldn't see. Things I'd rather you didn't. | A spyglass! Don't point it at me. I'm shy.
+deal | 3 | minecraft:ender_pearl | minecraft:emerald x6 | | An ender pearl. Fell off an enderman. He didn't mind. He was busy. | An ender pearl! Toss it somewhere you want to be. Not somewhere you don't.
+deal | 3 | minecraft:experience_bottle x4 | minecraft:emerald x4 | name=Bottled Wisdom | Bottled wisdom. Squeezed from a thoughtful librarian. He's fine. He's got more. | Four bottles of wisdom! Don't drink them. Throw them. Smash them. Be wise.
+deal | 3 | minecraft:saddle | minecraft:emerald x6 | | A saddle. Previously owned. Previous owner: unclear. Please don't ask. | A saddle! Fits most animals. Doesn't fit all of them. Be careful with the weird ones.
+deal | 3 | minecraft:wind_charge x8 | minecraft:emerald x3 | | Wind charges. Eight of them. Pure bottled gust. Don't open them indoors. | Eight charges! Throw them. Stand back. Don't stand in front of them.
+deal | 3 | minecraft:filled_map | minecraft:emerald x8 | map=treasure;name=Treasure Map (Slightly Used) | A treasure map. Real. Mostly. If the treasure's gone, that's not on me. | A treasure map! Dig where the X says. If there's nothing, dig deeper.
+deal | 3 | minecraft:enchanted_book | minecraft:emerald x8 | name=Book of Mild Protection;enchant=minecraft:feather_falling@3 | A book. Magic inside. Soft magic. Falling magic. Land like a feather, crash like a stone. | A book! Use it on boots. Or hats. I don't judge.
+deal | 3 | minecraft:enchanted_book | minecraft:emerald x9 | name=Book of Longevity;enchant=minecraft:unbreaking@3 | A book of lasting. Makes your things last. Mostly your things. Sometimes mine. | A book! Your tools will last a lifetime. The tool's lifetime. Not yours.
+# ---- Tier 4: very good, very risky -------------------------------------------------------------------
+deal | 4 | minecraft:diamond_pickaxe | minecraft:emerald x10 | name=Slightly Used Pickaxe;damage=0.85;enchant=minecraft:vanishing_curse@1 | A diamond pickaxe. Mined exactly one rock. A very hard rock. It never recovered. | A diamond pickaxe! Handle with care. It's tired.
+deal | 4 | minecraft:diamond_helmet | minecraft:emerald x7 | damage=0.65 | A diamond helmet. It's seen a few knocks. It's fine. You'll be fine. | A diamond helmet! Wear it proudly. It's been through a lot.
+deal | 4 | minecraft:diamond_boots | minecraft:emerald x6 | damage=0.6 | Diamond boots. Walked a long way. Walked into a lot of walls. | Diamond boots! They've got a few miles on them. Mostly into walls.
+deal | 4 | minecraft:diamond_leggings | minecraft:emerald x9 | damage=0.6 | Diamond leggings. Slightly torn. In places you won't notice. | Diamond leggings! Wear them. They're breathable. In places.
+deal | 4 | minecraft:diamond_sword | minecraft:emerald x9 | name=The Sword Is Fine;damage=0.7;enchant=minecraft:sharpness@2 | A diamond sword. It's fine. The sword is fine. Stop asking. | The sword is fine! Say it with me. Fine.
+deal | 4 | minecraft:enchanted_book | minecraft:diamond x4 | name=Book Of Endless Repair;enchant=minecraft:mending@1 | Mending. The legendary book. Repairs your gear as you go. Absolutely real. Ask nobody. | MENDING! You're welcome. Don't tell anyone where you got it. Or do. I'm famous.
+deal | 4 | minecraft:enchanted_book | minecraft:emerald x14 | name=Book of Hurting;enchant=minecraft:sharpness@4 | A book of hurting. Make your sword spicy. Make your enemies cry. | A book! Be gentle. Or don't. That's what it's for.
+deal | 4 | minecraft:totem_of_undying | minecraft:emerald x20 | | A totem. Of undying. Previously owned by a man who tried it. He's fine. Mostly. | A totem! Keep it close. Keep it secret. Don't test it.
+deal | 4 | minecraft:barrel | minecraft:diamond x1 | mystery=high;name=Very Mystery Crate | A very sealed crate. Very mystery. Might be a diamond. Might be a dirt. Dig in. | The crate! May fortune smile. Or a dirt block. It's a coin flip.
+deal | 4 | minecraft:enchanted_golden_apple | minecraft:diamond x3 | name=Fancy Apple | A fancy apple. Don't ask where I got it. A wall. An important wall. I was in the neighborhood. | A fancy apple! Treat it kindly. It cost a wall.
+# ---- Tier 5: the stuff you'll tell people about -----------------------------------------------------
+deal | 5 | minecraft:diamond_chestplate | minecraft:emerald x6 | name=Diamond Chestplate (Honest);damage=0.8;enchant=minecraft:binding_curse@1 | A diamond chestplate. For six emeralds. Yes, six. Yes, there's a catch. No, I won't say what. | A diamond chestplate! It's yours. It's very attached to you. Forever. You'll see.
+deal | 5 | minecraft:elytra | minecraft:diamond x4 | name=Basically Wings;damage=0.95;enchant=minecraft:vanishing_curse@1 | Wings. Basically. Minor tears. Major tears. Whatever. They fly. For about a second. | Wings! Use them soon. Soon. As in now. They won't wait.
+deal | 5 | minecraft:netherite_scrap x2 | minecraft:gold_ingot x16 | name=Definitely Not Gravel | Netherite scrap. Very legal. Extremely legal. It's called gravel on the paperwork. | Two pieces! It's scrap. Technically. Emotionally, it's worth more.
+deal | 5 | minecraft:trident | minecraft:diamond x3 | name=Found In A Fountain;damage=0.6 | A trident. Found it in a fountain. The fountain was somebody's. I'm not sure whose. | A trident! Throw it. Retrieve it. Repeat. It's a lifestyle.
+deal | 5 | minecraft:music_disc_pigstep | minecraft:diamond x5 | name=Mystery Vinyl | A record. Very rare. Plays a song. A very hot song. Don't ask where I got it. It's from somewhere that's hot. | A record! Play it loud. Play it in a hole. I do.
+deal | 5 | minecraft:diamond_chestplate | minecraft:diamond x2 | damage=0.55 | Diamond armor. Two diamonds. I know. I know. It's an insult to the armor. | Diamond armor! You're getting a deal. I'm not. We both know.
+deal | 5 | minecraft:enchanted_book | minecraft:diamond x5 | name=Book Of The Greedy;enchant=minecraft:looting@3 | A book of the greedy. Makes monsters drop more. Makes you feel worse. | A book! May your pockets overflow. May your conscience not.
+deal | 5 | minecraft:diamond_pickaxe | minecraft:diamond x3 | name=Efficient Pickaxe;damage=0.3;enchant=minecraft:efficiency@4 | A very good pickaxe. Efficiency four. Barely used. Barely stolen. | A pickaxe! Swing it fast. Dig it faster. Run it faster.

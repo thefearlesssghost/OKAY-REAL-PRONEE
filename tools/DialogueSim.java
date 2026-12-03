@@ -49,6 +49,12 @@ public final class DialogueSim {
 
     // ---------------------------------------------------------------- the game's tag vocabulary
 
+    static String[] withShady(String[] jobs) {
+        String[] all = java.util.Arrays.copyOf(jobs, jobs.length + 1);
+        all[jobs.length] = "shady";
+        return all;
+    }
+
     static final String[] JOBS = {"none", "nitwit", "armorer", "butcher", "cartographer", "cleric", "farmer",
             "fisherman", "fletcher", "leatherworker", "librarian", "mason", "shepherd", "toolsmith", "weaponsmith"};
 
@@ -69,7 +75,7 @@ public final class DialogueSim {
     static {
         VOCAB.put("mood", set("friendly", "neutral", "annoyed", "furious"));
         VOCAB.put("age", set("adult", "baby"));
-        VOCAB.put("job", set(JOBS));
+        VOCAB.put("job", set(withShady(JOBS)));
         Set<String> held = new HashSet<String>();
         for (String[] item : ITEMS) {
             held.addAll(Arrays.asList(item));
@@ -265,7 +271,7 @@ public final class DialogueSim {
         Stats s = new Stats(bank.lines.size());
         for (int v = 0; v < sessions; v++) {
             boolean baby = world.nextDouble() < 0.12;
-            String job = baby ? "none" : JOBS[world.nextInt(JOBS.length)];
+            String job = baby ? "none" : world.nextInt(12) == 0 ? "shady" : JOBS[world.nextInt(JOBS.length)];
             String age = baby ? "baby" : "adult";
             String personality = PERSONALITIES[world.nextInt(PERSONALITIES.length)];
             int[] score = {pickScore(world)};

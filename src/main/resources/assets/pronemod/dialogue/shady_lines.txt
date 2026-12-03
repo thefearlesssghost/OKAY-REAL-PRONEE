@@ -1,0 +1,147 @@
+# The Shady Villager's own lines.   kind | text      ({player} is your name)
+#
+# intro    he spots you (within 14 blocks) and tries to get your attention
+# nudge    you're hanging back; he tries again (up to twice)
+# open     you right-click him to see the goods
+# refuse   he's not in the mood to deal with you
+# sold     generic thanks after a sale (deals often have their own, see shady_deals.txt)
+# broke    you can't afford it
+# soldout  that one's gone
+# haggle_win / haggle_lose / haggle_pulled / haggle_done / haggle_floor   haggling outcomes
+# leave    he's heading out at the end of his stay
+# hit      you hit him, and he runs
+
+intro | Psst. You. Yes, you, {player}. Come closer. No, closer. Okay, that's close enough.
+intro | Hey. Hey, hey. Do you have a moment, or several? I have a sponge.
+intro | Excuse me, {player}. Do you like things? Because I have things. Come look at my things.
+intro | Ah, a customer! Or a very lost person. Either way, come over here.
+intro | Psst. Over here. No, not that way, the shady way. The one with me in it.
+intro | Hello, friend. Do you have the look of someone who needs a diamond chestplate? You do. You really do.
+intro | Hey. You. What would you pay for a secret? Wait, wrong pitch. What would you pay for a sponge?
+intro | Hold on, hold on. Don't walk away. I have exactly what you need. I haven't looked at what you need, but I have it.
+intro | {player}! It's you! I mean, it's someone. Come see what's in the cloak.
+intro | Shhh. Walk over casually. Whistle if you have to. We're just two people who definitely aren't about to do business.
+intro | Pardon me. I couldn't help noticing you're a person with pockets. Let's talk about those pockets.
+intro | Hello there. Would you like to buy something that fell off a wagon? Many wagons. All of them were mine.
+intro | You've got the eyes of someone who loves a bargain. Mine are covered, so I'm just guessing. Come closer.
+intro | Greetings, traveler. Fancy a deal? A very real deal. With real stuff. From a real guy.
+intro | Hey, you with the face. Yes, that one. I've got a proposition. It's mostly legal.
+intro | Psst, {player}. Between you and me, I'm the best dealer in the area. Between you and everyone else, I'm the only one.
+intro | Ah, perfect timing! I was just about to give up and eat my own inventory. Come, come.
+intro | Don't be shy. I only bite on Tuesdays, and it's not Tuesday. Probably.
+intro | Hey, wanderer! Ever wanted to own a wet sponge? How about the finest wet sponge? It's the same sponge, but you'll feel better about it.
+intro | Hello, hello. Do you trust easily? No? Good, neither do I. Come over here and let's both be careful.
+intro | Excuse me, I'm looking for someone who likes discounts. Is that you? Please say it's you.
+intro | Greetings. I'm told I make a poor first impression. Come closer and let me make a worse second one.
+intro | Hello, {player}. I have a great idea and it involves your emeralds. You'll love it. I'll love it more.
+intro | Oh good, someone's awake. I've been standing here in the dark for ages. Come see what I've got, it's very dark and also very good.
+intro | Lovely evening for a transaction, wouldn't you say? Let's make some history. Quiet history.
+intro | Psst. Do you know what's better than a good deal? A deal you can't tell anyone about. Come over.
+intro | Don't look at me. Look at the items. Wait, no. Look at me first, then the items. Come closer.
+intro | Hey, you! Yes, the one with the legs. Walk them over here.
+intro | Do you ever feel like you're missing something? That's an item. I have it. Come see.
+intro | Ahem. Fine merchandise. Fine prices. Fine, I'm lying about one of those. Come over and guess which.
+nudge | Still there? I won't bite. I might haggle, but that's a different kind of biting.
+nudge | Don't be like that, {player}. Come closer. The sponge is getting lonely.
+nudge | I can see you from here. Well, I can't, my eyes are covered, but I can feel you judging me. Come over.
+nudge | Hello? It's me again. The guy with the deals. Take a step, any step.
+nudge | You're thinking about it. I can tell. Stop thinking and start walking.
+nudge | Last chance on the good stuff. Okay, not the last chance. But a chance. A middle chance.
+nudge | If you leave, I'll sell the diamond armor to someone worse. Probably a creeper.
+nudge | The longer you stand there, the more I'll mark it up. I'm kidding. A little.
+nudge | You know, I do accept emeralds, praise, and compliments about the cloak. Mostly emeralds.
+nudge | I don't normally beg, but please. Come buy something. I have rent. In a hole somewhere.
+nudge | It's just a conversation. A conversation with discounts. Wouldn't that be nice?
+nudge | You came all this way just to stand over there? Bold. Let's fix that.
+nudge | Take it from me, the best deals are the ones you walk toward. Slowly. With emeralds.
+nudge | I'll tell you a secret if you come over. It's not a good secret. But it's a secret.
+open | Welcome, welcome. Take your time, but not too much time. Someone's always watching.
+open | Ah, a serious customer. Let me show you what's in the cloak.
+open | Right. Here's what I've got. Ask me anything. I'll answer most of it.
+open | Browse away. Touch nothing you can't afford. Haggle everything.
+open | Excellent. Let's get started. Remember, no refunds. And no returns. And no receipts.
+open | Look at that, a person with taste. Or at least a person with emeralds.
+open | I'd offer you a chair, but I don't have one. Or a store. Or a license. Anyway, deals.
+open | Now then, what's your poison? I mean, what's your pleasure? Something in between. Let's see.
+open | Everything here is genuine. Mostly. Some parts of everything.
+open | Pick whatever catches your eye. I'll catch you after.
+open | Don't worry about the look of it, it's the inside that counts. Mostly the inside of your wallet.
+open | Welcome to my humble establishment. It's a cloak and a dream.
+refuse | Not today. You have a look about you. I don't like it.
+refuse | Sorry, I'm all out of deals for people like you.
+refuse | I'm closed. Yes, to you specifically.
+refuse | Find another dealer. Wait, there isn't one. Find a different personality.
+refuse | You think I'd sell to you after that? Bold. Wrong, but bold.
+refuse | My deals are for friends. And you're not that. Yet.
+refuse | I don't do business with people who make me nervous. You make me nervous.
+refuse | Come back when you've made up with me. I'll be here. Probably.
+sold | Pleasure doing business. I don't remember your name, and you don't remember mine.
+sold | Perfect. Another satisfied customer. I haven't seen a dissatisfied one yet, mostly because they don't come back.
+sold | Done! No refunds, but plenty of memories.
+sold | Excellent. You have the eye of a champion. Not mine, mine's covered.
+sold | Great choice, {player}! I'd say it's worth double, but I'm already charging you triple.
+sold | A fine purchase. Use it wisely. Or at least confidently.
+sold | Thank you kindly. Tell your friends. Actually, don't. Tell no one.
+sold | It's yours! Please don't look at it too closely until you're far away.
+sold | Congratulations on your purchase. The warranty has already expired.
+sold | You're a natural. Come back and spend more. I mean, visit more.
+broke | That's not enough. I can count, you know. Under the cloak, I can count.
+broke | I appreciate the optimism, but no. Bring more.
+broke | Your pockets sound a bit light. Come back when they're heavier.
+broke | Hm, that's a lot of wishing for a few coins. Try again.
+broke | I'm a dealer, not a charity. Well, I'm a bit of both, but mostly the first.
+broke | You'd need a few more of those. A lot more. A comfortable amount more.
+broke | I like your enthusiasm, but my landlord likes emeralds. Compromise?
+broke | Sorry, {player}. The numbers don't add up. They don't add up for either of us.
+soldout | Sold out. I'd say I'm sorry, but I'm not.
+soldout | That one's gone. Some lucky customer got it. Not you.
+soldout | You snooze, you lose. Also, you didn't snooze, you were just slow.
+soldout | None left. Try the others. They're all nicer anyway.
+soldout | Gone. Like my hope, my savings, and my reputation.
+haggle_win | Fine, fine. You drive a hard bargain. A pleasant one, but hard.
+haggle_win | You've got a way with words. Take a little off. A little. Don't push it.
+haggle_win | Okay, you win. But I'm doing this because I like you. Mostly.
+haggle_win | A deal's a deal! Cheaper for you, sadder for me.
+haggle_win | You're costing me money, but I respect the hustle. Lower it is.
+haggle_win | Ugh. Fine. You're charming. It's a disease. Lower price.
+haggle_win | Alright, alright, alright. A discount. But only because it's you.
+haggle_win | You're a tough one. Just this once, I'll shave a bit off.
+haggle_lose | Insulting. Adding to the price. Don't haggle with a professional.
+haggle_lose | Oh, that's how you want to play it? Price goes up. That's the game.
+haggle_lose | Haggling, huh? Bold. Wrong, but bold. Price just rose.
+haggle_lose | Nice try. Now it costs more. That's called a penalty for being clever.
+haggle_lose | I admire the effort, but I charge extra for effort.
+haggle_lose | You've hurt my feelings. They cost extra to repair.
+haggle_lose | Haggling at me? The nerve. One emerald more.
+haggle_lose | Ah, so you want to dance? The tune costs more.
+haggle_pulled | That's it. That's the last straw. That one's off the table.
+haggle_pulled | You've pushed too far. It's not for sale anymore. Gone.
+haggle_pulled | I'm pulling it from the shelf. Do you know why? Disrespect.
+haggle_pulled | Forget it. It's not for sale. I've changed my mind. And my pricing. And my shelf.
+haggle_pulled | And just like that, it's gone. You did that. I hope you're proud.
+haggle_done | We've already haggled. I'm still recovering.
+haggle_done | You've had your turn. It's mine now. And the answer is no.
+haggle_done | Once is a negotiation. Twice is a fight. I don't fight. I flee.
+haggle_done | The price is what it is. Take it or leave it.
+haggle_done | I only haggle once. After that it's called begging.
+haggle_floor | It's already a steal. Literally, probably. I can't go lower.
+haggle_floor | Cheaper than that and I'd owe you money.
+haggle_floor | That price is already insulting. To me.
+haggle_floor | I'd give it away, but I have a mortgage. On a hole.
+haggle_floor | Any lower and it would be a gift, and I don't do gifts.
+leave | Time to go. If anyone asks, I was never here.
+leave | The night grows old and so do my excuses. Farewell.
+leave | Sorry, I have a thing, somewhere else, with someone. Goodbye.
+leave | That's all, folks. I've got to move before the villagers get suspicious.
+leave | Time to disappear. I'm very good at it. Watch.
+leave | Right then, I'm off. Don't follow me. It's not a good time. Or a good place.
+leave | My shift is over. So is my patience. See you in the dark.
+leave | I hear someone coming. It's probably nobody. I'm leaving anyway.
+hit | OW! That's the thing about this job. People are rude. Running now.
+hit | You hit me! That's it, we're done. I'm out.
+hit | Violence? Really? I came here in peace! And with deals!
+hit | OW. No refunds on that one! Bye!
+hit | I'm leaving! You're not good for business!
+hit | That's how it is? Fine. Take your business elsewhere. I'm taking mine away.
+hit | Help! Murder! Well, not yet, but soon! Running!
+hit | You're banned. From everything. Running away!

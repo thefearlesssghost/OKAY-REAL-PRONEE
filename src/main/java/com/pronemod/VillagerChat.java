@@ -318,7 +318,14 @@ public class VillagerChat {
                 continue;
             }
             lookAt(v, p);
-            if (v.distanceToSqr(p) > HOLD_NEAR * HOLD_NEAR) {
+            if (v instanceof ShadyVillager) {
+                // No village brain to steer: walk him with plain navigation.
+                if (v.distanceToSqr(p) > HOLD_NEAR * HOLD_NEAR) {
+                    v.getNavigation().moveTo(p, 0.6D);
+                } else {
+                    v.getNavigation().stop();
+                }
+            } else if (v.distanceToSqr(p) > HOLD_NEAR * HOLD_NEAR) {
                 v.getBrain().setMemory(MemoryModuleType.WALK_TARGET, new WalkTarget(new EntityTracker(p, false),
                         0.5F, 2));
             } else {
@@ -328,7 +335,16 @@ public class VillagerChat {
         }
     }
 
+    /** The Shady Villager says something in chat (same form as any villager, with a low, muttering voice). */
+    public static void shadySay(Villager v, String text) {
+        Level level = v.level();
+        say(level, v, v.getDisplayName().copy().withStyle(ChatFormatting.GREEN), text);
+        level.playSound(null, v.getX(), v.getY(), v.getZ(), SoundEvents.VILLAGER_AMBIENT, SoundSource.NEUTRAL, 1.0F,
+                0.7F + RAND.nextFloat() * 0.15F);
+    }
+
     private static void onServerTick(MinecraftServer server) {
+        ShadySpawner.tick(server);
         if (server.getTickCount() % 2 == 0 && !holding.isEmpty()) {
             holdVillagers();
         }
@@ -413,6 +429,9 @@ public class VillagerChat {
 
     /** Right-clicking a villager that's annoyed with you: no shop, just a few words. */
     private static InteractionResult onInteract(ServerPlayer player, Villager villager, ItemStack held) {
+        if (villager instanceof ShadyVillager shady) {
+            return held.is(Items.NAME_TAG) ? InteractionResult.PASS : ShadyDeals.interact(player, shady);
+        }
         if (villager.isBaby() || held.is(Items.NAME_TAG) || held.getItem() instanceof SpawnEggItem) {
             return InteractionResult.PASS;
         }
@@ -449,6 +468,9 @@ public class VillagerChat {
         long now = level.getGameTime();
         AABB around = player.getBoundingBox().inflate(FLEE_RANGE, 6.0D, FLEE_RANGE);
         for (Villager v : level.getEntitiesOfClass(Villager.class, around, Entity::isAlive)) {
+            if (v instanceof ShadyVillager) {
+                continue; // he only ever runs when you hit him
+            }
             VillagerMemory memory = VillagerMemory.get(v);
             if (!memory.moodToward(player, now).equals("furious")) {
                 continue;
@@ -462,6 +484,9 @@ public class VillagerChat {
 
     /** Hitting a villager: it remembers, and so does every villager that saw it happen. */
     private static void onHit(Villager victim, Player player) {
+        if (victim instanceof ShadyVillager shady) {
+            shady.startFleeing(player);
+        }
         long now = victim.level().getGameTime();
         AABB around = victim.getBoundingBox().inflate(16.0D, 8.0D, 16.0D);
         for (Villager v : victim.level().getEntitiesOfClass(Villager.class, around, Entity::isAlive)) {
@@ -550,6 +575,9 @@ public class VillagerChat {
 
     /** The villager's profession id: none, nitwit, armorer, librarian... */
     private static String job(Villager v) {
+        if (v instanceof ShadyVillager) {
+            return "shady";
+        }
         return BuiltInRegistries.VILLAGER_PROFESSION.getKey(v.getVillagerData().getProfession()).getPath();
     }
 
