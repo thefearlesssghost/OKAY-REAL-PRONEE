@@ -81,6 +81,8 @@ public final class DialogueSim {
         VOCAB.put("weather", set("clear", "rain", "thunder"));
         VOCAB.put("near", set("zombie", "golem"));
         VOCAB.put("history", set("first_meeting", "shopped", "witnessed"));
+        VOCAB.put("personality", set("cheerful", "grumpy", "shy", "chatty", "proud"));
+        VOCAB.put("last", set("greet", "antagonize"));
     }
 
     static Set<String> set(String... values) {
@@ -162,6 +164,9 @@ public final class DialogueSim {
         long repeats, playerRepeats;
         long jobLineAvailable, jobLinePicked;
         long noReply;
+        // Conversations
+        long followUpsAsked, followUpsMatched, storiesOpened, goodbyes, dismissals, ignoredPresses;
+        long conversations, conversationLengthSum, furiousEnds;
         // Expected values computed from the picker's actual weights (no sampling noise).
         double expSituation, expTop, expRepeat, expJob, expChoices;
         long repeatAvoidable;
@@ -238,6 +243,21 @@ public final class DialogueSim {
     }
 
     /** Runs `sessions` villagers through `perSession` exchanges each with one set of picker settings. */
+    static final String[] PERSONALITIES = {"cheerful", "grumpy", "shy", "chatty", "proud"};
+
+    /** Like VillagerMemory.patience. */
+    static int patience(String personality, String mood) {
+        int p = personality.equals("chatty") ? 9 : personality.equals("cheerful") ? 7
+                : personality.equals("proud") ? 5 : personality.equals("grumpy") ? 4 : 3;
+        if (mood.equals("friendly")) {
+            p += 2;
+        } else if (mood.equals("annoyed")) {
+            p = Math.max(2, p - 2);
+        }
+        return p;
+    }
+
+    /** One player talking to one villager for a while, with conversations, stories, goodbyes and brush-offs. */
     Stats run(DialogueSelector.Tuning tuning, long seed, int sessions, int perSession) {
         DialogueSelector selector = new DialogueSelector(bank, tuning);
         Random world = new Random(seed);
@@ -247,36 +267,121 @@ public final class DialogueSim {
             boolean baby = world.nextDouble() < 0.12;
             String job = baby ? "none" : JOBS[world.nextInt(JOBS.length)];
             String age = baby ? "baby" : "adult";
+            String personality = PERSONALITIES[world.nextInt(PERSONALITIES.length)];
             int[] score = {pickScore(world)};
-            String mood = mood(score[0]);
             ArrayDeque<Integer> villagerRecent = new ArrayDeque<Integer>();
             ArrayDeque<Integer> playerRecent = new ArrayDeque<Integer>();
-            Facts f = situation(world, job, age, mood);
+            Facts f = situation(world, job, age, mood(score[0]));
+            // conversation: exchanges, last thing said, open story and its questions asked, presses left ignored
+            int exchanges = 0;
+            String last = null;
+            String story = null;
+            int followUps = 0;
+            int ignoring = 0;
             for (int e = 0; e < perSession; e++) {
-                if (e > 0 && world.nextDouble() < 0.5) {
-                    f = situation(world, job, age, mood);
+                if (e > 0 && world.nextDouble() < 0.3) {
+                    f = situation(world, job, age, mood(score[0]));
                 }
-                if (world.nextDouble() < 0.15) {
-                    score[0] = pickScore(world); // time passes, or it's someone else talking to them
+                if (world.nextDouble() < 0.08) {
+                    score[0] = pickScore(world); // time passes
                 }
-                f.get("mood").clear();
-                f.add("mood", mood(score[0]));
-                String dir = world.nextDouble() < 0.55 ? "greet" : "antagonize";
-                exchange(selector, s, f, dir, picks, villagerRecent, playerRecent, score);
+                Facts now = f.copy();
+                now.get("mood").clear();
+                now.add("mood", mood(score[0]));
+                now.add("personality", personality);
+                if (last != null) {
+                    now.add("last", last);
+                }
+                if (story != null) {
+                    now.add("story", story);
+                }
+                double r = world.nextDouble();
+                String dir = exchanges >= 2 && r < 0.15 ? "goodbye" : r < 0.6 ? "greet" : "antagonize";
+                if (ignoring > 0) {
+                    ignoring--;
+                    if (!dir.equals("goodbye")) {
+                        s.ignoredPresses++;
+                        DialogueLine line = selector.pickTopic(now, "ignoring", picks, villagerRecent);
+                        if (line != null) {
+                            s.replyCounts[line.id]++;
+                            remember(villagerRecent, line.id);
+                        }
+                    }
+                    continue;
+                }
+                if (dir.equals("goodbye") && exchanges == 0) {
+                    dir = "greet";
+                }
+                String before = mood(score[0]);
+                DialogueLine[] out = exchange(selector, s, now, dir, picks, villagerRecent, playerRecent, score,
+                        personality);
+                if (out == null) {
+                    continue;
+                }
+                DialogueLine said = out[0];
+                DialogueLine reply = out[1];
+                String m = mood(score[0]);
+                if (dir.equals("goodbye") || m.equals("furious")) {
+                    if (dir.equals("goodbye")) {
+                        s.goodbyes++;
+                        s.conversations++;
+                        s.conversationLengthSum += exchanges;
+                    } else {
+                        s.furiousEnds++;
+                    }
+                    exchanges = 0;
+                    last = null;
+                    story = null;
+                    continue;
+                }
+                exchanges++;
+                last = dir;
+                if (said.conditions.containsKey("story") && ++followUps >= 2) {
+                    story = null;
+                }
+                if (reply.sets.containsKey("story")) {
+                    story = reply.sets.get("story");
+                    followUps = 0;
+                    s.storiesOpened++;
+                } else if (!said.conditions.containsKey("story") && world.nextDouble() < 0.5) {
+                    story = null; // the moment passed
+                }
+                boolean fedUp = dir.equals("antagonize") && before.equals("annoyed") && m.equals("annoyed");
+                if (fedUp || exchanges >= patience(personality, m)) {
+                    Facts after = now.copy();
+                    after.get("mood").clear();
+                    after.add("mood", m);
+                    DialogueLine dismiss = selector.pickTopic(after, "dismiss", picks, villagerRecent);
+                    if (dismiss != null) {
+                        s.replyCounts[dismiss.id]++;
+                        remember(villagerRecent, dismiss.id);
+                    }
+                    s.dismissals++;
+                    s.conversations++;
+                    s.conversationLengthSum += exchanges;
+                    exchanges = 0;
+                    last = null;
+                    story = null;
+                    ignoring = m.equals("annoyed") ? 2 : 1;
+                }
             }
         }
         return s;
     }
 
-    void exchange(DialogueSelector sel, Stats s, Facts f, String dir, Random rand,
-                  ArrayDeque<Integer> villagerRecent, ArrayDeque<Integer> playerRecent, int[] score) {
+    /** One exchange: what you say and what they say back. Returns {said, reply}, or null if nothing was said. */
+    DialogueLine[] exchange(DialogueSelector sel, Stats s, Facts f, String dir, Random rand,
+                  ArrayDeque<Integer> villagerRecent, ArrayDeque<Integer> playerRecent, int[] score,
+                  String personality) {
         s.exchanges++;
         // What you say.
         boolean situationalExists = false;
-        DialogueLine.Kind kind = dir.equals("greet") ? DialogueLine.Kind.GREET : DialogueLine.Kind.ANTAGONIZE;
+        DialogueLine.Kind kind = dir.equals("greet") ? DialogueLine.Kind.GREET
+                : dir.equals("goodbye") ? DialogueLine.Kind.GOODBYE : DialogueLine.Kind.ANTAGONIZE;
         boolean generalExists = false;
         for (DialogueLine line : bank.lines) {
-            if (line.kind == kind && DialogueSelector.holds(line, f, false)) {
+            if (line.kind == kind && !line.conditions.containsKey("story") && f.get("story").isEmpty()
+                    && DialogueSelector.holds(line, f, false)) {
                 if (!DialogueSelector.isSituational(line)) {
                     generalExists = true;
                 } else {
@@ -287,7 +392,7 @@ public final class DialogueSim {
         DialogueLine said = sel.pickPlayerLine(f, dir, rand, playerRecent);
         if (said == null) {
             s.noReply++;
-            return;
+            return null;
         }
         if (situationalExists && generalExists) {
             s.playerSituationAvailable++;
@@ -300,11 +405,17 @@ public final class DialogueSim {
         }
         // Like VillagerChat: your line changes their opinion before they answer.
         // (VillagerChat: insult -2, apology +3, greeting +1 at most once a minute)
-        int by = dir.equals("antagonize") ? -2 : said.topic().equals("apology") ? 3 : rand.nextDouble() < 0.5 ? 1 : 0;
+        int insult = personality.equals("proud") ? -3 : personality.equals("cheerful") ? -1 : -2;
+        int apology = personality.equals("grumpy") ? 2 : personality.equals("cheerful") ? 4 : 3;
+        int by = dir.equals("goodbye") ? 0 : dir.equals("antagonize") ? insult
+                : said.topic().equals("apology") ? apology : rand.nextDouble() < 0.5 ? 1 : 0;
         score[0] = Math.max(-10, Math.min(10, score[0] + by));
         f = f.copy();
         f.get("mood").clear();
         f.add("mood", mood(score[0]));
+        for (Map.Entry<String, String> e : said.sets.entrySet()) {
+            f.add(e.getKey(), e.getValue());
+        }
         remember(playerRecent, said.id);
         s.playerCounts[said.id]++;
 
@@ -313,7 +424,14 @@ public final class DialogueSim {
         DialogueLine reply = sel.pickReply(f, said, rand, villagerRecent);
         if (reply == null) {
             s.noReply++;
-            return;
+            return null;
+        }
+        if (said.conditions.containsKey("story")) {
+            s.followUpsAsked++;
+            Set<String> asked = reply.conditions.get("ask");
+            if (asked == null || asked.contains(said.sets.get("ask"))) {
+                s.followUpsMatched++;
+            }
         }
         int best = Integer.MIN_VALUE;
         int replyScore = 0;
@@ -390,6 +508,7 @@ public final class DialogueSim {
         }
         remember(villagerRecent, reply.id);
         s.replyCounts[reply.id]++;
+        return new DialogueLine[] {said, reply};
     }
 
     boolean exactExists(DialogueSelector sel, Facts f, DialogueLine said) {
@@ -442,6 +561,7 @@ public final class DialogueSim {
         fit -= 5 * Math.max(0, TOP_FLOOR - s.bestShare());
         fit -= 10 * (1 - s.urgentRate());
         fit -= 10 * (1 - s.exactRate());
+        fit -= 10 * (1 - s.rate(s.followUpsMatched, s.followUpsAsked));
         s.fitness = fit;
         return fit;
     }
@@ -684,7 +804,21 @@ public final class DialogueSim {
                 now.coverage(now.playerCounts, sim.playerTotal));
         row(report, "Evenness of replies (entropy, 1 = perfectly even)",
                 before.entropy(before.replyCounts, sim.replyTotal), now.entropy(now.replyCounts, sim.replyTotal));
+        row(report, "Follow-up answered the question you asked", before.rate(before.followUpsMatched,
+                before.followUpsAsked), now.rate(now.followUpsMatched, now.followUpsAsked));
         report.add(String.format("| Fitness | %.4f | %.4f |", before.fitness, now.fitness));
+        report.add("");
+        report.add("## Conversations (new picker)");
+        report.add("");
+        report.add(String.format("- %d conversations, %.1f exchanges each on average", now.conversations,
+                now.conversations == 0 ? 0 : now.conversationLengthSum / (double) now.conversations));
+        report.add(String.format("- ended by you saying goodbye: %d; ended by the villager: %d", now.goodbyes,
+                now.dismissals));
+        report.add(String.format("- exchanges with a furious villager (they just run, no conversation): %d",
+                now.furiousEnds));
+        report.add(String.format("- stories told: %d; follow-up questions asked: %d", now.storiesOpened,
+                now.followUpsAsked));
+        report.add(String.format("- presses while a villager was ignoring you: %d", now.ignoredPresses));
 
         // Most said, and never said.
         report.add("");
@@ -760,6 +894,18 @@ public final class DialogueSim {
                 continue;
             }
             boolean reachable = false;
+            // Lines the villager says on its own (ending a conversation, brushing you off) just need to fit.
+            if (reply.topics.contains("dismiss") || reply.topics.contains("ignoring")) {
+                for (String mood : moodsFor(reply)) {
+                    Facts f = new Facts();
+                    merge(f, reply);
+                    f.add("mood", mood);
+                    if (f.get("age").isEmpty()) {
+                        f.add("age", "adult");
+                    }
+                    reachable |= DialogueSelector.holds(reply, f, true);
+                }
+            }
             for (DialogueLine said : bank.lines) {
                 if (reachable) {
                     break;
@@ -793,6 +939,9 @@ public final class DialogueSim {
                     }
                     Facts theirs = f.copy();
                     theirs.add("mood", mood);
+                    for (Map.Entry<String, String> e : said.sets.entrySet()) {
+                        theirs.add(e.getKey(), e.getValue());
+                    }
                     for (DialogueSelector.Option o : sel.options(theirs, said, null)) {
                         if (o.line == reply) {
                             reachable = true;
@@ -846,8 +995,9 @@ public final class DialogueSim {
     /** The moods a villager can be in right after hearing this line (opinion changes as in VillagerChat). */
     static Set<String> moodsAfter(DialogueLine said) {
         Set<String> out = new HashSet<String>();
-        int[] deltas = said.kind == DialogueLine.Kind.ANTAGONIZE ? new int[] {-2}
-                : said.topic().equals("apology") ? new int[] {3} : new int[] {0, 1};
+        int[] deltas = said.kind == DialogueLine.Kind.ANTAGONIZE ? new int[] {-3, -2, -1}
+                : said.kind == DialogueLine.Kind.GOODBYE ? new int[] {0}
+                : said.topic().equals("apology") ? new int[] {2, 3, 4} : new int[] {0, 1};
         Set<String> need = said.conditions.get("mood");
         for (int score = -10; score <= 10; score++) {
             if (need != null && !need.contains(mood(score))) {
@@ -867,6 +1017,28 @@ public final class DialogueSim {
 
     static List<String> lint(DialogueBank bank) {
         List<String> problems = new ArrayList<String>();
+        Set<String> stories = new HashSet<String>();
+        Set<String> asks = new HashSet<String>();
+        for (DialogueLine line : bank.lines) {
+            if (line.sets.containsKey("story")) {
+                stories.add(line.sets.get("story"));
+            }
+            if (line.sets.containsKey("ask")) {
+                asks.add(line.sets.get("ask"));
+            }
+        }
+        VOCAB.put("story", stories);
+        VOCAB.put("ask", asks);
+        for (String story : stories) {
+            boolean asked = false;
+            for (DialogueLine line : bank.lines) {
+                Set<String> c = line.conditions.get("story");
+                asked |= line.isPlayerLine() && c != null && c.contains(story);
+            }
+            if (!asked) {
+                problems.add("story '" + story + "' is told but nobody can ask about it");
+            }
+        }
         Set<String> topics = new HashSet<String>();
         for (List<String> t : bank.topicsByDir.values()) {
             topics.addAll(t);

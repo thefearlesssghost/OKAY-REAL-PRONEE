@@ -35,13 +35,16 @@ public class ProneModClient implements ClientModInitializer {
 
     private static KeyMapping greetKey;
     private static KeyMapping antagonizeKey;
+    private static KeyMapping goodbyeKey;
     private static boolean warnedNoServerMod;
 
     private static long lastPress = Long.MIN_VALUE / 2;
-    private static boolean lastPressAntagonize;
+    private static int lastPressAction;
 
     private static int moodFor = -1;
     private static String mood;
+    private static String personality;
+    private static int state;
     private static int queriedFor = -1;
     private static long queriedAt = Long.MIN_VALUE / 2;
 
@@ -51,10 +54,14 @@ public class ProneModClient implements ClientModInitializer {
                 new KeyMapping("key.pronemod.greet", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_G, CATEGORY));
         antagonizeKey = KeyBindingHelper.registerKeyBinding(
                 new KeyMapping("key.pronemod.antagonize", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_H, CATEGORY));
+        goodbyeKey = KeyBindingHelper.registerKeyBinding(
+                new KeyMapping("key.pronemod.goodbye", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_B, CATEGORY));
 
         ClientPlayNetworking.registerGlobalReceiver(MoodPayload.TYPE, (payload, context) -> {
             moodFor = payload.entityId();
             mood = payload.mood();
+            personality = payload.personality();
+            state = payload.state();
         });
 
         ClientTickEvents.END_CLIENT_TICK.register(mc -> {
@@ -64,18 +71,24 @@ public class ProneModClient implements ClientModInitializer {
                 askMood(mc, target);
             }
             while (greetKey.consumeClick()) {
-                talk(mc, target, false);
+                talk(mc, target, TalkPayload.GREET);
             }
             while (antagonizeKey.consumeClick()) {
-                talk(mc, target, true);
+                talk(mc, target, TalkPayload.ANTAGONIZE);
+            }
+            while (goodbyeKey.consumeClick()) {
+                // Goodbye only means something mid-conversation; otherwise B stays free for other mods.
+                if (target != null && inConversation(target)) {
+                    talk(mc, target, TalkPayload.GOODBYE);
+                }
             }
         });
 
         HudRenderCallback.EVENT.register(TalkHud::render);
     }
 
-    /** Greet or antagonize the villager you're looking at. */
-    private static void talk(Minecraft mc, Villager target, boolean antagonize) {
+    /** Greet, antagonize or say goodbye to the villager you're looking at. */
+    private static void talk(Minecraft mc, Villager target, int action) {
         LocalPlayer player = mc.player;
         if (player == null || mc.level == null) {
             return;
@@ -99,9 +112,9 @@ public class ProneModClient implements ClientModInitializer {
             return;
         }
         lastPress = now;
-        lastPressAntagonize = antagonize;
+        lastPressAction = action;
         player.swing(InteractionHand.MAIN_HAND);
-        ClientPlayNetworking.send(new TalkPayload(target.getId(), antagonize));
+        ClientPlayNetworking.send(new TalkPayload(target.getId(), action));
         // Their mood may change once they answer: ask again shortly after.
         queriedAt = now - MOOD_REFRESH + VillagerChat.REPLY_DELAY + 5;
     }
@@ -155,15 +168,34 @@ public class ProneModClient implements ClientModInitializer {
         return lastPress;
     }
 
-    static boolean lastPressAntagonize() {
-        return lastPressAntagonize;
+    static int lastPressAction() {
+        return lastPressAction;
     }
 
-    /** "Friendly", "Neutral"... for this villager, or null if the server hasn't said yet. */
+    static KeyMapping goodbyeKey() {
+        return goodbyeKey;
+    }
+
+    static boolean inConversation(Villager v) {
+        return v.getId() == moodFor && state == MoodPayload.TALKING;
+    }
+
+    static boolean ignoringYou(Villager v) {
+        return v.getId() == moodFor && state == MoodPayload.IGNORING;
+    }
+
+    /** "Grumpy · Neutral" for this villager, "Not talking" if it's ignoring you, or null if not known yet. */
     static String moodOf(Villager v) {
         if (v.getId() != moodFor || mood == null) {
             return null;
         }
-        return Component.translatable("talk.pronemod.mood." + mood).getString();
+        if (state == MoodPayload.IGNORING) {
+            return Component.translatable("talk.pronemod.ignoring").getString();
+        }
+        String m = Component.translatable("talk.pronemod.mood." + mood).getString();
+        if (personality == null || personality.isEmpty()) {
+            return m;
+        }
+        return Component.translatable("talk.pronemod.personality." + personality).getString() + " \u00b7 " + m;
     }
 }

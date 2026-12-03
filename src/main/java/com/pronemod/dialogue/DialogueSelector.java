@@ -122,7 +122,7 @@ public final class DialogueSelector {
 
     private List<DialogueLine> repliesFor(DialogueLine said) {
         String topic = said.topic();
-        String dir = said.kind == DialogueLine.Kind.GREET ? "greet" : "antagonize";
+        String dir = said.direction();
         String key = dir + "|" + topic;
         List<DialogueLine> list = replyIndex.get(key);
         if (list == null) {
@@ -147,13 +147,24 @@ public final class DialogueSelector {
 
     /** What the player says. dir is "greet" or "antagonize". */
     public DialogueLine pickPlayerLine(Facts facts, String dir, Random rand, Collection<Integer> recent) {
-        DialogueLine.Kind kind = "greet".equals(dir) ? DialogueLine.Kind.GREET : DialogueLine.Kind.ANTAGONIZE;
+        DialogueLine.Kind kind = "greet".equals(dir) ? DialogueLine.Kind.GREET
+                : "goodbye".equals(dir) ? DialogueLine.Kind.GOODBYE : DialogueLine.Kind.ANTAGONIZE;
         List<DialogueLine> general = new ArrayList<DialogueLine>();
         List<DialogueLine> situational = new ArrayList<DialogueLine>();
+        List<DialogueLine> followUps = new ArrayList<DialogueLine>();
         for (DialogueLine line : kindIndex.get(kind)) {
             if (holds(line, facts, false)) {
-                (isSituational(line) ? situational : general).add(line);
+                if (line.conditions.containsKey("story")) {
+                    followUps.add(line);
+                } else {
+                    (isSituational(line) ? situational : general).add(line);
+                }
             }
+        }
+        // They just told you a story: you ask about it.
+        if (!followUps.isEmpty()) {
+            general = followUps;
+            situational = new ArrayList<DialogueLine>();
         }
         boolean useSituation = !situational.isEmpty()
                 && (general.isEmpty() || (rand.nextFloat() < tuning.contextChance && !allRecent(situational, recent)));
@@ -179,7 +190,7 @@ public final class DialogueSelector {
      */
     public static boolean isSituational(DialogueLine line) {
         for (String key : line.conditions.keySet()) {
-            if (!key.equals("job") && !key.equals("age")) {
+            if (!key.equals("job") && !key.equals("age") && !key.equals("personality")) {
                 return true;
             }
         }
@@ -279,6 +290,36 @@ public final class DialogueSelector {
         return n;
     }
 
+    /**
+     * A villager line for a topic that isn't an answer to anything you said: "dismiss" when they end the
+     * conversation, "ignoring" when you keep talking after. Lines about this villager or the moment come up more.
+     */
+    public DialogueLine pickTopic(Facts facts, String topic, Random rand, Collection<Integer> recent) {
+        List<DialogueLine> pool = new ArrayList<DialogueLine>();
+        for (DialogueLine line : kindIndex.get(DialogueLine.Kind.REPLY)) {
+            if (line.topics.contains(topic) && holds(line, facts, true)) {
+                pool.add(line);
+            }
+        }
+        if (pool.isEmpty()) {
+            return null;
+        }
+        int best = Integer.MIN_VALUE;
+        for (DialogueLine line : pool) {
+            best = Math.max(best, situationScore(line));
+        }
+        double[] weights = new double[pool.size()];
+        for (int i = 0; i < weights.length; i++) {
+            DialogueLine line = pool.get(i);
+            double w = Math.exp((situationScore(line) - best) / (double) tuning.temperature);
+            if (recent != null && recent.contains(line.id)) {
+                w *= tuning.recentPenalty;
+            }
+            weights[i] = w;
+        }
+        return pool.get(draw(weights, rand));
+    }
+
     /** What an annoyed villager says instead of opening its shop. Job-specific ones come up a bit more. */
     public DialogueLine pickRefusal(Facts facts, Random rand, Collection<Integer> recent) {
         List<DialogueLine> pool = new ArrayList<DialogueLine>();
@@ -308,7 +349,7 @@ public final class DialogueSelector {
             return -1;
         }
         String topic = said.topic();
-        String dir = said.kind == DialogueLine.Kind.GREET ? "greet" : "antagonize";
+        String dir = said.direction();
         boolean open = bank.openTopics.contains(topic);
         int answer = -1;
         for (String t : reply.topics) {
@@ -337,7 +378,11 @@ public final class DialogueSelector {
                 score += 3;
             } else if (key.equals("time") || key.equals("weather")) {
                 score += 2;
-            } else if (key.equals("job")) {
+            } else if (key.equals("story") || key.equals("ask")) {
+                score += 3;
+            } else if (key.equals("personality")) {
+                score += 2;
+            } else if (key.equals("job") || key.equals("last")) {
                 score += 1;
             }
         }

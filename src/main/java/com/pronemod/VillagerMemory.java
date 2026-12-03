@@ -65,6 +65,85 @@ public class VillagerMemory {
     public final ArrayDeque<Integer> recentLines = new ArrayDeque<>();
     /** World time of the last trade refusal, so clicking repeatedly doesn't flood the chat. */
     public long lastRefusal = Long.MIN_VALUE / 2;
+    /** The conversation going on with each player (not saved: it ends when you walk away anyway). */
+    private final Map<String, Conversation> conversations = new HashMap<>();
+
+    /** Ticks without a word before a conversation is over on its own. */
+    public static final long CONVERSATION_TICKS = 300L;
+
+    /** One conversation with one player. */
+    public static final class Conversation {
+        public long lastAt = Long.MIN_VALUE / 2;
+        /** Exchanges so far (greet / antagonize / follow-up). */
+        public int exchanges;
+        /** "greet" or "antagonize": the last thing you said. */
+        public String last;
+        /** A story they just told you, open for follow-up questions until storyUntil. */
+        public String story;
+        public long storyUntil = Long.MIN_VALUE / 2;
+        public int followUps;
+        /** They ended it: until then, they won't talk to you. */
+        public long ignoreUntil = Long.MIN_VALUE / 2;
+
+        public boolean active(long now) {
+            return exchanges > 0 && now - lastAt < CONVERSATION_TICKS && now >= ignoreUntil;
+        }
+
+        public boolean ignoring(long now) {
+            return now < ignoreUntil;
+        }
+
+        public void end() {
+            exchanges = 0;
+            last = null;
+            story = null;
+            followUps = 0;
+        }
+    }
+
+    public Conversation conversation(Player player, long now) {
+        Conversation c = conversations.computeIfAbsent(player.getStringUUID(), k -> new Conversation());
+        if (c.exchanges > 0 && now - c.lastAt >= CONVERSATION_TICKS) {
+            c.end();
+        }
+        return c;
+    }
+
+    // ---- personality: picked from the villager's UUID, so it never changes and needs no saving ----
+
+    public static final String[] PERSONALITIES = {"cheerful", "grumpy", "shy", "chatty", "proud"};
+
+    public static String personality(Villager villager) {
+        long bits = villager.getUUID().getMostSignificantBits() ^ villager.getUUID().getLeastSignificantBits();
+        int roll = (int) Math.floorMod(bits, 100L);
+        return roll < 25 ? "cheerful" : roll < 45 ? "grumpy" : roll < 60 ? "shy" : roll < 80 ? "chatty" : "proud";
+    }
+
+    /** How many exchanges they'll put up with before ending the conversation. */
+    public static int patience(String personality, String mood) {
+        int p = switch (personality) {
+            case "chatty" -> 9;
+            case "cheerful" -> 7;
+            case "proud" -> 5;
+            case "grumpy" -> 4;
+            default -> 3;
+        };
+        if (mood.equals("friendly")) {
+            p += 2;
+        } else if (mood.equals("annoyed")) {
+            p = Math.max(2, p - 2);
+        }
+        return p;
+    }
+
+    /** How much an insult hurts, by personality. */
+    public static int insultCost(String personality) {
+        return switch (personality) {
+            case "proud" -> -3;
+            case "cheerful" -> -1;
+            default -> -2;
+        };
+    }
 
     static final Codec<VillagerMemory> CODEC = Codec.unboundedMap(Codec.STRING, Opinion.CODEC).xmap(map -> {
         VillagerMemory m = new VillagerMemory();
@@ -130,18 +209,22 @@ public class VillagerMemory {
         o.score = Math.max(-MAX, Math.min(MAX, o.score + by));
     }
 
-    /** A greeting raises the score, but only once a minute (no farming friendship by spamming the key). */
-    public static void greeted(Opinion o, long now) {
-        if (now - o.lastGreetGain >= 1200L) {
+    /**
+     * A greeting raises the score, but only once a minute (no farming friendship by spamming the key).
+     * Cheerful villagers warm up twice as fast, grumpy ones half as fast.
+     */
+    public static void greeted(Opinion o, long now, String personality) {
+        long wait = personality.equals("cheerful") ? 600L : personality.equals("grumpy") ? 2400L : 1200L;
+        if (now - o.lastGreetGain >= wait) {
             change(o, 1);
             o.lastGreetGain = now;
         }
     }
 
-    /** An apology is worth a lot, once every couple of minutes. */
-    public static void apologized(Opinion o, long now) {
+    /** An apology is worth a lot, once every couple of minutes. Grumpy villagers forgive less. */
+    public static void apologized(Opinion o, long now, String personality) {
         if (now - o.lastApology >= 2400L) {
-            change(o, 3);
+            change(o, personality.equals("grumpy") ? 2 : personality.equals("cheerful") ? 4 : 3);
             o.lastApology = now;
         }
     }

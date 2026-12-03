@@ -2,7 +2,7 @@
 #
 #   kind | topics | conditions | text
 #
-# kind:        greet / antagonize (what YOU say), reply (what the villager says back),
+# kind:        greet / antagonize / goodbye (what YOU say), reply (what the villager says back),
 #              refuse (an annoyed villager instead of trading)
 # topics:      for your lines, what the line is about. For replies, every topic it answers:
 #              a topic name, @greet / @antagonize (a general answer to anything in that direction),
@@ -23,12 +23,18 @@
 #            diamond_armor no_armor mounted
 #   time     day, night            weather  clear, rain, thunder
 #   near     zombie, golem         history  first_meeting, shopped, witnessed
+#   personality  cheerful, grumpy, shy, chatty, proud   (each villager has one for life)
+#   last     greet, antagonize    (the last thing you said in this conversation, for goodbyes)
+#   story    the story this villager just told you      ask  the question you just asked about it
+#   sets=key:value is not a condition: saying the line makes key=value true (opens a story, asks a question)
 #
 # Replies without a mood are never used by a furious villager (they only run). {player} is your name.
 # The picker and its scoring are in DialogueSelector.java; tools/DialogueSim.java tests this file.
 
-topics greet      | hello* how_are_you compliment weather business news offer_food night_chat apology
-topics antagonize | jab* insult_looks insult_smell insult_prices insult_brains insult_village mock_voice threat show_off tease_food night_taunt
+topics greet      | hello* how_are_you compliment weather business news offer_food night_chat apology followup
+topics antagonize | jab* insult_looks insult_smell insult_prices insult_brains insult_village mock_voice threat show_off tease_food night_taunt followup
+topics goodbye    | goodbye
+topics villager   | dismiss ignoring
 
 # =====================================================================================================
 # WHAT YOU SAY: GREET
@@ -292,12 +298,12 @@ reply | business | job=butcher mood=friendly,neutral | The pigs are nervous. Tha
 reply | business | history=shopped mood=friendly,neutral | Back again? My prices haven't gotten any worse. Yet.
 
 # ---- news ----
-reply | news | mood=friendly | The farmer says a chicken looked at him funny. Big news.
+reply | news | mood=friendly sets=story:chicken | The farmer says a chicken looked at him funny. Big news.
 reply | news | mood=friendly | Someone built a dirt hut on the hill. We're all very worried.
-reply | news | mood=friendly | Rumor has it there's a temple out in the desert. With traps. Don't go.
+reply | news | mood=friendly sets=story:temple | Rumor has it there's a temple out in the desert. With traps. Don't go.
 reply | news | mood=neutral | Nothing. Nothing ever happens here. That's the point.
-reply | news | mood=neutral | A zombie got stuck in a door last night. Very exciting.
-reply | news | mood=neutral | Hrmm. Somebody's been stealing carrots. Was it you?
+reply | news | mood=neutral sets=story:zombie_door | A zombie got stuck in a door last night. Very exciting.
+reply | news | mood=neutral sets=story:carrots | Hrmm. Somebody's been stealing carrots. Was it you?
 reply | news | mood=neutral | The golem's been staring at the flowers again.
 reply | news | mood=annoyed | The news is there's a rude traveler in town.
 reply | news | mood=annoyed | Gossip? About you, mostly.
@@ -328,7 +334,7 @@ reply | offer_food | job=farmer mood=friendly,neutral | Hrmm. Did you grow it yo
 # ---- night chat ----
 reply | night_chat | time=night mood=friendly | Evening! Stay close to the torches, friend.
 reply | night_chat | time=night mood=friendly | Hrmm! You're braver than me, out at night.
-reply | night_chat | time=night mood=friendly,neutral | Can't sleep. Something keeps knocking on my door.
+reply | night_chat | time=night mood=friendly,neutral sets=story:knocking | Can't sleep. Something keeps knocking on my door.
 reply | night_chat | time=night mood=neutral | It's dark. Normal people are in bed. Normal people with doors.
 reply | night_chat | time=night mood=neutral | Hrmm. Out late. Suspicious.
 reply | night_chat | time=night mood=neutral | Go home. Or a house. Any house. Not mine.
@@ -792,7 +798,7 @@ reply | business | age=baby | Hrmm! I sell rocks! One emerald each. They're very
 reply | business | age=baby | You have to ask my mom about trading.
 reply | news | age=baby | The farmer fell in the pond! It was so funny!
 reply | news | age=baby | I saw a creeper once! Well, a bush. It looked like a creeper.
-reply | news | age=baby | Hrmm! I'm not supposed to tell. ...The baker's in love with the librarian.
+reply | news | age=baby sets=story:baker | Hrmm! I'm not supposed to tell. ...The baker's in love with the librarian.
 reply | offer_food | age=baby | For me?! Hrmm! Thank you thank you thank you!
 reply | offer_food | age=baby | Mom says no snacks before dinner. ...She's not looking.
 reply | offer_food | age=baby | Yay! I'm gonna eat it ALL.
@@ -1096,19 +1102,19 @@ reply | hello business | job=farmer held=bone_meal mood=friendly,neutral | Bone 
 
 # ---- fisherman ----
 reply | hello @greet | job=fisherman mood=friendly,neutral | Ahoy, landlubber! Bring me string and I'll make it worth your while.
-reply | hello @greet | job=fisherman mood=friendly,neutral | Greetings! The fish are biting. So is the cold.
+reply | hello @greet | job=fisherman mood=friendly,neutral sets=story:cold | Greetings! The fish are biting. So is the cold.
 reply | hello @greet | job=fisherman mood=friendly,neutral | Hail, friend. Ever caught a saddle on a fishing line? I have. Twice.
 reply | hello @greet | job=fisherman mood=friendly,neutral | Good day! Cod's fresh, salmon's fresher.
 reply | hello @greet | job=fisherman mood=friendly,neutral | Well met, {player}. The sea's calm today. Too calm.
 reply | hello @greet | job=fisherman mood=friendly,neutral | Ah, a visitor. Smells like fish? That's me. Sorry.
 reply | hello @greet | job=fisherman mood=friendly,neutral | Hello there! The trick to fishing is patience. And lying about the size.
 reply | hello @greet | job=fisherman mood=friendly,neutral | Hrm, howdy. Got any coal? The campfire's dying.
-reply | hello @greet | job=fisherman mood=friendly,neutral | Greetings! I once reeled in an enchanted bow. Nobody believes me.
+reply | hello @greet | job=fisherman mood=friendly,neutral sets=story:bow | Greetings! I once reeled in an enchanted bow. Nobody believes me.
 reply | hello @greet | job=fisherman mood=friendly,neutral | Good morrow! The barrel's full of cod. Want some?
 reply | hello @greet | job=fisherman mood=friendly,neutral | Ahoy! You've the look of someone who fell in a lake recently.
 reply | hello @greet | job=fisherman mood=friendly,neutral | Welcome, traveler. Pufferfish are free. Nobody ever takes them.
 reply | hello @greet | job=fisherman mood=friendly,neutral | Hello! A rainy day's a good fishing day. A sunny one too. All of 'em.
-reply | hello @greet | job=fisherman mood=friendly,neutral | Well met! The drowned took my best rod. I'll get it back one day.
+reply | hello @greet | job=fisherman mood=friendly,neutral sets=story:drowned_rod | Well met! The drowned took my best rod. I'll get it back one day.
 reply | hello @greet | job=fisherman mood=friendly,neutral | Greetings. The ocean keeps her secrets. I keep my fish.
 reply | jab @antagonize | job=fisherman mood=neutral,annoyed | I've thrown back fish with more sense.
 reply | jab @antagonize | job=fisherman mood=neutral,annoyed | Go jump in the ocean, see if the drowned like you better.
@@ -1248,7 +1254,7 @@ reply | hello @greet | job=mason mood=friendly,neutral | Hrm, hello. Quartz is t
 reply | hello @greet | job=mason mood=friendly,neutral | Good morrow! Every great wall starts with one brick.
 reply | hello @greet | job=mason mood=friendly,neutral | Welcome! Stone bricks don't burn. Your wooden hut does.
 reply | hello @greet | job=mason mood=friendly,neutral | Hello there! Dripstone, deepslate, tuff. I know my rocks.
-reply | hello @greet | job=mason mood=friendly,neutral | Well met! I once built a wall so straight the golem wept.
+reply | hello @greet | job=mason mood=friendly,neutral sets=story:wall | Well met! I once built a wall so straight the golem wept.
 reply | hello @greet | job=mason mood=friendly,neutral | Greetings! Glazed terracotta makes a fine floor. Ask anyone.
 reply | hello @greet | job=mason mood=friendly,neutral | Ah, hello. Cobble is honest. Cobble is good.
 reply | hello @greet | job=mason mood=friendly,neutral | Good day! A sturdy house keeps out the zombies. Mostly.
@@ -1351,7 +1357,7 @@ reply | hello @greet | job=weaponsmith mood=friendly,neutral | Hello! Bring me c
 reply | hello @greet | job=weaponsmith mood=friendly,neutral | Greetings, fighter. Or would-be fighter.
 reply | hello @greet | job=weaponsmith mood=friendly,neutral | Hrm, hello. Sharpness five. That's the dream.
 reply | hello @greet | job=weaponsmith mood=friendly,neutral | Good morrow! An axe in one hand, a shield in the other. Classic.
-reply | hello @greet | job=weaponsmith mood=friendly,neutral | Welcome! Pillagers came by last week. They won't again.
+reply | hello @greet | job=weaponsmith mood=friendly,neutral sets=story:pillagers | Welcome! Pillagers came by last week. They won't again.
 reply | hello @greet | job=weaponsmith mood=friendly,neutral | Hello there! Don't swing that thing indoors, please.
 reply | hello @greet | job=weaponsmith mood=friendly,neutral | Well met! I've an enchanted blade that'd make the Wither blush.
 reply | hello @greet | job=weaponsmith mood=friendly,neutral | Greetings! The fletcher thinks bows are better. He's wrong.
@@ -1428,7 +1434,7 @@ antagonize | jab | job=nitwit | Do you do anything? Anything at all?
 # ---- business ----
 reply | business | job=fisherman mood=friendly,neutral | Hrmm. They're biting. So are the drowned, mind.
 reply | business | job=fisherman mood=friendly,neutral | Slow. The fish have gotten clever. Or I've gotten worse.
-reply | business | job=shepherd mood=friendly,neutral | The flock's fine. One wandered off. They always come back.
+reply | business | job=shepherd mood=friendly,neutral sets=story:lost_sheep | The flock's fine. One wandered off. They always come back.
 reply | business | job=shepherd mood=friendly,neutral | Wool's thick this season. Good for beds.
 reply | business | job=fletcher mood=friendly,neutral | Spare? Hrmm. For emeralds, nothing's spare.
 reply | business | job=fletcher mood=friendly,neutral | Sticks I've got. It's feathers I'm short on.
@@ -1501,3 +1507,311 @@ refuse | - | job=mason | Build your own walls. Out of dirt, probably.
 refuse | - | job=armorer | Armor? For you? I'd rather you went without.
 refuse | - | job=weaponsmith | I don't arm people like you.
 refuse | - | job=toolsmith | Dig with your hands.
+
+# =====================================================================================================
+# STORIES: lines tagged sets=story:<id> open a story. Press G or H soon after to ask about it (followup).
+#   your question sets ask:<id>, and the answer to that exact question has ask=<id>
+# =====================================================================================================
+reply | news | mood=friendly,neutral sets=story:cleric_glow | The cleric's been glowing again. Nobody asks anymore.
+reply | news | mood=friendly,neutral sets=story:llama | A wandering trader sold me a llama. I didn't want a llama.
+reply | news | time=night mood=friendly,neutral sets=story:phantoms | Phantoms were circling the bell last night. Somebody isn't sleeping.
+reply | news | mood=friendly,neutral sets=story:golem_poppy | The golem gave a poppy to a kid this morning. Nobody knows what it means.
+
+# ---- story: zombie_door ----
+greet | followup | story=zombie_door sets=ask:zd1 | Did it ever get out?
+reply | followup | ask=zd1 mood=friendly,neutral | Halfway. The top half's still there. We hang hats on it now.
+reply | followup | ask=zd1 mood=friendly,neutral | The golem helped it out. The door didn't survive the help.
+greet | followup | story=zombie_door sets=ask:zd2 | Were you scared?
+reply | followup | ask=zd2 mood=friendly,neutral | Me? No. I was under the bed for unrelated reasons.
+reply | followup | ask=zd2 mood=friendly,neutral | Hrmm. Only the normal amount. Screaming is normal. Right?
+greet | followup | story=zombie_door sets=ask:zd3 | Whose door was it?
+reply | followup | ask=zd3 mood=friendly,neutral | The librarian's. She says it was overdue. I don't get it.
+antagonize | followup | story=zombie_door sets=ask:zd4 | Sounds like the zombie had more sense than you.
+reply | followup | ask=zd4 mood=friendly,neutral,annoyed | It knocked first. That's more than you ever do.
+antagonize | followup | story=zombie_door sets=ask:zd5 | Maybe it just wanted to get away from you.
+reply | followup | ask=zd5 mood=friendly,neutral,annoyed | Then it would've walked right past your place. Nothing to eat there.
+
+# ---- story: knocking ----
+greet | followup | story=knocking sets=ask:kn1 | Want me to go check?
+reply | followup | ask=kn1 mood=friendly,neutral | Would you? Take a torch. And a sword. And a friend who isn't me.
+greet | followup | story=knocking sets=ask:kn2 | Maybe it's a neighbor?
+reply | followup | ask=kn2 mood=friendly,neutral | At midnight? Groaning? We don't have neighbors like that. Anymore.
+greet | followup | story=knocking sets=ask:kn3 | Have you tried asking who's there?
+reply | followup | ask=kn3 mood=friendly,neutral | Once. It said 'Uuurgh.' I said 'No thank you.' It's been knocking ever since.
+antagonize | followup | story=knocking sets=ask:kn4 | Bet it's the zombie from the door story.
+reply | followup | ask=kn4 mood=friendly,neutral,annoyed | Don't say that. It might hear you and bring friends.
+antagonize | followup | story=knocking sets=ask:kn5 | Maybe it's me. Knock knock.
+reply | followup | ask=kn5 mood=friendly,neutral,annoyed | Not funny. ...Who's there? NO. Don't answer that.
+
+# ---- story: carrots ----
+greet | followup | story=carrots sets=ask:ca1 | It wasn't me, I swear.
+reply | followup | ask=ca1 mood=friendly,neutral | Hrmm. That's exactly what the carrot thief would say.
+reply | followup | ask=ca1 mood=friendly,neutral | Then why do you smell like carrots?
+greet | followup | story=carrots sets=ask:ca2 | Want me to keep watch?
+reply | followup | ask=ca2 mood=friendly,neutral | Yes. Stand by the patch and look suspicious at rabbits.
+greet | followup | story=carrots sets=ask:ca3 | Any suspects?
+reply | followup | ask=ca3 mood=friendly,neutral | The rabbits. The pigs. And now you, since you asked.
+antagonize | followup | story=carrots sets=ask:ca4 | Maybe. They were delicious.
+reply | followup | ask=ca4 mood=friendly,neutral,annoyed | I KNEW it. The farmer will hear about this. Loudly.
+antagonize | followup | story=carrots sets=ask:ca5 | Only a few. You'll grow more.
+reply | followup | ask=ca5 mood=friendly,neutral,annoyed | Do you know how long a carrot takes? Do you? DO YOU?
+
+# ---- story: temple ----
+greet | followup | story=temple sets=ask:te1 | What kind of traps?
+reply | followup | ask=te1 mood=friendly,neutral | The kind where you step on a plate and become a crater.
+greet | followup | story=temple sets=ask:te2 | Is there treasure?
+reply | followup | ask=te2 mood=friendly,neutral | Probably. Treasure is how traps get you to visit.
+greet | followup | story=temple sets=ask:te3 | Have you been there?
+reply | followup | ask=te3 mood=friendly,neutral | Hrmm. I've been near it. From very far away. With my eyes closed.
+antagonize | followup | story=temple sets=ask:te4 | Scared of a little sand?
+reply | followup | ask=te4 mood=friendly,neutral,annoyed | Sand, no. Exploding sand, yes. Very reasonable fear.
+antagonize | followup | story=temple sets=ask:te5 | I'll go and take all the loot.
+reply | followup | ask=te5 mood=friendly,neutral,annoyed | Go on, then. I'll keep your bed. And your stuff.
+
+# ---- story: chicken ----
+greet | followup | story=chicken sets=ask:ch1 | Is he okay?
+reply | followup | ask=ch1 mood=friendly,neutral | Shaken. He's started feeding it first. Just in case.
+greet | followup | story=chicken sets=ask:ch2 | Funny how?
+reply | followup | ask=ch2 mood=friendly,neutral | Like it knew something. About the eggs. About all of it.
+greet | followup | story=chicken sets=ask:ch3 | Which chicken was it?
+reply | followup | ask=ch3 mood=friendly,neutral | The one by the well. Don't look at it. It'll know.
+antagonize | followup | story=chicken sets=ask:ch4 | Your village has the dumbest news.
+reply | followup | ask=ch4 mood=friendly,neutral,annoyed | And yet you asked. Who's dumb now? Hrmm?
+
+# ---- story: bow ----
+greet | followup | story=bow sets=ask:bo1 | I believe you.
+reply | followup | ask=bo1 mood=friendly,neutral | Finally! Someone with sense. It had Power. I think. It was very shiny.
+greet | followup | story=bow sets=ask:bo2 | Where is it now?
+reply | followup | ask=bo2 mood=friendly,neutral | I dropped it back in. It slipped. Please don't tell anyone that part.
+greet | followup | story=bow sets=ask:bo3 | What else have you caught?
+reply | followup | ask=bo3 mood=friendly,neutral | Boots. A saddle. A name tag that said Gerald. I miss Gerald.
+antagonize | followup | story=bow sets=ask:bo4 | Sure you did.
+reply | followup | ask=bo4 mood=friendly,neutral,annoyed | I DID. The fish saw it. Ask the fish.
+antagonize | followup | story=bow sets=ask:bo5 | Next you'll say you caught a diamond.
+reply | followup | ask=bo5 mood=friendly,neutral,annoyed | Don't be ridiculous. ...It was an emerald. Different story.
+
+# ---- story: drowned_rod ----
+greet | followup | story=drowned_rod sets=ask:dr1 | I could get it back for you.
+reply | followup | ask=dr1 mood=friendly,neutral | Would you? It's the one with the little green bobber. He's very attached to it.
+greet | followup | story=drowned_rod sets=ask:dr2 | How did that even happen?
+reply | followup | ask=dr2 mood=friendly,neutral | I hooked him. He hooked back. We both learned something.
+greet | followup | story=drowned_rod sets=ask:dr3 | Do you know where he is?
+reply | followup | ask=dr3 mood=friendly,neutral | Off the dock, past the kelp, then left at the scary part.
+antagonize | followup | story=drowned_rod sets=ask:dr4 | Maybe he's better at fishing than you.
+reply | followup | ask=dr4 mood=friendly,neutral,annoyed | He catches nothing! He's just holding it! Out of spite!
+
+# ---- story: pillagers ----
+greet | followup | story=pillagers sets=ask:pi1 | What did you do to them?
+reply | followup | ask=pi1 mood=friendly,neutral | Sold them swords. Then used the swords. Business is complicated.
+greet | followup | story=pillagers sets=ask:pi2 | Was anyone hurt?
+reply | followup | ask=pi2 mood=friendly,neutral | Only their pride. And their crossbows. And them, a little.
+greet | followup | story=pillagers sets=ask:pi3 | Will they come back?
+reply | followup | ask=pi3 mood=friendly,neutral | Let them. I've been sharpening things. Everything. Even the spoons.
+antagonize | followup | story=pillagers sets=ask:pi4 | Bet you hid the whole time.
+reply | followup | ask=pi4 mood=friendly,neutral,annoyed | Behind the counter. Strategically. With an axe.
+
+# ---- story: wall ----
+greet | followup | story=wall sets=ask:wa1 | Can I see it?
+reply | followup | ask=wa1 mood=friendly,neutral | It's the one by the well. Don't lean on it. It's for admiring.
+greet | followup | story=wall sets=ask:wa2 | Golems can cry?
+reply | followup | ask=wa2 mood=friendly,neutral | Only for masonry. It's very moving.
+greet | followup | story=wall sets=ask:wa3 | How do you get a wall that straight?
+reply | followup | ask=wa3 mood=friendly,neutral | Patience, a string line, and never letting the farmer help.
+antagonize | followup | story=wall sets=ask:wa4 | Golems can't cry. You made that up.
+reply | followup | ask=wa4 mood=friendly,neutral,annoyed | You've never seen him near good stonework. Grown golem. Sobbing.
+
+# ---- story: lost_sheep ----
+greet | followup | story=lost_sheep sets=ask:ls1 | Want help finding it?
+reply | followup | ask=ls1 mood=friendly,neutral | It's white. And fluffy. And says baa. Good luck narrowing it down.
+greet | followup | story=lost_sheep sets=ask:ls2 | What's its name?
+reply | followup | ask=ls2 mood=friendly,neutral | Wooliam. Don't laugh. He chose it. Somehow.
+greet | followup | story=lost_sheep sets=ask:ls3 | Where did you last see it?
+reply | followup | ask=ls3 mood=friendly,neutral | Heading for the hills with a look in its eye. Freedom, probably.
+antagonize | followup | story=lost_sheep sets=ask:ls4 | A creeper probably got it.
+reply | followup | ask=ls4 mood=friendly,neutral,annoyed | Don't. He's out there. Being brave. Being fluffy.
+
+# ---- story: baker ----
+greet | followup | story=baker sets=ask:ba1 | Does the librarian know?
+reply | followup | ask=ba1 age=baby | No! The baker leaves bread on her lectern. She thinks it's a book.
+greet | followup | story=baker sets=ask:ba2 | That's kind of sweet.
+reply | followup | ask=ba2 age=baby | It's SO gross. Don't tell anyone I told you.
+greet | followup | story=baker sets=ask:ba3 | How do you know?
+reply | followup | ask=ba3 age=baby | I hide under the bakery window. For research.
+antagonize | followup | story=baker sets=ask:ba4 | Nobody cares, kid.
+reply | followup | ask=ba4 age=baby | MOM! The mean one doesn't care about love!
+
+# ---- story: cold ----
+greet | followup | story=cold sets=ask:co1 | Here, warm up by a fire.
+reply | followup | ask=co1 mood=friendly,neutral | Hrmm. My fingers just remembered they're fingers. Thank you.
+greet | followup | story=cold sets=ask:co2 | How long have you been out here?
+reply | followup | ask=co2 mood=friendly,neutral | Since dawn. I think. Time freezes too, out here.
+greet | followup | story=cold sets=ask:co3 | Do you need a coat?
+reply | followup | ask=co3 mood=friendly,neutral | A coat? I have a robe. It's basically a coat with confidence.
+antagonize | followup | story=cold sets=ask:co4 | Just go inside, then.
+reply | followup | ask=co4 mood=friendly,neutral,annoyed | And let the fish win? Never. My toes understand.
+
+# ---- story: cleric_glow ----
+greet | followup | story=cleric_glow sets=ask:cg1 | Glowing how?
+reply | followup | ask=cg1 mood=friendly,neutral | Purple. Faintly. Mostly at night. He says it's a work thing.
+greet | followup | story=cleric_glow sets=ask:cg2 | Is that safe?
+reply | followup | ask=cg2 mood=friendly,neutral | He says yes. The cats say no. I trust the cats.
+antagonize | followup | story=cleric_glow sets=ask:cg3 | Maybe you should all glow. Might help your looks.
+reply | followup | ask=cg3 mood=friendly,neutral,annoyed | Hrmm. Rude. ...Do you think it would, though?
+
+# ---- story: llama ----
+greet | followup | story=llama sets=ask:ll1 | Why did you buy it?
+reply | followup | ask=ll1 mood=friendly,neutral | I didn't! I said hrmm and he took it as a yes.
+greet | followup | story=llama sets=ask:ll2 | How's the llama doing?
+reply | followup | ask=ll2 mood=friendly,neutral | Better than me. It spits. Nobody argues with it.
+antagonize | followup | story=llama sets=ask:ll3 | You and the llama make a good pair.
+reply | followup | ask=ll3 mood=friendly,neutral,annoyed | Take that back. The llama has standards.
+
+# ---- story: phantoms ----
+greet | followup | story=phantoms sets=ask:ph1 | Who isn't sleeping?
+reply | followup | ask=ph1 mood=friendly,neutral | Not naming names. It's you. You look tired.
+greet | followup | story=phantoms sets=ask:ph2 | Are they coming back?
+reply | followup | ask=ph2 mood=friendly,neutral | Only if somebody keeps skipping bed. Hint. Hint.
+antagonize | followup | story=phantoms sets=ask:ph3 | Maybe they're looking for you.
+reply | followup | ask=ph3 mood=friendly,neutral,annoyed | Me? I sleep like a rock. A rock with a very loud bed.
+
+# ---- story: golem_poppy ----
+greet | followup | story=golem_poppy sets=ask:gp1 | That's adorable.
+reply | followup | ask=gp1 mood=friendly,neutral | It IS. The kid's keeping it in a jar. The golem visits it.
+greet | followup | story=golem_poppy sets=ask:gp2 | Does he do that a lot?
+reply | followup | ask=gp2 mood=friendly,neutral | Hrmm. Only to kids. And once to a cow. We don't talk about the cow.
+antagonize | followup | story=golem_poppy sets=ask:gp3 | Your golem's gone soft.
+reply | followup | ask=gp3 mood=friendly,neutral,annoyed | Say that to his face. Go on. I'll watch from inside.
+
+# ---- when they'd rather not say ----
+reply | followup | mood=annoyed | Hrmm. Not telling you anything.
+reply | followup | mood=annoyed | Forget I said anything.
+reply | followup | mood=annoyed | Why would I tell YOU?
+
+# =====================================================================================================
+# GOODBYE: what you say when you end the conversation (Goodbye key), and how they see you off.
+#   last=greet / last=antagonize is the last thing you said in this conversation
+# =====================================================================================================
+goodbye | goodbye |  | Well, I'd better get going.
+goodbye | goodbye |  | Take care of yourself.
+goodbye | goodbye |  | See you around.
+goodbye | goodbye |  | Good talk. Bye for now.
+goodbye | goodbye |  | Stay safe out there.
+goodbye | goodbye |  | I'll let you get back to it.
+goodbye | goodbye | time=night | Lock your door tonight.
+goodbye | goodbye | time=night | Sleep well. Watch for phantoms.
+goodbye | goodbye | weather=rain | Stay dry.
+goodbye | goodbye | mood=friendly | Always a pleasure, friend.
+goodbye | goodbye | mood=friendly | Same time tomorrow?
+goodbye | goodbye | mood=annoyed | Fine. I'm going.
+goodbye | goodbye | last=antagonize | Whatever. Bye.
+goodbye | goodbye | last=antagonize | I'm done here.
+goodbye | goodbye | last=antagonize | Enjoy standing around.
+goodbye | goodbye | age=baby | Bye, kiddo. Stay out of trouble.
+goodbye | goodbye | history=shopped | Thanks for the trade.
+
+reply | goodbye | mood=friendly | Hrmm! Come back soon, {player}.
+reply | goodbye | mood=friendly | Safe travels, friend.
+reply | goodbye | mood=friendly | Don't be a stranger. Well. Be a little strange. It suits you.
+reply | goodbye | mood=friendly | Bye! Bring emeralds next time. Or don't. But do.
+reply | goodbye | mood=neutral | Hrmm. Goodbye.
+reply | goodbye | mood=neutral | Mm-hm. Off you go.
+reply | goodbye | mood=neutral | Safe travels. Wipe your feet on the way out.
+reply | goodbye | mood=neutral | Hrmm. Until next time, I suppose.
+reply | goodbye | mood=annoyed | Finally.
+reply | goodbye | mood=annoyed | Don't hurry back.
+reply | goodbye | mood=annoyed | Good. Go.
+reply | goodbye | last=antagonize mood=friendly,neutral | Hrmm. Bye, I guess. Work on your manners.
+reply | goodbye | last=antagonize mood=friendly,neutral,annoyed | And take your attitude with you.
+reply | goodbye | time=night mood=friendly,neutral | Hrmm. Watch out for zombies. They're out.
+reply | goodbye | weather=rain mood=friendly,neutral | Don't drip on anything on the way out.
+reply | goodbye | history=shopped mood=friendly,neutral | Pleasure doing business. Mostly the business part.
+reply | goodbye | job=librarian mood=friendly,neutral | Return any books on time. I'm watching.
+reply | goodbye | job=farmer mood=friendly,neutral | Mind the crops on your way out.
+reply | goodbye | job=cleric mood=friendly,neutral | Go in peace. Mostly peace.
+reply | goodbye | job=butcher mood=friendly,neutral | Come back hungry.
+reply | goodbye | job=fisherman mood=friendly,neutral | Fair winds. Dry boots.
+reply | goodbye | job=armorer,weaponsmith,toolsmith mood=friendly,neutral | Don't break anything I made.
+reply | goodbye | job=cartographer mood=friendly,neutral | Try not to get lost. Or do, and tell me about it.
+reply | goodbye | job=nitwit mood=friendly,neutral | Bye! Wait, where are you going? Can I come? No? Bye!
+reply | goodbye | job=mason mood=friendly,neutral | Don't lean on any walls.
+reply | goodbye | job=shepherd mood=friendly,neutral | Baa. I mean bye.
+reply | goodbye | job=fletcher mood=friendly,neutral | Aim true.
+reply | goodbye | job=leatherworker mood=friendly,neutral | Look after those boots.
+reply | goodbye | job=none mood=friendly,neutral | Bye. If you see a job, send it my way.
+reply | goodbye | personality=cheerful mood=friendly,neutral | Bye bye! Today was a good day. Partly because of you!
+reply | goodbye | personality=cheerful mood=friendly,neutral | Off you go! Wave when you pass by!
+reply | goodbye | personality=grumpy mood=friendly,neutral | Hmph. About time.
+reply | goodbye | personality=grumpy mood=friendly,neutral | Close the gate behind you.
+reply | goodbye | personality=shy mood=friendly,neutral | Oh. Um. Bye. That was... nice.
+reply | goodbye | personality=shy mood=friendly,neutral | Hrmm... bye.
+reply | goodbye | personality=chatty mood=friendly,neutral | Already? But I didn't tell you about the cow yet. Next time!
+reply | goodbye | personality=chatty mood=friendly,neutral | Bye! Oh, one more thing... no, it's gone. Bye!
+reply | goodbye | personality=proud mood=friendly,neutral | You may go.
+reply | goodbye | personality=proud mood=friendly,neutral | Hrmm. You're dismissed.
+reply | goodbye | age=baby | Bye! Bye! BYE!
+reply | goodbye | age=baby | Come back and play!
+reply | goodbye | age=baby | Hrmm! Bye, tall person!
+
+# =====================================================================================================
+# DISMISS: the villager ends the conversation (out of patience, or done with you)
+# IGNORING: you keep talking after they've ended it
+# =====================================================================================================
+reply | dismiss | mood=friendly | Hrmm, I'd love to chat, but the work won't do itself. Later!
+reply | dismiss | mood=friendly | Lovely talking. Now shoo, I've got things to do.
+reply | dismiss | mood=friendly | That's enough chatter for one day. Come back tomorrow.
+reply | dismiss | mood=neutral | Hrmm. I've got work. Goodbye.
+reply | dismiss | mood=neutral | That's all the talking I have in me.
+reply | dismiss | mood=neutral | We're done here. Good day.
+reply | dismiss | mood=annoyed | That's it. I'm not talking to you anymore.
+reply | dismiss | mood=annoyed | Enough. Leave me alone.
+reply | dismiss | mood=annoyed | Hrmm! Conversation over.
+reply | dismiss | personality=grumpy mood=friendly,neutral | Hmph. That's my talking for the day. Go away.
+reply | dismiss | personality=shy mood=friendly,neutral | I, um... have to go. Somewhere. Bye.
+reply | dismiss | personality=chatty mood=friendly,neutral | Oh! I could go on all day, but the farmer's waving at me. Later!
+reply | dismiss | personality=proud mood=friendly,neutral | This audience is over.
+reply | dismiss | personality=cheerful mood=friendly,neutral | Gotta run! Not literally. Well, a little.
+reply | dismiss | job=librarian mood=friendly,neutral | My books need me. Shh. Goodbye.
+reply | dismiss | job=nitwit mood=friendly,neutral | Oh! I forgot I was going to stand over there. Bye!
+reply | dismiss | age=baby | Mom's calling! Bye!
+reply | dismiss | age=baby | I gotta go play tag! You're not it. Bye!
+
+reply | ignoring | mood=friendly,neutral | Hrmm. Later. Busy.
+reply | ignoring | mood=friendly,neutral | Not now.
+reply | ignoring | mood=friendly,neutral | I said goodbye already.
+reply | ignoring | mood=annoyed | I'm not listening.
+reply | ignoring | mood=annoyed | La la la. Hrmm. La la.
+reply | ignoring | mood=annoyed | Talk to the golem.
+reply | ignoring | personality=shy mood=friendly,neutral | ...hrmm.
+reply | ignoring | personality=proud mood=friendly,neutral,annoyed | I don't recall granting you another audience.
+reply | ignoring | personality=grumpy mood=friendly,neutral,annoyed | No.
+reply | ignoring | age=baby | I'm not talking to you! ...For one minute.
+
+# =====================================================================================================
+# PERSONALITIES: every villager has one (cheerful, grumpy, shy, chatty, proud), picked once and kept.
+#   It changes how they greet you, take insults, how long they'll talk, and how much they forgive.
+# =====================================================================================================
+reply | hello @greet | personality=cheerful mood=friendly,neutral | Hrmm! Hello hello! What a day! Every day is a day!
+reply | hello @greet | personality=cheerful mood=friendly,neutral | Oh, a visitor! Best part of my morning. Or afternoon!
+reply | hello @greet | personality=cheerful mood=friendly,neutral | Hi! You look great. I say that to everyone, but I mean it.
+reply | jab @antagonize | personality=cheerful mood=friendly,neutral,annoyed | Hrmm! That's okay. Somebody's having a bad day. Not me, though!
+reply | jab @antagonize | personality=cheerful mood=friendly,neutral,annoyed | Ouch! But I'm choosing to hear that as a compliment.
+reply | hello @greet | personality=grumpy mood=friendly,neutral | Hmph. You again.
+reply | hello @greet | personality=grumpy mood=friendly,neutral | What. What do you want. Quickly.
+reply | hello @greet | personality=grumpy mood=friendly,neutral | Hrmm. If this is about the noise, it wasn't me.
+reply | jab @antagonize | personality=grumpy mood=friendly,neutral,annoyed | Oh good. Insults. My favorite part of the day.
+reply | jab @antagonize | personality=grumpy mood=friendly,neutral,annoyed | I've been insulted by better. And by chickens.
+reply | hello @greet | personality=shy mood=friendly,neutral | Oh! Um. Hello. Hi. Hrmm.
+reply | hello @greet | personality=shy mood=friendly,neutral | ...Hello. Sorry. Hello.
+reply | hello @greet | personality=shy mood=friendly,neutral | You're talking to me? Oh. Okay. Hi.
+reply | jab @antagonize | personality=shy mood=friendly,neutral,annoyed | Oh. Okay. I'll just... go stand somewhere else.
+reply | jab @antagonize | personality=shy mood=friendly,neutral,annoyed | ...that was mean. Quietly mean. But mean.
+reply | hello @greet | personality=chatty mood=friendly,neutral | Hello! Oh, have I got news. Where do I start? The well. No, the chickens. No...
+reply | hello @greet | personality=chatty mood=friendly,neutral | Hi! I was JUST telling the farmer nobody visits anymore, and here you are!
+reply | hello @greet | personality=chatty mood=friendly,neutral | Hrmm! Hello! Let's talk. About anything. Everything.
+reply | jab @antagonize | personality=chatty mood=friendly,neutral,annoyed | Rude! You know who else was rude? My cousin. Let me tell you about my cousin.
+reply | jab @antagonize | personality=chatty mood=friendly,neutral,annoyed | Hrmm! I'll be telling everyone about this. I talk to everyone.
+reply | hello @greet | personality=proud mood=friendly,neutral | Ah. You may approach.
+reply | hello @greet | personality=proud mood=friendly,neutral | Hrmm. Yes, it's me. Try to stay calm.
+reply | hello @greet | personality=proud mood=friendly,neutral | Greetings. You're speaking to the finest villager in this village. Possibly the region.
+reply | jab @antagonize | personality=proud mood=friendly,neutral,annoyed | How DARE you. Do you know who I am? A villager. An important one.
+reply | jab @antagonize | personality=proud mood=friendly,neutral,annoyed | I shall pretend a creeper said that. A very small, very stupid creeper.

@@ -9,5 +9,13 @@
   "talk.pronemod.mood.annoyed": "Annoyed",
   "talk.pronemod.mood.furious": "Furious",
   "talk.pronemod.nobody": "You must press near a villager to talk",
-  "talk.pronemod.noserver": "This server doesn't have Prone installed"
+  "talk.pronemod.noserver": "This server doesn't have Prone installed",
+  "key.pronemod.goodbye": "Say Goodbye",
+  "talk.pronemod.goodbye": "Goodbye",
+  "talk.pronemod.ignoring": "Not talking",
+  "talk.pronemod.personality.cheerful": "Cheerful",
+  "talk.pronemod.personality.grumpy": "Grumpy",
+  "talk.pronemod.personality.shy": "Shy",
+  "talk.pronemod.personality.chatty": "Chatty",
+  "talk.pronemod.personality.proud": "Proud"
 }

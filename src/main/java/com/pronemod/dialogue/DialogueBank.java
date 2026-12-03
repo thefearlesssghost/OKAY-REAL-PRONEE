@@ -92,6 +92,8 @@ public final class DialogueBank {
             kind = DialogueLine.Kind.GREET;
         } else if (k.equals("antagonize")) {
             kind = DialogueLine.Kind.ANTAGONIZE;
+        } else if (k.equals("goodbye")) {
+            kind = DialogueLine.Kind.GOODBYE;
         } else if (k.equals("reply")) {
             kind = DialogueLine.Kind.REPLY;
         } else if (k.equals("refuse")) {
@@ -107,6 +109,7 @@ public final class DialogueBank {
             }
         }
         Map<String, Set<String>> conditions = new HashMap<String, Set<String>>();
+        Map<String, String> sets = new HashMap<String, String>();
         for (String c : parts[2].trim().split("\\s+")) {
             if (c.isEmpty()) {
                 continue;
@@ -114,6 +117,15 @@ public final class DialogueBank {
             int eq = c.indexOf('=');
             if (eq <= 0) {
                 errors.add(n + ": condition '" + c + "' should look like key=value");
+                continue;
+            }
+            if (c.substring(0, eq).equals("sets")) {
+                String[] kv = c.substring(eq + 1).split(":", 2);
+                if (kv.length != 2) {
+                    errors.add(n + ": sets should look like sets=key:value");
+                } else {
+                    sets.put(kv[0], kv[1]);
+                }
                 continue;
             }
             Set<String> values = conditions.get(c.substring(0, eq));
@@ -132,6 +144,6 @@ public final class DialogueBank {
             errors.add(n + ": no topic");
             return;
         }
-        lines.add(new DialogueLine(lines.size(), kind, topics, conditions, text, n));
+        lines.add(new DialogueLine(lines.size(), kind, topics, conditions, text, n, sets));
     }
 }

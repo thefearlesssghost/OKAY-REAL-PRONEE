@@ -7,6 +7,7 @@ import com.pronemod.dialogue.Facts;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.event.player.UseEntityCallback;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
@@ -59,7 +60,7 @@ import java.util.Random;
 import java.util.UUID;
 
 /**
- * Greet and Antagonize. Look at a villager and press Greet (G) or Antagonize (H): you say a line that fits what
+ * Greet, Antagonize and Goodbye. Look at a villager and press Greet (G) or Antagonize (H): you say a line that fits what
  * you're doing (in chat, to everyone nearby), and a moment later the villager answers what you said, in a way
  * that fits how they feel about you. Server side; the lines and the picking are in the dialogue package.
  */
@@ -87,14 +88,15 @@ public class VillagerChat {
         final String text;
         final String mood;
         final boolean antagonized;
-        int ticks = REPLY_DELAY;
+        int ticks;
 
-        Pending(Villager villager, ServerPlayer player, String text, String mood, boolean antagonized) {
+        Pending(Villager villager, ServerPlayer player, String text, String mood, boolean antagonized, int delay) {
             this.villager = villager;
             this.player = player;
             this.text = text;
             this.mood = mood;
             this.antagonized = antagonized;
+            this.ticks = delay;
         }
     }
 
@@ -135,8 +137,18 @@ public class VillagerChat {
 
     // ---- talking --------------------------------------------------------------------------------
 
-    /** Server: the player greeted (or antagonized) this villager. */
-    public static void talk(ServerPlayer player, Villager villager, boolean antagonize) {
+    /** Ticks after a story during which you can ask about it, and how many questions you get. */
+    public static final long STORY_TICKS = 240L;
+    public static final int MAX_FOLLOW_UPS = 2;
+
+    /**
+     * Server: the player greeted, antagonized or said goodbye to this villager (TalkPayload.GREET...).
+     *
+     * Talking starts a conversation. Each villager will only talk so long (its patience, from personality and
+     * mood): then it ends the conversation itself, and ignores you for a bit. Saying goodbye ends it politely.
+     * If the villager just told a story, your next line asks about it.
+     */
+    public static void talk(ServerPlayer player, Villager villager, int action) {
         if (selector == null || !villager.isAlive() || !player.isAlive()
                 || player.distanceToSqr(villager) > (TALK_RANGE + 2.0D) * (TALK_RANGE + 2.0D)) {
             return;
@@ -153,27 +165,58 @@ public class VillagerChat {
         VillagerMemory memory = VillagerMemory.get(villager);
         boolean firstMeeting = !memory.knows(player);
         VillagerMemory.Opinion opinion = memory.opinion(player, now);
+        VillagerMemory.Conversation convo = memory.conversation(player, now);
+        String personality = VillagerMemory.personality(villager);
+        boolean goodbye = action == TalkPayload.GOODBYE;
+        boolean antagonize = action == TalkPayload.ANTAGONIZE;
+
+        // They've stopped talking to you: they just brush you off (and insults still sting a little).
+        if (convo.ignoring(now)) {
+            if (goodbye) {
+                return;
+            }
+            if (antagonize) {
+                VillagerMemory.change(opinion, -1);
+            }
+            Facts facts = facts(player, villager, opinion, firstMeeting, now, personality, convo);
+            DialogueLine line = selector.pickTopic(facts, "ignoring", RAND, memory.recentLines);
+            if (line != null) {
+                memory.remember(line.id);
+                pending.add(new Pending(villager, player, fill(line.text, player), VillagerMemory.mood(opinion.score),
+                        true, 10));
+            }
+            return;
+        }
+        // Nothing to say goodbye to.
+        if (goodbye && !convo.active(now)) {
+            return;
+        }
 
         // What you say depends on how they felt about you before you said it (that's when you'd apologize)
-        Facts facts = facts(player, villager, opinion, firstMeeting, now);
-        DialogueLine said = selector.pickPlayerLine(facts, antagonize ? "antagonize" : "greet", RAND, mine);
+        Facts facts = facts(player, villager, opinion, firstMeeting, now, personality, convo);
+        String dir = goodbye ? "goodbye" : antagonize ? "antagonize" : "greet";
+        DialogueLine said = selector.pickPlayerLine(facts, dir, RAND, mine);
         if (said == null) {
             return;
         }
         remember(mine, said.id);
 
         // ...and how they answer depends on how they feel after hearing it
+        String before = VillagerMemory.mood(opinion.score);
         if (antagonize) {
-            VillagerMemory.change(opinion, -2);
+            VillagerMemory.change(opinion, VillagerMemory.insultCost(personality));
         } else if (said.topic().equals("apology")) {
-            VillagerMemory.apologized(opinion, now);
-        } else {
-            VillagerMemory.greeted(opinion, now);
+            VillagerMemory.apologized(opinion, now, personality);
+        } else if (!goodbye) {
+            VillagerMemory.greeted(opinion, now, personality);
         }
         String mood = VillagerMemory.mood(opinion.score);
-        facts = facts(player, villager, opinion, firstMeeting, now);
+        facts = facts(player, villager, opinion, firstMeeting, now, personality, convo);
         facts.get("mood").clear();
         facts.add("mood", mood);
+        for (Map.Entry<String, String> e : said.sets.entrySet()) {
+            facts.add(e.getKey(), e.getValue());
+        }
 
         DialogueLine reply = selector.pickReply(facts, said, RAND, memory.recentLines);
         if (reply == null) {
@@ -184,7 +227,55 @@ public class VillagerChat {
         say(level, player, player.getDisplayName(), fill(said.text, player));
         villager.getNavigation().stop();
         lookAt(villager, player);
-        pending.add(new Pending(villager, player, fill(reply.text, player), mood, antagonize));
+        pending.add(new Pending(villager, player, fill(reply.text, player), mood, antagonize, REPLY_DELAY));
+
+        // Keep track of the conversation.
+        if (goodbye || mood.equals("furious")) {
+            convo.end();
+            return;
+        }
+        convo.exchanges++;
+        convo.lastAt = now;
+        convo.last = dir;
+        if (said.conditions.containsKey("story")) {
+            convo.followUps++;
+            if (convo.followUps >= MAX_FOLLOW_UPS) {
+                convo.story = null;
+            }
+        }
+        String story = reply.sets.get("story");
+        if (story != null) {
+            convo.story = story;
+            convo.followUps = 0;
+            convo.storyUntil = now + REPLY_DELAY + STORY_TICKS;
+        }
+
+        // Out of patience, or insulted when they were already annoyed: they end it, and won't talk for a while.
+        boolean fedUp = antagonize && before.equals("annoyed") && mood.equals("annoyed");
+        if (fedUp || convo.exchanges >= VillagerMemory.patience(personality, mood)) {
+            Facts after = facts(player, villager, opinion, firstMeeting, now, personality, convo);
+            after.get("mood").clear();
+            after.add("mood", mood);
+            DialogueLine dismiss = selector.pickTopic(after, "dismiss", RAND, memory.recentLines);
+            if (dismiss != null) {
+                memory.remember(dismiss.id);
+                pending.add(new Pending(villager, player, fill(dismiss.text, player), mood, antagonize,
+                        REPLY_DELAY + 30));
+            }
+            convo.end();
+            convo.ignoreUntil = now + (mood.equals("annoyed") ? 400L : mood.equals("friendly") ? 80L : 160L);
+        }
+    }
+
+    /** Tells the player how this villager feels about them, for the talk popup. */
+    public static void sendMood(ServerPlayer player, Villager villager) {
+        long now = player.level().getGameTime();
+        VillagerMemory memory = VillagerMemory.get(villager);
+        VillagerMemory.Conversation convo = memory.conversation(player, now);
+        int state = convo.ignoring(now) ? MoodPayload.IGNORING
+                : convo.active(now) ? MoodPayload.TALKING : MoodPayload.IDLE;
+        ServerPlayNetworking.send(player, new MoodPayload(villager.getId(), memory.moodToward(player, now),
+                VillagerMemory.personality(villager), state));
     }
 
     private static void onServerTick(MinecraftServer server) {
@@ -204,6 +295,9 @@ public class VillagerChat {
             }
             it.remove();
             answer(p);
+            if (p.player.isAlive() && !p.player.isRemoved()) {
+                sendMood(p.player, p.villager);
+            }
         }
         // Villagers run from players they're furious with.
         if (server.getTickCount() % 10 == 0) {
@@ -275,7 +369,8 @@ public class VillagerChat {
         if (mood.equals("annoyed") || mood.equals("furious")) {
             if (selector != null && now - memory.lastRefusal >= 40L) {
                 memory.lastRefusal = now;
-                Facts facts = facts(player, villager, memory.opinion(player, now), false, now);
+                Facts facts = facts(player, villager, memory.opinion(player, now), false, now,
+                        VillagerMemory.personality(villager), null);
                 DialogueLine line = selector.pickRefusal(facts, RAND, memory.recentLines);
                 if (line != null) {
                     memory.remember(line.id);
@@ -330,10 +425,19 @@ public class VillagerChat {
     // ---- what's true right now ----------------------------------------------------------------
 
     static Facts facts(Player player, Villager villager, VillagerMemory.Opinion opinion, boolean firstMeeting,
-                       long now) {
+                       long now, String personality, VillagerMemory.Conversation convo) {
         Level level = player.level();
         Facts f = new Facts();
         f.add("mood", VillagerMemory.mood(opinion.score));
+        f.add("personality", personality);
+        if (convo != null) {
+            if (convo.last != null) {
+                f.add("last", convo.last);
+            }
+            if (convo.story != null && now < convo.storyUntil) {
+                f.add("story", convo.story);
+            }
+        }
         f.add("age", villager.isBaby() ? "baby" : "adult");
         f.add("job", job(villager));
         for (String tag : held(player.getMainHandItem())) {

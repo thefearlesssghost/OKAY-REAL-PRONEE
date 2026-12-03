@@ -1,5 +1,6 @@
 package com.pronemod.client;
 
+import com.pronemod.TalkPayload;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
@@ -60,14 +61,21 @@ public final class TalkHud {
         String moodText = ProneModClient.moodOf(lastTarget);
         Component greet = Component.translatable("talk.pronemod.greet");
         Component antagonize = Component.translatable("talk.pronemod.antagonize");
+        Component bye = Component.translatable("talk.pronemod.goodbye");
         Component greetKey = ProneModClient.greetKey().getTranslatedKeyMessage();
         Component antagonizeKey = ProneModClient.antagonizeKey().getTranslatedKeyMessage();
+        Component byeKey = ProneModClient.goodbyeKey().getTranslatedKeyMessage();
+        boolean talking = ProneModClient.inConversation(lastTarget);
+        boolean ignored = ProneModClient.ignoringYou(lastTarget);
 
         int keyW = Math.max(keyWidth(font, greetKey), keyWidth(font, antagonizeKey));
+        if (talking) {
+            keyW = Math.max(keyW, keyWidth(font, byeKey));
+        }
         int header = font.width(name) + (moodText == null ? 0 : 12 + font.width(moodText));
-        int rows = keyW + 6 + Math.max(font.width(greet), font.width(antagonize));
+        int rows = keyW + 6 + Math.max(font.width(greet), Math.max(font.width(antagonize), font.width(bye)));
         int innerW = Math.max(header, rows) + 12;
-        int innerH = 6 + 9 + 4 + 2 + 4 + 12 + 2 + 12 + 5;
+        int innerH = 6 + 9 + 4 + 2 + 4 + 12 + 2 + 12 + 5 + (talking ? 14 : 0);
         int w = innerW + 4;
         int h = innerH + 4;
 
@@ -95,9 +103,15 @@ public final class TalkHud {
 
         long pressedAt = ProneModClient.lastPressTick();
         boolean flash = now - pressedAt < 4;
-        row(g, font, cx, cy, keyW, greetKey, greet, cooling, flash && !ProneModClient.lastPressAntagonize());
+        int action = ProneModClient.lastPressAction();
+        boolean dim = cooling || ignored;
+        row(g, font, cx, cy, keyW, greetKey, greet, dim, flash && action == TalkPayload.GREET);
         cy += 12 + 2;
-        row(g, font, cx, cy, keyW, antagonizeKey, antagonize, cooling, flash && ProneModClient.lastPressAntagonize());
+        row(g, font, cx, cy, keyW, antagonizeKey, antagonize, dim, flash && action == TalkPayload.ANTAGONIZE);
+        if (talking) {
+            cy += 12 + 2;
+            row(g, font, cx, cy, keyW, byeKey, bye, cooling, flash && action == TalkPayload.GOODBYE);
+        }
     }
 
     private static int keyWidth(Font font, Component key) {

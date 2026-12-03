@@ -24,7 +24,7 @@ public class ProneMod implements ModInitializer {
                 context.player().getServer().execute(() -> {
                     Entity target = context.player().level().getEntity(payload.entityId());
                     if (target instanceof Villager villager) {
-                        VillagerChat.talk(context.player(), villager, payload.antagonize());
+                        VillagerChat.talk(context.player(), villager, payload.action());
                     }
                 }));
 
@@ -35,9 +35,7 @@ public class ProneMod implements ModInitializer {
                 context.player().getServer().execute(() -> {
                     Entity target = context.player().level().getEntity(payload.entityId());
                     if (target instanceof Villager villager && context.player().distanceToSqr(villager) <= 100.0D) {
-                        String mood = VillagerMemory.get(villager)
-                                .moodToward(context.player(), context.player().level().getGameTime());
-                        ServerPlayNetworking.send(context.player(), new MoodPayload(payload.entityId(), mood));
+                        VillagerChat.sendMood(context.player(), villager);
                     }
                 }));
     }
