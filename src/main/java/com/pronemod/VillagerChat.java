@@ -853,6 +853,7 @@ public class VillagerChat {
 
     private static final Map<String, Chase> chases = new HashMap<>();
     private static final long CHASE_SPEAK_GAP = 700L;
+    private static final Map<UUID, Long> groupChase = new HashMap<>();
 
     private static String chaseKey(Player player, Villager v) {
         return player.getUUID() + "/" + v.getUUID();
@@ -934,6 +935,19 @@ public class VillagerChat {
         String mood = VillagerMemory.mood(opinion.score);
         if (mood.equals("furious") || memory.conversation(player, now).ignoring(now)) {
             return;
+        }
+        // A group shouts as one: just one of them says something about a chase, not all at once.
+        List<Villager> party = VillagerGroups.party(v);
+        if (party.size() > 1) {
+            UUID key = GroupRule.lead(party).getUUID();
+            Long at = groupChase.get(key);
+            if (at != null && now - at < 400L) {
+                return;
+            }
+            groupChase.put(key, now);
+            if (groupChase.size() > 200) {
+                groupChase.values().removeIf(t -> now - t > 400L);
+            }
         }
         Facts f = facts(player, v, opinion, !memory.knows(player), now, VillagerMemory.personality(v),
                 memory.conversation(player, now));

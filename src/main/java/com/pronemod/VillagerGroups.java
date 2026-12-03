@@ -265,6 +265,10 @@ public final class VillagerGroups {
             decide(speaker, player, "player", false, now);
             return;
         }
+        // Annoyed enough to settle it as a group: their decision is what they say next, instead of chiming in.
+        if (antagonized && mood.equals("annoyed") && decide(speaker, player, "player", false, now)) {
+            return;
+        }
         boolean opener = topic.equals("hello") || topic.equals("how_are_you");
         double first = antagonized ? 0.92D : opener ? 0.82D : 0.62D;
         double more = antagonized ? 0.55D : opener ? 0.5D : 0.3D;
@@ -275,12 +279,10 @@ public final class VillagerGroups {
             }
         }
         java.util.Collections.shuffle(mates, RAND);
+        String chorus = antagonized ? "backup" : topic.equals("goodbye") ? "g_bye" : "chime";
         for (int i = 0; i < extras; i++) {
-            VillagerChat.speakTopic(mates.get(i), player, antagonized ? "backup" : "chime", null,
+            VillagerChat.speakTopic(mates.get(i), player, chorus, null,
                     VillagerChat.REPLY_DELAY + 26 * (i + 1) + RAND.nextInt(10));
-        }
-        if (antagonized && mood.equals("annoyed")) {
-            decide(speaker, player, "player", false, now);
         }
     }
 
@@ -320,13 +322,13 @@ public final class VillagerGroups {
      * help, back down, or run. It depends on how brave the group is as a whole against how scary the threat is.
      * Each decision is a line from the one who speaks first, an answer from a neighbour, and then they act on it.
      */
-    static void decide(Villager trigger, ServerPlayer player, String cause, boolean hit, long now) {
+    static boolean decide(Villager trigger, ServerPlayer player, String cause, boolean hit, long now) {
         if (!enabled()) {
-            return;
+            return false;
         }
         List<Villager> members = party(trigger);
         if (members.size() < 2 || now - lastDecision(members) < DECISION_GAP) {
-            return;
+            return false;
         }
         int threat = cause.equals("player") && player != null ? threatOf(player, hit) : monsterThreat(members.get(0));
         int courage = 0;
@@ -378,6 +380,7 @@ public final class VillagerGroups {
             VillagerChat.callGolem(lead, player, memory, VillagerChat.facts(player, lead,
                     memory.opinion(player, now), false, now, VillagerMemory.personality(lead), null), now);
         }
+        return true;
     }
 
     private static Vec3 centroid(List<Villager> members) {

@@ -48,6 +48,8 @@ public class ProneModClient implements ClientModInitializer {
     private static final int MOOD_REFRESH = 40;
     /** How squarely you must face a villager to talk to it (cosine of the angle). */
     private static final double FACE_COS = Math.cos(Math.toRadians(30.0D));
+    /** A little looser for a group: facing anywhere near it counts, since it's a bigger target. */
+    private static final double FACE_COS_GROUP = Math.cos(Math.toRadians(40.0D));
     /** Extra reach (blocks) before an open menu closes because you walked away. */
     private static final double KEEP_REACH = 1.0D;
     /** The look pull: fraction of the gap closed per tick, with a cap (degrees per tick) and a dead zone. */
@@ -411,7 +413,8 @@ public class ProneModClient implements ClientModInitializer {
                 continue;
             }
             double cos = look.dot(to) / len;
-            if (cos >= FACE_COS && cos > bestCos && player.hasLineOfSight(v)) {
+            double need = membersOf(v).size() > 1 ? FACE_COS_GROUP : FACE_COS;
+            if (cos >= need && cos > bestCos && player.hasLineOfSight(v)) {
                 bestCos = cos;
                 best = v;
             }
