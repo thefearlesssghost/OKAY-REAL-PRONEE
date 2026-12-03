@@ -75,7 +75,6 @@ import java.util.UUID;
 public class VillagerChat {
     /** How far away (blocks) you can talk to a villager, and how far away others hear it. */
     public static final double TALK_RANGE = 8.0D;
-    public static final double HEAR_RANGE = 24.0D;
     /** Ticks between conversations for one player, and before the villager answers. */
     public static final int COOLDOWN = 30;
     public static final int REPLY_DELAY = 25;
@@ -108,7 +107,8 @@ public class VillagerChat {
 
     /** Friendly villagers nod twice as they answer, neutral ones once. Annoyed ones already shake their heads. */
     private static void startNod(Villager v, String mood, boolean antagonized) {
-        if (antagonized || mood.equals("annoyed") || mood.equals("furious")) {
+        if (!ProneConfig.get().nod || ProneConfig.get().reduceMotion || antagonized || mood.equals("annoyed")
+                || mood.equals("furious")) {
             return;
         }
         nodding.removeIf(n -> n.villager == v);
@@ -243,8 +243,8 @@ public class VillagerChat {
             }
             return;
         }
-        // Nothing to say goodbye to.
-        if (goodbye && !convo.active(now)) {
+        // Nothing to say goodbye to (you can, for a minute or two after you started talking).
+        if (goodbye && !convo.active(now) && now >= convo.goodbyeUntil) {
             return;
         }
 
@@ -301,11 +301,16 @@ public class VillagerChat {
         // Keep track of the conversation.
         if (goodbye || mood.equals("furious")) {
             convo.end();
+            convo.goodbyeUntil = Long.MIN_VALUE / 2;
             holding.remove(villager.getUUID());
             if (mood.equals("furious")) {
                 callGolem(villager, player, memory, facts, now);
             }
             return;
+        }
+        if (convo.exchanges == 0 && now >= convo.goodbyeUntil) {
+            // a new conversation: goodbye stays available for 90 to 120 seconds
+            convo.goodbyeUntil = now + 1800L + RAND.nextInt(601);
         }
         convo.exchanges++;
         convo.lastAt = now;
@@ -350,7 +355,7 @@ public class VillagerChat {
 
     /** An annoyed villager who's had enough of you strolls off. (The Shady Villager just stands there.) */
     private static void walkAway(Villager villager, Player player) {
-        if (villager instanceof ShadyVillager) {
+        if (villager instanceof ShadyVillager || !ProneConfig.get().walkAway) {
             return;
         }
         Vec3 away = DefaultRandomPos.getPosAway(villager, 10, 4, player.position());
@@ -362,8 +367,8 @@ public class VillagerChat {
     /** Pushed too far: the villager shouts for the nearest iron golem, which comes for you. */
     private static void callGolem(Villager villager, ServerPlayer player, VillagerMemory memory, Facts facts,
                                   long now) {
-        if (villager instanceof ShadyVillager || player.isCreative() || player.isSpectator()
-                || now - memory.lastHelp < 600L) {
+        if (villager instanceof ShadyVillager || !ProneConfig.get().callGolem || player.isCreative()
+                || player.isSpectator() || now - memory.lastHelp < 600L) {
             return;
         }
         IronGolem nearest = null;
@@ -408,7 +413,8 @@ public class VillagerChat {
         VillagerMemory memory = VillagerMemory.get(villager);
         VillagerMemory.Conversation convo = memory.conversation(player, now);
         int state = convo.ignoring(now) ? MoodPayload.IGNORING
-                : convo.active(now) ? MoodPayload.TALKING : MoodPayload.IDLE;
+                : convo.active(now) ? MoodPayload.TALKING
+                : now < convo.goodbyeUntil ? MoodPayload.WINDOW : MoodPayload.IDLE;
         ServerPlayNetworking.send(player, new MoodPayload(villager.getId(), memory.moodToward(player, now),
                 VillagerMemory.personality(villager), state));
     }
@@ -564,7 +570,7 @@ public class VillagerChat {
     private static void say(Level level, Entity speaker, Component name, String text) {
         Component line = Component.translatable("chat.type.text", name, Component.literal(text));
         for (Player p : level.players()) {
-            if (p instanceof ServerPlayer sp && p.distanceToSqr(speaker) <= HEAR_RANGE * HEAR_RANGE) {
+            if (p instanceof ServerPlayer sp && p.distanceToSqr(speaker) <= (double) ProneConfig.get().chatRange * ProneConfig.get().chatRange) {
                 sp.sendSystemMessage(line);
             }
         }
@@ -736,6 +742,9 @@ public class VillagerChat {
      * With several in reach, they go for the most dangerous one (hits harder, is after them, closer).
      */
     private static void shoveThreats(ServerLevel level) {
+        if (!ProneConfig.get().shove) {
+            return;
+        }
         long now = level.getGameTime();
         shoveAt.values().removeIf(t -> now - t > 400L);
         Set<Villager> seen = new HashSet<>();

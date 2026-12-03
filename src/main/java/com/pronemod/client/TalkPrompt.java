@@ -80,6 +80,11 @@ public final class TalkPrompt {
 
         // The key button
         Component key = ProneModClient.talkKey().getTranslatedKeyMessage();
+        // Someone who can't talk right now: the whole prompt goes dim, and the ring stays empty.
+        boolean blocked = ProneModClient.cantTalk(shownOn);
+        if (blocked) {
+            f *= 0.45F;
+        }
         int w = Math.max(13, mc.font.width(key) + 7);
         int h = 13;
         int x = sx - w / 2;
@@ -118,7 +123,7 @@ public final class TalkPrompt {
         for (int px = rx0 + 1; px < mid; px++) {
             path.add(new int[] {px, ry0});
         }
-        int lit = Math.round(p * path.size());
+        int lit = blocked ? 0 : Math.round(p * path.size());
         for (int i = 0; i < path.size(); i++) {
             int[] dot = path.get(i);
             g.fill(dot[0], dot[1], dot[0] + 1, dot[1] + 1, alpha(i < lit ? RING_FILL : RING_BACK, f));

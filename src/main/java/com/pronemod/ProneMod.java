@@ -27,6 +27,7 @@ public class ProneMod implements ModInitializer {
 
     @Override
     public void onInitialize() {
+        ProneConfig.load();
         VillagerMemory.register();
         VillagerChat.load(LOG);
         VillagerChat.registerEvents();

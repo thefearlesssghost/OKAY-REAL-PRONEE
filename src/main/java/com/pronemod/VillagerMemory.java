@@ -94,6 +94,8 @@ public class VillagerMemory {
         public String story;
         public long storyUntil = Long.MIN_VALUE / 2;
         public int followUps;
+        /** You can say goodbye until then (a minute and a half to two minutes after the conversation began). */
+        public long goodbyeUntil = Long.MIN_VALUE / 2;
         /** They ended it: until then, they won't talk to you. */
         public long ignoreUntil = Long.MIN_VALUE / 2;
         /** Greetings in a row (no insult or goodbye between), across conversations; it gets weird after a few. */

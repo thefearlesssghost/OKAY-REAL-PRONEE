@@ -36,5 +36,22 @@
   "talk.pronemod.personality.proud": "Proud",
   "key.pronemod.talk": "Talk to Villager (hold)",
   "key.pronemod.hello": "Greet Villager",
-  "key.pronemod.insult": "Antagonize Villager"
+  "key.pronemod.insult": "Antagonize Villager",
+  "config.pronemod.title": "Prone Settings",
+  "config.pronemod.lookPull": "Look Pull",
+  "config.pronemod.pullStrength": "Pull Strength",
+  "config.pronemod.talkPrompt": "Talk Prompt",
+  "config.pronemod.holdTicks": "Hold Time",
+  "config.pronemod.tickSounds": "Sounds",
+  "config.pronemod.reduceMotion": "Reduce Motion",
+  "config.pronemod.nod": "Villagers Nod",
+  "config.pronemod.shove": "Villagers Shove",
+  "config.pronemod.callGolem": "Call Golems",
+  "config.pronemod.walkAway": "Walk Away",
+  "config.pronemod.groups": "Villager Groups",
+  "config.pronemod.roaming": "Roam The Roads",
+  "config.pronemod.groupFrequency": "Group Frequency",
+  "config.pronemod.chatRange": "Chat Range",
+  "key.pronemod.config": "Open Prone Settings",
+  "talk.pronemod.notalking": "%s isn't talking to you right now"
 }

@@ -14,6 +14,8 @@ public record MoodPayload(int entityId, String mood, String personality, int sta
     public static final int IDLE = 0;
     public static final int TALKING = 1;
     public static final int IGNORING = 2;
+    /** Not talking right now, but the goodbye window (a minute or two after you started) is still open. */
+    public static final int WINDOW = 3;
 
     public static final CustomPacketPayload.Type<MoodPayload> TYPE =
             new CustomPacketPayload.Type<>(ResourceLocation.fromNamespaceAndPath(ProneMod.MOD_ID, "mood"));

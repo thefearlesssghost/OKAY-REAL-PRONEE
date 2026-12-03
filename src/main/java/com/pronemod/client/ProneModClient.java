@@ -3,9 +3,12 @@ package com.pronemod.client;
 import com.mojang.blaze3d.platform.InputConstants;
 import com.pronemod.MoodPayload;
 import com.pronemod.MoodQueryPayload;
+import com.pronemod.ProneConfig;
 import com.pronemod.TalkPayload;
 import com.pronemod.VillagerChat;
 import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.client.command.v2.ClientCommandManager;
+import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
@@ -14,6 +17,8 @@ import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
 import com.pronemod.ProneMod;
 import com.pronemod.ShadyOpenPayload;
 import net.minecraft.client.KeyMapping;
+import net.minecraft.client.resources.sounds.SimpleSoundInstance;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.network.chat.Component;
@@ -47,15 +52,18 @@ public class ProneModClient implements ClientModInitializer {
     private static final float PULL_MAX = 1.2F;
     private static final float PULL_DEAD_ZONE = 1.5F;
 
-    /** How long (ticks) you hold the Talk key to open the menu. */
-    static final int HOLD_TICKS = 14;
+    /** How long (ticks) you hold the Talk key to open the menu (a setting). */
+    static int holdTicksNeeded() {
+        return ProneConfig.get().holdTicks;
+    }
 
     private static KeyMapping talkKey;
     private static KeyMapping greetKey;
     private static KeyMapping antagonizeKey;
     private static KeyMapping goodbyeKey;
     private static KeyMapping pullKey;
-    private static boolean pullEnabled = true;
+    private static KeyMapping configKey;
+    private static boolean openConfig;
     private static boolean warnedNoServerMod;
     /** The villager whose talk menu is open (null = no menu), and whether shift was down last tick. */
     private static Villager menuTarget;
@@ -63,6 +71,7 @@ public class ProneModClient implements ClientModInitializer {
     private static Villager holdTarget;
     private static int holdTicks;
     private static boolean holdSpent;
+    private static int tickStep;
     /** The villager the key prompt floats beside right now (null = none). */
     private static Villager prompt;
     /** Until this game tick, you count as mid-conversation even before the server's mood update says so. */
@@ -92,6 +101,15 @@ public class ProneModClient implements ClientModInitializer {
         pullKey = KeyBindingHelper.registerKeyBinding(
                 new KeyMapping("key.pronemod.pull", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_UNKNOWN, CATEGORY));
 
+        // Unbound by default: opens Prone's settings (so does the /pronemod command).
+        configKey = KeyBindingHelper.registerKeyBinding(
+                new KeyMapping("key.pronemod.config", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_UNKNOWN, CATEGORY));
+        ClientCommandRegistrationCallback.EVENT.register((dispatcher, registryAccess) ->
+                dispatcher.register(ClientCommandManager.literal("pronemod").executes(ctx -> {
+                    openConfig = true;
+                    return 1;
+                })));
+
         EntityRendererRegistry.register(ProneMod.SHADY, ShadyRenderer::new);
         ClientPlayNetworking.registerGlobalReceiver(ShadyOpenPayload.TYPE, (payload, context) -> {
             Minecraft client = context.client();
@@ -110,6 +128,13 @@ public class ProneModClient implements ClientModInitializer {
         });
 
         ClientTickEvents.END_CLIENT_TICK.register(mc -> {
+            while (configKey.consumeClick()) {
+                openConfig = true;
+            }
+            if (openConfig && mc.screen == null) {
+                openConfig = false;
+                mc.setScreen(new ConfigScreen(null));
+            }
             Villager target = updateMenu(mc);
             TalkHud.tick(target);
             TalkPrompt.tick(prompt, holdProgress());
@@ -119,12 +144,16 @@ public class ProneModClient implements ClientModInitializer {
             if (target != null) {
                 askMood(mc, target);
                 pull(mc, target);
+            } else if (prompt != null) {
+                askMood(mc, prompt); // so the prompt knows if they're not talking to you
             }
             while (pullKey.consumeClick()) {
-                pullEnabled = !pullEnabled;
+                ProneConfig.get().lookPull = !ProneConfig.get().lookPull;
+                ProneConfig.save();
                 if (mc.player != null) {
                     mc.player.displayClientMessage(
-                            Component.translatable(pullEnabled ? "talk.pronemod.pull.on" : "talk.pronemod.pull.off"),
+                            Component.translatable(ProneConfig.get().lookPull ? "talk.pronemod.pull.on"
+                                    : "talk.pronemod.pull.off"),
                             true);
                 }
             }
@@ -135,8 +164,8 @@ public class ProneModClient implements ClientModInitializer {
                 talk(mc, target, TalkPayload.ANTAGONIZE);
             }
             while (goodbyeKey.consumeClick()) {
-                // Goodbye only means something mid-conversation; otherwise B stays free for other mods.
-                if (target != null && inConversation(target)) {
+                // Goodbye only means something just after talking; otherwise B stays free for other mods.
+                if (target != null && canSayGoodbye(target)) {
                     talk(mc, target, TalkPayload.GOODBYE);
                 }
             }
@@ -215,8 +244,20 @@ public class ProneModClient implements ClientModInitializer {
                 holdTicks = 0;
             }
             holdTicks++;
-            if (holdTicks >= HOLD_TICKS) {
-                menuTarget = menuTarget != null ? null : aim;
+            int step = holdTicks * 4 / holdTicksNeeded();
+            if (step > tickStep && step < 4) {
+                tickStep = step;
+                sound(mc, SoundEvents.UI_BUTTON_CLICK, 0.8F + 0.12F * step);
+            }
+            if (holdTicks >= holdTicksNeeded()) {
+                if (menuTarget == null && cantTalk(aim)) {
+                    sound(mc, SoundEvents.NOTE_BLOCK_BASS, 0.7F);
+                    player.displayClientMessage(
+                            Component.translatable("talk.pronemod.notalking", aim.getDisplayName()), true);
+                } else {
+                    menuTarget = menuTarget != null ? null : aim;
+                    sound(mc, SoundEvents.NOTE_BLOCK_CHIME, menuTarget != null ? 1.4F : 1.0F);
+                }
                 holdSpent = true; // let go before holding again
                 holdTicks = 0;
                 holdTarget = null;
@@ -228,15 +269,29 @@ public class ProneModClient implements ClientModInitializer {
             holdTicks = Math.max(0, holdTicks - 3);
             if (holdTicks == 0) {
                 holdTarget = null;
+                tickStep = 0;
             }
         }
         // The prompt floats beside whoever you could talk to; once the menu is open it only shows while you hold.
-        prompt = menuTarget == null ? aim : (holdTicks > 0 ? menuTarget : null);
+        prompt = !ProneConfig.get().talkPrompt ? null : menuTarget == null ? aim : (holdTicks > 0 ? menuTarget : null);
         return menuTarget;
     }
 
+    /** Quiet UI sounds (a setting): clicks as the ring fills, a chime when it completes, a low note for "no". */
+    private static void sound(Minecraft mc, net.minecraft.core.Holder<net.minecraft.sounds.SoundEvent> event,
+                              float pitch) {
+        if (ProneConfig.get().tickSounds) {
+            mc.getSoundManager().play(SimpleSoundInstance.forUI(event, pitch));
+        }
+    }
+
+    /** They've stopped talking to you, or they're furious and running: no point opening the menu. */
+    static boolean cantTalk(Villager v) {
+        return ignoringYou(v) || (v.getId() == moodFor && "furious".equals(mood));
+    }
+
     private static float holdProgress() {
-        return Math.min(1.0F, holdTicks / (float) HOLD_TICKS);
+        return Math.min(1.0F, holdTicks / (float) holdTicksNeeded());
     }
 
     /** The villager you're facing most squarely, within your entity reach and in sight, or null. */
@@ -271,7 +326,7 @@ public class ProneModClient implements ClientModInitializer {
      */
     private static void pull(Minecraft mc, Villager target) {
         LocalPlayer player = mc.player;
-        if (!pullEnabled || player == null || mc.level == null
+        if (!ProneConfig.get().lookPull || ProneConfig.get().reduceMotion || player == null || mc.level == null
                 || !(inConversation(target) || mc.level.getGameTime() < engagedUntil)) {
             return;
         }
@@ -279,14 +334,15 @@ public class ProneModClient implements ClientModInitializer {
         double flat = Math.sqrt(d.x * d.x + d.z * d.z);
         float wantYaw = (float) (Mth.atan2(d.z, d.x) * 180.0D / Math.PI) - 90.0F;
         float wantPitch = (float) -(Mth.atan2(d.y, flat) * 180.0D / Math.PI);
+        float strength = ProneConfig.get().pullStrength / 100.0F;
         float dyaw = Mth.wrapDegrees(wantYaw - player.getYRot());
         float dpitch = wantPitch - player.getXRot();
         if (Math.abs(dyaw) > PULL_DEAD_ZONE) {
-            player.setYRot(player.getYRot() + Mth.clamp(dyaw * PULL_YAW, -PULL_MAX, PULL_MAX));
+            player.setYRot(player.getYRot() + Mth.clamp(dyaw * PULL_YAW * strength, -PULL_MAX * strength, PULL_MAX * strength));
         }
         if (Math.abs(dpitch) > PULL_DEAD_ZONE) {
-            player.setXRot(Mth.clamp(player.getXRot() + Mth.clamp(dpitch * PULL_PITCH, -PULL_MAX, PULL_MAX),
-                    -90.0F, 90.0F));
+            player.setXRot(Mth.clamp(player.getXRot()
+                    + Mth.clamp(dpitch * PULL_PITCH * strength, -PULL_MAX * strength, PULL_MAX * strength), -90.0F, 90.0F));
         }
     }
 
@@ -341,6 +397,11 @@ public class ProneModClient implements ClientModInitializer {
 
     static boolean inConversation(Villager v) {
         return v.getId() == moodFor && state == MoodPayload.TALKING;
+    }
+
+    /** Goodbye works mid-conversation and for a minute or two after you started one. */
+    static boolean canSayGoodbye(Villager v) {
+        return v.getId() == moodFor && (state == MoodPayload.TALKING || state == MoodPayload.WINDOW);
     }
 
     static boolean ignoringYou(Villager v) {

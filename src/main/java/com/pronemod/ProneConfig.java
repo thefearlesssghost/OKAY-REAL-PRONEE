@@ -1,0 +1,85 @@
+package com.pronemod;
+
+import com.google.gson.Gson;
+import com.google.gson.GsonBuilder;
+import java.io.IOException;
+import java.io.Reader;
+import java.io.Writer;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import net.fabricmc.loader.api.FabricLoader;
+
+/**
+ * Prone's settings, saved as config/pronemod.json. The client settings (the first group) only matter on your own
+ * computer; the world settings (the second group) are read by whoever runs the world: your game in single player,
+ * the server's copy of this file on a dedicated server. Edit them in game with /pronemod or the Prone settings key.
+ */
+public final class ProneConfig {
+    // ---- on your screen ----
+    /** The gentle pull of your view toward the villager you're talking to, and how strong it is (percent). */
+    public boolean lookPull = true;
+    public int pullStrength = 100;
+    /** The floating key prompt beside a villager, and how long you hold the Talk key (ticks, 20 = one second). */
+    public boolean talkPrompt = true;
+    public int holdTicks = 14;
+    /** Little clicks while the ring fills, and a cue when someone can't talk right now. */
+    public boolean tickSounds = true;
+    /** No sliding popup, no look pull, no nodding: everything just appears and stays still. */
+    public boolean reduceMotion = false;
+
+    // ---- in the world ----
+    public boolean nod = true;
+    public boolean shove = true;
+    public boolean callGolem = true;
+    public boolean walkAway = true;
+    /** Villagers form small groups, and roam and hang out along the roads. */
+    public boolean groups = true;
+    public boolean roaming = true;
+    /** How often villagers gather in groups, 0 (never) to 100 (as often as possible). */
+    public int groupFrequency = 30;
+    /** How far (blocks) a conversation can be overheard in chat. */
+    public int chatRange = 24;
+
+    private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
+    private static ProneConfig instance = new ProneConfig();
+
+    public static ProneConfig get() {
+        return instance;
+    }
+
+    private static Path file() {
+        return FabricLoader.getInstance().getConfigDir().resolve("pronemod.json");
+    }
+
+    public static void load() {
+        Path path = file();
+        if (Files.exists(path)) {
+            try (Reader in = Files.newBufferedReader(path)) {
+                ProneConfig read = GSON.fromJson(in, ProneConfig.class);
+                if (read != null) {
+                    instance = read;
+                }
+            } catch (Exception e) {
+                ProneMod.LOG.warn("Couldn't read pronemod.json, using defaults", e);
+            }
+        }
+        instance.clamp();
+        save(); // writes any settings added since the file was made
+    }
+
+    public static void save() {
+        instance.clamp();
+        try (Writer out = Files.newBufferedWriter(file())) {
+            GSON.toJson(instance, out);
+        } catch (IOException e) {
+            ProneMod.LOG.warn("Couldn't save pronemod.json", e);
+        }
+    }
+
+    private void clamp() {
+        pullStrength = Math.max(25, Math.min(200, pullStrength));
+        holdTicks = Math.max(6, Math.min(40, holdTicks));
+        groupFrequency = Math.max(0, Math.min(100, groupFrequency));
+        chatRange = Math.max(8, Math.min(64, chatRange));
+    }
+}

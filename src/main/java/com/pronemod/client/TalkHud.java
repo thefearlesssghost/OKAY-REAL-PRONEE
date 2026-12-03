@@ -57,6 +57,11 @@ public final class TalkHud {
         } else {
             shown = Math.max(0F, shown - 1F / SLIDE_OUT_TICKS);
         }
+        if (com.pronemod.ProneConfig.get().reduceMotion) {
+            // no sliding: it's simply there, or not
+            shown = (target != null || linger > 0) ? 1F : 0F;
+            prevShown = shown;
+        }
     }
 
     private static float ease(float t) {
@@ -80,7 +85,7 @@ public final class TalkHud {
         Component greetKey = ProneModClient.greetKey().getTranslatedKeyMessage();
         Component antagonizeKey = ProneModClient.antagonizeKey().getTranslatedKeyMessage();
         Component byeKey = ProneModClient.goodbyeKey().getTranslatedKeyMessage();
-        boolean talking = ProneModClient.inConversation(lastTarget);
+        boolean talking = ProneModClient.canSayGoodbye(lastTarget);
         boolean ignored = ProneModClient.ignoringYou(lastTarget);
 
         int keyW = Math.max(keyWidth(font, greetKey), keyWidth(font, antagonizeKey));
