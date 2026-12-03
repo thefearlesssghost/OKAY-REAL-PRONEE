@@ -1,33 +1,33 @@
 {
  "variants": {
   "facing=north,lit=true": {
-   "model": "pronemod:campfire"
+   "model": "pronemod:block/campfire"
   },
   "facing=east,lit=true": {
-   "model": "pronemod:campfire",
+   "model": "pronemod:block/campfire",
    "y": 90
   },
   "facing=south,lit=true": {
-   "model": "pronemod:campfire",
+   "model": "pronemod:block/campfire",
    "y": 180
   },
   "facing=west,lit=true": {
-   "model": "pronemod:campfire",
+   "model": "pronemod:block/campfire",
    "y": 270
   },
   "facing=north,lit=false": {
-   "model": "pronemod:campfire_out"
+   "model": "pronemod:block/campfire_out"
   },
   "facing=east,lit=false": {
-   "model": "pronemod:campfire_out",
+   "model": "pronemod:block/campfire_out",
    "y": 90
   },
   "facing=south,lit=false": {
-   "model": "pronemod:campfire_out",
+   "model": "pronemod:block/campfire_out",
    "y": 180
   },
   "facing=west,lit=false": {
-   "model": "pronemod:campfire_out",
+   "model": "pronemod:block/campfire_out",
    "y": 270
   }
  }
