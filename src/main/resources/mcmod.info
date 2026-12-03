@@ -2,7 +2,7 @@
   {
     "modid": "pronemod",
     "name": "Prone",
-    "description": "Poses from a vanilla-style pose wheel (hold Z): prone (with a modern-style crawl), sit, lie back with your hands behind your head, and wave. Sit on stairs and slabs. Stackable burgers, bacon, a kitchen knife, and a campfire to cook on and roast marshmallows over.",
+    "description": "Poses from a vanilla-style pose wheel (hold Z): prone (with a modern-style crawl, and harder for monsters to spot), sit, lie back with your hands behind your head, and wave. Sit on stairs, slabs and log benches. Stackable burgers, bacon, a kitchen knife, and a campfire to cook on, roast marshmallows over, and sit around to heal. Greet or antagonize villagers (G / H): over 650 lines that answer what you said, what you're holding and how they feel about you. Be rude enough and they won't trade with you, or they'll run.",
     "version": "${version}",
     "mcversion": "1.8.9",
     "url": "",
