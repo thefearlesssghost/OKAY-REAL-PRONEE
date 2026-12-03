@@ -51,3 +51,15 @@ A bad row never stops the rest of the file, and a bad file never stops the game.
 - `time`: day, night
 - `weather`: clear, rain, thunder
 - open keys (any value; set by your own `sets=` rows): [ask, scenario, story, thread]
+
+## Importing plain sentences
+
+`tools/ImportTool.java` turns a text file of plain sentences (one per line, optionally prefixed `greet:`,
+`antagonize:`, `goodbye:` or `reply:`) into rows. Keyword rules in `tools/import_rules.txt` add conditions (edit that
+file to add your own); the closest existing topic is chosen by shared words. Low-confidence guesses (mood, wit,
+personality) are only noted in comments above each row unless you pass `--loose`. The result is checked with the same
+rules the game uses.
+
+    javac -d out src/main/java/com/pronemod/dialogue/*.java tools/ImportTool.java
+    java -cp out ImportTool my_sentences.txt config/pronemod/dialogue/mine.txt \
+        src/main/resources/assets/pronemod/dialogue/lines.txt tools/import_rules.txt

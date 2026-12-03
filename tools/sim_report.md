@@ -1,6 +1,6 @@
 # Villager dialogue simulation report
 
-Lines: 1555 (1299 villager replies, 236 player lines, 20 refusals)
+Lines: 4009 (3592 villager replies, 397 player lines, 20 refusals)
 
 ## Lint
 
@@ -12,90 +12,1244 @@ Every reply can come up: for each one, a situation built from its own tags puts 
 
 ## Tuning loop
 
-100 generations, 8 settings each, 400 exchanges per setting per generation (320000 exchanges total), 44s.
+1 generations, 8 settings each, 400 exchanges per setting per generation (3200 exchanges total), 1s.
 
 ```
-gen    1  leader: this gen 0.5368, avg 0.5368 over   1 gens | contextChance=0.63 specificityBias=0.00 temperature=18.05 window=5 minOptions=5 recentPenalty=0.064
-gen   50  leader: this gen 0.5478, avg 0.5506 over   2 gens | contextChance=0.69 specificityBias=0.51 temperature=20.00 window=6 minOptions=4 recentPenalty=0.061
-gen  100  leader: this gen 0.5156, avg 0.5407 over   2 gens | contextChance=0.69 specificityBias=0.62 temperature=16.46 window=6 minOptions=3 recentPenalty=0.109
+gen    1  leader: this gen 0.5681, avg 0.5681 over   1 gens | contextChance=0.62 specificityBias=0.33 temperature=2.16 window=4 minOptions=2 recentPenalty=0.340
 ```
 
 Final round: the leader every 25 generations, the last population and the old hand-set defaults, all on the same 30,000 fresh exchanges. Top 10:
 
 ```
-0.7039  situation 63%  top tier 62%  choices 8.0  | contextChance=0.63 specificityBias=0.00 temperature=18.05 window=5 minOptions=5 recentPenalty=0.064
-0.7026  situation 65%  top tier 63%  choices 8.0  | contextChance=0.64 specificityBias=0.50 temperature=14.72 window=7 minOptions=3 recentPenalty=0.151
-0.7015  situation 64%  top tier 63%  choices 7.9  | contextChance=0.63 specificityBias=0.48 temperature=15.93 window=7 minOptions=3 recentPenalty=0.139
-0.6982  situation 66%  top tier 63%  choices 7.9  | contextChance=0.67 specificityBias=0.60 temperature=15.53 window=6 minOptions=3 recentPenalty=0.116
-0.6970  situation 66%  top tier 64%  choices 7.8  | contextChance=0.69 specificityBias=0.62 temperature=16.46 window=6 minOptions=3 recentPenalty=0.109
-0.6970  situation 66%  top tier 64%  choices 7.8  | contextChance=0.69 specificityBias=0.62 temperature=16.46 window=6 minOptions=3 recentPenalty=0.109
-0.6969  situation 66%  top tier 64%  choices 7.7  | contextChance=0.69 specificityBias=0.61 temperature=17.78 window=5 minOptions=4 recentPenalty=0.121
-0.6943  situation 68%  top tier 65%  choices 7.7  | contextChance=0.74 specificityBias=0.20 temperature=8.40 window=6 minOptions=2 recentPenalty=0.015
-0.6920  situation 66%  top tier 64%  choices 7.7  | contextChance=0.69 specificityBias=0.51 temperature=20.00 window=6 minOptions=4 recentPenalty=0.061
-0.6889  situation 68%  top tier 66%  choices 7.6  | contextChance=0.77 specificityBias=0.01 temperature=9.05 window=6 minOptions=2 recentPenalty=0.015
+0.6746  situation 65%  top tier 52%  choices 15.3  | contextChance=0.78 specificityBias=0.59 temperature=2.24 window=6 minOptions=3 recentPenalty=0.026
+0.6746  situation 65%  top tier 52%  choices 15.3  | contextChance=0.78 specificityBias=0.59 temperature=2.24 window=6 minOptions=3 recentPenalty=0.026
+0.6620  situation 64%  top tier 52%  choices 15.4  | contextChance=0.78 specificityBias=0.54 temperature=2.25 window=6 minOptions=2 recentPenalty=0.027
+0.5976  situation 62%  top tier 45%  choices 9.9  | contextChance=0.77 specificityBias=1.37 temperature=11.73 window=2 minOptions=8 recentPenalty=0.283
+0.5784  situation 64%  top tier 51%  choices 12.9  | contextChance=0.62 specificityBias=0.33 temperature=2.45 window=4 minOptions=2 recentPenalty=0.306
+0.5739  situation 64%  top tier 47%  choices 9.6  | contextChance=0.78 specificityBias=1.33 temperature=12.30 window=2 minOptions=7 recentPenalty=0.291
+0.5562  situation 66%  top tier 52%  choices 12.8  | contextChance=0.62 specificityBias=0.33 temperature=2.16 window=4 minOptions=2 recentPenalty=0.340
+0.5444  situation 63%  top tier 45%  choices 9.8  | contextChance=0.79 specificityBias=1.39 temperature=11.64 window=2 minOptions=7 recentPenalty=0.305
+0.5274  situation 73%  top tier 51%  choices 8.2  | contextChance=0.78 specificityBias=1.48 temperature=11.42 window=1 minOptions=6 recentPenalty=0.272
 ```
 
-Winner: `contextChance=0.63 specificityBias=0.00 temperature=18.05 window=5 minOptions=5 recentPenalty=0.064`
+Winner: `contextChance=0.78 specificityBias=0.59 temperature=2.24 window=6 minOptions=3 recentPenalty=0.026`
 
 ## Validation: 200,000 exchanges (20,000 villagers x 10)
 
 | | old picker | new picker |
 |---|---|---|
 | Urgent things answered urgently | 100.0% | 100.0% |
-| Specific remarks answered exactly (when possible) | 100.0% | 100.0% |
-| Reply mentions your situation (when one could) | 80.9% | 63.6% |
-| Your line mentions your situation (when one could) | 62.5% | 60.8% |
-| Reply is from the top-scoring tier | 67.6% | 62.7% |
-| Job-specific reply (when one could) | 17.7% | 23.7% |
-| Villager repeats one of its last 8 lines (when it had a fresh one) | 0.1% | 0.7% |
-| Lines realistically in play per reply (effective choices) | 5.6 | 7.9 |
-| You repeat one of your last 8 lines | 0.1% | 0.7% |
-| Villager replies ever said | 90.4% | 98.5% |
-| Player lines ever said | 95.8% | 100.0% |
-| Evenness of replies (entropy, 1 = perfectly even) | 80.5% | 82.1% |
+| Specific remarks answered exactly (when possible) | 99.2% | 99.0% |
+| Reply mentions your situation (when one could) | 79.7% | 64.0% |
+| Your line mentions your situation (when one could) | 73.3% | 82.8% |
+| Reply is from the top-scoring tier | 55.4% | 51.3% |
+| Job-specific reply (when one could) | 30.7% | 23.4% |
+| Villager repeats one of its last 8 lines (when it had a fresh one) | 0.1% | 0.3% |
+| Lines realistically in play per reply (effective choices) | 6.5 | 15.4 |
+| You repeat one of your last 8 lines | 0.1% | 0.4% |
+| Villager replies ever said | 57.0% | 67.3% |
+| Player lines ever said | 96.0% | 99.7% |
+| Evenness of replies (entropy, 1 = perfectly even) | 78.2% | 80.5% |
 | Follow-up answered the question you asked | 100.0% | 100.0% |
-| Fitness | 0.6256 | 0.7204 |
+| Fitness | 0.5639 | 0.6713 |
 
 ## Conversations (new picker)
 
-- 31071 conversations, 3.3 exchanges each on average
-- ended by you saying goodbye: 9221; ended by the villager: 21850
-- exchanges with a furious villager (they just run, no conversation): 29264
-- stories told: 3572; follow-up questions asked: 4533
-- presses while a villager was ignoring you: 30698
+- 31103 conversations, 3.3 exchanges each on average
+- ended by you saying goodbye: 9177; ended by the villager: 21926
+- exchanges with a furious villager (they just run, no conversation): 30261
+- stories told: 1688; follow-up questions asked: 2185
+- presses while a villager was ignoring you: 30715
 
 ## Most-said replies (new picker)
 
-- 3.42%  Talk to the golem.
-- 3.38%  La la la. Hrmm. La la.
-- 3.35%  I'm not listening.
-- 2.49%  Hrmm! Conversation over.
-- 2.48%  That's it. I'm not talking to you anymore.
-- 2.46%  Enough. Leave me alone.
-- 2.12%  I'm not talking to you! ...For one minute.
-- 1.16%  I said goodbye already.
-- 1.15%  Not now.
-- 1.14%  Hrmm. Later. Busy.
+- 2.60%  La la la. Hrmm. La la.
+- 2.60%  I'm not listening.
+- 2.57%  Talk to the golem.
+- 2.15%  I'm not talking to you! ...For one minute.
+- 1.11%  No.
+- 1.03%  Keep away from my house! And my family! And my house!
+- 1.03%  Golem! GOLEM! It's THEM!
+- 1.02%  Help! Someone! The rude one is back!
+- 1.02%  Hrmm! Somebody ring the bell!
+- 1.02%  I'm not talking! I'm RUNNING!
 
 ## Never said in 200,000 exchanges
 
-- line 543: reply | [hello] | {mood=[friendly], held=[marshmallow_golden]} | Is that for me? It's for me, isn't it.
-- line 591: reply | [hello] | {mood=[friendly, neutral], held=[book], job=[librarian]} | Ooh! Let me see the cover. Is it a good one?
-- line 603: reply | [hello] | {mood=[friendly, neutral], held=[potion], job=[cleric]} | A potion! Brewed it yourself? Hrmm. Respectable.
-- line 643: reply | [hello, jab] | {held=[sword], state=[wet]} | You look like a drowned rat. A drowned rat with a sword.
-- line 924: reply | [hello, business] | {mood=[friendly, neutral], held=[stick], job=[nitwit]} | A stick! I have one too! We're stick friends now!
-- line 925: reply | [hello, business] | {mood=[friendly, neutral], held=[stick], job=[nitwit]} | Ooh, is that your best stick? Mine's better. Probably.
-- line 959: reply | [hello, business] | {mood=[friendly, neutral], held=[iron], job=[armorer]} | Iron! Now you're speaking my language.
-- line 961: reply | [hello, business] | {mood=[friendly, neutral], held=[chestplate], job=[armorer]} | Fine chestplate. Not mine, I can tell. The rivets are crooked.
-- line 994: reply | [hello, business] | {mood=[friendly, neutral], held=[meat_raw], job=[butcher]} | Raw? You're carrying it raw? Give it here, I'll cook it proper.
-- line 996: reply | [hello, business] | {mood=[friendly, neutral], held=[coal], job=[butcher]} | Coal! Bless you. The smoker's been starving.
-- line 1029: reply | [hello, business] | {mood=[friendly, neutral], held=[map], job=[cartographer]} | A map! Let me see. ...Hrm. Your scale is all wrong.
-- line 1031: reply | [hello, business] | {mood=[friendly, neutral], held=[compass], job=[cartographer]} | A compass! Points home, you know. Or to wherever home thinks it is.
-- line 1170: reply | [hello, business] | {mood=[friendly, neutral], held=[bow], job=[fletcher]} | A bow! A person of taste, finally.
-- line 1204: reply | [hello, business] | {mood=[friendly, neutral], held=[leather], job=[leatherworker]} | Ooh, good hide. Who's the cow? Never mind. Don't tell me.
-- line 1243: reply | [hello, business] | {mood=[friendly, neutral], held=[enchanted_book], job=[librarian]} | Ooh. Don't wave that around, the magic leaks.
-- line 1277: reply | [hello, business] | {mood=[friendly, neutral], held=[clay], job=[mason]} | Ah, clay. Soft now. Not for long.
-- line 1311: reply | [hello, business] | {mood=[friendly, neutral], held=[shears], job=[shepherd]} | Shears! Careful where you point those. The sheep are watching.
-- line 1312: reply | [hello, business] | {mood=[friendly, neutral], held=[shears], job=[shepherd]} | A fellow shearer! Gentle with them, mind.
-- line 1348: reply | [hello, business] | {mood=[friendly, neutral], held=[pickaxe_diamond], job=[toolsmith]} | A diamond pick! Look at you. Don't drop it in lava.
-- line 1383: reply | [hello, business] | {mood=[friendly, neutral], held=[sword_diamond], job=[weaponsmith]} | Now that's a blade. Where'd you get it? It wasn't from me, and I'm offended.
+- line 344: reply | [offer_food] | {mood=[friendly], held=[bacon, burger, meat_cooked], job=[butcher]} | From my own shop, I bet. Hrmm. I'll take it back.
+- line 591: reply | [hello] | {mood=[friendly], held=[flower]} | Hrmm! A flower! The golem will be jealous.
+- line 604: reply | [hello] | {mood=[friendly, neutral], held=[book], job=[librarian]} | Ooh! Let me see the cover. Is it a good one?
+- line 899: reply | [hello, business] | {mood=[friendly, neutral], held=[composter], job=[none]} | Is that a composter? Is it for me? Please say it's for me.
+- line 900: reply | [hello, business] | {mood=[friendly, neutral], held=[composter], job=[none]} | A composter! I could be a farmer! I could be somebody!
+- line 970: reply | [hello, business] | {mood=[friendly, neutral], held=[iron], job=[armorer]} | Is that iron? Hand it here, I'll make something worth wearing.
+- line 971: reply | [hello, business] | {mood=[friendly, neutral], held=[chestplate], job=[armorer]} | Fine chestplate. Not mine, I can tell. The rivets are crooked.
+- line 1004: reply | [hello, business] | {mood=[friendly, neutral], held=[meat_raw], job=[butcher]} | Raw? You're carrying it raw? Give it here, I'll cook it proper.
+- line 1005: reply | [hello, business] | {mood=[friendly, neutral], held=[meat_raw], job=[butcher]} | Ah, a fine cut. Whose pig was that, I wonder?
+- line 1074: reply | [hello, business] | {mood=[friendly, neutral], held=[rotten_flesh], job=[cleric]} | Ah, rotten flesh. You understand me.
+- line 1111: reply | [hello, business] | {mood=[friendly, neutral], held=[bone_meal], job=[farmer]} | Bone meal! The good stuff. Don't waste it on grass.
+- line 1144: reply | [hello, business] | {mood=[friendly, neutral], held=[fishing_rod], job=[fisherman]} | A fellow angler! Catch anything good? Lie to me, I don't mind.
+- line 1145: reply | [hello, business] | {mood=[friendly, neutral], held=[fishing_rod], job=[fisherman]} | Nice rod. Mind the drowned, they're jealous types.
+- line 1180: reply | [hello, business] | {mood=[friendly, neutral], held=[bow], job=[fletcher]} | A bow! A person of taste, finally.
+- line 1181: reply | [hello, business] | {mood=[friendly, neutral], held=[flint], job=[fletcher]} | Flint! You beautiful soul.
+- line 1249: reply | [hello, business] | {mood=[friendly, neutral], held=[book], job=[librarian]} | Oh, a book! A fellow reader. Finally.
+- line 1250: reply | [hello, business] | {mood=[friendly, neutral], held=[book], job=[librarian]} | Is that a book? Let me see. ...It's blank. Disappointing.
+- line 1286: reply | [hello, business] | {mood=[friendly, neutral], held=[clay], job=[mason]} | Clay! Give it here, it wants to be a brick.
+- line 1287: reply | [hello, business] | {mood=[friendly, neutral], held=[clay], job=[mason]} | Ah, clay. Soft now. Not for long.
+- line 1288: reply | [hello, business] | {mood=[friendly, neutral], held=[stone_bricks], job=[mason]} | Stone bricks. Now that's a person with standards.
+- line 1599: reply | [followup] | {mood=[friendly, neutral, annoyed], ask=[bo4]} | I DID. The fish saw it. Ask the fish.
+- line 1656: greet | [followup] | {story=[cold]} | How long have you been out here?
+- line 1657: reply | [followup] | {mood=[friendly, neutral], ask=[co2]} | Since dawn. I think. Time freezes too, out here.
+- line 1659: reply | [followup] | {mood=[friendly, neutral], ask=[co3]} | A coat? I have a robe. It's basically a coat with confidence.
+- line 1871: reply | [*] | {mood=[friendly, neutral]} | Interesting. I hadn't thought of it that way.
+- line 1872: reply | [*] | {mood=[friendly, neutral]} | Mm, that sounds about right to me.
+- line 1874: reply | [*] | {mood=[friendly]} | I like where this is going. Keep talking.
+- line 1876: reply | [*] | {mood=[annoyed]} | Hm. Still don't care, but go on.
+- line 1877: reply | [*] | {mood=[friendly, neutral]} | You always have something to say, don't you?
+- line 1880: reply | [*] | {mood=[neutral]} | That's a lot to take in before breakfast.
+- line 1882: reply | [*] | {mood=[friendly, neutral]} | Now that's a fair point. I'll give you that one.
+- line 1940: reply | [dismiss] | {personality=[chatty], mood=[friendly]} | Already? Well, all right. Come back soon, though!
+- line 2004: reply | [@greet] | {mood=[friendly], held=[cake]} | Is that cake? Come over here before you change your mind.
+- line 2030: reply | [@antagonize] | {mood=[friendly, neutral], held=[bread]} | Insult me all you like, but the bread's mine now.
+- line 2032: reply | [@antagonize] | {mood=[annoyed], job=[armorer]} | You'd insult the one person who can fix your armor? Brilliant.
+- line 2064: reply | [*] | {mood=[neutral], job=[none]} | Nothing much happens to me around here. You're the most interesting thing today.
+- line 2068: reply | [*] | {mood=[friendly, neutral], job=[cartographer]} | I'll map that out later. Keep going, the details matter.
+- line 2069: reply | [*] | {mood=[friendly, neutral], job=[fletcher]} | Ha, that's the kind of thing I'd say while fletching. Keep talking.
+- line 2140: reply | [@open] | {mood=[annoyed], held=[bow]} | Put the bow down and tell me what you want.
+- line 2149: reply | [*] | {mood=[friendly, neutral], held=[stone_bricks]} | Stone bricks, nice. Are you building something, or just carrying it around?
+- line 2153: reply | [*] | {mood=[friendly, neutral], held=[fishing_rod]} | Going fishing? Bring me back something, please.
+- line 2197: reply | [*] | {mood=[friendly, neutral]} | Go on, I'm following you so far.
+- line 2198: reply | [*] | {mood=[neutral]} | Mm. I'll think about that.
+- line 2199: reply | [*] | {mood=[neutral, annoyed]} | Hm. You're making less sense the longer you go on.
+- line 2201: reply | [*] | {mood=[friendly]} | You've made my afternoon. Keep talking, please.
+- line 2275: reply | [*] | {mood=[friendly, neutral], held=[iron]} | Iron, is it? Bring it to me if you want a decent tool made.
+- line 2278: reply | [*] | {mood=[friendly, neutral], held=[clay]} | Clay! Got a project going, or just carrying it around for fun?
+- line 2284: reply | [*] | {mood=[friendly, neutral], job=[armorer]} | Your gear looks like it's wearing thin. Come by when you need a repair.
+- line 2291: reply | [*] | {mood=[neutral], state=[mounted]} | Riding around while talking to me? Show a little respect.
+- line 2593: reply | [apology] | {mood=[neutral], lean=[warm]} | Oh, you don't have to. But thank you. It's nice.
+- line 2598: reply | [help] | {mood=[furious]} | GOLEM! GOLEM! Over here! This one's gone too far!
+- line 2599: reply | [help] | {mood=[furious]} | Help! Somebody get the big iron guy!
+- line 2600: reply | [help] | {mood=[furious]} | That's it. IRON GOLEM! Deal with {player}!
+- line 2601: reply | [help] | {mood=[furious]} | I'm calling the golem! You hear that? The golem!
+- line 2602: reply | [help] | {mood=[furious]} | Big iron friend, I need you! Now!
+- line 2603: reply | [help] | {mood=[furious]} | You've done it now. GOLEM!
+- line 2604: reply | [help] | {mood=[furious]} | Golem! Over here! Bring the flowers and the fists!
+- line 2605: reply | [help] | {mood=[furious]} | I hope you can run. I'm sending for the golem.
+- line 2606: reply | [help] | {mood=[furious]} | HELP! Violent... rude... person! Golem, please!
+- line 2607: reply | [help] | {mood=[furious]} | Enough! Someone get the iron giant! Fast!
+- line 2608: reply | [help] | {mood=[furious]} | Golem! Wake up! There's a menace over here!
+- line 2609: reply | [help] | {mood=[furious]} | Oh, you'll regret this. GOLEM!
+- line 2610: reply | [help] | {mood=[furious], personality=[proud]} | You dare? Golem! Remove this person from my sight!
+- line 2611: reply | [help] | {mood=[furious], personality=[shy]} | G-golem! Please! Help! I can't do this alone!
+- line 2612: reply | [help] | {mood=[furious], personality=[grumpy]} | Fine. Golem! Make them go away. Permanently, if possible.
+- line 2613: reply | [help] | {mood=[furious], personality=[cheerful]} | I didn't want to do this, but GOLEM! Please!
+- line 2614: reply | [help] | {mood=[furious], personality=[chatty]} | Golem! I've told you about this person, haven't I? Well, now's the time!
+- line 2615: reply | [help] | {mood=[furious], age=[baby]} | GOLEM! GOLEM! HELP! MEAN PERSON!
+- line 2616: reply | [help] | {mood=[furious], time=[night]} | Even at night! I'm calling the golem! Even at night!
+- line 2617: reply | [help] | {mood=[furious], weather=[rain]} | I'm soaked and you're awful. GOLEM!
+- line 2618: reply | [help] | {mood=[furious], job=[armorer]} | I make armor and I'm still calling the golem. Think about that.
+- line 2619: reply | [help] | {mood=[furious], job=[librarian]} | There are books about people like you. Golem!
+- line 2620: reply | [help] | {mood=[furious], job=[cleric]} | I forgive you. The golem might not. GOLEM!
+- line 2621: reply | [help] | {mood=[furious], job=[farmer]} | I'll not have this near my crops. Golem, please!
+- line 2745: reply | [chased] | {mood=[friendly], chase=[you]} | Wait, are you chasing me? Is this tag? I love tag!
+- line 2746: reply | [chased] | {mood=[friendly], chase=[you]} | Ha ha! You're after me! Come on, catch me if you can!
+- line 2747: reply | [chased] | {mood=[friendly], chase=[you]} | Hmm, why are you running at me? Did I forget something?
+- line 2748: reply | [chased] | {mood=[neutral], chase=[you]} | Hey! Why are you following me?
+- line 2749: reply | [chased] | {mood=[neutral], chase=[you]} | Uh. Are you chasing me? Please say no.
+- line 2750: reply | [chased] | {mood=[neutral], chase=[you]} | Okay, that's a lot of running at me. Stop that.
+- line 2751: reply | [chased] | {mood=[neutral], chase=[you]} | I don't like this! Why are you coming straight for me?
+- line 2752: reply | [chased] | {mood=[annoyed], chase=[you]} | Back off! I know you're chasing me!
+- line 2753: reply | [chased] | {mood=[annoyed], chase=[you]} | Don't you dare! Stay away from me!
+- line 2754: reply | [chased] | {mood=[annoyed], chase=[you]} | You again? Follow someone else!
+- line 2755: reply | [chased] | {mood=[annoyed], chase=[you]} | If you're after me, I'm calling the golem!
+- line 2756: reply | [chased] | {mood=[annoyed], chase=[you]} | I'm going as fast as I can! Please go away!
+- line 2801: reply | [following] | {mood=[friendly], chase=[it]} | Wait for me! Don't walk so fast!
+- line 2802: reply | [following] | {mood=[friendly], chase=[it]} | Hey! Where are we going? Can I come?
+- line 2803: reply | [following] | {mood=[friendly], chase=[it]} | Oh, are you leaving? Mind if I tag along?
+- line 2804: reply | [following] | {mood=[neutral], chase=[it]} | Hey, hold on. I have something to ask you!
+- line 2805: reply | [following] | {mood=[neutral], chase=[it]} | Wait up! I forgot to tell you something. I think.
+- line 2806: reply | [following] | {mood=[neutral], chase=[it]} | I'll just walk with you. You won't even notice.
+- line 2807: reply | [following] | {mood=[neutral], chase=[it]} | Hmm. Where are you going? I'll come along. To check.
+- line 2808: reply | [following] | {mood=[annoyed], chase=[it]} | You're not going anywhere. I'm coming with you!
+- line 2809: reply | [following] | {mood=[annoyed], chase=[it]} | Don't think I've forgotten about you! I'm right behind you!
+- line 2810: reply | [following] | {mood=[annoyed], chase=[it]} | Not so fast! We're not done here!
+- line 2811: reply | [following] | {mood=[annoyed], chase=[it]} | I'll be right behind you. Watching. Always watching.
+- line 2812: reply | [following] | {mood=[annoyed], chase=[it]} | Stop right there! I'm talking to you! Stop! Stop!
+- line 2972: reply | [tease_food] | {mood=[friendly], group=[trio, quad]} | The whole group is staring at it. You've lost control of the crowd.
+- line 2987: reply | [chime] | {mood=[friendly], group=[trio, quad, pair]} | Hi from over here too!
+- line 2988: reply | [chime] | {mood=[friendly], group=[trio, quad, pair]} | Yes, hello! What they said!
+- line 2989: reply | [chime] | {mood=[friendly], group=[trio, quad, pair]} | Oh! Hello! I was going to say that. Exactly that.
+- line 2990: reply | [chime] | {mood=[friendly], group=[trio, quad, pair]} | Don't mind us. We're a package deal. Friendly, though.
+- line 2991: reply | [chime] | {mood=[friendly], personality=[cheerful], group=[trio, quad, pair]} | Everyone's so nice today! I love it!
+- line 2992: reply | [chime] | {mood=[friendly], personality=[chatty], group=[trio, quad, pair]} | And another thing! Wait, what were we talking about?
+- line 2993: reply | [chime] | {mood=[friendly], personality=[proud], group=[trio, quad, pair]} | Well said. Let me add something equally impressive.
+- line 2994: reply | [chime] | {mood=[friendly, neutral], personality=[shy], group=[trio, quad, pair]} | ...Hi. I'm over here. Behind them.
+- line 2995: reply | [chime] | {mood=[neutral], group=[trio, quad, pair]} | Hmrm. Yes. What they said.
+- line 2996: reply | [chime] | {mood=[neutral], group=[trio, quad, pair]} | I'd say hello, but they already did it better.
+- line 2997: reply | [chime] | {mood=[neutral], group=[trio, quad, pair]} | Don't mind me. Just here for moral support.
+- line 2998: reply | [chime] | {mood=[neutral], group=[trio, quad, pair]} | Hello. Yes. I'm part of this too, apparently.
+- line 2999: reply | [chime] | {mood=[neutral], personality=[grumpy], group=[trio, quad, pair]} | Fine. Hello. Don't make it a habit.
+- line 3000: reply | [chime] | {mood=[neutral], personality=[chatty], group=[trio, quad, pair]} | Oh, and by the way, I also have things to say. Many things.
+- line 3001: reply | [chime] | {mood=[neutral], personality=[proud], group=[trio, quad, pair]} | I'm the one that matters here, but go on.
+- line 3002: reply | [chime] | {mood=[neutral], personality=[cheerful], group=[trio, quad, pair]} | Isn't this nice? Everyone getting along!
+- line 3003: reply | [chime] | {mood=[annoyed], group=[trio, quad, pair]} | I don't like this. Or you. Continue.
+- line 3004: reply | [chime] | {mood=[annoyed], group=[trio, quad, pair]} | Don't look at me. I'm not part of this. Unfortunately.
+- line 3005: reply | [chime] | {mood=[annoyed], personality=[grumpy], group=[trio, quad, pair]} | Bah. Chatter. As usual.
+- line 3006: reply | [chime] | {mood=[annoyed], personality=[proud], group=[trio, quad, pair]} | I was going to say something. It would've been better. Never mind.
+- line 3007: reply | [chime] | {time=[night], group=[trio, quad, pair]} | Nice to have a friendly voice at night. Stay close.
+- line 3008: reply | [chime] | {weather=[clear], time=[day], group=[trio, quad, pair]} | Lovely day for a chat. Don't you think?
+- line 3009: reply | [chime] | {weather=[rain], group=[trio, quad, pair]} | We're all getting wet. But hello, anyway.
+- line 3010: reply | [chime] | {job=[farmer], group=[trio, quad, pair]} | Excuse me, I have crops to get back to. But hello!
+- line 3011: reply | [backup] | {mood=[friendly, neutral], group=[trio, quad, pair]} | Hey! Be nice! We like them! Mostly!
+- line 3012: reply | [backup] | {mood=[friendly, neutral], group=[trio, quad, pair]} | You're being rude to my friend. And my friend's right here.
+- line 3013: reply | [backup] | {mood=[friendly, neutral], group=[trio, quad, pair]} | I heard that. We all heard that.
+- line 3014: reply | [backup] | {mood=[friendly, neutral], group=[trio, quad, pair]} | Hey. We stick together. Apologize.
+- line 3015: reply | [backup] | {mood=[friendly, neutral], personality=[cheerful], group=[trio, quad, pair]} | Oh no, no no. Be nice! Please be nice!
+- line 3016: reply | [backup] | {mood=[friendly, neutral], personality=[chatty], group=[trio, quad, pair]} | Not to be rude, but you're being really, really rude. I could go on.
+- line 3017: reply | [backup] | {mood=[friendly, neutral], personality=[proud], group=[trio, quad, pair]} | You will not speak to one of us that way in my presence.
+- line 3018: reply | [backup] | {mood=[friendly, neutral], personality=[shy], group=[trio, quad, pair]} | Um. That wasn't very nice. Please don't. Please?
+- line 3019: reply | [backup] | {mood=[neutral, annoyed], personality=[grumpy], group=[trio, quad, pair]} | I agree with them. For once. Quit it.
+- line 3020: reply | [backup] | {mood=[annoyed], group=[trio, quad, pair]} | You picked the wrong person. And the wrong friend.
+- line 3021: reply | [backup] | {mood=[annoyed], group=[trio, quad, pair]} | Say it again. Go on. We're all listening.
+- line 3022: reply | [backup] | {mood=[annoyed], group=[trio, quad, pair]} | That's it. You've got all of us now.
+- line 3023: reply | [backup] | {mood=[annoyed], group=[trio, quad, pair]} | Leave them alone. Or you can deal with me. And the rest.
+- line 3024: reply | [backup] | {mood=[annoyed], personality=[proud], group=[trio, quad, pair]} | Insulting one of us insults all of us. I'm very insulted.
+- line 3025: reply | [backup] | {mood=[annoyed], personality=[grumpy], group=[trio, quad, pair]} | You've got a mouth on you. I've got a long memory.
+- line 3026: reply | [backup] | {job=[armorer], group=[trio, quad, pair]} | I'm a professional. I know what a bad day looks like. You're about to have one.
+- line 3027: reply | [backup] | {job=[butcher], group=[trio, quad, pair]} | I've handled things much bigger than you. Calm down.
+- line 3028: reply | [backup] | {job=[librarian], group=[trio, quad, pair]} | Shhh. That's inappropriate language. For any library.
+- line 3029: reply | [backup] | {job=[farmer], group=[trio, quad, pair]} | I farm. I'm patient. But you're testing it.
+- line 3030: reply | [backup] | {job=[cleric], group=[trio, quad, pair]} | I forgive easily. But not that easily. Not today.
+- line 3031: reply | [backup] | {time=[night], group=[trio, quad, pair]} | At night? In front of all of us? Pick a better time to be rude.
+- line 3032: reply | [backup] | {near=[golem], group=[trio, quad, pair]} | Say that again. Louder. The golem's listening.
+- line 3033: reply | [backup] | {near=[zombie], group=[trio, quad, pair]} | We have bigger problems than you. But you're not helping.
+- line 3082: reply | [g_standup] | {cause=[player]} | We're not backing down. Are we? No. We're not.
+- line 3083: reply | [g_standup] | {cause=[player]} | Stand your ground, everyone. They're all talk.
+- line 3084: reply | [g_standup] | {cause=[player]} | Look at us. There's more of us than there are of you.
+- line 3085: reply | [g_standup] | {personality=[proud], cause=[player]} | I will not be pushed around in my own village. Stand firm.
+- line 3086: reply | [g_standup] | {personality=[grumpy], cause=[player]} | I've dealt with worse than you. Shoulder to shoulder, everyone.
+- line 3087: reply | [g_standup] | {personality=[cheerful], cause=[player]} | Come on, everyone! Smile and don't budge! They'll get bored!
+- line 3088: reply | [g_standup] | {cause=[player], job=[armorer]} | I make armor all day. Believe me, you'll wish you hadn't tried it.
+- line 3089: reply | [g_standup] | {cause=[monster]} | Hold the line! Nobody run! Not yet!
+- line 3090: reply | [g_standup] | {cause=[monster]} | Stay together! They only get brave when you scatter!
+- line 3091: reply | [g_standup] | {cause=[monster]} | Form up! Stay close! Look big!
+- line 3092: reply | [g_standup] | {personality=[proud], cause=[monster]} | We fear nothing. Mostly. Stay together anyway.
+- line 3093: reply | [g_standup_reply] | {cause=[player]} | Right behind you! Well, beside you. Slightly behind.
+- line 3094: reply | [g_standup_reply] | {cause=[player]} | Yeah! What they said! We're all here! All of us!
+- line 3095: reply | [g_standup_reply] | {cause=[player]} | Back off! We've got numbers!
+- line 3096: reply | [g_standup_reply] | {personality=[shy], cause=[player]} | Um. Yes. Standing. I'm standing.
+- line 3097: reply | [g_standup_reply] | {personality=[chatty], cause=[player]} | And furthermore, we're not afraid! Not at all! Hey, what were we afraid of?
+- line 3098: reply | [g_standup_reply] | {personality=[grumpy], cause=[player]} | Fine. I'm standing. Under protest.
+- line 3099: reply | [g_standup_reply] | {cause=[monster]} | Holding! I'm holding! Please be quick, someone!
+- line 3100: reply | [g_standup_reply] | {cause=[monster]} | We've got this! Together we've got this! Maybe!
+- line 3101: reply | [g_standup_reply] | {cause=[monster]} | Shoulder to shoulder! Don't look at the teeth!
+- line 3102: reply | [g_standup_reply] | {personality=[cheerful], cause=[monster]} | Stay positive! We look great from the front!
+- line 3104: reply | [g_backdown] | {cause=[player]} | Okay, okay. Let's all step back. Nobody wants trouble.
+- line 3105: reply | [g_backdown] | {cause=[player]} | I think we've said enough. Everyone, ease off.
+- line 3106: reply | [g_backdown] | {cause=[player]} | Hands where they can see them. We don't want a fight.
+- line 3107: reply | [g_backdown] | {personality=[proud], cause=[player]} | I could win this. But I'm choosing not to. Out of kindness.
+- line 3108: reply | [g_backdown] | {personality=[grumpy], cause=[player]} | Fine. Fine! You win. This time. Back up, everyone.
+- line 3109: reply | [g_backdown] | {personality=[shy], cause=[player]} | Um. Let's not. Please? Let's go. Everyone? Go?
+- line 3110: reply | [g_backdown] | {personality=[cheerful], cause=[player]} | No need for this! Let's all take a breath and walk away. Smiling.
+- line 3111: reply | [g_backdown] | {cause=[monster]} | Back up slowly. Don't make any sudden moves.
+- line 3112: reply | [g_backdown] | {cause=[monster]} | Quietly, everyone. Quietly retreat. Maybe it didn't see us.
+- line 3113: reply | [g_backdown] | {cause=[monster]} | Let's not poke it. Step back together. Slowly.
+- line 3114: reply | [g_backdown_reply] | {cause=[player]} | Agreed! We're leaving! Right now! Together!
+- line 3115: reply | [g_backdown_reply] | {cause=[player]} | Yes! Wise! Very wise! I was about to suggest it!
+- line 3116: reply | [g_backdown_reply] | {cause=[player]} | Sorry! Sorry about all of this! We're going!
+- line 3117: reply | [g_backdown_reply] | {personality=[proud], cause=[player]} | This is a tactical retreat. Not a defeat. Remember that.
+- line 3118: reply | [g_backdown_reply] | {personality=[grumpy], cause=[player]} | I'm not afraid. I just don't feel like it. Move.
+- line 3119: reply | [g_backdown_reply] | {cause=[monster]} | Slowly! Slowly! Is it following? Don't turn around!
+- line 3120: reply | [g_backdown_reply] | {cause=[monster]} | I'm backing. I'm backing very well. Look at me back.
+- line 3121: reply | [g_backdown_reply] | {cause=[monster]} | Whatever you say. I'm right behind you. By which I mean ahead of you. Going.
+- line 3123: reply | [g_run] | {cause=[player]} | Run! Everyone, run! This one means it!
+- line 3124: reply | [g_run] | {cause=[player]} | That's it, we're leaving! Split up! Go go go!
+- line 3125: reply | [g_run] | {cause=[player]} | We can't win this one! Scatter! Tell the golem!
+- line 3126: reply | [g_run] | {personality=[proud], cause=[player]} | I'm not afraid! I'm just... somewhere else! Run!
+- line 3127: reply | [g_run] | {personality=[shy], cause=[player]} | Eep! Run! Everyone run! Why aren't you running?!
+- line 3128: reply | [g_run] | {personality=[cheerful], cause=[player]} | Run away! Run away! Smiling! Run!
+- line 3129: reply | [g_run] | {cause=[monster]} | ZOMBIES! Run! Everyone run! Different directions!
+- line 3130: reply | [g_run] | {cause=[monster]} | Too many! Too many! Scatter! Doors! Houses!
+- line 3131: reply | [g_run] | {cause=[monster]} | I'm not ready for this! Run! Into the houses!
+- line 3132: reply | [g_run] | {personality=[grumpy], cause=[monster]} | I hate this! I hate all of this! Run!
+- line 3133: reply | [g_run_reply] | {cause=[player]} | Right behind you! No, in front of you! Moving!
+- line 3134: reply | [g_run_reply] | {cause=[player]} | Don't wait for me! Wait. Wait for me!
+- line 3135: reply | [g_run_reply] | {cause=[player]} | Why are you so fast?! Go go go!
+- line 3136: reply | [g_run_reply] | {personality=[chatty], cause=[player]} | I'm running! I'm talking and running! It's not easy! Wait for me!
+- line 3137: reply | [g_run_reply] | {cause=[monster]} | I'm out! I'm gone! Nobody look back!
+- line 3138: reply | [g_run_reply] | {cause=[monster]} | Running! Running! Is the door open? Anyone?
+- line 3139: reply | [g_run_reply] | {cause=[monster]} | Save yourselves! And save me a spot! Run!
+- line 3141: reply | [g_rally] | {cause=[player]} | We've had enough. Everyone, call the golem. Together. Now.
+- line 3142: reply | [g_rally] | {cause=[player]} | That's it. We're a group. We do this together. GOLEM!
+- line 3143: reply | [g_rally] | {cause=[player]} | Everyone shout at once! The golem will hear!
+- line 3144: reply | [g_rally] | {personality=[proud], cause=[player]} | We are the village. And the village does not tolerate this. GOLEM!
+- line 3145: reply | [g_rally] | {personality=[grumpy], cause=[player]} | I've been waiting to do this. Everyone: GOLEM!
+- line 3146: reply | [g_rally] | {personality=[cheerful], cause=[player]} | Okay, everyone, big smiles and big voices. GOLEM, please!
+- line 3147: reply | [g_rally] | {cause=[monster]} | Rally to me! Stay tight! The golem will come!
+- line 3148: reply | [g_rally] | {cause=[monster]} | We hold! We shout! We fight if we have to! Together!
+- line 3149: reply | [g_rally] | {cause=[monster]} | Everyone grab something! A shovel! A loaf! Stay together!
+- line 3150: reply | [g_rally_reply] | {cause=[player]} | Yeah! Golem! GOLEM! Over here!
+- line 3151: reply | [g_rally_reply] | {cause=[player]} | Everyone shout! LOUDER! Together!
+- line 3152: reply | [g_rally_reply] | {cause=[player]} | You've messed with the wrong group! GOLEM!
+- line 3153: reply | [g_rally_reply] | {personality=[shy], cause=[player]} | Um. Golem. Please. Golem please. Thank you.
+- line 3154: reply | [g_rally_reply] | {cause=[monster]} | Behind you! All of us! Behind you!
+- line 3155: reply | [g_rally_reply] | {cause=[monster]} | I've got a loaf! It's not much! But it's a loaf!
+- line 3156: reply | [g_rally_reply] | {cause=[monster]} | We're a group! A big scary group! Mostly scary!
+- line 3159: reply | [hangout] | {time=[day]} | Nice day for standing around. We do it well.
+- line 3160: reply | [hangout] | {time=[day]} | I could do this all day. I'm doing this all day.
+- line 3161: reply | [hangout] | {time=[day]} | Did you see the baker today? I saw the baker. Say nothing.
+- line 3162: reply | [hangout] | {time=[day]} | I'm not saying the farmer cheats. I'm saying his carrots are suspiciously large.
+- line 3163: reply | [hangout] | {weather=[clear], time=[day]} | Not a cloud. Perfect for gossip.
+- line 3164: reply | [hangout] | {weather=[rain]} | Rain again. At least it keeps the zombies in. I mean, out.
+- line 3165: reply | [hangout] | {time=[night]} | Don't go out after dark. I mean it. I mean it every night.
+- line 3166: reply | [hangout] | {personality=[chatty]} | And then I said, I said to him, I said... where was I?
+- line 3167: reply | [hangout] | {personality=[chatty]} | Did I tell you about my cousin? I did? I'll tell you again.
+- line 3168: reply | [hangout] | {personality=[grumpy]} | Nothing good has happened since the well got fixed.
+- line 3169: reply | [hangout] | {personality=[grumpy]} | Bah. Another meeting. Another nothing.
+- line 3170: reply | [hangout] | {personality=[cheerful]} | Isn't this lovely? Just us, the road, and the sky!
+- line 3171: reply | [hangout] | {personality=[cheerful]} | Everyone's so nice today! I'm just saying!
+- line 3172: reply | [hangout] | {personality=[proud]} | My house is the best house on this street. Not that I'm comparing.
+- line 3173: reply | [hangout] | {personality=[proud]} | Look at the road. My family laid that path. Mostly.
+- line 3174: reply | [hangout] | {personality=[shy]} | ...Sorry. Did anybody say anything? No? I'll just stand here.
+- line 3175: reply | [hangout] | {job=[farmer]} | The crops are fine. I'm not worried. I'm a little worried.
+- line 3176: reply | [hangout] | {job=[librarian]} | I was reading about road maintenance earlier. It's riveting. Anyone?
+- line 3177: reply | [hangout] | {job=[butcher]} | Nothing like a quiet afternoon. And a sharp knife. Hypothetically.
+- line 3178: reply | [hangout] | {job=[cleric]} | I see good things coming. Or bad. It's blurry.
+- line 3179: reply | [hangout] | {job=[weaponsmith]} | Business is slow. People don't need swords until they do.
+- line 3180: reply | [hangout] | {job=[armorer]} | If it doesn't dent, it's not armor. If it dents, it's art.
+- line 3181: reply | [hangout] | {job=[fisherman]} | The river's full of fish. And excuses. I use both.
+- line 3182: reply | [hangout] | {job=[shepherd]} | The sheep had a wonderful morning. I did not.
+- line 3183: reply | [hangout_reply] | {time=[day]} | Hm. Yeah. I suppose so.
+- line 3184: reply | [hangout_reply] | {time=[day]} | Ha! You're not wrong. You're never wrong. It's annoying.
+- line 3185: reply | [hangout_reply] | {time=[day]} | I heard that too. From a different source. Same story.
+- line 3186: reply | [hangout_reply] | {weather=[rain]} | Typical. We always say that.
+- line 3187: reply | [hangout_reply] | {time=[night]} | You always say that. And we're always fine. Mostly.
+- line 3188: reply | [hangout_reply] | {personality=[chatty]} | Oh! Oh! That reminds me! Did I ever tell you...
+- line 3189: reply | [hangout_reply] | {personality=[grumpy]} | Not worth the breath. But yes.
+- line 3190: reply | [hangout_reply] | {personality=[cheerful]} | I love our little talks! Never change!
+- line 3191: reply | [hangout_reply] | {personality=[proud]} | Naturally. Obviously. I'd have said it better.
+- line 3192: reply | [hangout_reply] | {personality=[shy]} | ...Yes. Me too. I think. Sorry.
+- line 3193: reply | [hangout_reply] | {job=[farmer]} | Don't get me started on weeds.
+- line 3194: reply | [hangout_reply] | {job=[librarian]} | Shh. It's the quiet part of the street.
+- line 3195: reply | [hangout_reply] | {job=[cleric]} | The universe agrees. Mostly.
+- line 3196: reply | [hangout_reply] | {job=[butcher]} | That's a fair point. Fair cuts, too.
+- line 3197: reply | [hangout_reply] | {group=[pair]} | Between the two of us, we know everything. And nothing.
+- line 3198: reply | [hangout_reply] | {group=[trio, quad]} | We should do this more often. We do this daily.
+- line 3331: reply | [g_bye] | {mood=[friendly], group=[trio, quad, pair]} | Bye now!
+- line 3332: reply | [g_bye] | {mood=[friendly], group=[trio, quad, pair]} | Come back soon! We mean it!
+- line 3333: reply | [g_bye] | {mood=[friendly], group=[trio, quad, pair]} | Take care, friend!
+- line 3334: reply | [g_bye] | {mood=[friendly], personality=[cheerful], group=[trio, quad, pair]} | Bye! Smile on the way out!
+- line 3335: reply | [g_bye] | {mood=[friendly], personality=[chatty], group=[trio, quad, pair]} | Oh, and one more thing... never mind. Bye!
+- line 3336: reply | [g_bye] | {mood=[neutral], group=[trio, quad, pair]} | Bye.
+- line 3337: reply | [g_bye] | {mood=[neutral], group=[trio, quad, pair]} | See you around.
+- line 3338: reply | [g_bye] | {mood=[neutral], group=[trio, quad, pair]} | Hrmm. Take care.
+- line 3339: reply | [g_bye] | {mood=[neutral], personality=[shy], group=[trio, quad, pair]} | ...Bye. Bye.
+- line 3340: reply | [g_bye] | {mood=[annoyed], group=[trio, quad, pair]} | Yes. Go.
+- line 3341: reply | [g_bye] | {mood=[annoyed], group=[trio, quad, pair]} | Close the door on your way out. There's no door. Just go.
+- line 3354: reply | [g_dismiss] | {mood=[friendly], group=[trio, quad, pair]} | Yes, that's right. Come back later!
+- line 3355: reply | [g_dismiss] | {mood=[friendly], group=[trio, quad, pair]} | Mmhm. We'll see you around, friend.
+- line 3356: reply | [g_dismiss] | {mood=[neutral], group=[trio, quad, pair]} | Agreed. Off we go.
+- line 3357: reply | [g_dismiss] | {mood=[neutral], group=[trio, quad, pair]} | Yeah. That's enough, I think.
+- line 3358: reply | [g_dismiss] | {mood=[neutral], personality=[shy], group=[trio, quad, pair]} | ...Yes. Please. That's enough.
+- line 3359: reply | [g_dismiss] | {mood=[annoyed], group=[trio, quad, pair]} | Exactly. Not another word.
+- line 3360: reply | [g_dismiss] | {mood=[annoyed], group=[trio, quad, pair]} | What they said. Go away.
+- line 3361: reply | [g_dismiss] | {mood=[annoyed], personality=[grumpy], group=[trio, quad, pair]} | Finally somebody said it.
+- line 3362: reply | [g_dismiss] | {mood=[annoyed], personality=[proud], group=[trio, quad, pair]} | We are in complete agreement. Leave us.
+- line 3415: reply | [g_interrupt] | {mood=[friendly], group=[trio, quad, pair]} | Who was talking? Was it me?
+- line 3416: reply | [g_interrupt] | {mood=[friendly], group=[trio, quad, pair]} | I'd say it was rude, but it was also kind of funny.
+- line 3417: reply | [g_interrupt] | {mood=[friendly], group=[trio, quad, pair]} | Wait, I was about to say that! Same thing, right?
+- line 3418: reply | [g_interrupt] | {mood=[friendly], personality=[cheerful], group=[trio, quad, pair]} | Let them in! There's room for everyone!
+- line 3419: reply | [g_interrupt] | {mood=[neutral], group=[trio, quad, pair]} | I was going somewhere with that. I'll never know where.
+- line 3420: reply | [g_interrupt] | {mood=[neutral], group=[trio, quad, pair]} | Hrmm. You get one of those. Per day.
+- line 3421: reply | [g_interrupt] | {mood=[neutral], group=[trio, quad, pair]} | Don't encourage them. They'll do it again.
+- line 3422: reply | [g_interrupt] | {mood=[neutral], personality=[shy], group=[trio, quad, pair]} | ...I wasn't going to say anything anyway. Don't mind me.
+- line 3423: reply | [g_interrupt] | {mood=[annoyed], group=[trio, quad, pair]} | Right? The nerve!
+- line 3424: reply | [g_interrupt] | {mood=[annoyed], group=[trio, quad, pair]} | Say something. No, wait, don't. They'll interrupt that too.
+- line 3425: reply | [g_interrupt] | {mood=[annoyed], personality=[grumpy], group=[trio, quad, pair]} | I told you. Didn't I tell you? They always do this.
+- line 3429: reply | [overheard] | {} | The carrots are coming up crooked again.
+- line 3430: reply | [overheard] | {job=[farmer]} | I talk to my wheat every morning. It's started ignoring me.
+- line 3431: reply | [overheard] | {} | Did you see the size of the farmer's pumpkin? Unnatural.
+- line 3432: reply | [overheard_reply] | {thread=[crops]} | Crooked carrots taste the same. Mostly.
+- line 3433: reply | [overheard_reply] | {thread=[crops]} | It's the rain. Or the lack of rain. One of the rains.
+- line 3434: reply | [overheard_reply] | {thread=[crops]} | He uses bone meal. Don't tell anyone I told you.
+- line 3435: reply | [overheard_reply] | {personality=[grumpy], thread=[crops]} | Back in my day, crops grew straight. And quietly.
+- line 3436: reply | [overheard_end] | {thread=[crops]} | Well. As long as there's bread.
+- line 3437: reply | [overheard_end] | {thread=[crops]} | Let's not talk about vegetables at dinner.
+- line 3439: reply | [overheard] | {weather=[rain]} | Rain again. My hat's never been this wet.
+- line 3440: reply | [overheard] | {weather=[rain]} | Is it raining harder, or am I getting smaller?
+- line 3441: reply | [overheard_reply] | {thread=[rain]} | Good for the crops, bad for the hat.
+- line 3442: reply | [overheard_reply] | {thread=[rain]} | You could stand under a roof. Just an idea.
+- line 3443: reply | [overheard_reply] | {personality=[cheerful], thread=[rain]} | I like it! Everything smells like wet dirt!
+- line 3444: reply | [overheard_end] | {thread=[rain]} | Let's stand somewhere drier and complain there.
+- line 3445: reply | [overheard_end] | {thread=[rain]} | It'll stop. It always stops. Eventually.
+- line 3447: reply | [overheard] | {} | The golem looked at me funny this morning.
+- line 3448: reply | [overheard] | {} | Has anyone ever seen the golem sleep?
+- line 3449: reply | [overheard] | {near=[golem]} | Don't look now, the golem's doing his rounds.
+- line 3450: reply | [overheard_reply] | {thread=[golem]} | He looks at everyone funny. It's his face.
+- line 3451: reply | [overheard_reply] | {thread=[golem]} | He gave a kid a flower yesterday. I nearly cried.
+- line 3452: reply | [overheard_reply] | {thread=[golem]} | I asked him once. He just stood there. For an hour.
+- line 3453: reply | [overheard_reply] | {personality=[shy], thread=[golem]} | ...I wave at him. He never waves back.
+- line 3454: reply | [overheard_end] | {thread=[golem]} | Still, glad he's ours.
+- line 3455: reply | [overheard_end] | {thread=[golem]} | Best neighbour we've got. Doesn't eat much.
+- line 3457: reply | [overheard] | {} | Have you seen what the librarian charges for a book now?
+- line 3458: reply | [overheard] | {} | Three emeralds for a loaf. Three!
+- line 3459: reply | [overheard_reply] | {thread=[prices]} | It's the paper. Paper's gone up.
+- line 3460: reply | [overheard_reply] | {thread=[prices]} | I trade with the travelling folk now. Cheaper. Stranger, but cheaper.
+- line 3461: reply | [overheard_reply] | {personality=[proud], thread=[prices]} | My prices are fair. Everyone else's are criminal.
+- line 3462: reply | [overheard_end] | {thread=[prices]} | Let's just say emeralds don't grow on trees.
+- line 3463: reply | [overheard_end] | {thread=[prices]} | Nobody's buying anything this week anyway.
+- line 3465: reply | [overheard] | {} | There's a cat sleeping on my roof again.
+- line 3466: reply | [overheard] | {} | The cat brought me a phantom wing. I think it's a gift.
+- line 3467: reply | [overheard_reply] | {thread=[cat]} | It's not your roof anymore. It's the cat's roof.
+- line 3468: reply | [overheard_reply] | {thread=[cat]} | At least it keeps the creepers away.
+- line 3469: reply | [overheard_reply] | {personality=[cheerful], thread=[cat]} | Did you give it a name? Give it a name!
+- line 3470: reply | [overheard_end] | {thread=[cat]} | We all work for the cats, really.
+- line 3471: reply | [overheard_end] | {thread=[cat]} | Leave it some fish. Keep it on our side.
+- line 3473: reply | [overheard] | {} | That travelling trader's back. With the llamas.
+- line 3474: reply | [overheard] | {} | Where does the travelling trader even sleep?
+- line 3475: reply | [overheard_reply] | {thread=[trader]} | Those llamas spit. I've been spat on. Twice.
+- line 3476: reply | [overheard_reply] | {thread=[trader]} | He sold me a single block of sand for an emerald.
+- line 3477: reply | [overheard_reply] | {thread=[trader]} | He drinks his own potions and vanishes. Very suspicious.
+- line 3478: reply | [overheard_end] | {thread=[trader]} | Count your emeralds after he leaves.
+- line 3479: reply | [overheard_end] | {thread=[trader]} | I still bought the sand, though.
+- line 3481: reply | [overheard] | {} | Someone's been selling odd things out of a cloak. Have you seen him?
+- line 3482: reply | [overheard] | {} | The one in the hood winked at me. Do I wink back?
+- line 3483: reply | [overheard_reply] | {thread=[shady]} | Don't buy anything glowing. That's my only rule.
+- line 3484: reply | [overheard_reply] | {thread=[shady]} | He offered me a burger. I don't know what a burger is.
+- line 3485: reply | [overheard_reply] | {thread=[shady]} | The golem won't go near him. That tells you something.
+- line 3486: reply | [overheard_reply] | {personality=[chatty], thread=[shady]} | I bought one thing. One! It was delicious. I'm worried.
+- line 3487: reply | [overheard_end] | {thread=[shady]} | Best not to ask where he gets it.
+- line 3488: reply | [overheard_end] | {thread=[shady]} | If he asks, we never spoke of him.
+- line 3490: reply | [overheard] | {} | I lent the librarian my only book. He's "still reading it".
+- line 3491: reply | [overheard] | {job=[librarian]} | I've alphabetized the shelves. By smell this time.
+- line 3492: reply | [overheard_reply] | {thread=[books]} | He's been "still reading" mine since spring.
+- line 3493: reply | [overheard_reply] | {thread=[books]} | You can read? Since when?
+- line 3494: reply | [overheard_reply] | {personality=[proud], thread=[books]} | I wrote a book once. Mostly about me.
+- line 3495: reply | [overheard_end] | {thread=[books]} | Words are overrated anyway. Hrmm.
+- line 3496: reply | [overheard_end] | {thread=[books]} | Next time, lend him a rock.
+- line 3498: reply | [overheard] | {} | The children are playing tag on the roofs again.
+- line 3499: reply | [overheard] | {} | One of the kids called me "old". I'm in my prime!
+- line 3500: reply | [overheard_reply] | {thread=[kids]} | We did that at their age. Off the church, even.
+- line 3501: reply | [overheard_reply] | {thread=[kids]} | They're fast. I can't catch them. I've stopped trying.
+- line 3502: reply | [overheard_reply] | {personality=[grumpy], thread=[kids]} | Kids today. Running. Jumping. Being happy. Disgraceful.
+- line 3503: reply | [overheard_end] | {thread=[kids]} | They'll grow out of it. Into us.
+- line 3504: reply | [overheard_end] | {thread=[kids]} | At least they're not zombies.
+- line 3506: reply | [overheard] | {} | My cousin says there were pillagers near the next village.
+- line 3507: reply | [overheard] | {} | I had the bell dream again. You know the one.
+- line 3508: reply | [overheard_reply] | {thread=[raid]} | Don't say that. Saying it makes it happen.
+- line 3509: reply | [overheard_reply] | {thread=[raid]} | I keep a spare bed in the cellar. Just in case.
+- line 3510: reply | [overheard_reply] | {personality=[proud], thread=[raid]} | Let them come. I'll... point the golem at them.
+- line 3511: reply | [overheard_end] | {thread=[raid]} | Let's talk about something nicer. Like bread.
+- line 3512: reply | [overheard_end] | {thread=[raid]} | Ring the bell if you see anything. Loudly.
+- line 3514: reply | [overheard] | {weather=[clear], time=[day]} | Lovely day for it.
+- line 3515: reply | [overheard] | {weather=[clear], time=[day]} | Not a cloud. I don't trust it.
+- line 3516: reply | [overheard_reply] | {thread=[niceday]} | For what? For standing here? Yes, perfect.
+- line 3517: reply | [overheard_reply] | {thread=[niceday]} | Enjoy it. It'll rain by supper.
+- line 3518: reply | [overheard_reply] | {personality=[cheerful], thread=[niceday]} | Every day's a lovely day if you squint!
+- line 3519: reply | [overheard_end] | {thread=[niceday]} | Hrmm. Agreed.
+- line 3520: reply | [overheard_end] | {thread=[niceday]} | Right. Back to doing nothing.
+- line 3522: reply | [overheard] | {} | Somebody dropped a bucket down the well.
+- line 3523: reply | [overheard] | {} | The well water tastes like iron today.
+- line 3524: reply | [overheard_reply] | {thread=[well]} | Was it you? It was you, wasn't it.
+- line 3525: reply | [overheard_reply] | {thread=[well]} | That's the golem. He washes in it. Don't think about it.
+- line 3526: reply | [overheard_reply] | {thread=[well]} | It's good for you. Probably.
+- line 3527: reply | [overheard_end] | {thread=[well]} | Drink from the river for a while, then.
+- line 3528: reply | [overheard_end] | {thread=[well]} | I'm switching to milk.
+- line 3530: reply | [overheard] | {time=[night]} | Getting dark. Everyone home soon?
+- line 3531: reply | [overheard] | {time=[night]} | Did you hear groaning just now? Or was that you?
+- line 3532: reply | [overheard_reply] | {thread=[dark]} | That was my stomach. I skipped supper.
+- line 3533: reply | [overheard_reply] | {thread=[dark]} | Five more minutes. Then I'm in bed with the door shut.
+- line 3534: reply | [overheard_reply] | {personality=[shy], thread=[dark]} | I'm already home in my head.
+- line 3535: reply | [overheard_end] | {thread=[dark]} | Doors shut, everyone. Goodnight.
+- line 3536: reply | [overheard_end] | {thread=[dark]} | Last one inside is zombie food.
+- line 3539: reply | [overheard_you] | {history=[rude, heard_bad]} | Don't look. That's the one who's been rude to everyone.
+- line 3540: reply | [overheard_you] | {history=[rude, heard_bad]} | Oh no. It's {player}. Act natural.
+- line 3541: reply | [overheard_you] | {history=[witnessed]} | That's the one who hit somebody. Keep your voice down.
+- line 3542: reply | [overheard_reply] | {thread=[you_bad]} | Keep walking, keep walking...
+- line 3543: reply | [overheard_reply] | {thread=[you_bad]} | I heard they insulted the baker's nose. The baker!
+- line 3544: reply | [overheard_reply] | {personality=[proud], thread=[you_bad]} | I'm not afraid. I'm just standing behind you.
+- line 3545: reply | [overheard_reply] | {personality=[grumpy], thread=[you_bad]} | Shouldn't be allowed in the village, that one.
+- line 3546: reply | [overheard_end] | {thread=[you_bad]} | Is it gone? Tell me when it's gone.
+- line 3547: reply | [overheard_end] | {thread=[you_bad]} | Phew. I think they heard us.
+- line 3549: reply | [overheard_you] | {history=[heard_good, regular]} | Look, it's {player}! The nice one.
+- line 3550: reply | [overheard_you] | {history=[heard_good, regular]} | That's {player}. Always says hello. Lovely sort.
+- line 3551: reply | [overheard_reply] | {thread=[you_good]} | Wave! No, not like that. Normal wave.
+- line 3552: reply | [overheard_reply] | {thread=[you_good]} | Brought me bread once. Never forgot it.
+- line 3553: reply | [overheard_reply] | {personality=[shy], thread=[you_good]} | ...I like them. Don't tell them I said that.
+- line 3554: reply | [overheard_end] | {thread=[you_good]} | We should invite them to the feast.
+- line 3555: reply | [overheard_end] | {thread=[you_good]} | Good egg, that one.
+- line 3557: reply | [overheard_you] | {history=[first_meeting]} | Who's that? Never seen them before.
+- line 3558: reply | [overheard_you] | {history=[first_meeting]} | A stranger. Quick, look busy.
+- line 3559: reply | [overheard_reply] | {thread=[you_new]} | Traveller, by the look of it. Or lost.
+- line 3560: reply | [overheard_reply] | {thread=[you_new]} | Looks friendly. They always look friendly at first.
+- line 3561: reply | [overheard_reply] | {personality=[chatty], thread=[you_new]} | Should we say hello? I'm going to say hello. Later.
+- line 3562: reply | [overheard_end] | {thread=[you_new]} | Let's see if they stay.
+- line 3563: reply | [overheard_end] | {thread=[you_new]} | Nobody tell them about the well.
+- line 3565: reply | [overheard_you] | {held=[sword, explosive, sword_netherite, bow, sword_diamond, axe]} | Why is that one carrying a weapon through the square?
+- line 3566: reply | [overheard_reply] | {thread=[you_armed]} | Zombie hunting, hopefully. Hopefully zombies.
+- line 3567: reply | [overheard_reply] | {thread=[you_armed]} | I'm standing behind the well. Just in case.
+- line 3568: reply | [overheard_reply] | {personality=[proud], thread=[you_armed]} | I could take them. Probably. With a shovel.
+- line 3569: reply | [overheard_end] | {thread=[you_armed]} | Just smile until they're gone.
+- line 3571: reply | [overheard_you] | {state=[prone]} | Is that person... crawling? Through the village?
+- line 3572: reply | [overheard_you] | {state=[prone]} | Don't stare. Some people walk on their bellies. It's fine.
+- line 3573: reply | [overheard_reply] | {thread=[you_prone]} | Maybe they lost something small.
+- line 3574: reply | [overheard_reply] | {thread=[you_prone]} | It's a new fashion. Very low.
+- line 3575: reply | [overheard_reply] | {personality=[cheerful], thread=[you_prone]} | Should we join in? I think we should join in.
+- line 3576: reply | [overheard_end] | {thread=[you_prone]} | I've seen stranger. Not much stranger, though.
+- line 3578: reply | [overheard_you] | {held=[bacon, bread, burger, cake, sweets, meat_cooked]} | Smell that? The stranger's got food.
+- line 3579: reply | [overheard_reply] | {thread=[you_food]} | Don't stare at it. They'll think we're hungry.
+- line 3580: reply | [overheard_reply] | {thread=[you_food]} | We ARE hungry.
+- line 3581: reply | [overheard_end] | {thread=[you_food]} | Maybe they'll share. People share.
+- line 3583: reply | [overheard_you] | {state=[diamond_armor]} | Look at all that diamond. Show-off.
+- line 3584: reply | [overheard_reply] | {thread=[you_shiny]} | Must clank when they sleep.
+- line 3585: reply | [overheard_reply] | {thread=[you_shiny]} | That's three houses' worth, walking around.
+- line 3586: reply | [overheard_end] | {thread=[you_shiny]} | I'd still rather have a good hat.
+- line 3588: reply | [overheard_you] | {state=[pumpkin_head]} | Why is there a pumpkin walking about?
+- line 3589: reply | [overheard_reply] | {thread=[you_pumpkin]} | It's a person. In a pumpkin. Somehow that's worse.
+- line 3590: reply | [overheard_reply] | {thread=[you_pumpkin]} | Endermen, I think. They don't like being looked at.
+- line 3591: reply | [overheard_end] | {thread=[you_pumpkin]} | Don't make eye contact. With either of them.
+- line 3594: reply | [route_start] | {route=[curious_wander]} | Let's see what's down here today.
+- line 3595: reply | [route_start] | {route=[evening_stroll]} | Nothing like an evening stroll. Nothing at all.
+- line 3596: reply | [route_start] | {route=[morning_rounds]} | Morning rounds. Work, bell, home. Same as always.
+- line 3597: reply | [route_start] | {route=[market_run]} | Market run! If I'm quick I'll beat the farmer.
+- line 3598: reply | [route_start] | {route=[well_visit]} | Just popping to the well.
+- line 3599: reply | [route_start] | {route=[gossip_circuit]} | Right. Who's got news today?
+- line 3600: reply | [route_start] | {route=[long_way_home]} | I'll take the long way home. The short way's boring.
+- line 3601: reply | [route_start] | {route=[field_check]} | Off to check the fields. They won't check themselves.
+- line 3602: reply | [route_start] | {route=[fence_inspection]} | Time to check the fences. Somebody has to.
+- line 3603: reply | [route_start] | {route=[garden_admirer]} | The flowers should be out. Let's go see.
+- line 3604: reply | [route_start] | {route=[sunset_watcher]} | Sun's going down. Best seat's at the edge of town.
+- line 3605: reply | [route_start] | {route=[bell_loiterer]} | I'll be by the bell if anyone needs me. Nobody will.
+- line 3606: reply | [route_start] | {route=[errand_runner]} | Errands, errands, errands.
+- line 3607: reply | [route_start] | {route=[window_shopper]} | Just looking. I'm only ever just looking.
+- line 3608: reply | [route_start] | {route=[edge_patrol]} | Patrolling. Someone has to watch the edges.
+- line 3609: reply | [route_start] | {route=[riverside_walk]} | Down to the water. The fish won't watch themselves.
+- line 3610: reply | [route_start] | {route=[square_lap]} | Once around the square. For my knees.
+- line 3611: reply | [route_start] | {route=[neighbourly_visits]} | Time to visit the neighbours. Unannounced. As is tradition.
+- line 3612: reply | [route_start] | {route=[shortcut_taker]} | Shortcut. Trust me. Through here.
+- line 3613: reply | [route_start] | {route=[dawdler]} | No rush. There's never any rush.
+- line 3614: reply | [route_start] | {route=[pacer]} | Need to think. Walking helps. Back and forth.
+- line 3615: reply | [route_start] | {route=[stargazer]} | Clear sky tonight. I'll be counting.
+- line 3616: reply | [route_start] | {route=[rain_walker]} | Rain! Perfect walking weather.
+- line 3617: reply | [route_start] | {route=[rain_dodger]} | Quick, before the clouds change their mind.
+- line 3618: reply | [route_start] | {route=[busybody]} | I'll just see what everyone's up to. Casually.
+- line 3619: reply | [route_start] | {route=[side_street_shuffle]} | Side streets. Fewer people. Fewer questions.
+- line 3620: reply | [route_start] | {route=[main_road_parade]} | Down the main road. Let them see me.
+- line 3621: reply | [route_start] | {route=[lost_again]} | Where was I going? Oh well. This way.
+- line 3622: reply | [route_start] | {route=[supply_run]} | Supplies. Then home. Then a nap.
+- line 3623: reply | [route_start] | {route=[workshop_hop]} | Let's see who's working and who's pretending.
+- line 3624: reply | [route_start] | {route=[bench_warmer]} | I'll sit by the road a while. Watch the world.
+- line 3625: reply | [route_start] | {route=[night_owl]} | Bed? Not yet. The night's young.
+- line 3626: reply | [route_start] | {route=[early_bird]} | First one up again. Naturally.
+- line 3627: reply | [route_start] | {route=[lunch_break]} | Lunch break. Don't tell anyone where I went.
+- line 3628: reply | [route_start] | {route=[flower_picker]} | A few flowers for the house. Just a few.
+- line 3629: reply | [route_start] | {route=[crop_counter]} | Time to count the crops. Again.
+- line 3630: reply | [route_start] | {route=[golem_fan]} | I'm going to go watch the golem. He's so tall.
+- line 3631: reply | [route_start] | {route=[cat_chaser]} | Here, kitty kitty. Come back. Kitty!
+- line 3632: reply | [route_blocked] | {} | Who put this here? This was my path!
+- line 3633: reply | [route_blocked] | {} | Hrmm. Can't get through. Fine. Around, then.
+- line 3634: reply | [route_blocked] | {} | Somebody's blocked the road. I'm writing a complaint.
+- line 3635: reply | [route_blocked] | {personality=[grumpy]} | Every day, something new in my way.
+- line 3636: reply | [route_blocked] | {personality=[proud]} | I'll go around. Not because I have to. Because I choose to.
+- line 3637: reply | [route_blocked] | {personality=[shy]} | ...Oh. Um. I'll find another way.
+- line 3638: reply | [route_blocked] | {route=[shortcut_taker]} | So much for the shortcut.
+- line 3639: reply | [route_blocked] | {route=[lost_again]} | This is why I keep getting lost.
+- line 3640: reply | [route_rain] | {} | Rain! I'm heading in.
+- line 3641: reply | [route_rain] | {} | And there's the rain. Home it is.
+- line 3642: reply | [route_rain] | {personality=[grumpy]} | Of course it's raining. Of course it is.
+- line 3643: reply | [route_rain] | {route=[rain_dodger]} | Not today, clouds. Not today!
+- line 3644: reply | [route_rain] | {route=[evening_stroll, sunset_watcher]} | So much for the sunset.
+- line 3645: reply | [route_rain] | {route=[garden_admirer, flower_picker]} | The flowers will love this. I won't.
+- line 3646: reply | [route_danger] | {} | Monster! Inside, inside!
+- line 3647: reply | [route_danger] | {} | Nope. Not walking past that. Home!
+- line 3648: reply | [route_danger] | {} | I'm cutting my walk short. Very short. Now.
+- line 3649: reply | [route_danger] | {personality=[proud]} | I'm not running. I'm walking quickly. With purpose.
+- line 3650: reply | [route_danger] | {personality=[shy]} | Eep!
+- line 3651: reply | [route_curious] | {} | Ooh, what've you got there?
+- line 3652: reply | [route_curious] | {} | Hello! Just having a look. Don't mind me.
+- line 3653: reply | [route_curious] | {} | I saw you from down the road. Had to come and see.
+- line 3654: reply | [route_curious] | {held=[sword, sword_netherite, sword_diamond]} | That's a big sword. Is it for zombies? Please say zombies.
+- line 3655: reply | [route_curious] | {held=[gold, diamond, emerald]} | Is that... shiny? Can I see? I won't touch. Much.
+- line 3656: reply | [route_curious] | {held=[bacon, bread, burger, cake, sweets, meat_cooked]} | Something smells good. Very good. Is that for sharing?
+- line 3657: reply | [route_curious] | {held=[flower]} | A flower! For me? No? Still lovely.
+- line 3658: reply | [route_curious] | {held=[book, enchanted_book]} | A book! What's it about? Is it about me?
+- line 3659: reply | [route_curious] | {held=[fishing_rod, fish]} | Catch anything? Liar. Show me.
+- line 3660: reply | [route_curious] | {state=[prone]} | Why are you down there? Is there something on the ground?
+- line 3661: reply | [route_curious] | {personality=[shy]} | ...Sorry. I was curious. I'll go.
+- line 3662: reply | [route_curious] | {route=[busybody]} | Just checking on everyone. You're on my list.
+- line 3709: reply | [g_interrupt] | {humor=[dry], mood=[friendly, neutral, annoyed], group=[trio, quad, pair]} | We're in a meeting. The agenda is standing right here. You're not on it.
+- line 3710: reply | [g_interrupt] | {humor=[dry], mood=[friendly, neutral, annoyed], group=[trio, quad, pair]} | Oh, please, go ahead. We only have the entire day to ourselves.
+- line 3711: reply | [g_interrupt] | {humor=[dry], mood=[friendly, neutral, annoyed], group=[trio, quad, pair]} | Rude. We were having a moment. A boring moment, but ours.
+- line 3712: reply | [g_interrupt] | {humor=[dry], mood=[friendly, neutral, annoyed], group=[trio, quad, pair]} | And here we thought the bell was the loudest thing in town.
+- line 3713: reply | [g_interrupt] | {humor=[dry], mood=[friendly, neutral, annoyed], group=[trio, quad, pair]} | Funny how the loudest person always arrives right after the quiet part.
+- line 3714: reply | [g_interrupt] | {humor=[dry], mood=[friendly, neutral, annoyed], group=[trio, quad, pair]} | I had a point. It left when you arrived.
+- line 3715: reply | [g_interrupt] | {humor=[dry], mood=[friendly, neutral, annoyed], group=[trio, quad, pair]} | Sure, interrupt us. It's not like we've been practicing this chat for weeks.
+- line 3716: reply | [g_interrupt] | {humor=[dry], mood=[friendly, neutral, annoyed], group=[trio, quad, pair]} | We have a system here. You just broke it.
+- line 3717: reply | [g_interrupt] | {humor=[dry], mood=[friendly, neutral, annoyed], group=[trio, quad, pair]} | Oh, are we letting anyone talk now?
+- line 3718: reply | [g_interrupt] | {humor=[dry], mood=[friendly, neutral, annoyed], group=[trio, quad, pair]} | Just one thing: no.
+- line 3719: reply | [g_bye] | {humor=[dry], mood=[friendly, neutral], group=[trio, quad, pair]} | Well. That was the most interesting thing to happen all week. Which isn't saying much.
+- line 3720: reply | [g_bye] | {humor=[dry], mood=[friendly, neutral], group=[trio, quad, pair]} | Off you go, then. We'll act like we didn't enjoy it.
+- line 3721: reply | [g_bye] | {humor=[dry], mood=[friendly, neutral], group=[trio, quad, pair]} | Goodbye. We'll hold a small ceremony. In silence.
+- line 3722: reply | [g_bye] | {humor=[dry], mood=[friendly, neutral], group=[trio, quad, pair]} | Bye. Don't be a stranger. Be a slightly less loud stranger.
+- line 3723: reply | [g_bye] | {humor=[dry], mood=[friendly, neutral], group=[trio, quad, pair]} | And now we return to our regularly scheduled loitering.
+- line 3724: reply | [g_bye] | {humor=[dry], mood=[friendly, neutral], group=[trio, quad, pair]} | He's leaving. Everybody act normal. Too late.
+- line 3725: reply | [g_dismiss] | {humor=[dry], mood=[neutral, annoyed], group=[trio, quad, pair]} | Shall we? Let's pretend they're not there. We're good at that.
+- line 3726: reply | [g_dismiss] | {humor=[dry], mood=[neutral, annoyed], group=[trio, quad, pair]} | Yes, thank you, that's enough. We'll take it from here.
+- line 3727: reply | [g_dismiss] | {humor=[dry], mood=[neutral, annoyed], group=[trio, quad, pair]} | Come on, everyone. Walk away slowly. Dramatically.
+- line 3728: reply | [g_dismiss] | {humor=[dry], mood=[neutral, annoyed], group=[trio, quad, pair]} | You've had your turn. We'll file it under noise.
+- line 3729: reply | [g_dismiss] | {humor=[dry], mood=[neutral, annoyed], group=[trio, quad, pair]} | Don't engage. That's how they win.
+- line 3730: reply | [g_standup] | {humor=[dry], cause=[player]} | One of us is going to say something. Who's it going to be? Not me.
+- line 3731: reply | [g_standup] | {humor=[dry], cause=[player]} | Go on, tell them. You were so brave a minute ago.
+- line 3732: reply | [g_standup] | {humor=[dry], cause=[player]} | I'm not saying we're scared. I'm saying someone should go first.
+- line 3733: reply | [g_standup] | {humor=[dry], cause=[player]} | Right. Together, then. On three. One. Two. Actually, you go.
+- line 3734: reply | [g_backdown] | {humor=[dry], cause=[player]} | That was bolder in my head.
+- line 3735: reply | [g_backdown] | {humor=[dry], cause=[player]} | On second thought, they seem lovely.
+- line 3736: reply | [g_backdown] | {humor=[dry], cause=[player]} | We were joking. Mostly. Please don't hold it against us.
+- line 3737: reply | [g_backdown] | {humor=[dry], cause=[player]} | I'll be over here. Not looking.
+- line 3738: reply | [g_run] | {humor=[dry], cause=[player, monster]} | Everyone remain calm. And by calm, I mean run.
+- line 3739: reply | [g_run] | {humor=[dry], cause=[player, monster]} | Whoever's slowest explains this to the golem.
+- line 3740: reply | [g_run] | {humor=[dry], cause=[player, monster]} | This is a tactical retreat. Very tactical. Mostly running.
+- line 3741: reply | [g_run] | {humor=[dry], cause=[player, monster]} | Nobody panic. That's my job.
+- line 3742: reply | [g_rally] | {humor=[dry], cause=[player]} | Stay together, stay loud, and let them figure it out.
+- line 3743: reply | [g_rally] | {humor=[dry], cause=[player]} | We outnumber them. In theory.
+- line 3744: reply | [g_rally] | {humor=[dry], cause=[player]} | Fine. We are a village. We stand firm. Somebody grab the baby.
+- line 3745: reply | [g_rally] | {humor=[dry], cause=[player]} | If we go down, we go down muttering.
+- line 3746: reply | [hangout] | {humor=[dry]} | I counted the bricks on that wall twice. Do you want to know the total?
+- line 3747: reply | [hangout] | {humor=[dry]} | We're not lazy. We're conserving energy for a crisis.
+- line 3748: reply | [hangout] | {humor=[dry]} | If anyone asks, we're on a very important break.
+- line 3749: reply | [hangout] | {humor=[dry]} | Remember when something happened here? Neither do I.
+- line 3750: reply | [hangout] | {humor=[dry], time=[day]} | Nice day. Not that we'd go out and enjoy it.
+- line 3751: reply | [hangout] | {humor=[dry]} | Somebody has to hold up this wall. We volunteered.
+- line 3752: reply | [hangout_reply] | {humor=[dry]} | That's the third time you've told that story. It's gotten shorter.
+- line 3753: reply | [hangout_reply] | {humor=[dry]} | You say that every day. And every day I disagree. Quietly.
+- line 3754: reply | [hangout_reply] | {humor=[dry]} | Fascinating. Truly. I felt my eyes close in awe.
+- line 3755: reply | [hangout_reply] | {humor=[dry]} | I'd comment, but I'm saving my strength for lunch.
+- line 3756: reply | [hangout_reply] | {humor=[dry]} | Funny, that's exactly what I was thinking. I wasn't thinking anything.
+- line 3757: reply | [hangout_reply] | {humor=[dry]} | Same time tomorrow? Not that we have other plans.
+- line 3758: reply | [g_rally] | {humor=[dry], cause=[player]} | Remember: we're a village. We panic in an orderly fashion.
+- line 3809: reply | [@greet] | {humor=[dry], last=[none], mood=[friendly, neutral], callback=[sword]} | Still carrying that sword, I see. Compensating for something?
+- line 3810: reply | [@greet] | {humor=[dry], last=[none], mood=[friendly, neutral], callback=[sword]} | The sword's back. Have you taught it to behave yet?
+- line 3811: reply | [@greet] | {humor=[dry], last=[none], mood=[friendly, neutral], callback=[bow]} | The bow again. Do you aim, or just hope?
+- line 3812: reply | [@greet] | {humor=[dry], last=[none], mood=[friendly, neutral], callback=[axe]} | That axe still attached to you? I assumed someone had confiscated it.
+- line 3813: reply | [@greet] | {humor=[dry], last=[none], mood=[friendly, neutral], callback=[emerald]} | Look, emeralds. Funny how you only visit when you're holding some.
+- line 3814: reply | [@greet] | {humor=[dry], last=[none], mood=[friendly, neutral], callback=[diamond]} | Oh, the diamond again. I'll pretend I'm not staring.
+- line 3815: reply | [@greet] | {humor=[dry], last=[none], mood=[friendly, neutral], callback=[flower]} | Same flower, I see. Commitment. I respect it.
+- line 3816: reply | [@greet] | {humor=[dry], last=[none], mood=[friendly, neutral], callback=[bread]} | You've got bread. I've got hunger. Funny how that works.
+- line 3817: reply | [@greet] | {humor=[dry], last=[none], mood=[friendly, neutral], callback=[book]} | The book again. Have you gotten past the first page?
+- line 3818: reply | [@greet] | {humor=[dry], last=[none], mood=[friendly, neutral], callback=[map]} | Still lost, then? That map clearly isn't helping.
+- line 3819: reply | [@greet] | {humor=[dry], last=[none], mood=[friendly, neutral], callback=[fishing_rod]} | Fishing rod. Catch anything, or just look the part?
+- line 3820: reply | [@greet] | {humor=[dry], last=[none], mood=[friendly, neutral], callback=[pickaxe]} | The pickaxe is back. Dug yourself out of anything interesting?
+- line 3821: reply | [@greet] | {humor=[dry], last=[none], mood=[friendly, neutral], callback=[fish]} | That fish again? It smells like it's the same one.
+- line 3822: reply | [@greet] | {humor=[dry], last=[none], mood=[friendly, neutral], callback=[cake]} | Cake. Of course. You never come with a good reason, only dessert.
+- line 3823: reply | [@greet] | {humor=[dry], last=[none], mood=[friendly, neutral], callback=[torch]} | Holding a torch again. Afraid of the dark, or just dramatic?
+- line 3824: reply | [@greet] | {humor=[dry], last=[none], mood=[friendly, neutral], callback=[shears]} | Shears. Make sure you're pointing those at sheep, not me.
+- line 3825: reply | [@greet] | {humor=[dry], last=[none], mood=[friendly, neutral], callback=[potion]} | Another potion. At least this time I'm not pretending to be interested.
+- line 3826: reply | [@greet] | {humor=[dry], last=[none], mood=[friendly, neutral], callback=[hoe]} | The hoe again. Farming, or just posing?
+- line 3827: reply | [@greet] | {humor=[dry], last=[none], mood=[friendly, neutral], callback=[golden_apple]} | Golden apple. Showing off again. I'll act impressed. Sort of.
+- line 3828: reply | [@antagonize] | {humor=[dry], last=[none], mood=[friendly, neutral], callback=[sword]} | That sword hasn't helped your manners at all, has it?
+- line 3829: reply | [@antagonize] | {humor=[dry], last=[none], mood=[friendly, neutral], callback=[bread]} | You still have bread and still no point. Impressive consistency.
+- line 3830: reply | [@antagonize] | {humor=[dry], last=[none], mood=[friendly, neutral], callback=[emerald]} | Insulting me while holding emeralds? Brave. And a little rude.
+- line 3831: reply | [@antagonize] | {humor=[dry], last=[none], mood=[friendly, neutral], callback=[book]} | You and that book. You should read the chapter on manners.
+- line 3832: reply | [@antagonize] | {humor=[dry], last=[none], mood=[friendly, neutral], callback=[map]} | Same map, same attitude. At least one of you is lost.
+- line 3838: reply | [wit_respect] | {humor=[dry]} | Fine. That one was good. I hate that it was good.
+- line 3839: reply | [wit_respect] | {humor=[dry]} | Okay. Okay! Not bad. You've clearly been practicing.
+- line 3840: reply | [wit_respect] | {humor=[dry]} | Oh, you're funny. I wasn't expecting that. Don't let it go to your head.
+- line 3841: reply | [wit_respect] | {humor=[dry]} | Touché. I'd bow, but that would be admitting it.
+- line 3842: reply | [wit_respect] | {humor=[dry]} | That was almost clever. I'm going to steal it.
+- line 3843: reply | [wit_respect] | {humor=[dry]} | Hm. A worthy opponent. I'll need to up my game. Tomorrow. Maybe.
+- line 3844: reply | [wit_respect] | {humor=[dry]} | Ha. Fair. You win that round. There'll be other rounds.
+- line 3845: reply | [wit_respect] | {humor=[dry]} | I'd say I'm offended, but that was honestly well done.
+- line 3846: reply | [wit_respect] | {humor=[dry]} | Careful. Keep this up and we'll end up liking each other.
+- line 3847: reply | [wit_respect] | {humor=[dry]} | Not bad. For an amateur. Which you are. But still.
+- line 3848: reply | [wit_respect] | {humor=[dry]} | Good one. Don't tell anyone I laughed. I didn't. Face's just stuck.
+- line 3849: reply | [wit_respect] | {humor=[dry]} | You know, a lot of people try that. You're the first one to land it.
+- line 3855: reply | [straight] | {humor=[sincere], group=[trio, quad, pair]} | Please don't encourage them.
+- line 3856: reply | [straight] | {humor=[sincere], group=[trio, quad, pair]} | I'm so sorry. They're like this with everyone.
+- line 3857: reply | [straight] | {humor=[sincere], group=[trio, quad, pair]} | Ignore them. They think they're funny.
+- line 3858: reply | [straight] | {humor=[sincere], group=[trio, quad, pair]} | That's not how we speak to guests. I apologize on their behalf.
+- line 3859: reply | [straight] | {humor=[sincere], group=[trio, quad, pair]} | Can we please be nice? Just once?
+- line 3860: reply | [straight] | {humor=[sincere], group=[trio, quad, pair]} | They don't mean it. Mostly.
+- line 3861: reply | [straight] | {humor=[sincere], group=[trio, quad, pair]} | I swear we were raised better than this.
+- line 3862: reply | [straight] | {humor=[sincere], group=[trio, quad, pair]} | Oh no. Here we go again.
+- line 3863: reply | [straight] | {humor=[sincere], group=[trio, quad, pair]} | Sorry, sorry. It's a coping mechanism. For them. I'm coping differently.
+- line 3864: reply | [straight] | {humor=[sincere], group=[trio, quad, pair]} | You get used to it. Eventually. I'm not there yet.
+- line 3865: reply | [straight] | {humor=[sincere], group=[trio, quad, pair]} | I'd correct them, but I've tried. It's like arguing with weather.
+- line 3866: reply | [straight] | {humor=[sincere], group=[trio, quad, pair]} | Lovely to meet you. The rest of this wasn't my idea.
+- line 3872: reply | [joke_gossip] | {} | Did you hear what {wit} said to {target}? "{joke}"
+- line 3873: reply | [joke_gossip] | {} | I heard {wit} told {target}: "{joke}"
+- line 3874: reply | [joke_gossip] | {} | You missed it. {wit} said to {target}, and I quote: "{joke}"
+- line 3875: reply | [joke_gossip] | {} | Word is, {wit} had a go at {target}. "{joke}"
+- line 3876: reply | [joke_gossip] | {} | Somebody told me {wit} said this to {target}: "{joke}"
+- line 3877: reply | [joke_gossip] | {} | The whole village is talking. {wit} told {target}: "{joke}"
+- line 3878: reply | [joke_gossip] | {} | And then {wit} turned to {target} and said: "{joke}"
+- line 3879: reply | [joke_gossip] | {} | You'll love this. {wit} to {target}: "{joke}"
+- line 3880: reply | [joke_gossip_reply] | {} | Ha! That sounds exactly like them.
+- line 3881: reply | [joke_gossip_reply] | {} | No. They did not. They did.
+- line 3882: reply | [joke_gossip_reply] | {} | I wish I'd been there.
+- line 3883: reply | [joke_gossip_reply] | {} | Savage. In a quiet, villager way.
+- line 3884: reply | [joke_gossip_reply] | {} | I'm going to use that. Don't tell them.
+- line 3885: reply | [joke_gossip_reply] | {} | And they just took it? Brave.
+- line 3886: reply | [joke_gossip_reply] | {} | Mm-hm. That's why we love them. And fear them.
+- line 3887: reply | [joke_gossip_reply] | {} | I'd have laughed. Then run.
+- line 3893: reply | [aside] | {humor=[dry]} | I'm not listening. I'm just standing here at an angle.
+- line 3894: reply | [aside] | {humor=[dry]} | Please, continue. Nobody here has anything better to do.
+- line 3895: reply | [aside] | {humor=[dry]} | Riveting. I'm writing this down. Mentally. In disappointment.
+- line 3896: reply | [aside] | {humor=[dry]} | Wonderful. Another conversation I'll be thinking about at 3 a.m.
+- line 3897: reply | [aside] | {humor=[dry]} | Don't mind me. I'm just the furniture with opinions.
+- line 3898: reply | [aside] | {humor=[dry]} | And that's the news. In case anyone wondered.
+- line 3899: reply | [aside] | {humor=[dry]} | I'd weigh in, but I'm saving my strength for next Tuesday.
+- line 3900: reply | [aside] | {humor=[dry]} | This is the highlight of my day. Let that sink in.
+- line 3901: reply | [aside] | {humor=[dry]} | Ah yes. Village life. So glamorous.
+- line 3902: reply | [aside] | {humor=[dry]} | If I pretend I'm not here, will it stop?
+- line 3903: reply | [aside] | {humor=[dry]} | I'll just be over here. Not caring in a very visible way.
+- line 3904: reply | [aside] | {humor=[dry]} | Brilliant. A conversation without a single useful fact.
+- line 3905: reply | [aside] | {humor=[dry]} | It's like watching a cow think. Slow, and a little sad.
+- line 3906: reply | [aside] | {humor=[dry]} | Noted. Filed. Ignored.
+- line 3912: reply | [duet] | {humor=[dry]} | Lovely weather. Terrible company, but lovely weather.
+- line 3913: reply | [duet_reply] | {humor=[dry], thread=[duet_weather]} | I'm doing the company a favor by standing here.
+- line 3914: reply | [duet_end] | {humor=[dry], thread=[duet_weather]} | I'll write you a thank-you note. And never send it.
+- line 3915: reply | [duet] | {humor=[dry]} | How's work going?
+- line 3916: reply | [duet_reply] | {humor=[dry], thread=[duet_work]} | Exactly as exciting as it sounds.
+- line 3917: reply | [duet_end] | {humor=[dry], thread=[duet_work]} | So thrilling, then. Don't let it go to your head.
+- line 3918: reply | [duet] | {humor=[dry]} | Nice nose.
+- line 3919: reply | [duet_reply] | {humor=[dry], thread=[duet_nose]} | It's the family nose. We don't discuss it.
+- line 3920: reply | [duet_end] | {humor=[dry], thread=[duet_nose]} | Right. We just point at it. Quietly.
+- line 3921: reply | [duet] | {humor=[dry]} | Did you hear the bell this morning?
+- line 3922: reply | [duet_reply] | {humor=[dry], thread=[duet_bell]} | I hear it every morning. I flinch on schedule.
+- line 3923: reply | [duet_end] | {humor=[dry], thread=[duet_bell]} | Be grateful. It's the only thing in this village that's on time.
+- line 3924: reply | [duet] | {humor=[dry]} | The golem looked at me funny today.
+- line 3925: reply | [duet_reply] | {humor=[dry], thread=[duet_golem]} | That's just his face.
+- line 3926: reply | [duet_end] | {humor=[dry], thread=[duet_golem]} | Then he's been making that face at me for years. On purpose.
+- line 3927: reply | [duet] | {humor=[dry]} | I slept wonderfully last night.
+- line 3928: reply | [duet_reply] | {humor=[dry], thread=[duet_bed]} | You say that every day and you look terrible every day.
+- line 3929: reply | [duet_end] | {humor=[dry], thread=[duet_bed]} | That's what wonderful looks like on me.
+- line 3930: reply | [duet] | {humor=[dry]} | I got a great deal today.
+- line 3931: reply | [duet_reply] | {humor=[dry], thread=[duet_trade]} | You paid emeralds for a stick.
+- line 3932: reply | [duet_end] | {humor=[dry], thread=[duet_trade]} | A premium stick. Locally sourced.
+- line 3933: reply | [duet] | {humor=[dry]} | I never gossip.
+- line 3934: reply | [duet_reply] | {humor=[dry], thread=[duet_gossip]} | You just told me three secrets.
+- line 3935: reply | [duet_end] | {humor=[dry], thread=[duet_gossip]} | That was news. News is a public service.
+- line 3936: reply | [duet] | {humor=[dry]} | Is that a new robe?
+- line 3937: reply | [duet_reply] | {humor=[dry], thread=[duet_robe]} | Same robe. I washed it.
+- line 3938: reply | [duet_end] | {humor=[dry], thread=[duet_robe]} | Then it's a new robe. Congratulations.
+- line 3939: reply | [duet] | {humor=[dry]} | You look tired.
+- line 3940: reply | [duet_reply] | {humor=[dry], thread=[duet_nap]} | I'm resting my eyes. Standing up. It's an art.
+- line 3941: reply | [duet_end] | {humor=[dry], thread=[duet_nap]} | Wake me when the art is over.
+- line 3942: reply | [duet] | {humor=[dry]} | What time is it?
+- line 3943: reply | [duet_reply] | {humor=[dry], thread=[duet_time]} | Sometime. Probably.
+- line 3944: reply | [duet_end] | {humor=[dry], thread=[duet_time]} | Always a pleasure, wasting your time.
+- line 3945: reply | [duet] | {humor=[dry]} | Have you noticed we never lock the doors?
+- line 3946: reply | [duet_reply] | {humor=[dry], thread=[duet_door]} | We never have anything worth stealing. Besides, nobody here can aim.
+- line 3947: reply | [duet_end] | {humor=[dry], thread=[duet_door]} | Security through incompetence. It's our best feature.
+- line 3954: reply | [beg_call] | {} | Spare an emerald? Just one. For a hungry villager.
+- line 3955: reply | [beg_call] | {} | Excuse me. Anyone? An emerald would change my day.
+- line 3956: reply | [beg_call] | {} | Kind traveller! Have you got an emerald to spare?
+- line 3957: reply | [beg_call] | {} | Not asking for much. One emerald. Maybe two, if you're feeling grand.
+- line 3958: reply | [beg_call] | {} | I lost my last emerald to a bad trade. Could you help me out?
+- line 3959: reply | [beg_call] | {} | Hello! Yes, you. The one with the pockets. An emerald, please?
+- line 3960: reply | [beg_call] | {} | A little help? I'll remember your face. In a nice way.
+- line 3961: reply | [beg_call] | {} | Anything helps. Preferably an emerald. Specifically an emerald.
+- line 3962: reply | [beg_ask] | {} | An emerald would do. Hold one in your hand and say hello.
+- line 3963: reply | [beg_ask] | {} | I'm only asking for one. It's not much. Hold it out and greet me.
+- line 3964: reply | [beg_ask] | {} | Not even a small one? Hold an emerald and say hello. Please.
+- line 3965: reply | [beg_ask] | {} | Just one emerald. I'll know it when I see it in your hand.
+- line 3966: reply | [beg_ask] | {} | I'm not fussy. An emerald in your hand will do. Say hello.
+- line 3967: reply | [beg_ask] | {} | Don't have one? That's all right. Come back if you do.
+- line 3968: reply | [beg_thanks] | {} | Thank you! You're a good soul. I mean it.
+- line 3969: reply | [beg_thanks] | {} | An emerald! Bless you. I'll eat tonight.
+- line 3970: reply | [beg_thanks] | {} | You didn't have to. I'm so grateful. Truly.
+- line 3971: reply | [beg_thanks] | {} | That's the nicest thing anyone's done all week. Thank you, {player}.
+- line 3972: reply | [beg_thanks] | {} | I won't forget this. Not ever. And I forget everything.
+- line 3973: reply | [beg_thanks] | {} | Thanks. I'll pay it forward. I'll even pay it back, someday.
+- line 3974: reply | [beg_thanks] | {} | You're kind. Don't let anyone talk you out of it.
+- line 3975: reply | [beg_thanks] | {} | Oh, thank you. Truly. Today just got better.
+- line 3976: reply | [beg_tip] | {} | Here. It's not much, but it was lucky for me once.
+- line 3977: reply | [beg_tip] | {} | Take this. It's all I've got. It was my good-luck charm.
+- line 3978: reply | [beg_tip] | {} | I found this on the road. You might as well have it. For luck.
+- line 3979: reply | [beg_tip] | {} | Please take it. A kindness deserves a kindness.
+- line 3980: reply | [beg_refused] | {} | Well. That was uncalled for. I only asked.
+- line 3981: reply | [beg_refused] | {} | I only wanted an emerald. Not a lecture.
+- line 3982: reply | [beg_refused] | {} | I'll remember that. I won't like it, but I'll remember.
+- line 3983: reply | [beg_refused] | {} | You didn't have to be unkind. Goodbye.
+- line 3984: reply | [beg_refused] | {} | Right. I'll find someone with manners.
+- line 3985: reply | [beg_refused] | {} | That stung. Go on. Off with you.
+- line 3986: reply | [beg_bye] | {} | Take care. And if you find an emerald, you know where I am.
+- line 3987: reply | [beg_bye] | {} | Goodbye. Walk safe. Spare something if you can.
+- line 3988: reply | [beg_bye] | {} | Off you go. I'll be here. Hoping.
+- line 3989: reply | [beg_bye] | {} | Safe travels. Maybe next time, then.
+- line 3990: reply | [beg_giveup] | {} | Never mind, then. I'll find something to eat. Somewhere. Eventually.
+- line 3991: reply | [beg_giveup] | {} | Nobody has an emerald today. I understand. Mostly.
+- line 3992: reply | [beg_giveup] | {} | I'll try the market. Someone there must have a heart.
+- line 3993: reply | [beg_giveup] | {} | Well. Back to normal, then. Hungrier than before.
+- line 3994: reply | [beg_giveup] | {} | Right. Giving up. This is me, giving up. Very quietly.
+- line 3999: reply | [rude_insult] | {} | Nice hat. Said no one, ever. And you don't even have a hat.
+- line 4000: reply | [rude_insult] | {} | Your farm looks like a disappointed turnip.
+- line 4001: reply | [rude_insult] | {} | You walk like a cow in a hurry.
+- line 4002: reply | [rude_insult] | {} | I'd call you a genius, but I don't lie before noon.
+- line 4003: reply | [rude_insult] | {} | Your trades are the reason this village is poor.
+- line 4004: reply | [rude_insult] | {} | I've seen golems with better posture.
+- line 4005: reply | [rude_insult] | {} | You smell like a wet sheep. A sad one.
+- line 4006: reply | [rude_insult] | {} | Honestly, your door is a better conversationalist.
+- line 4007: reply | [rude_insult] | {} | I'd insult your cooking, but there's nothing there to insult.
+- line 4008: reply | [rude_insult] | {} | You're the reason we have a bell. To signal when you're coming.
+- line 4009: reply | [rude_insult] | {} | Your nose has entered the room. The rest of you will follow.
+- line 4010: reply | [rude_insult] | {} | I've met pigs with more ambition.
+- line 4011: reply | [rude_insult] | {} | That robe. Really? Did you lose a bet?
+- line 4012: reply | [rude_insult] | {} | Honestly, I've had better conversations with a fence.
+- line 4013: reply | [rude_insult] | {} | You're about as useful as a bell in a quiet village.
+- line 4014: reply | [rude_insult] | {} | I'd say it's a pleasure, but you're standing there.
+- line 4015: reply | [rude_insult] | {} | You trade like you think. Slowly, and badly.
+- line 4016: reply | [rude_insult] | {} | Whoever raised you did their best. It wasn't enough.
+- line 4017: reply | [rude_reply] | {} | Excuse me?! I'll have you know my farm is thriving.
+- line 4018: reply | [rude_reply] | {} | Rude. And wrong. Mostly wrong.
+- line 4019: reply | [rude_reply] | {} | You've got some nerve. I'd say more, but I'm too offended.
+- line 4020: reply | [rude_reply] | {} | That's rich, coming from you.
+- line 4021: reply | [rude_reply] | {} | I'm telling the golem. I'm actually telling the golem.
+- line 4022: reply | [rude_reply] | {} | Oh, that's what we're doing? Fine. You look like a lumpy potato.
+- line 4023: reply | [rude_reply] | {} | I can't believe you said that out loud.
+- line 4024: reply | [rude_reply] | {} | Funny. You weren't this brave yesterday.
+- line 4025: reply | [rude_reply] | {} | I'll pretend I didn't hear that. Loudly.
+- line 4026: reply | [rude_reply] | {} | Wow. Okay. I'm going to remember this.
+- line 4027: reply | [rude_reply] | {} | Who hurt you? Truly. I'd like to know.
+- line 4028: reply | [rude_reply] | {} | You're in a mood. I'm going to leave you in it.
+- line 4029: reply | [rude_reply] | {} | Take it back. Take it all back.
+- line 4030: reply | [rude_reply] | {} | Some of us are trying to have a nice day.
+- line 4031: reply | [rude_you] | {} | And what are you looking at, {player}?
+- line 4032: reply | [rude_you] | {} | Oh, it's {player}. Keep walking.
+- line 4033: reply | [rude_you] | {} | You, with the face. Move along.
+- line 4034: reply | [rude_you] | {} | {player}. Wonderful. My day was too quiet.
+- line 4035: reply | [rude_you] | {} | Don't stare. It's rude. I should know.
+- line 4036: reply | [rude_you] | {} | Nice outfit, {player}. Did you dress in the dark?
+- line 4037: reply | [rude_you] | {} | Got a problem? I've got three. Pick one.
+- line 4038: reply | [rude_you] | {} | I'd tell you what I think, but you'd cry.
+- line 4039: reply | [rude_you] | {} | Look at you. Standing there. Like a lamp post with opinions.
+- line 4040: reply | [rude_you] | {} | Hello, {player}. I'm in a mood. You're in the way.
+- line 4041: reply | [rude_greet] | {} | What do you want, {player}? I'm busy being unpleasant.
+- line 4042: reply | [rude_greet] | {} | Oh, wonderful. A friendly one. Go away.
+- line 4043: reply | [rude_greet] | {} | Hello? That's your opening? Embarrassing.
+- line 4044: reply | [rude_greet] | {} | Don't be nice to me. I'm not in the mood.
+- line 4045: reply | [rude_greet] | {} | Hi. Now leave. I have insults to deliver.
+- line 4046: reply | [rude_greet] | {} | Is that your best? Because it's pathetic.
+- line 4047: reply | [rude_greet] | {} | I'm in a mood. Don't take it personally. Take it a little personally.
+- line 4048: reply | [rude_greet] | {} | Greetings. Now stand over there where I can't see you.
+- line 4049: reply | [rude_back] | {} | Oh. Oh, that was good. Finally, someone who plays along.
+- line 4050: reply | [rude_back] | {} | Ha! There it is. Spirit. I like that.
+- line 4051: reply | [rude_back] | {} | Now we're talking. Say another.
+- line 4052: reply | [rude_back] | {} | Not bad. Not bad at all. I'm almost proud.
+- line 4053: reply | [rude_back] | {} | Finally, someone with a pulse. Carry on.
+- line 4054: reply | [rude_back] | {} | You've got a mouth on you. I like that in a stranger.
+- line 4055: reply | [rude_back] | {} | Well, well. Somebody woke up with a sharp tongue.
+- line 4056: reply | [rude_back] | {} | That's the first honest thing anyone's said all day.
+- line 4057: reply | [rude_bye] | {} | Good. Leave. I was getting bored of you.
+- line 4058: reply | [rude_bye] | {} | Off you go. The door's right there. So is my patience. Gone.
+- line 4059: reply | [rude_bye] | {} | Goodbye. Try to be less of a disappointment next time.
+- line 4060: reply | [rude_bye] | {} | Don't let the door hit you. It's been waiting.
+- line 4061: reply | [rude_end] | {} | Ahem. Sorry about that. I got carried away. A little.
+- line 4062: reply | [rude_end] | {} | Right. That's out of my system. Mostly.
+- line 4063: reply | [rude_end] | {} | I'm feeling better now. Don't tell anyone.
+- line 4064: reply | [rude_end] | {} | Forgive me. It's the heat. Or the stress. Or me.
+- line 4065: reply | [rude_end] | {} | Done. I've been awful and now I'm done. Carry on.
+- line 4066: reply | [rude_end] | {} | I'm calm now. Mostly. Please, nobody speak.
+- line 19: reply | [ev_ask] | {scenario=[bread_run]} | Psst. This loaf is still warm and I'm still here. Could you take it to {target}? They're {where}.
+- line 20: reply | [ev_receive] | {scenario=[bread_run]} | Is that for me? It's still warm! I'm going to pretend I didn't see you sniff it first.
+- line 22: reply | [ev_ask] | {scenario=[fish_parcel]} | I've a parcel of fish that won't get any fresher. Could you run it over to {target}? They're {where}.
+- line 23: reply | [ev_receive] | {scenario=[fish_parcel]} | Fresh. Mostly. That's a very smart delivery, and a very smelly one. Thank you.
+- line 25: reply | [ev_ask] | {scenario=[cold_remedy]} | This is {item}, and {target} has been sneezing since Tuesday. Mind carrying it? They're {where}.
+- line 26: reply | [ev_receive] | {scenario=[cold_remedy]} | The remedy! Finally. I was going to sneeze on the whole village out of spite.
+- line 28: reply | [ev_ask] | {scenario=[seed_sack]} | I've {item} that belongs to {target}. I borrowed it. A while ago. Please return it before they notice. They're {where}.
+- line 29: reply | [ev_receive] | {scenario=[seed_sack]} | My seed! So that's where it went. Don't tell me who had it. I'll be polite about it.
+- line 31: reply | [ev_ask] | {scenario=[sealed_letter]} | Take this to {target}. Don't read it. I'll know. They're {where}.
+- line 32: reply | [ev_receive] | {scenario=[sealed_letter]} | Ah. A letter. Handwriting I recognise. Terrible handwriting, in fact. Thank you for bringing it.
+- line 34: reply | [ev_ask] | {scenario=[toy_horse]} | A little one lost their wooden horse. It's a stick. It's a very important stick. Could you find it?
+- line 35: reply | [ev_done] | {scenario=[toy_horse]} | The horse! Well, the stick. They'll be thrilled. They'll also have another one by tomorrow, I expect.
+- line 37: reply | [ev_ask] | {scenario=[cat_collar]} | The cat took off with her collar again. She does it every spring. Could you look by the water?
+- line 38: reply | [ev_done] | {scenario=[cat_collar]} | That's the one. The cat's pretending she doesn't care, but she'll wear it by supper. Thank you.
+- line 40: reply | [ev_ask] | {scenario=[home_by_dark]} | It's getting dark and I'm a long way from my bed. Would you walk me home? I'll be quiet. Mostly.
+- line 41: reply | [ev_done] | {scenario=[home_by_dark]} | Home. A door. I'm never leaving it again. Not until tomorrow. Thank you for the company.
+- line 43: reply | [ev_ask] | {scenario=[storm_walk]} | I'm caught out in this and my hat has given up. Could you walk me home? I'll walk very close.
+- line 44: reply | [ev_done] | {scenario=[storm_walk]} | Dry! Well. Dry-ish. You're a good soul to walk through that with me.
+- line 46: reply | [ev_ask] | {scenario=[need_a_light]} | I can't see my own feet out here. Do you have a torch, or anything that glows, to spare?
+- line 47: reply | [ev_done] | {scenario=[need_a_light]} | Light! I can see everything now. Including how many times I've tripped tonight. Thank you.
+- line 49: reply | [ev_ask] | {scenario=[blanket_wool]} | It's bitter out. If I had a little wool I could make a blanket. Do you have any you could spare?
+- line 50: reply | [ev_done] | {scenario=[blanket_wool]} | Warm already, just looking at it. Take these. A blanket for me, a few emeralds for you.
+- line 52: reply | [ev_ask] | {scenario=[hungry_hands]} | I've been out working since sunrise and I'm so hungry I'm considering the wheat. Got anything hot?
+- line 53: reply | [ev_done] | {scenario=[hungry_hands]} | Oh, that's good. That's very good. Don't watch me eat. Here, for your trouble.
+- line 56: reply | [ev_yes] | {mechanic=[carry], event=[requests]} | Here. It's {item}, for {target}, who's {where}. Don't squeeze it.
+- line 57: reply | [ev_yes] | {mechanic=[carry], event=[requests]} | Splendid. You'll find {target} {where}. They'll be glad to see you. Or at least what you're carrying.
+- line 58: reply | [ev_yes] | {mechanic=[carry], event=[requests]} | Take it. Don't open it, don't eat it, don't lose it. {target} is {where}.
+- line 59: reply | [ev_yes] | {humor=[dry], mechanic=[carry], event=[requests]} | Take it to {target}, {where}. Try not to become the reason it never arrives.
+- line 60: reply | [ev_yes] | {mechanic=[find], event=[requests]} | Would you? Thank you. I'll wait right here, wringing my hands.
+- line 61: reply | [ev_yes] | {humor=[dry], mechanic=[find], event=[requests]} | Wonderful. One more person to disappoint me, but I hope not you.
+- line 62: reply | [ev_yes] | {mechanic=[escort], event=[requests]} | Lead on. I'll stay close behind. Mind the corners.
+- line 63: reply | [ev_yes] | {mechanic=[escort], event=[requests]} | Oh, thank goodness. Walk slowly and I'll keep right behind you.
+- line 64: reply | [ev_yes] | {mechanic=[supply], event=[requests]} | Bless you. I'll wait right here.
+- line 65: reply | [ev_yes] | {humor=[dry], mechanic=[supply], event=[requests]} | Yes, please. Take your time. I'll only starve slightly while I wait.
+- line 66: reply | [ev_no] | {event=[requests]} | Oh. All right. I'll ask someone else. Someone who isn't you.
+- line 67: reply | [ev_no] | {event=[requests]} | Fine. I'll manage. I always manage. It's just very tiring.
+- line 68: reply | [ev_no] | {humor=[dry], event=[requests]} | No? Of course not. I've asked a wall that was friendlier.
+- line 69: reply | [ev_nudge] | {mechanic=[carry], event=[requests]} | Still holding it? {target}, {where}. It won't deliver itself.
+- line 70: reply | [ev_nudge] | {mechanic=[carry], event=[requests]} | It's {item}, to {target}, {where}. I've said it three times now, and I'll say it a fourth.
+- line 71: reply | [ev_nudge] | {mechanic=[find], event=[requests]} | Any luck? I think it's {where}. I might be wrong. I've been wrong before.
+- line 72: reply | [ev_nudge] | {mechanic=[supply], event=[requests]} | I still need {item}, if you can find it.
+- line 73: reply | [ev_nudge] | {mechanic=[escort], event=[requests]} | Don't leave me out here. Home's the way you were heading, I promise.
+- line 74: reply | [ev_hint] | {mechanic=[find], event=[requests]} | I think it's {where}. Look for something glowing. I took the trouble of making it glow. Well. It's glowing.
+- line 75: reply | [ev_hint] | {mechanic=[find], event=[requests]} | It must be {where}. Check by anything that sticks up. Hills, trees, that sort of thing.
+- line 76: reply | [ev_wait] | {event=[requests]} | No rush. I'll be here. Waiting. Fretting. The usual.
+- line 77: reply | [ev_wait] | {event=[requests]} | Of course, go. Come back soon, if you can. I'm counting on you.
+- line 78: reply | [ev_wait] | {humor=[dry], event=[requests]} | Take your time. I've nothing better to do than worry.
+- line 79: reply | [ev_late] | {event=[requests]} | Oh well. Too late now. It's all right. It was only a little errand.
+- line 80: reply | [ev_late] | {event=[requests]} | I'll do it myself, then. Just as I should have done at the start.
+- line 81: reply | [ev_late] | {humor=[dry], event=[requests]} | No matter. It'll sort itself out, like everything I've ever asked for.
+- line 82: reply | [@greet] | {last=[none], mood=[friendly, neutral], past=[requests], outcome=[helped]} | You're the one who helped me out, aren't you? I haven't forgotten.
+- line 83: reply | [@greet] | {last=[none], mood=[friendly, neutral], past=[requests], outcome=[helped]} | Ah, my favourite errand-runner. What can I do for you, for once?
+- line 84: reply | [@greet] | {humor=[dry], last=[none], mood=[friendly, neutral], past=[requests], outcome=[helped]} | The reliable one. How unusual. Don't let it go to your head.
+- line 85: reply | [@greet] | {last=[none], mood=[friendly, neutral], past=[requests], outcome=[refused]} | Oh. It's you. I asked, you said no, and it's all fine. I'm fine.
+- line 86: reply | [@greet] | {last=[none], mood=[friendly, neutral], past=[requests], outcome=[failed]} | You never did bring it, did you? No, no, it's fine. It's quite fine.
+- line 87: reply | [@greet] | {humor=[dry], last=[none], past=[requests], outcome=[refused]} | Ah, the one who couldn't spare a minute. Welcome back.
+- line 91: reply | [ev_ask] | {scenario=[spice_peddler]} | Cocoa! Fresh off the... somewhere warm. Two emeralds and I'll fill your hands. A bargain, I promise.
+- line 92: reply | [ev_done] | {scenario=[spice_peddler]} | Here. A good scoop of beans, and the best deal you'll get this week. Don't tell my cousin the price.
+- line 94: reply | [ev_ask] | {scenario=[fur_trader]} | Leather, good and thick. Three emeralds and it's yours. You'll thank me the first time the wind bites.
+- line 95: reply | [ev_done] | {scenario=[fur_trader]} | There. Four good hides. That's warmth you can wear. Mind the smell, it's the cold keeping it politely quiet.
+- line 97: reply | [ev_ask] | {scenario=[fish_seller]} | Just caught, just cooked, just one emerald. I've never been surer about a fish.
+- line 98: reply | [ev_done] | {scenario=[fish_seller]} | Four salmon. They're perfect, and I'm not just saying that. Well, I am. But it's true too.
+- line 100: reply | [ev_ask] | {scenario=[honey_jar]} | I've honey from the good hives. Two emeralds and you'll taste the summer. I've been bitten twice for it.
+- line 101: reply | [ev_done] | {scenario=[honey_jar]} | Two bottles, sweet as a secret. And if the bees ask, you found it on the ground.
+- line 103: reply | [ev_ask] | {scenario=[rain_hat]} | A hat for the rain, three emeralds. It's already half dry. It's a very good hat.
+- line 104: reply | [ev_done] | {scenario=[rain_hat]} | Look at that! Dry head, dry mood. You've made a wise choice for a wet day.
+- line 106: reply | [ev_ask] | {scenario=[cactus_deal]} | One emerald, and I'll load you up with cactus. Don't ask where I got it. It's been growing in my garden for years.
+- line 107: reply | [ev_done] | {scenario=[cactus_deal]} | Five good cactus. Handle with care. They've a very strong sense of personal space.
+- line 109: reply | [ev_ask] | {scenario=[wheat_buyer]} | Bread doesn't bake itself. I'll pay three emeralds for eight wheat, no questions asked.
+- line 110: reply | [ev_done] | {scenario=[wheat_buyer]} | Perfect. Plump, golden, hardly any weeds. Here's your payment, and a fair one.
+- line 112: reply | [ev_ask] | {scenario=[coal_buyer]} | Six coal and I'll pay you three emeralds. Fire is the only thing standing between me and the whole winter.
+- line 113: reply | [ev_done] | {scenario=[coal_buyer]} | That'll keep me warm until spring. Maybe the end of the month. Here's your pay.
+- line 115: reply | [ev_ask] | {scenario=[carrot_price]} | Be honest with me. Two emeralds for a carrot. Is that too much? It's a very good carrot.
+- line 116: reply | [ev_done] | {scenario=[carrot_price], choice=[a]} | Reasonable! I knew it! Here, a little something for your honesty. Don't tell the others.
+- line 117: reply | [ev_done] | {scenario=[carrot_price], choice=[b]} | Too much?! Ha. Well. It's a carrot. A beautiful, overpriced carrot. Out of my sight.
+- line 119: reply | [ev_ask] | {scenario=[cheap_hat]} | I'm selling this hat for next to nothing. Is that smart or tragic? Be gentle.
+- line 120: reply | [ev_done] | {scenario=[cheap_hat], choice=[a]} | Smart! I knew you were a person of taste. Take this for being kind.
+- line 121: reply | [ev_done] | {scenario=[cheap_hat], choice=[b]} | Tragic?! It's a hat, not a funeral. Though... fine. Maybe a little.
+- line 123: reply | [ev_ask] | {scenario=[overpriced_bell]} | Look at this bell. I've set the price high. Very high. It's an investment. Tell me it's an investment.
+- line 124: reply | [ev_done] | {scenario=[overpriced_bell], choice=[a]} | An investment! Of course it is. Here, for good advice. It's a bit shiny, isn't it?
+- line 125: reply | [ev_done] | {scenario=[overpriced_bell], choice=[b]} | A bell on a shelf, then. A very expensive one. Thanks for the honesty. I think.
+- line 127: reply | [ev_ask] | {scenario=[bargain_boots]} | These boots are marked down because of the rain. Do you think puddles will bring the price back up?
+- line 128: reply | [ev_done] | {scenario=[bargain_boots], choice=[a]} | Puddles, yes! Good thinking. Here's a little extra for the idea.
+- line 129: reply | [ev_done] | {scenario=[bargain_boots], choice=[b]} | Down they stay, then. Honestly, I could live with that. I just want rid of them.
+- line 132: reply | [ev_yes] | {mechanic=[supply], event=[trade]} | Splendid! Have it ready and say hello again, and we'll settle it.
+- line 133: reply | [ev_yes] | {mechanic=[supply], event=[trade]} | A fine start. Come back with {item} and we'll shake on it.
+- line 134: reply | [ev_yes] | {humor=[dry], mechanic=[supply], event=[trade]} | Good. I do like a customer who doesn't have to be chased.
+- line 135: reply | [ev_no] | {event=[trade]} | No sale, then. I'll be here when you change your mind. Or not. Either way.
+- line 136: reply | [ev_no] | {event=[trade]} | You're missing a bargain, you know. But I'm too polite to say it.
+- line 137: reply | [ev_no] | {humor=[dry], event=[trade]} | Fine. Walk away. See if I weep over lost business. I may weep a little.
+- line 138: reply | [ev_nudge] | {mechanic=[supply], event=[trade]} | Remember, {item}. That's the whole deal, nothing hidden.
+- line 139: reply | [ev_nudge] | {mechanic=[supply], event=[trade]} | You've got to hand it to me first. Hold {item} out and say hello.
+- line 140: reply | [ev_nudge] | {humor=[dry], mechanic=[supply], event=[trade]} | I'm not a charity. I'm a vendor with expensive taste in goods.
+- line 141: reply | [ev_wait] | {event=[trade]} | Think it over. The offer is open, and so is the open air I'm standing in.
+- line 142: reply | [ev_wait] | {event=[trade]} | No pressure. Plenty of fish in the sea. Or in my basket, in this case.
+- line 143: reply | [ev_late] | {event=[trade]} | Well. Another day, another unsold thing. I'll pack up and sulk elsewhere.
+- line 144: reply | [ev_late] | {event=[trade]} | No sale. Not to worry. The market will turn. It always does. Eventually.
+- line 145: reply | [ev_late] | {humor=[dry], event=[trade]} | A day of profit and glory, as usual. Neither, in fact.
+- line 146: reply | [ev_after] | {event=[trade], choice=[a]} | You've a good head for a bargain. I'll keep my eye out for your next visit.
+- line 147: reply | [ev_after] | {event=[trade], choice=[a]} | Nice doing business, even when it isn't. You're welcome at my stall any time.
+- line 148: reply | [ev_after] | {event=[trade], choice=[a]} | They tell me a tip's the finest form of flattery. Spend it on yourself.
+- line 149: reply | [ev_after] | {event=[trade], choice=[b]} | Honest opinions are cheap. Mine, however, are free. Just so you know.
+- line 150: reply | [ev_after] | {event=[trade], choice=[b]} | I'll take that to heart, and probably to the next vendor, too.
+- line 151: reply | [ev_after] | {humor=[dry], event=[trade], choice=[b]} | I feel so much better, knowing you think that. I'll cry about it later.
+- line 152: reply | [@greet] | {last=[none], mood=[friendly, neutral], past=[trade], outcome=[helped]} | Back again! My best customer. I've kept the good stock aside for you.
+- line 153: reply | [@greet] | {last=[none], mood=[friendly, neutral], past=[trade], outcome=[helped]} | Ah, you. A pleasure doing business. I mean that sincerely, which is rare.
+- line 154: reply | [@greet] | {last=[none], past=[trade], outcome=[refused]} | You're the one who looked at my wares and walked off. I remember. I'm over it.
+- line 155: reply | [@greet] | {humor=[dry], last=[none], past=[trade], outcome=[refused]} | Window shopper. Welcome. Do touch nothing.
+- line 156: reply | [@greet] | {last=[none], past=[trade], outcome=[failed]} | We never did conclude that deal, did we? Oh well. There's always the next one.
+- line 160: reply | [ev_ask] | {scenario=[fence_feud]} | My neighbour moved the fence. Two steps. Two! Tell me I'm right to be furious.
+- line 161: reply | [ev_done] | {scenario=[fence_feud], choice=[a]} | Two steps, you see? A stolen life, one step at a time. Take this for seeing sense.
+- line 162: reply | [ev_done] | {scenario=[fence_feud], choice=[b]} | Oh, so you're on their side. Fine. Enjoy your two steps, then. I'll enjoy mine.
+- line 164: reply | [ev_ask] | {scenario=[bell_rota]} | They've put me down to ring the bell three days running. Three! Is that fair, I ask you?
+- line 165: reply | [ev_done] | {scenario=[bell_rota], choice=[a]} | Not fair at all! You're quite right. I'll demand a rest. Perhaps tomorrow. Here, for backing me.
+- line 166: reply | [ev_done] | {scenario=[bell_rota], choice=[b]} | Fair, then. Hmph. Ringing it is, and it'll be the loudest, angriest ringing the village has ever heard.
+- line 168: reply | [ev_ask] | {scenario=[borrowed_axe]} | I lent a tool, and it came back with a chip in it. A chip! Do I make a fuss, or let it go?
+- line 169: reply | [ev_done] | {scenario=[borrowed_axe], choice=[a]} | A fuss! Yes. A calm, firm, slightly menacing fuss. Thanks for the push. Here's a little something.
+- line 170: reply | [ev_done] | {scenario=[borrowed_axe], choice=[b]} | Let it go. Hm. You're probably right. I'll be quietly furious in private instead.
+- line 172: reply | [ev_ask] | {scenario=[wedding_snub]} | I wasn't invited to the wedding. Not even the back row! Can you believe the nerve?
+- line 173: reply | [ev_done] | {scenario=[wedding_snub], choice=[a]} | The nerve! The absolute nerve! You understand me. Here, for your trouble.
+- line 174: reply | [ev_done] | {scenario=[wedding_snub], choice=[b]} | Perhaps there was a mix-up. Maybe. I'll sulk with dignity in the meantime.
+- line 176: reply | [ev_ask] | {scenario=[rumour_about_you]} | There's a rumour going round about you. I'm not saying I believe it. I'm saying I've been repeating it.
+- line 177: reply | [ev_done] | {scenario=[rumour_about_you], choice=[a]} | You're kind to take it well. I've told everyone it was a mix-up. I'll tell them again, louder.
+- line 178: reply | [ev_done] | {scenario=[rumour_about_you], choice=[b]} | Oh, so now it's my fault? Fine. I'll go spread a different rumour. Probably a worse one.
+- line 180: reply | [ev_ask] | {scenario=[wheat_boundary]} | My wheat is on my side. Their wheat is on my side too, a bit. Whose wheat is it, really?
+- line 181: reply | [ev_done] | {scenario=[wheat_boundary], choice=[a]} | Mine! Of course it's mine. You've a wise head. Take this, with the wheat's compliments.
+- line 182: reply | [ev_done] | {scenario=[wheat_boundary], choice=[b]} | Theirs? Hm. Well, wheat's wheat. I'll go and be generous. Begrudgingly. Very begrudgingly.
+- line 184: reply | [ev_ask] | {scenario=[noisy_neighbour]} | Someone's been banging pots after dark. I haven't slept in days. Shall I say something, or suffer in silence?
+- line 185: reply | [ev_done] | {scenario=[noisy_neighbour], choice=[a]} | Say something! Boldly, but at a reasonable volume. You're right. Here, for the encouragement.
+- line 186: reply | [ev_done] | {scenario=[noisy_neighbour], choice=[b]} | Suffer in silence, then. That's very mature. I'd rather bang my own pots, honestly.
+- line 188: reply | [ev_ask] | {scenario=[shared_well]} | We share one well, and there's a queue. Should I just cut in? It's only a bucket.
+- line 189: reply | [ev_done] | {scenario=[shared_well], choice=[a]} | Cut in! A bucket's a bucket. You're a bold one. Take this for the nerve.
+- line 190: reply | [ev_done] | {scenario=[shared_well], choice=[b]} | Wait my turn? Honestly, that's the sort of advice that ruins a good grudge. Fine.
+- line 192: reply | [ev_ask] | {scenario=[stolen_credit]} | They took credit for my work. I did the hard part, they did the talking. Do I speak up?
+- line 193: reply | [ev_done] | {scenario=[stolen_credit], choice=[a]} | Speak up! Yes. You've put the fire back in me. Here's a little thanks for it.
+- line 194: reply | [ev_done] | {scenario=[stolen_credit], choice=[b]} | Swallow it? Sigh. Fine. Perhaps next time, with more witnesses.
+- line 196: reply | [ev_ask] | {scenario=[market_stall]} | That's my spot in the market. I've had it for years. Someone else is standing in it. Right now. Smiling.
+- line 197: reply | [ev_done] | {scenario=[market_stall], choice=[a]} | Claim it back! Right. I'll go stand beside them until they leave. Here, for the confidence boost.
+- line 198: reply | [ev_done] | {scenario=[market_stall], choice=[b]} | Let them have it? It's only a patch of dirt. A patch of very good dirt. Fine.
+- line 200: reply | [ev_ask] | {scenario=[rooster_dispute]} | That rooster next door has been crowing at me. Personally. I can tell. Doesn't it sound personal to you?
+- line 201: reply | [ev_done] | {scenario=[rooster_dispute], choice=[a]} | Personal! Exactly. It knows what it's doing. Thank you for taking it seriously.
+- line 202: reply | [ev_done] | {scenario=[rooster_dispute], choice=[b]} | Just a rooster. Hm. Well. I'll try to take it less personally. I'll fail, but I'll try.
+- line 204: reply | [ev_ask] | {scenario=[roof_cat_ruling]} | There's a cat on my roof and it has decided the roof is its. Is that allowed? Legally?
+- line 205: reply | [ev_done] | {scenario=[roof_cat_ruling], choice=[a]} | Cat's roof, then. I'll bring it fish. I'm not proud. Here, for settling it.
+- line 206: reply | [ev_done] | {scenario=[roof_cat_ruling], choice=[b]} | My roof! My roof, and I'll take it up with the cat. Properly, with a tray of milk.
+- line 209: reply | [ev_wait] | {event=[drama]} | Oh, don't run off. This is the best I've felt all week.
+- line 210: reply | [ev_wait] | {event=[drama]} | Go, then. Go. I'll finish stewing without you.
+- line 211: reply | [ev_wait] | {humor=[dry], event=[drama]} | Of course. Everyone leaves just as it gets interesting.
+- line 212: reply | [ev_late] | {event=[drama]} | Well, nobody wanted to hear it anyway. I'll take my grievance home.
+- line 213: reply | [ev_late] | {event=[drama]} | I've decided it doesn't matter. I haven't, but I've decided to say so.
+- line 214: reply | [ev_late] | {humor=[dry], event=[drama]} | That's fine. I'll stew in the silence. It's a good stew.
+- line 215: reply | [ev_after] | {event=[drama], choice=[a]} | Someone finally understands me. I could weep. I won't. I'll gloat quietly.
+- line 216: reply | [ev_after] | {event=[drama], choice=[a]} | You'll find I remember my friends. And my enemies. Mostly my enemies.
+- line 217: reply | [ev_after] | {event=[drama], choice=[a]} | Right. I feel a lot better. Now I just have to be right out loud.
+- line 218: reply | [ev_after] | {humor=[dry], event=[drama], choice=[a]} | Vindication. It tastes like warm bread. Sort of smug, too.
+- line 219: reply | [ev_after] | {event=[drama], choice=[b]} | Fine. Maybe I'll sleep on it. I'll still hold the grudge in the morning.
+- line 220: reply | [ev_after] | {event=[drama], choice=[b]} | Everyone's a critic, and today it happens to be you.
+- line 221: reply | [ev_after] | {event=[drama], choice=[b]} | You could have taken my side, you know. It wouldn't have killed you.
+- line 222: reply | [ev_after] | {humor=[dry], event=[drama], choice=[b]} | It's wonderful when someone tells you the truth. Truly. I'll treasure it, alone, in a small room.
+- line 223: reply | [@greet] | {last=[none], mood=[friendly, neutral], past=[drama], outcome=[helped]} | You listened, last time. That counts for a great deal around here.
+- line 224: reply | [@greet] | {last=[none], mood=[friendly, neutral], past=[drama], outcome=[helped]} | The one who took my side! I'd like to say I'm over it, but I'm still right.
+- line 225: reply | [@greet] | {humor=[dry], last=[none], past=[drama], outcome=[helped]} | My witness. My ally. My only friend in a village of fools.
+- line 226: reply | [@greet] | {last=[none], past=[drama], outcome=[refused]} | Oh, it's you. You know. The one who didn't take my side.
+- line 227: reply | [@greet] | {last=[none], past=[drama], outcome=[refused]} | I'm still thinking about what you said. And not nicely.
+- line 228: reply | [@greet] | {humor=[dry], last=[none], past=[drama], outcome=[refused]} | Ah, my critic. Always a delight. Always a disappointment.
+- line 232: reply | [ev_ask] | {scenario=[golem_belief]} | I've decided I'm a golem. I'm not sure why. Do I look like a golem to you?
+- line 233: reply | [ev_done] | {scenario=[golem_belief], choice=[a]} | I knew it! Strong, silent, slightly green-ish. Take this, a gift from your fellow golem.
+- line 234: reply | [ev_done] | {scenario=[golem_belief], choice=[b]} | No? Oh. Well. That's just very rude. I'm still going to stand here, menacingly.
+- line 236: reply | [ev_ask] | {scenario=[proposal_practice]} | I'm practising a proposal. Would you stand there and be them? Don't say anything. Just be romantic.
+- line 237: reply | [ev_done] | {scenario=[proposal_practice], choice=[a]} | Oh, that was lovely! You nodded at the right moment. Take this, you've earned it.
+- line 238: reply | [ev_done] | {scenario=[proposal_practice], choice=[b]} | I... didn't expect rejection in the rehearsal. That hurts. I'm going to cry in the barn.
+- line 240: reply | [ev_ask] | {scenario=[talent_show]} | I'm holding a talent show tonight and the stage has no decorations. Have you a flower I could borrow? Any flower. Even a weed.
+- line 241: reply | [ev_done] | {scenario=[talent_show]} | Perfect! It's the star of the show now. The talent can only follow. Take your thanks in emeralds.
+- line 243: reply | [ev_ask] | {scenario=[prankster_confession]} | I've something to confess. I've been swapping the bread signs all week. Should I stop?
+- line 244: reply | [ev_done] | {scenario=[prankster_confession], choice=[a]} | Stop? Boo. All right. You're no fun. But here, for your honesty.
+- line 245: reply | [ev_done] | {scenario=[prankster_confession], choice=[b]} | Keep going! That's what I thought. You're the only one who gets it.
+- line 247: reply | [ev_ask] | {scenario=[hat_contest]} | We're having a hat contest. Mine's the tallest. Is it silly? It's a bit silly. Isn't it?
+- line 248: reply | [ev_done] | {scenario=[hat_contest], choice=[a]} | Silly in the best way! It'll win, I know it. A little something for the support.
+- line 249: reply | [ev_done] | {scenario=[hat_contest], choice=[b]} | Silly? It's art. It's architecture. It's... a bit silly. Shush.
+- line 251: reply | [ev_ask] | {scenario=[rain_dance]} | I'm doing a rain dance to make it stop. Does it look like it's working? Be honest.
+- line 252: reply | [ev_done] | {scenario=[rain_dance], choice=[a]} | It's working! Look, it's definitely getting less wet. In my heart. Thank you.
+- line 253: reply | [ev_done] | {scenario=[rain_dance], choice=[b]} | Not working? Hm. Back to the dancing, then. I'll dance harder. I'll dance angrier.
+- line 255: reply | [ev_ask] | {scenario=[snow_sculpture]} | I've been making a snow sculpture. It's a golem. Or a sheep. Possibly a shed. What's your guess?
+- line 256: reply | [ev_done] | {scenario=[snow_sculpture], choice=[a]} | A golem! Exactly! I knew you'd see it. Take this, with a snowball's thanks.
+- line 257: reply | [ev_done] | {scenario=[snow_sculpture], choice=[b]} | A shed. Oh. A shed. Well, now I can't unsee it. Thanks for ruining it.
+- line 259: reply | [ev_ask] | {scenario=[sunburn_pride]} | I've a sunburn. A magnificent one. I've been told it suits me. Does it suit me?
+- line 260: reply | [ev_done] | {scenario=[sunburn_pride], choice=[a]} | It does! Everyone thinks I'm a ripe tomato and I'm thrilled. A little thanks for the compliment.
+- line 261: reply | [ev_done] | {scenario=[sunburn_pride], choice=[b]} | It doesn't? Ow. That was unkind. Feel free to look at the sun instead.
+- line 263: reply | [ev_ask] | {scenario=[secret_recipe]} | I've made a new recipe and I'm terrified to try it. Have you got something tasty I could compare it with?
+- line 264: reply | [ev_done] | {scenario=[secret_recipe]} | Ah, that's the standard to beat. Mine's not as good, but it's mine. Thanks for the taste test.
+- line 266: reply | [ev_ask] | {scenario=[whisper_day]} | Pssst. I'm trying to talk only in whispers today. It's a thing I'm doing. Is it working?
+- line 267: reply | [ev_done] | {scenario=[whisper_day], choice=[a]} | (Wonderful. I'll whisper my thanks, then. Here.)
+- line 268: reply | [ev_done] | {scenario=[whisper_day], choice=[b]} | WHAT? SPEAK UP, THEN. I CAN'T... oh. Oh no. That was loud.
+- line 270: reply | [ev_ask] | {scenario=[chicken_trial]} | We're putting a chicken on trial. The charge is eating my carrots. Do you find it guilty?
+- line 271: reply | [ev_done] | {scenario=[chicken_trial], choice=[a]} | Guilty! Of course! I knew it. Sentence: one more carrot, for the evidence. Thank you.
+- line 272: reply | [ev_done] | {scenario=[chicken_trial], choice=[b]} | Not guilty?! The chicken goes free. I'll never feel safe in my garden again.
+- line 274: reply | [ev_ask] | {scenario=[night_karaoke]} | I've been singing to the bell all night. Do you think it likes it? It hasn't said anything.
+- line 275: reply | [ev_done] | {scenario=[night_karaoke], choice=[a]} | It loves it! I could tell. I'll sing another. Take your reward before I begin.
+- line 276: reply | [ev_done] | {scenario=[night_karaoke], choice=[b]} | It doesn't like it? ...No, you're right. I'll practise somewhere less echoey.
+- line 279: reply | [ev_yes] | {mechanic=[supply], event=[comedy]} | Oh, would you? That's the spirit. Bring it when you've got it. I'll be here, practising.
+- line 280: reply | [ev_yes] | {humor=[dry], mechanic=[supply], event=[comedy]} | Excellent. Don't hurry. Greatness waits. It's very patient.
+- line 281: reply | [ev_no] | {event=[comedy]} | Hm. You've no sense of occasion. Go on, then.
+- line 282: reply | [ev_no] | {event=[comedy]} | I thought you'd say yes. I thought wrong. I often do.
+- line 283: reply | [ev_nudge] | {mechanic=[supply], event=[comedy]} | I still need {item}. It's very important to the whole production.
+- line 284: reply | [ev_nudge] | {mechanic=[supply], event=[comedy]} | Come on now, I need {item}. I haven't got all day, though I do have a very flexible schedule.
+- line 285: reply | [ev_wait] | {event=[comedy]} | Don't go far! The best part hasn't started. Possibly because I haven't invented it.
+- line 286: reply | [ev_wait] | {event=[comedy]} | You'll be back. They always come back. For the show.
+- line 287: reply | [ev_wait] | {humor=[dry], event=[comedy]} | Leaving already? Philistine.
+- line 288: reply | [ev_late] | {event=[comedy]} | Well, that's that. The show goes on without you, and probably better.
+- line 289: reply | [ev_late] | {event=[comedy]} | It was a good idea. I'm sure of it. Pretty sure. Fairly.
+- line 290: reply | [ev_late] | {humor=[dry], event=[comedy]} | Nobody laughed. I'll write that down as an artistic success.
+- line 291: reply | [ev_after] | {event=[comedy], choice=[a]} | You've a good heart and a good eye. I'd like to say that out loud more often.
+- line 292: reply | [ev_after] | {event=[comedy], choice=[a]} | I'll remember this one. It's going in the story I tell at parties.
+- line 293: reply | [ev_after] | {event=[comedy], choice=[a]} | That went well! I think. Nobody threw anything.
+- line 294: reply | [ev_after] | {humor=[dry], event=[comedy], choice=[a]} | A satisfied customer. I'll have to put it on a sign.
+- line 295: reply | [ev_after] | {event=[comedy], choice=[b]} | I'll try again later. When you've gone. For the sake of my pride.
+- line 296: reply | [ev_after] | {event=[comedy], choice=[b]} | A tough audience. Tougher than the usual rooster.
+- line 297: reply | [ev_after] | {event=[comedy], choice=[b]} | You'll see. One day I'll be right and you'll feel silly.
+- line 298: reply | [ev_after] | {humor=[dry], event=[comedy], choice=[b]} | Critics. Always the last to appreciate genius, and the first to charge.
+- line 299: reply | [@greet] | {last=[none], mood=[friendly, neutral], past=[comedy], outcome=[helped]} | Ah, my audience! You laughed in all the right places. Well. Some of the right places.
+- line 300: reply | [@greet] | {last=[none], mood=[friendly, neutral], past=[comedy], outcome=[helped]} | The one who got my joke! Come, sit. I've a whole new bit.
+- line 301: reply | [@greet] | {humor=[dry], last=[none], past=[comedy], outcome=[helped]} | My biggest fan. All one of you. I'm touched.
+- line 302: reply | [@greet] | {last=[none], past=[comedy], outcome=[refused]} | Oh. You. The one who didn't laugh. I'm over it. I'm so over it.
+- line 303: reply | [@greet] | {last=[none], past=[comedy], outcome=[refused]} | I've been working on new material. Nothing for you, though.
+- line 304: reply | [@greet] | {humor=[dry], last=[none], past=[comedy], outcome=[refused]} | The critic returns. How sharp, how cruel, how annoyingly right.
+- line 308: reply | [ev_ask] | {scenario=[bell_clapper]} | The bell rang wrong this morning. A clunk, no clang. I think its clapper's gone. Could you find it?
+- line 309: reply | [ev_done] | {scenario=[bell_clapper]} | That's it! The clapper! Who'd steal a clapper? I'll find out. First, a reward for you.
+- line 311: reply | [ev_ask] | {scenario=[rusted_key]} | There's a lock in the cellar I can't open. An old key was by the water once. Could you look?
+- line 312: reply | [ev_done] | {scenario=[rusted_key]} | Rust and all! It fits. I won't tell you what's behind the door. I'm not sure I want to look.
+- line 314: reply | [ev_ask] | {scenario=[torn_map_page]} | Half a map blew off into the hills. Someone's been drawing something out there. Would you find the rest?
+- line 315: reply | [ev_done] | {scenario=[torn_map_page]} | There! The other half. An X, and a sketch of... my own house? That's unsettling. Take this.
+- line 317: reply | [ev_ask] | {scenario=[humming_shard]} | Something out there is humming at night. A little crystal, I think. It won't let me sleep. Could you fetch it?
+- line 318: reply | [ev_done] | {scenario=[humming_shard]} | Silence at last! It hums in your hand? Odd. Odd, odd. Here's your pay, and please keep it away.
+- line 320: reply | [ev_ask] | {scenario=[hooded_stranger]} | A hooded figure was by the well just now. Didn't speak. Didn't leave. Should I go and say hello?
+- line 321: reply | [ev_done] | {scenario=[hooded_stranger], choice=[a]} | Hello, then. Brave! If I'm not back, tell my family I was friendly. Take this for the push.
+- line 322: reply | [ev_done] | {scenario=[hooded_stranger], choice=[b]} | Stay away. Yes, you're right. I'll go home and lock the door. And the other door. And the other one.
+- line 324: reply | [ev_ask] | {scenario=[overnight_shrine]} | A little shrine appeared overnight by the path. Candles, a flower, a very small bell. Do we leave it or tidy it up?
+- line 325: reply | [ev_done] | {scenario=[overnight_shrine], choice=[a]} | Leave it! A little mystery never hurt anyone. Here's something for your good sense.
+- line 326: reply | [ev_done] | {scenario=[overnight_shrine], choice=[b]} | Tidy it, then. It's creeping me out. If it comes back tomorrow, I'm moving.
+- line 328: reply | [ev_ask] | {scenario=[wrong_footprints]} | There are footprints by my door. Too big for any villager. Do I follow them, or pretend I didn't see?
+- line 329: reply | [ev_done] | {scenario=[wrong_footprints], choice=[a]} | Follow them! You're right. If it's a monster, I'll scream first. Here, for the courage.
+- line 330: reply | [ev_done] | {scenario=[wrong_footprints], choice=[b]} | Pretend. Yes. A perfectly healthy approach to life. Thank you for the permission.
+- line 332: reply | [ev_ask] | {scenario=[missing_pie]} | A whole pie vanished from the sill. Crumbs, but no culprit. Do I accuse the neighbours?
+- line 333: reply | [ev_done] | {scenario=[missing_pie], choice=[a]} | Accuse them! Yes. Gently. With a lot of eye contact. Here, for the nudge.
+- line 334: reply | [ev_done] | {scenario=[missing_pie], choice=[b]} | No accusations, then. I'll bake another and watch the sill. With a pot. And a bad temper.
+- line 336: reply | [ev_ask] | {scenario=[whispering_well]} | The well was whispering last night. Words, almost. I'm going to ask it a question. Should I?
+- line 337: reply | [ev_done] | {scenario=[whispering_well], choice=[a]} | Ask it! Yes. I'll keep it polite. Here's a little something for the bravery.
+- line 338: reply | [ev_done] | {scenario=[whispering_well], choice=[b]} | Leave it be. Good advice. I'll just sleep with a pillow over my ears.
+- line 340: reply | [ev_ask] | {scenario=[moved_scarecrow]} | The scarecrow moved. I put it facing east, and this morning it's facing west. Do we tell someone?
+- line 341: reply | [ev_done] | {scenario=[moved_scarecrow], choice=[a]} | Tell someone! Yes. I'll go straight to the... somebody. Here, for the sensible idea.
+- line 342: reply | [ev_done] | {scenario=[moved_scarecrow], choice=[b]} | Say nothing, then. I'll just keep an eye on it. A very, very careful eye.
+- line 344: reply | [ev_ask] | {scenario=[locked_door]} | The old house at the end has been locked for years. Tonight there's a light on. Should I knock?
+- line 345: reply | [ev_done] | {scenario=[locked_door], choice=[a]} | Knock! Yes. I'll bring bread. People like bread. Even ghosts, probably. A little tip for you.
+- line 346: reply | [ev_done] | {scenario=[locked_door], choice=[b]} | Leave it alone. Wise. Some doors have a good reason for being shut.
+- line 348: reply | [ev_ask] | {scenario=[baker_ghost]} | They say the old baker still walks at night. Smells of bread, and sadness. Do I leave out a loaf?
+- line 349: reply | [ev_done] | {scenario=[baker_ghost], choice=[a]} | A loaf for the ghost. Of course. Courtesy beyond the grave. Take this for the idea.
+- line 350: reply | [ev_done] | {scenario=[baker_ghost], choice=[b]} | No loaf. Hm. And if it's offended, I'll blame you. Warmly. From a safe distance.
+- line 353: reply | [ev_yes] | {mechanic=[find], event=[mystery]} | Would you? Quietly. I don't want the whole village involved. Only you, and the mystery.
+- line 354: reply | [ev_yes] | {mechanic=[find], event=[mystery]} | Thank you. Mind where you step, and who might be watching.
+- line 355: reply | [ev_yes] | {humor=[dry], mechanic=[find], event=[mystery]} | Excellent. Do be careful. I need you alive. For the reward, that is.
+- line 356: reply | [ev_no] | {event=[mystery]} | No? Fine. I'll look into it myself. Between the cracks, probably.
+- line 357: reply | [ev_no] | {humor=[dry], event=[mystery]} | Of course you won't. Nobody helps with a mystery until it's a catastrophe.
+- line 358: reply | [ev_nudge] | {mechanic=[find], event=[mystery]} | Anything yet? It's {where}, if I'm right. I've been wrong before. Rarely in a way that matters.
+- line 359: reply | [ev_nudge] | {mechanic=[find], event=[mystery]} | Don't give up. It's {item}, and it's out there. Waiting. Probably judging.
+- line 360: reply | [ev_hint] | {mechanic=[find], event=[mystery]} | I think it's {where}. Look for a glow. Odd things glow when they're guilty.
+- line 361: reply | [ev_hint] | {mechanic=[find], event=[mystery]} | My best guess is {where}. The glow is a trick of mine. Don't ask.
+- line 362: reply | [ev_wait] | {event=[mystery]} | Go on. But if you hear a noise tonight, it wasn't me.
+- line 363: reply | [ev_wait] | {event=[mystery]} | Stay out of trouble. Or into it, if it's useful.
+- line 364: reply | [ev_late] | {event=[mystery]} | It doesn't matter. Some mysteries are better left unsolved. And unmentioned.
+- line 365: reply | [ev_late] | {event=[mystery]} | Perhaps it was nothing. Perhaps. I'll keep a candle on, just in case.
+- line 366: reply | [ev_late] | {humor=[dry], event=[mystery]} | I'll file it under 'Things I'll worry about at three in the morning'.
+- line 367: reply | [ev_after] | {event=[mystery], choice=[a]} | We've done something brave. I'm shaking. And thrilled. Mostly shaking.
+- line 368: reply | [ev_after] | {event=[mystery], choice=[a]} | I'll keep my eyes open now. And my doors locked. Thanks for the push.
+- line 369: reply | [ev_after] | {event=[mystery], choice=[a]} | Whatever it is, we asked. We were polite. That counts for something.
+- line 370: reply | [ev_after] | {humor=[dry], event=[mystery], choice=[a]} | Brave! Reckless! Possibly a pair of words that sum us up.
+- line 371: reply | [ev_after] | {event=[mystery], choice=[b]} | Perhaps you're right. Some doors are best kept shut. Locked and barred.
+- line 372: reply | [ev_after] | {event=[mystery], choice=[b]} | A wise choice. A cowardly one, too. I'll take wisdom.
+- line 373: reply | [ev_after] | {event=[mystery], choice=[b]} | I'll sleep on it. With one eye open. Possibly both.
+- line 374: reply | [ev_after] | {humor=[dry], event=[mystery], choice=[b]} | If I vanish, you didn't tell me to do it. Plausible deniability.
+- line 375: reply | [@greet] | {last=[none], mood=[friendly, neutral], past=[mystery], outcome=[helped]} | You're the one who helped with that business. I haven't told a soul. Well, one soul.
+- line 376: reply | [@greet] | {last=[none], mood=[friendly, neutral], past=[mystery], outcome=[helped]} | Ah, my partner in mystery. I've been listening at keyholes for you.
+- line 377: reply | [@greet] | {humor=[dry], last=[none], past=[mystery], outcome=[helped]} | The detective! No one's solved a thing, but you showed up. That's a start.
+- line 378: reply | [@greet] | {last=[none], past=[mystery], outcome=[refused]} | You weren't any help last time. I've been quietly suspicious of you since.
+- line 379: reply | [@greet] | {last=[none], past=[mystery], outcome=[failed]} | Whatever happened to that thing you promised to find? No, I won't drop it.
+- line 380: reply | [@greet] | {humor=[dry], last=[none], past=[mystery], outcome=[refused]} | A friend who won't investigate. Delightful. A useful sort of friend.
+- line 384: reply | [ev_ask] | {scenario=[first_snow_cocoa]} | It's the coldest day of the year, I'm sure of it. Have you something warm to eat? Anything hot.
+- line 385: reply | [ev_done] | {scenario=[first_snow_cocoa]} | Warm! I can feel it all the way down to my toes. Here, for the kindness. I'm sorry about the frozen nose.
+- line 387: reply | [ev_ask] | {scenario=[dry_well]} | The well's dry and the sun's merciless. Have you a bucket of water? I'll pay you in emeralds. And thanks.
+- line 388: reply | [ev_done] | {scenario=[dry_well]} | Water! Cool, wet, wonderful. Here's your bucket back, empty, and a little something for the rescue.
+- line 390: reply | [ev_ask] | {scenario=[mud_boards]} | The path's turned to soup and I keep losing my boots. Four planks would make a bridge. Can you spare some?
+- line 391: reply | [ev_done] | {scenario=[mud_boards]} | Planks! A path through the mess. My boots are in your debt. Here, for the trouble.
+- line 393: reply | [ev_ask] | {scenario=[shade_cloth]} | I need something to put over my head. Anything. A carpet will do. The sun has it in for me today.
+- line 394: reply | [ev_done] | {scenario=[shade_cloth]} | Shade! A tent made of carpets. It's the best idea I've had all week. Thank you, truly.
+- line 396: reply | [ev_ask] | {scenario=[lost_lamb]} | My lamb wandered off with her little bell. Probably up high, being brave. Could you find the bell?
+- line 397: reply | [ev_done] | {scenario=[lost_lamb]} | The bell! And the lamb followed it home, bless her. Here's something for the climb.
+- line 399: reply | [ev_ask] | {scenario=[net_float]} | A float came off my net and drifted away. It'll be by the water somewhere. Could you look?
+- line 400: reply | [ev_done] | {scenario=[net_float]} | A bit soggy, but it floats. A float that floats. Funny that. Thank you.
+- line 402: reply | [ev_ask] | {scenario=[sun_hat]} | The wind took my hat, and it was my best one. Somewhere high, likely. Could you fetch it?
+- line 403: reply | [ev_done] | {scenario=[sun_hat]} | My hat! Slightly windswept, but mine. Here's a thank you, and a very small dance.
+- line 405: reply | [ev_ask] | {scenario=[runaway_kite]} | The little one's kite snapped its string and flew off. Up there, over a hill. Could you find it?
+- line 406: reply | [ev_done] | {scenario=[runaway_kite]} | The kite! Only a little torn. They'll be delighted. And so will I, quietly, in a corner.
+- line 408: reply | [ev_ask] | {scenario=[snow_joy]} | Look at all this snow! I could cry. I'm going to make a snow villager. Should I make it taller than me?
+- line 409: reply | [ev_done] | {scenario=[snow_joy], choice=[a]} | Taller! Yes! A towering snow villager, a monument. Here, for the inspiration.
+- line 410: reply | [ev_done] | {scenario=[snow_joy], choice=[b]} | Smaller, then. A modest snow villager. Just as well. My back wouldn't take it.
+- line 412: reply | [ev_ask] | {scenario=[puddle_ruling]} | Is it all right to jump in puddles at my age? I've been looking at that one for ten minutes.
+- line 413: reply | [ev_done] | {scenario=[puddle_ruling], choice=[a]} | Jump! Yes! Splash! Thank you for the permission. Here, something dry for your trouble.
+- line 414: reply | [ev_done] | {scenario=[puddle_ruling], choice=[b]} | Adults don't jump. Fine. I'll walk past, looking dignified and betrayed.
+- line 416: reply | [ev_ask] | {scenario=[heat_dread]} | It's so hot the bread's baking itself. I'm not complaining. Should I be complaining? I think I should.
+- line 417: reply | [ev_done] | {scenario=[heat_dread], choice=[a]} | Complain! Yes. It's very good for the blood. I'll be at it all afternoon. Here, for the support.
+- line 418: reply | [ev_done] | {scenario=[heat_dread], choice=[b]} | Stay stoic. A noble choice. I'll sweat in silence. In dignity. In a lot of sweat.
+- line 420: reply | [ev_ask] | {scenario=[thunder_nerves]} | That thunder's very loud. I'm not frightened. I'm... tense. Is it all right to be a bit tense?
+- line 421: reply | [ev_done] | {scenario=[thunder_nerves], choice=[a]} | Tense is fine! Perfectly normal. Thank you. Have a little something, and hold my hand. No, don't.
+- line 422: reply | [ev_done] | {scenario=[thunder_nerves], choice=[b]} | Not frightened. Right. Right. I was just checking if the roof was solid. It's solid. Yes.
+- line 425: reply | [ev_yes] | {mechanic=[supply], event=[nature]} | Oh, would you? That's very kind. I'll wait right here, in the weather.
+- line 426: reply | [ev_yes] | {humor=[dry], mechanic=[supply], event=[nature]} | Splendid. I'll stay put. I'm good at standing in conditions.
+- line 427: reply | [ev_yes] | {mechanic=[find], event=[nature]} | Thank you. I'll wait here. I'd come with you, but I've promised myself I wouldn't.
+- line 428: reply | [ev_yes] | {humor=[dry], mechanic=[find], event=[nature]} | Wonderful. I'd search myself, but I'm so very good at waiting.
+- line 429: reply | [ev_no] | {event=[nature]} | No? Right. I'll manage. The weather and I have always managed.
+- line 430: reply | [ev_no] | {event=[nature]} | Fine. I'll face it by myself. As the land intended.
+- line 431: reply | [ev_nudge] | {mechanic=[supply], event=[nature]} | I still need {item}. I'm not being fussy. It's weather.
+- line 432: reply | [ev_nudge] | {mechanic=[find], event=[nature]} | Any sign? It might be {where}. Use your eyes. And your legs. They're included.
+- line 433: reply | [ev_hint] | {mechanic=[find], event=[nature]} | I'd say {where}. Look for something glowing. It's the least a cheerful sort can do.
+- line 434: reply | [ev_hint] | {mechanic=[find], event=[nature]} | I'd say {where}. It's probably glowing. I've made sure. Don't ask how.
+- line 435: reply | [ev_wait] | {event=[nature]} | Go on, then. I'll keep my eye on the sky. And my feet dry, with luck.
+- line 436: reply | [ev_wait] | {event=[nature]} | Be back soon. The weather won't wait. Neither, strictly speaking, will I.
+- line 437: reply | [ev_late] | {event=[nature]} | Never mind. The weather's changed anyway. It always does, right when you need it not to.
+- line 438: reply | [ev_late] | {event=[nature]} | I'll sort it out myself. Sometimes it all works out in the end. Rarely.
+- line 439: reply | [ev_late] | {humor=[dry], event=[nature]} | Nature wins again. It generally does. It never needed me anyway.
+- line 440: reply | [ev_after] | {event=[nature], choice=[a]} | That felt good. The sky and I understand each other.
+- line 441: reply | [ev_after] | {event=[nature], choice=[a]} | Thank you. I was a bit low. I'm much higher. Slightly. Marginally.
+- line 442: reply | [ev_after] | {event=[nature], choice=[a]} | I should do that more often. Whatever it was.
+- line 443: reply | [ev_after] | {humor=[dry], event=[nature], choice=[a]} | Splendid. Nature and I are friends now, and it still won't call.
+- line 444: reply | [ev_after] | {event=[nature], choice=[b]} | Oh well. I'll find my own way through it. I always do.
+- line 445: reply | [ev_after] | {event=[nature], choice=[b]} | Hm. You might be right. Which is irritating.
+- line 446: reply | [ev_after] | {event=[nature], choice=[b]} | Don't mind me. I'll go and be small and wet somewhere.
+- line 447: reply | [ev_after] | {humor=[dry], event=[nature], choice=[b]} | Wise. Cold, but wise. I'll warm up on spite.
+- line 448: reply | [@greet] | {last=[none], mood=[friendly, neutral], past=[nature], outcome=[helped]} | You helped me when the weather turned. I'll not forget it, or the weather.
+- line 449: reply | [@greet] | {last=[none], mood=[friendly, neutral], past=[nature], outcome=[helped]} | Ah, you! I'm still warm from what you did. Thank you again.
+- line 450: reply | [@greet] | {humor=[dry], last=[none], past=[nature], outcome=[helped]} | The weather-proof one. Nicely done. I've been telling the wind about you.
+- line 451: reply | [@greet] | {last=[none], past=[nature], outcome=[refused]} | I'm still wet from last time. You were right there. Just saying.
+- line 452: reply | [@greet] | {last=[none], past=[nature], outcome=[failed]} | You never did bring it. It's fine. I've adapted. I've adapted badly.
+- line 453: reply | [@greet] | {humor=[dry], last=[none], past=[nature], outcome=[refused]} | The one who left me in the rain. How are you? I'm only drenched.
+- line 457: reply | [ev_ask] | {scenario=[sick_neighbour]} | A neighbour's gone terribly pale. They need a golden apple, I'm told. Have you one? I'll pay you well.
+- line 458: reply | [ev_done] | {scenario=[sick_neighbour]} | A golden apple! Oh, bless you. They'll be on their feet by morning. Here's your pay, with my deepest thanks.
+- line 460: reply | [ev_ask] | {scenario=[sore_throat]} | My throat's like a rake. Honey helps. Do you have a little? I'd pay you for it.
+- line 461: reply | [ev_done] | {scenario=[sore_throat]} | Sweet and soothing. I can talk again. Which you'll regret. Here's your pay.
+- line 463: reply | [ev_ask] | {scenario=[gate_torches]} | The gate's dark and something's been lurking. Have you torches? Four would do. I'll make it worth it.
+- line 464: reply | [ev_done] | {scenario=[gate_torches]} | Light! Four torches, and the lurking will have to lurk somewhere else. You've done the village a real service.
+- line 466: reply | [ev_ask] | {scenario=[watch_arrows]} | The watch has run out of arrows. We need eight, urgently. Do you have any?
+- line 467: reply | [ev_done] | {scenario=[watch_arrows]} | Eight arrows! Good ones. We'll sleep a bit easier. Here's your pay, and the village's respect.
+- line 469: reply | [ev_ask] | {scenario=[zombie_on_path]} | There's a groaning on the path to my house. I'd rather not go alone. Could you walk me home?
+- line 470: reply | [ev_done] | {scenario=[zombie_on_path]} | Home! Safe! I'll lock the door and be a coward in comfort. Thank you for being brave.
+- line 472: reply | [ev_ask] | {scenario=[scout_scare]} | I saw something on the ridge. A scout, I think. Please walk me back to my house before it sees me.
+- line 473: reply | [ev_done] | {scenario=[scout_scare]} | Inside! You've been very brave. I'll bar the door and breathe loudly. Take this.
+- line 475: reply | [ev_ask] | {scenario=[zombie_sighting]} | I saw a zombie. Just over there. It waved. Should I call the golem?
+- line 476: reply | [ev_done] | {scenario=[zombie_sighting], choice=[a]} | Call the golem! Yes! I'll shout. Loudly. Thank you for the courage. Here.
+- line 477: reply | [ev_done] | {scenario=[zombie_sighting], choice=[b]} | Deal with it myself? With what? A carrot? Bold. Foolish. I'll start with a stern look.
+- line 479: reply | [ev_ask] | {scenario=[pillager_scout]} | There's a pillager scout watching the village. He didn't pick anything up, but he looked. Do we sound the bell?
+- line 480: reply | [ev_done] | {scenario=[pillager_scout], choice=[a]} | Ring it! Yes. Loud, clear, maybe too loud. Here's something for being decisive.
+- line 481: reply | [ev_done] | {scenario=[pillager_scout], choice=[b]} | Stay quiet and hope he leaves? Sounds like most of my plans. I'll hold my breath.
+- line 483: reply | [ev_ask] | {scenario=[creeper_hole]} | There's a hole by my door. A big one. Scorched. Hissy. I think a creeper was thinking of visiting. Should I fill it in?
+- line 484: reply | [ev_done] | {scenario=[creeper_hole], choice=[a]} | Fill it in! Yes. I'll bring dirt. And my full attention. Here's a little thanks.
+- line 485: reply | [ev_done] | {scenario=[creeper_hole], choice=[b]} | Leave it, then. A decorative crater. It does add character. I suppose.
+- line 487: reply | [ev_ask] | {scenario=[lightning_fire]} | Lightning hit the haystack. It's smoking. A bit. Do I put it out, or let it burn?
+- line 488: reply | [ev_done] | {scenario=[lightning_fire], choice=[a]} | Put it out! Buckets! Everyone! Thanks for the shout. Here, for the quick thinking.
+- line 489: reply | [ev_done] | {scenario=[lightning_fire], choice=[b]} | Let it burn? Hm. It'll warm us up. It'll also burn the barn, but one thing at a time.
+- line 491: reply | [ev_ask] | {scenario=[wolf_howls]} | I heard howling. Big, close. I don't think it's friendly. Do I leave the gate open or shut?
+- line 492: reply | [ev_done] | {scenario=[wolf_howls], choice=[a]} | Shut! Shut it tight. I'll bar it. Thank you for the clarity. Here.
+- line 493: reply | [ev_done] | {scenario=[wolf_howls], choice=[b]} | Open? To invite them in? ...Hm. Maybe they're hungry. Maybe they're lonely. I'll take cover.
+- line 495: reply | [ev_ask] | {scenario=[bridge_unsafe]} | The bridge is creaking. It's held for years, but today it sounds personal. Shall I cross it?
+- line 496: reply | [ev_done] | {scenario=[bridge_unsafe], choice=[a]} | Go around! Yes. The long way, with my dignity intact. Here, for the good sense.
+- line 497: reply | [ev_done] | {scenario=[bridge_unsafe], choice=[b]} | Cross it? Right. If I fall, tell them I was brave. And light.
+- line 500: reply | [ev_yes] | {mechanic=[supply], event=[danger]} | Thank goodness. Bring it as fast as you safely can.
+- line 501: reply | [ev_yes] | {mechanic=[supply], event=[danger]} | You'd do that? Oh. Quickly, then. Please.
+- line 502: reply | [ev_yes] | {humor=[dry], mechanic=[supply], event=[danger]} | I knew you'd say yes. I was only slightly panicking.
+- line 503: reply | [ev_yes] | {mechanic=[escort], event=[danger]} | Oh, thank you. Stay close. Not that close. Close enough.
+- line 504: reply | [ev_yes] | {mechanic=[escort], event=[danger]} | Lead on. I'll be right behind you, trembling, but supportive.
+- line 505: reply | [ev_no] | {event=[danger]} | No? Right. I'll... I'll just stand here and be a target.
+- line 506: reply | [ev_no] | {event=[danger]} | Fine. I'll find another brave soul. Preferably one who's less selective.
+- line 507: reply | [ev_nudge] | {mechanic=[supply], event=[danger]} | I still need {item}. It's urgent. Not the shouting kind. The quiet, worried kind.
+- line 508: reply | [ev_nudge] | {mechanic=[escort], event=[danger]} | Don't leave me out here! Please. Home's just on, and I'm hardly breathing.
+- line 509: reply | [ev_wait] | {event=[danger]} | Be careful out there. I'll be here, hiding behind something.
+- line 510: reply | [ev_wait] | {event=[danger]} | Hurry back. And watch your back, in case something's watching it.
+- line 511: reply | [ev_late] | {event=[danger]} | It's too late now. We'll cope. We always cope. Loudly.
+- line 512: reply | [ev_late] | {event=[danger]} | Someone else dealt with it. I'm grateful and a little embarrassed.
+- line 513: reply | [ev_late] | {humor=[dry], event=[danger]} | The danger passed. As did my chance at being heroic. Ah well.
+- line 514: reply | [ev_after] | {event=[danger], choice=[a]} | That's the right call. I'm shaking like a leaf, but it's the right call.
+- line 515: reply | [ev_after] | {event=[danger], choice=[a]} | I feel safer. A little. In the way a ladder feels safer than a cliff.
+- line 516: reply | [ev_after] | {event=[danger], choice=[a]} | Thank you for the backbone. I've borrowed yours.
+- line 517: reply | [ev_after] | {humor=[dry], event=[danger], choice=[a]} | We're taking action! I'm thrilled. I'll be thrilled from behind a barrel.
+- line 518: reply | [ev_after] | {event=[danger], choice=[b]} | Hm. Well. We'll see. If it all goes wrong, you'll hear the screaming.
+- line 519: reply | [ev_after] | {event=[danger], choice=[b]} | I'll do as I said. And keep an eye out. And a sword. Metaphorically.
+- line 520: reply | [ev_after] | {event=[danger], choice=[b]} | That's your advice? Right. I'll tell the others I took it under advisement.
+- line 521: reply | [ev_after] | {humor=[dry], event=[danger], choice=[b]} | Fantastic. If I perish, I'll have a lovely last thought: you suggested it.
+- line 522: reply | [@greet] | {last=[none], mood=[friendly, neutral], past=[danger], outcome=[helped]} | The one who helped when things were bad! I haven't forgotten. Not for a minute.
+- line 523: reply | [@greet] | {last=[none], mood=[friendly, neutral], past=[danger], outcome=[helped]} | You came through, last time. We're safer for it. I'm safer for it.
+- line 524: reply | [@greet] | {humor=[dry], last=[none], past=[danger], outcome=[helped]} | My hero. I'd faint, but I'm saving it for emergencies.
+- line 525: reply | [@greet] | {last=[none], past=[danger], outcome=[refused]} | You didn't help, last time. I was frightened, and you saw it.
+- line 526: reply | [@greet] | {last=[none], past=[danger], outcome=[failed]} | We never did sort that out, did we? I've been sleeping with a pot on my head.
+- line 527: reply | [@greet] | {humor=[dry], last=[none], past=[danger], outcome=[refused]} | Ah, the one who ran. I'd run, too, but I've nowhere to go.
+- line 531: reply | [@greet] | {last=[none], past=[requests], outcome=[refused]} | I asked for a hand once, and you said no. I remember. I'm not bitter. I'm organised about it.
+- line 532: reply | [@greet] | {last=[none], past=[requests], outcome=[failed]} | You said you'd help with that errand and never did. I haven't forgotten. I've written it down.
+- line 533: reply | [@greet] | {last=[none], past=[comedy], outcome=[failed]} | You never did bring what I asked for, and the show suffered. I'm not bitter. Bitterness is for tragedies.
+- line 534: reply | [@greet] | {last=[none], past=[comedy], outcome=[failed]} | I waited for you at the stage. All night. The audience was a goat. We both left disappointed.
