@@ -1,4 +1,5 @@
 {
+ "parent": "block/block",
  "ambientocclusion": false,
  "textures": {
   "particle": "pronemod:blocks/campfire_log",
