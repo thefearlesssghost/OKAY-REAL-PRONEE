@@ -81,6 +81,47 @@ public class VillagerChat {
     private static final Map<UUID, Long> lastTalk = new HashMap<>();
     private static final Map<UUID, ArrayDeque<Integer>> playerLines = new HashMap<>();
 
+    /** Villagers nodding along as they answer: who, how far into it, how many nods, and where the head started. */
+    private static final class Nod {
+        final Villager villager;
+        final int nods;
+        final float base;
+        int tick;
+
+        Nod(Villager villager, int nods) {
+            this.villager = villager;
+            this.nods = nods;
+            this.base = villager.getXRot();
+        }
+    }
+
+    private static final List<Nod> nodding = new ArrayList<>();
+    private static final int NOD_CYCLE = 8;
+
+    /** Friendly villagers nod twice as they answer, neutral ones once. Annoyed ones already shake their heads. */
+    private static void startNod(Villager v, String mood, boolean antagonized) {
+        if (antagonized || mood.equals("annoyed") || mood.equals("furious")) {
+            return;
+        }
+        nodding.removeIf(n -> n.villager == v);
+        nodding.add(new Nod(v, mood.equals("friendly") ? 2 : 1));
+    }
+
+    private static void tickNods() {
+        Iterator<Nod> it = nodding.iterator();
+        while (it.hasNext()) {
+            Nod n = it.next();
+            if (!n.villager.isAlive() || n.villager.isRemoved() || n.tick >= n.nods * NOD_CYCLE) {
+                it.remove();
+                continue;
+            }
+            // a smooth dip and return, once per cycle (head pitch is "down" when positive)
+            float dip = (float) Math.sin(Math.PI * (n.tick % NOD_CYCLE) / NOD_CYCLE);
+            n.villager.setXRot(n.base + 24.0F * dip);
+            n.tick++;
+        }
+    }
+
     /** A villager about to answer. */
     private static final class Pending {
         final Villager villager;
@@ -437,6 +478,7 @@ public class VillagerChat {
 
     private static void onServerTick(MinecraftServer server) {
         ShadySpawner.tick(server);
+        tickNods();
         if (server.getTickCount() % 2 == 0 && !holding.isEmpty()) {
             holdVillagers();
         }
@@ -489,6 +531,7 @@ public class VillagerChat {
             sound = SoundEvents.VILLAGER_AMBIENT;
         }
         level.playSound(null, v.getX(), v.getY(), v.getZ(), sound, SoundSource.NEUTRAL, 1.0F, pitch);
+        startNod(v, p.mood, p.antagonized);
     }
 
     private static void lookAt(Villager villager, Player player) {
