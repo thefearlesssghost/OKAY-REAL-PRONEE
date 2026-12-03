@@ -251,6 +251,16 @@ public final class ShadyDeals {
         return true;
     }
 
+    private static List<String> split(String text) {
+        List<String> out = new ArrayList<>();
+        for (String s : text.split("~")) {
+            if (!s.trim().isEmpty()) {
+                out.add(s.trim());
+            }
+        }
+        return out;
+    }
+
     // ---- who he is and what he has ---------------------------------------------------------------
 
     /** 1 mildly suspicious ... 5 wanted in several villages. */
