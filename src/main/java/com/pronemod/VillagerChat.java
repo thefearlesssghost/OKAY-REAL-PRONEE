@@ -138,16 +138,15 @@ public class VillagerChat {
      * has been on screen long enough to read, plus a beat.
      */
     private static void queue(Pending p) {
-        List<Villager> party = VillagerGroups.party(p.villager);
-        if (party.size() > 1 && p.player != null) {
-            UUID key = GroupRule.lead(party).getUUID();
-            long now = p.villager.level().getGameTime();
-            long start = Math.max(now + p.ticks, freeAt.getOrDefault(key, 0L) + 10L);
-            p.ticks = (int) (start - now);
-            freeAt.put(key, start + 12L + p.text.length() * 2L / 3L);
-            if (freeAt.size() > 200) {
-                freeAt.values().removeIf(t -> t < now);
-            }
+        List<Villager> party = VillagerGroups.liveParty(p.villager);
+        UUID key = party.size() > 1 ? GroupRule.lead(party).getUUID() : p.villager.getUUID();
+        long now = p.villager.level().getGameTime();
+        long start = Math.max(now + p.ticks, freeAt.getOrDefault(key, 0L) + 10L);
+        p.ticks = (int) (start - now);
+        // the next line waits until this one has been up long enough to read
+        freeAt.put(key, start + 12L + p.text.length() * 2L / 3L);
+        if (freeAt.size() > 300) {
+            freeAt.values().removeIf(t -> t < now);
         }
         pending.add(p);
     }
@@ -162,6 +161,12 @@ public class VillagerChat {
     private static void halt(Villager m, long now) {
         if (m instanceof ShadyVillager) {
             m.getNavigation().stop();
+            return;
+        }
+        if (com.pronemod.routes.VillagerRoutes.pause(m, now)) {
+            // walking a route: the route system picks it back up after the talk
+            m.getNavigation().stop();
+            m.getBrain().eraseMemory(MemoryModuleType.WALK_TARGET);
             return;
         }
         Resume old = resumes.get(m.getUUID());
@@ -201,6 +206,8 @@ public class VillagerChat {
         final String text;
         final String mood;
         final boolean antagonized;
+        /** Said among themselves (you only overhear it): softer, shorter range, nobody turns to you. */
+        boolean overheard;
         int ticks;
 
         Pending(Villager villager, ServerPlayer player, String text, String mood, boolean antagonized, int delay) {
@@ -210,6 +217,11 @@ public class VillagerChat {
             this.mood = mood;
             this.antagonized = antagonized;
             this.ticks = delay;
+        }
+
+        Pending overheard() {
+            this.overheard = true;
+            return this;
         }
     }
 
@@ -680,8 +692,34 @@ public class VillagerChat {
      * Group decision topics ("g_...") ignore furiousness in the facts, since a furious villager's lines are rare.
      */
     static boolean speakTopic(Villager v, ServerPlayer player, String topic, String cause, int delay) {
+        Map<String, String> extra = cause == null ? Map.of() : Map.of("cause", cause);
+        return speak(v, player, topic, extra, delay, player == null) != null;
+    }
+
+    /**
+     * A villager says something to nobody in particular, for anyone passing to overhear (a route remark, chatter
+     * in a group). With {@code about} set, the facts are about that player (gossip as you walk by), but it's
+     * still said among themselves. Returns the line (its sets= start a thread), or null.
+     */
+    public static DialogueLine murmur(Villager v, ServerPlayer about, String topic, Map<String, String> extra,
+                                      int delay) {
+        return speak(v, about, topic, extra, delay, true);
+    }
+
+    /** A villager says something to a player, unprompted (a curious walker coming over to look). */
+    public static DialogueLine murmurTo(Villager v, ServerPlayer player, String topic, Map<String, String> extra,
+                                        int delay) {
+        DialogueLine line = speak(v, player, topic, extra, delay, false);
+        if (line != null) {
+            lookAt(v, player);
+        }
+        return line;
+    }
+
+    private static DialogueLine speak(Villager v, ServerPlayer player, String topic, Map<String, String> extra,
+                                      int delay, boolean overheard) {
         if (selector == null) {
-            return false;
+            return null;
         }
         long now = v.level().getGameTime();
         VillagerMemory memory = VillagerMemory.get(v);
@@ -695,8 +733,11 @@ public class VillagerChat {
                 o = o.view(VillagerGroups.groupScore(party, player, now));
             }
             mood = VillagerMemory.mood(o.score);
-            f = facts(player, v, o, !memory.knows(player), now, VillagerMemory.personality(v),
-                    memory.conversation(player, now));
+            boolean stranger = true;
+            for (Villager m : party) {
+                stranger &= !VillagerMemory.get(m).knows(player);
+            }
+            f = facts(player, v, o, stranger, now, VillagerMemory.personality(v), memory.conversation(player, now));
             if (mood.equals("furious") && topic.startsWith("g_")) {
                 f.get("mood").clear();
                 f.add("mood", "annoyed");
@@ -704,17 +745,18 @@ public class VillagerChat {
         } else {
             f = ambientFacts(v);
         }
-        if (cause != null) {
-            f.add("cause", cause);
+        for (Map.Entry<String, String> e : extra.entrySet()) {
+            f.add(e.getKey(), e.getValue());
         }
         DialogueLine line = selector.pickTopic(f, topic, RAND, memory.recentLines);
         if (line == null) {
-            return false;
+            return null;
         }
         memory.remember(line.id);
-        String text = player != null ? fill(line.text, player) : line.text.replace("{player}", "friend");
-        queue(new Pending(v, player, text, mood, false, delay));
-        return true;
+        String text = player != null ? fill(line.text, player) : line.text.replace("{player}", "that one");
+        Pending p = new Pending(v, overheard ? null : player, text, mood, false, delay);
+        queue(overheard ? p.overheard() : p);
+        return line;
     }
 
     /** What's true about a villager with nobody talking to it: for chatter between villagers. */
@@ -735,12 +777,30 @@ public class VillagerChat {
         if (group != null) {
             f.add("group", group);
         }
+        if (!level.getEntitiesOfClass(IronGolem.class, v.getBoundingBox().inflate(16.0D, 8.0D, 16.0D),
+                Entity::isAlive).isEmpty()) {
+            f.add("near", "golem");
+        }
+        com.pronemod.routes.RouteTag route = com.pronemod.routes.VillagerRoutes.walking(v);
+        if (route != null) {
+            f.add("route", route.id());
+        }
         return f;
     }
 
     /** Whether a villager is in the middle of a conversation (it stays put and faces the player). */
-    static boolean talkingTo(Villager v) {
+    public static boolean talkingTo(Villager v) {
         return holding.containsKey(v.getUUID());
+    }
+
+    /** Whether some villager is in a conversation with this player right now. */
+    public static boolean busyWith(Player player) {
+        for (Hold h : holding.values()) {
+            if (h.player == player) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /** The player says something in chat (the same "<Name> text" form as every other line). */
@@ -766,6 +826,8 @@ public class VillagerChat {
     private static void onServerTick(MinecraftServer server) {
         ShadySpawner.tick(server);
         VillagerGroups.tick(server);
+        com.pronemod.routes.VillagerRoutes.tick(server);
+        Overheard.tick(server);
         tickNods();
         if (server.getTickCount() % 10 == 0 && !resumes.isEmpty()) {
             resumeWalks(server.overworld().getGameTime());
@@ -818,7 +880,16 @@ public class VillagerChat {
     private static void answer(Pending p) {
         Villager v = p.villager;
         Level level = v.level();
-        say(level, v, v.getDisplayName().copy().withStyle(ChatFormatting.GREEN), p.text);
+        int flags = (p.overheard ? LinePayload.OVERHEARD : 0)
+                | (p.antagonized || p.mood.equals("annoyed") || p.mood.equals("furious") ? LinePayload.CROSS : 0)
+                | (p.mood.equals("friendly") && !p.antagonized ? LinePayload.WARM : 0);
+        say(level, v, v.getDisplayName().copy().withStyle(ChatFormatting.GREEN), p.text, flags);
+        if (p.overheard) {
+            // chatter: a quiet murmur, no nodding at anyone
+            level.playSound(null, v.getX(), v.getY(), v.getZ(), SoundEvents.VILLAGER_AMBIENT, SoundSource.NEUTRAL,
+                    0.45F, (v.isBaby() ? 1.5F : 1.0F) + (RAND.nextFloat() - RAND.nextFloat()) * 0.2F);
+            return;
+        }
         float pitch = (v.isBaby() ? 1.5F : 1.0F) + (RAND.nextFloat() - RAND.nextFloat()) * 0.2F;
         SoundEvent sound;
         if (p.mood.equals("furious")) {
@@ -858,12 +929,43 @@ public class VillagerChat {
 
     /** A line in chat for everyone within earshot, in the usual "<Name> text" form. */
     private static void say(Level level, Entity speaker, Component name, String text) {
+        say(level, speaker, name, text, speaker instanceof Player ? LinePayload.PLAYER : 0);
+    }
+
+    /** How far (blocks) overheard chatter carries. */
+    public static final double OVERHEAR_RANGE = 16.0D;
+
+    /**
+     * A line for everyone within earshot. Players with the mod get it as a {@link LinePayload} (their own setting
+     * decides subtitle, chat or both); players without it get the usual "<Name> text" chat line. Overheard chatter
+     * only reaches those close by, and never clutters the chat of players without the mod.
+     */
+    private static void say(Level level, Entity speaker, Component name, String text, int flags) {
+        boolean overheard = (flags & LinePayload.OVERHEARD) != 0;
+        double range = overheard ? OVERHEAR_RANGE : ProneConfig.get().chatRange;
         Component line = Component.translatable("chat.type.text", name, Component.literal(text));
+        int color = name.getStyle().getColor() != null ? name.getStyle().getColor().getValue() : 0xFFFFFF;
+        LinePayload payload = new LinePayload(speaker.getId(), name.getString(), color, text, flags);
         for (Player p : level.players()) {
-            if (p instanceof ServerPlayer sp && p.distanceToSqr(speaker) <= (double) ProneConfig.get().chatRange * ProneConfig.get().chatRange) {
-                sp.sendSystemMessage(line);
+            if (p instanceof ServerPlayer sp && p.distanceToSqr(speaker) <= range * range) {
+                sayTo(sp, payload, line);
             }
         }
+    }
+
+    private static void sayTo(ServerPlayer sp, LinePayload payload, Component chat) {
+        if (ServerPlayNetworking.canSend(sp, LinePayload.TYPE)) {
+            ServerPlayNetworking.send(sp, payload);
+        } else if ((payload.flags() & LinePayload.OVERHEARD) == 0) {
+            sp.sendSystemMessage(chat);
+        }
+    }
+
+    /** A villager says something to one player only (refusing to trade). */
+    private static void sayToOne(ServerPlayer sp, Villager v, String text, int flags) {
+        Component name = v.getDisplayName().copy().withStyle(ChatFormatting.GREEN);
+        sayTo(sp, new LinePayload(v.getId(), name.getString(), 0x55FF55, text, flags),
+                Component.translatable("chat.type.text", name, Component.literal(text)));
     }
 
     private static String fill(String text, Player player) {
@@ -898,9 +1000,7 @@ public class VillagerChat {
                 DialogueLine line = selector.pickRefusal(facts, RAND, memory.recentLines);
                 if (line != null) {
                     memory.remember(line.id);
-                    player.sendSystemMessage(Component.translatable("chat.type.text",
-                            villager.getDisplayName().copy().withStyle(ChatFormatting.GREEN),
-                            Component.literal(fill(line.text, player))));
+                    sayToOne(player, villager, fill(line.text, player), LinePayload.CROSS);
                     villager.level().playSound(null, villager.getX(), villager.getY(), villager.getZ(),
                             SoundEvents.VILLAGER_NO, SoundSource.NEUTRAL, 1.0F, 1.0F);
                     villager.level().broadcastEntityEvent(villager, (byte) 13);
@@ -927,12 +1027,15 @@ public class VillagerChat {
         long spokeIt = Long.MIN_VALUE / 2;
     }
 
-    private static final Map<String, Chase> chases = new HashMap<>();
+    private record ChaseKey(UUID player, UUID villager) {
+    }
+
+    private static final Map<ChaseKey, Chase> chases = new HashMap<>();
     private static final long CHASE_SPEAK_GAP = 700L;
     private static final Map<UUID, Long> groupChase = new HashMap<>();
 
-    private static String chaseKey(Player player, Villager v) {
-        return player.getUUID() + "/" + v.getUUID();
+    private static ChaseKey chaseKey(Player player, Villager v) {
+        return new ChaseKey(player.getUUID(), v.getUUID());
     }
 
     /** "you" if you're chasing this villager, "it" if it's following you, or null. */
@@ -1051,9 +1154,19 @@ public class VillagerChat {
         }
         long now = level.getGameTime();
         shoveAt.values().removeIf(t -> now - t > 400L);
-        Set<Villager> seen = new HashSet<>();
+        // Look from the threats in toward the villagers (a few monsters, a few players), rather than from every
+        // villager out: with nothing dangerous about, this costs one query per player.
+        Set<LivingEntity> threats = new HashSet<>();
         for (ServerPlayer player : level.players()) {
-            for (Villager v : level.getEntitiesOfClass(Villager.class, player.getBoundingBox().inflate(24.0D),
+            if (!player.isSpectator()) {
+                threats.add(player);
+                threats.addAll(level.getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(24.0D),
+                        e -> e instanceof Enemy && e.isAlive()));
+            }
+        }
+        Set<Villager> seen = new HashSet<>();
+        for (LivingEntity threat : threats) {
+            for (Villager v : level.getEntitiesOfClass(Villager.class, threat.getBoundingBox().inflate(SHOVE_RANGE),
                     Entity::isAlive)) {
                 if (!(v instanceof ShadyVillager) && !v.isBaby() && seen.add(v)) {
                     shove(level, v, now);
@@ -1137,6 +1250,7 @@ public class VillagerChat {
             }
             Vec3 away = DefaultRandomPos.getPosAway(v, 16, 7, player.position());
             if (away != null) {
+                com.pronemod.routes.VillagerRoutes.hurry(v, 60L);
                 v.getBrain().setMemory(MemoryModuleType.WALK_TARGET, new WalkTarget(away, 0.75F, 0));
             }
         }
@@ -1271,7 +1385,7 @@ public class VillagerChat {
     }
 
     /** The villager's profession id: none, nitwit, armorer, librarian... */
-    static String job(Villager v) {
+    public static String job(Villager v) {
         if (v instanceof ShadyVillager) {
             return "shady";
         }

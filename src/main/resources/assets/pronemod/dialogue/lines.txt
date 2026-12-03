@@ -28,6 +28,8 @@
 #   personality  cheerful, grumpy, shy, chatty, proud   (each villager has one for life)
 #   group    pair, trio, quad     (the villager is standing with 1, 2 or 3 others)
 #   cause    player, monster      (what a group is deciding about: g_ lines only)
+#   thread   what an overheard conversation is about (opened by an overheard line's sets=thread:x)
+#   route    the route tag the villager is walking: curious_wander, evening_stroll, ... (see RouteTag.java)
 #   chase    you, it              (you're running after the villager / the villager is following you)
 #   last     greet, antagonize    (the last thing you said in this conversation: goodbyes, mixed signals)
 #   awkward  mild, very           (you keep greeting: 4th greeting in a row, 6th and on)
@@ -41,7 +43,7 @@
 topics greet      | hello* how_are_you compliment weather business news offer_food night_chat apology followup chase_call chase_back
 topics antagonize | jab* insult_looks insult_smell insult_prices insult_brains insult_village mock_voice threat show_off tease_food night_taunt followup chase_taunt chase_shoo interrupt
 topics goodbye    | goodbye
-topics villager   | dismiss ignoring help chased following chime backup g_interrupt g_bye g_dismiss g_standup g_standup_reply g_backdown g_backdown_reply g_run g_run_reply g_rally g_rally_reply hangout hangout_reply
+topics villager   | dismiss ignoring help chased following chime backup g_interrupt g_bye g_dismiss g_standup g_standup_reply g_backdown g_backdown_reply g_run g_run_reply g_rally g_rally_reply hangout hangout_reply overheard overheard_you overheard_reply overheard_end route_start route_blocked route_rain route_danger route_curious
 
 # =====================================================================================================
 # WHAT YOU SAY: GREET
@@ -3417,3 +3419,240 @@ reply | g_interrupt | group=pair,trio,quad mood=neutral personality=shy | ...I w
 reply | g_interrupt | group=pair,trio,quad mood=annoyed | Right? The nerve!
 reply | g_interrupt | group=pair,trio,quad mood=annoyed | Say something. No, wait, don't. They'll interrupt that too.
 reply | g_interrupt | group=pair,trio,quad mood=annoyed personality=grumpy | I told you. Didn't I tell you? They always do this.
+
+# ---- OVERHEARD: villagers talking among themselves as you pass. overheard (opens a thread with sets=thread:x),
+# ---- overheard_reply (answers it, thread=x), overheard_end (wraps it up). overheard_you: threads about you.
+reply | overheard | sets=thread:crops | The carrots are coming up crooked again.
+reply | overheard | job=farmer sets=thread:crops | I talk to my wheat every morning. It's started ignoring me.
+reply | overheard | sets=thread:crops | Did you see the size of the farmer's pumpkin? Unnatural.
+reply | overheard_reply | thread=crops | Crooked carrots taste the same. Mostly.
+reply | overheard_reply | thread=crops | It's the rain. Or the lack of rain. One of the rains.
+reply | overheard_reply | thread=crops | He uses bone meal. Don't tell anyone I told you.
+reply | overheard_reply | thread=crops personality=grumpy | Back in my day, crops grew straight. And quietly.
+reply | overheard_end | thread=crops | Well. As long as there's bread.
+reply | overheard_end | thread=crops | Let's not talk about vegetables at dinner.
+
+reply | overheard | weather=rain sets=thread:rain | Rain again. My hat's never been this wet.
+reply | overheard | weather=rain sets=thread:rain | Is it raining harder, or am I getting smaller?
+reply | overheard_reply | thread=rain | Good for the crops, bad for the hat.
+reply | overheard_reply | thread=rain | You could stand under a roof. Just an idea.
+reply | overheard_reply | thread=rain personality=cheerful | I like it! Everything smells like wet dirt!
+reply | overheard_end | thread=rain | Let's stand somewhere drier and complain there.
+reply | overheard_end | thread=rain | It'll stop. It always stops. Eventually.
+
+reply | overheard | sets=thread:golem | The golem looked at me funny this morning.
+reply | overheard | sets=thread:golem | Has anyone ever seen the golem sleep?
+reply | overheard | near=golem sets=thread:golem | Don't look now, the golem's doing his rounds.
+reply | overheard_reply | thread=golem | He looks at everyone funny. It's his face.
+reply | overheard_reply | thread=golem | He gave a kid a flower yesterday. I nearly cried.
+reply | overheard_reply | thread=golem | I asked him once. He just stood there. For an hour.
+reply | overheard_reply | thread=golem personality=shy | ...I wave at him. He never waves back.
+reply | overheard_end | thread=golem | Still, glad he's ours.
+reply | overheard_end | thread=golem | Best neighbour we've got. Doesn't eat much.
+
+reply | overheard | sets=thread:prices | Have you seen what the librarian charges for a book now?
+reply | overheard | sets=thread:prices | Three emeralds for a loaf. Three!
+reply | overheard_reply | thread=prices | It's the paper. Paper's gone up.
+reply | overheard_reply | thread=prices | I trade with the travelling folk now. Cheaper. Stranger, but cheaper.
+reply | overheard_reply | thread=prices personality=proud | My prices are fair. Everyone else's are criminal.
+reply | overheard_end | thread=prices | Let's just say emeralds don't grow on trees.
+reply | overheard_end | thread=prices | Nobody's buying anything this week anyway.
+
+reply | overheard | sets=thread:cat | There's a cat sleeping on my roof again.
+reply | overheard | sets=thread:cat | The cat brought me a phantom wing. I think it's a gift.
+reply | overheard_reply | thread=cat | It's not your roof anymore. It's the cat's roof.
+reply | overheard_reply | thread=cat | At least it keeps the creepers away.
+reply | overheard_reply | thread=cat personality=cheerful | Did you give it a name? Give it a name!
+reply | overheard_end | thread=cat | We all work for the cats, really.
+reply | overheard_end | thread=cat | Leave it some fish. Keep it on our side.
+
+reply | overheard | sets=thread:trader | That travelling trader's back. With the llamas.
+reply | overheard | sets=thread:trader | Where does the travelling trader even sleep?
+reply | overheard_reply | thread=trader | Those llamas spit. I've been spat on. Twice.
+reply | overheard_reply | thread=trader | He sold me a single block of sand for an emerald.
+reply | overheard_reply | thread=trader | He drinks his own potions and vanishes. Very suspicious.
+reply | overheard_end | thread=trader | Count your emeralds after he leaves.
+reply | overheard_end | thread=trader | I still bought the sand, though.
+
+reply | overheard | sets=thread:shady | Someone's been selling odd things out of a cloak. Have you seen him?
+reply | overheard | sets=thread:shady | The one in the hood winked at me. Do I wink back?
+reply | overheard_reply | thread=shady | Don't buy anything glowing. That's my only rule.
+reply | overheard_reply | thread=shady | He offered me a burger. I don't know what a burger is.
+reply | overheard_reply | thread=shady | The golem won't go near him. That tells you something.
+reply | overheard_reply | thread=shady personality=chatty | I bought one thing. One! It was delicious. I'm worried.
+reply | overheard_end | thread=shady | Best not to ask where he gets it.
+reply | overheard_end | thread=shady | If he asks, we never spoke of him.
+
+reply | overheard | sets=thread:books | I lent the librarian my only book. He's "still reading it".
+reply | overheard | job=librarian sets=thread:books | I've alphabetized the shelves. By smell this time.
+reply | overheard_reply | thread=books | He's been "still reading" mine since spring.
+reply | overheard_reply | thread=books | You can read? Since when?
+reply | overheard_reply | thread=books personality=proud | I wrote a book once. Mostly about me.
+reply | overheard_end | thread=books | Words are overrated anyway. Hrmm.
+reply | overheard_end | thread=books | Next time, lend him a rock.
+
+reply | overheard | sets=thread:kids | The children are playing tag on the roofs again.
+reply | overheard | sets=thread:kids | One of the kids called me "old". I'm in my prime!
+reply | overheard_reply | thread=kids | We did that at their age. Off the church, even.
+reply | overheard_reply | thread=kids | They're fast. I can't catch them. I've stopped trying.
+reply | overheard_reply | thread=kids personality=grumpy | Kids today. Running. Jumping. Being happy. Disgraceful.
+reply | overheard_end | thread=kids | They'll grow out of it. Into us.
+reply | overheard_end | thread=kids | At least they're not zombies.
+
+reply | overheard | sets=thread:raid | My cousin says there were pillagers near the next village.
+reply | overheard | sets=thread:raid | I had the bell dream again. You know the one.
+reply | overheard_reply | thread=raid | Don't say that. Saying it makes it happen.
+reply | overheard_reply | thread=raid | I keep a spare bed in the cellar. Just in case.
+reply | overheard_reply | thread=raid personality=proud | Let them come. I'll... point the golem at them.
+reply | overheard_end | thread=raid | Let's talk about something nicer. Like bread.
+reply | overheard_end | thread=raid | Ring the bell if you see anything. Loudly.
+
+reply | overheard | time=day weather=clear sets=thread:niceday | Lovely day for it.
+reply | overheard | time=day weather=clear sets=thread:niceday | Not a cloud. I don't trust it.
+reply | overheard_reply | thread=niceday | For what? For standing here? Yes, perfect.
+reply | overheard_reply | thread=niceday | Enjoy it. It'll rain by supper.
+reply | overheard_reply | thread=niceday personality=cheerful | Every day's a lovely day if you squint!
+reply | overheard_end | thread=niceday | Hrmm. Agreed.
+reply | overheard_end | thread=niceday | Right. Back to doing nothing.
+
+reply | overheard | sets=thread:well | Somebody dropped a bucket down the well.
+reply | overheard | sets=thread:well | The well water tastes like iron today.
+reply | overheard_reply | thread=well | Was it you? It was you, wasn't it.
+reply | overheard_reply | thread=well | That's the golem. He washes in it. Don't think about it.
+reply | overheard_reply | thread=well | It's good for you. Probably.
+reply | overheard_end | thread=well | Drink from the river for a while, then.
+reply | overheard_end | thread=well | I'm switching to milk.
+
+reply | overheard | time=night sets=thread:dark | Getting dark. Everyone home soon?
+reply | overheard | time=night sets=thread:dark | Did you hear groaning just now? Or was that you?
+reply | overheard_reply | thread=dark | That was my stomach. I skipped supper.
+reply | overheard_reply | thread=dark | Five more minutes. Then I'm in bed with the door shut.
+reply | overheard_reply | thread=dark personality=shy | I'm already home in my head.
+reply | overheard_end | thread=dark | Doors shut, everyone. Goodnight.
+reply | overheard_end | thread=dark | Last one inside is zombie food.
+
+# ---- overheard_you: about the player walking past ----
+reply | overheard_you | history=rude,heard_bad sets=thread:you_bad | Don't look. That's the one who's been rude to everyone.
+reply | overheard_you | history=rude,heard_bad sets=thread:you_bad | Oh no. It's {player}. Act natural.
+reply | overheard_you | history=witnessed sets=thread:you_bad | That's the one who hit somebody. Keep your voice down.
+reply | overheard_reply | thread=you_bad | Keep walking, keep walking...
+reply | overheard_reply | thread=you_bad | I heard they insulted the baker's nose. The baker!
+reply | overheard_reply | thread=you_bad personality=proud | I'm not afraid. I'm just standing behind you.
+reply | overheard_reply | thread=you_bad personality=grumpy | Shouldn't be allowed in the village, that one.
+reply | overheard_end | thread=you_bad | Is it gone? Tell me when it's gone.
+reply | overheard_end | thread=you_bad | Phew. I think they heard us.
+
+reply | overheard_you | history=regular,heard_good sets=thread:you_good | Look, it's {player}! The nice one.
+reply | overheard_you | history=regular,heard_good sets=thread:you_good | That's {player}. Always says hello. Lovely sort.
+reply | overheard_reply | thread=you_good | Wave! No, not like that. Normal wave.
+reply | overheard_reply | thread=you_good | Brought me bread once. Never forgot it.
+reply | overheard_reply | thread=you_good personality=shy | ...I like them. Don't tell them I said that.
+reply | overheard_end | thread=you_good | We should invite them to the feast.
+reply | overheard_end | thread=you_good | Good egg, that one.
+
+reply | overheard_you | history=first_meeting sets=thread:you_new | Who's that? Never seen them before.
+reply | overheard_you | history=first_meeting sets=thread:you_new | A stranger. Quick, look busy.
+reply | overheard_reply | thread=you_new | Traveller, by the look of it. Or lost.
+reply | overheard_reply | thread=you_new | Looks friendly. They always look friendly at first.
+reply | overheard_reply | thread=you_new personality=chatty | Should we say hello? I'm going to say hello. Later.
+reply | overheard_end | thread=you_new | Let's see if they stay.
+reply | overheard_end | thread=you_new | Nobody tell them about the well.
+
+reply | overheard_you | held=sword,axe,bow,sword_diamond,sword_netherite,explosive sets=thread:you_armed | Why is that one carrying a weapon through the square?
+reply | overheard_reply | thread=you_armed | Zombie hunting, hopefully. Hopefully zombies.
+reply | overheard_reply | thread=you_armed | I'm standing behind the well. Just in case.
+reply | overheard_reply | thread=you_armed personality=proud | I could take them. Probably. With a shovel.
+reply | overheard_end | thread=you_armed | Just smile until they're gone.
+
+reply | overheard_you | state=prone sets=thread:you_prone | Is that person... crawling? Through the village?
+reply | overheard_you | state=prone sets=thread:you_prone | Don't stare. Some people walk on their bellies. It's fine.
+reply | overheard_reply | thread=you_prone | Maybe they lost something small.
+reply | overheard_reply | thread=you_prone | It's a new fashion. Very low.
+reply | overheard_reply | thread=you_prone personality=cheerful | Should we join in? I think we should join in.
+reply | overheard_end | thread=you_prone | I've seen stranger. Not much stranger, though.
+
+reply | overheard_you | held=meat_cooked,burger,bacon,bread,cake,sweets sets=thread:you_food | Smell that? The stranger's got food.
+reply | overheard_reply | thread=you_food | Don't stare at it. They'll think we're hungry.
+reply | overheard_reply | thread=you_food | We ARE hungry.
+reply | overheard_end | thread=you_food | Maybe they'll share. People share.
+
+reply | overheard_you | state=diamond_armor sets=thread:you_shiny | Look at all that diamond. Show-off.
+reply | overheard_reply | thread=you_shiny | Must clank when they sleep.
+reply | overheard_reply | thread=you_shiny | That's three houses' worth, walking around.
+reply | overheard_end | thread=you_shiny | I'd still rather have a good hat.
+
+reply | overheard_you | state=pumpkin_head sets=thread:you_pumpkin | Why is there a pumpkin walking about?
+reply | overheard_reply | thread=you_pumpkin | It's a person. In a pumpkin. Somehow that's worse.
+reply | overheard_reply | thread=you_pumpkin | Endermen, I think. They don't like being looked at.
+reply | overheard_end | thread=you_pumpkin | Don't make eye contact. With either of them.
+
+# ---- ROUTES: what villagers say on their walks (anyone near overhears; route_curious is said to you) ----
+reply | route_start | route=curious_wander | Let's see what's down here today.
+reply | route_start | route=evening_stroll | Nothing like an evening stroll. Nothing at all.
+reply | route_start | route=morning_rounds | Morning rounds. Work, bell, home. Same as always.
+reply | route_start | route=market_run | Market run! If I'm quick I'll beat the farmer.
+reply | route_start | route=well_visit | Just popping to the well.
+reply | route_start | route=gossip_circuit | Right. Who's got news today?
+reply | route_start | route=long_way_home | I'll take the long way home. The short way's boring.
+reply | route_start | route=field_check | Off to check the fields. They won't check themselves.
+reply | route_start | route=fence_inspection | Time to check the fences. Somebody has to.
+reply | route_start | route=garden_admirer | The flowers should be out. Let's go see.
+reply | route_start | route=sunset_watcher | Sun's going down. Best seat's at the edge of town.
+reply | route_start | route=bell_loiterer | I'll be by the bell if anyone needs me. Nobody will.
+reply | route_start | route=errand_runner | Errands, errands, errands.
+reply | route_start | route=window_shopper | Just looking. I'm only ever just looking.
+reply | route_start | route=edge_patrol | Patrolling. Someone has to watch the edges.
+reply | route_start | route=riverside_walk | Down to the water. The fish won't watch themselves.
+reply | route_start | route=square_lap | Once around the square. For my knees.
+reply | route_start | route=neighbourly_visits | Time to visit the neighbours. Unannounced. As is tradition.
+reply | route_start | route=shortcut_taker | Shortcut. Trust me. Through here.
+reply | route_start | route=dawdler | No rush. There's never any rush.
+reply | route_start | route=pacer | Need to think. Walking helps. Back and forth.
+reply | route_start | route=stargazer | Clear sky tonight. I'll be counting.
+reply | route_start | route=rain_walker | Rain! Perfect walking weather.
+reply | route_start | route=rain_dodger | Quick, before the clouds change their mind.
+reply | route_start | route=busybody | I'll just see what everyone's up to. Casually.
+reply | route_start | route=side_street_shuffle | Side streets. Fewer people. Fewer questions.
+reply | route_start | route=main_road_parade | Down the main road. Let them see me.
+reply | route_start | route=lost_again | Where was I going? Oh well. This way.
+reply | route_start | route=supply_run | Supplies. Then home. Then a nap.
+reply | route_start | route=workshop_hop | Let's see who's working and who's pretending.
+reply | route_start | route=bench_warmer | I'll sit by the road a while. Watch the world.
+reply | route_start | route=night_owl | Bed? Not yet. The night's young.
+reply | route_start | route=early_bird | First one up again. Naturally.
+reply | route_start | route=lunch_break | Lunch break. Don't tell anyone where I went.
+reply | route_start | route=flower_picker | A few flowers for the house. Just a few.
+reply | route_start | route=crop_counter | Time to count the crops. Again.
+reply | route_start | route=golem_fan | I'm going to go watch the golem. He's so tall.
+reply | route_start | route=cat_chaser | Here, kitty kitty. Come back. Kitty!
+reply | route_blocked | | Who put this here? This was my path!
+reply | route_blocked | | Hrmm. Can't get through. Fine. Around, then.
+reply | route_blocked | | Somebody's blocked the road. I'm writing a complaint.
+reply | route_blocked | personality=grumpy | Every day, something new in my way.
+reply | route_blocked | personality=proud | I'll go around. Not because I have to. Because I choose to.
+reply | route_blocked | personality=shy | ...Oh. Um. I'll find another way.
+reply | route_blocked | route=shortcut_taker | So much for the shortcut.
+reply | route_blocked | route=lost_again | This is why I keep getting lost.
+reply | route_rain | | Rain! I'm heading in.
+reply | route_rain | | And there's the rain. Home it is.
+reply | route_rain | personality=grumpy | Of course it's raining. Of course it is.
+reply | route_rain | route=rain_dodger | Not today, clouds. Not today!
+reply | route_rain | route=evening_stroll,sunset_watcher | So much for the sunset.
+reply | route_rain | route=garden_admirer,flower_picker | The flowers will love this. I won't.
+reply | route_danger | | Monster! Inside, inside!
+reply | route_danger | | Nope. Not walking past that. Home!
+reply | route_danger | | I'm cutting my walk short. Very short. Now.
+reply | route_danger | personality=proud | I'm not running. I'm walking quickly. With purpose.
+reply | route_danger | personality=shy | Eep!
+reply | route_curious | | Ooh, what've you got there?
+reply | route_curious | | Hello! Just having a look. Don't mind me.
+reply | route_curious | | I saw you from down the road. Had to come and see.
+reply | route_curious | held=sword,sword_diamond,sword_netherite | That's a big sword. Is it for zombies? Please say zombies.
+reply | route_curious | held=emerald,diamond,gold | Is that... shiny? Can I see? I won't touch. Much.
+reply | route_curious | held=meat_cooked,burger,bacon,bread,cake,sweets | Something smells good. Very good. Is that for sharing?
+reply | route_curious | held=flower | A flower! For me? No? Still lovely.
+reply | route_curious | held=book,enchanted_book | A book! What's it about? Is it about me?
+reply | route_curious | held=fishing_rod,fish | Catch anything? Liar. Show me.
+reply | route_curious | state=prone | Why are you down there? Is there something on the ground?
+reply | route_curious | personality=shy | ...Sorry. I was curious. I'll go.
+reply | route_curious | route=busybody | Just checking on everyone. You're on my list.

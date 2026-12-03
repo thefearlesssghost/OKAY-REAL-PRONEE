@@ -132,6 +132,9 @@ public class ProneModClient implements ClientModInitializer {
             }
         });
 
+        ClientPlayNetworking.registerGlobalReceiver(com.pronemod.LinePayload.TYPE,
+                (payload, context) -> TalkCaptions.receive(context.client(), payload));
+
         ClientPlayNetworking.registerGlobalReceiver(MoodPayload.TYPE, (payload, context) -> {
             moodFor = payload.entityId();
             mood = payload.mood();
@@ -148,6 +151,7 @@ public class ProneModClient implements ClientModInitializer {
                 openConfig = false;
                 mc.setScreen(new ConfigScreen(null));
             }
+            TalkCaptions.tick();
             Villager target = updateMenu(mc);
             TalkHud.tick(target);
             TalkPrompt.tick(prompt, holdProgress());
@@ -186,6 +190,7 @@ public class ProneModClient implements ClientModInitializer {
 
         HudRenderCallback.EVENT.register(TalkHud::render);
         HudRenderCallback.EVENT.register(TalkPrompt::render);
+        HudRenderCallback.EVENT.register(TalkCaptions::render);
     }
 
     /** Greet, antagonize or say goodbye to the villager you're looking at. */

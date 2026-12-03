@@ -36,6 +36,12 @@ public class ProneMod implements ModInitializer {
         ShadyDeals.load(LOG);
         ShadySpawner.register();
 
+        // Villager talk shown as subtitles (or chat) on the client.
+        PayloadTypeRegistry.playS2C().register(LinePayload.TYPE, LinePayload.CODEC);
+        // Routes run a worker thread and keep per-world state: start clean each time a world opens.
+        net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents.SERVER_STOPPED.register(
+                server -> com.pronemod.routes.VillagerRoutes.clear());
+
         PayloadTypeRegistry.playC2S().register(TalkPayload.TYPE, TalkPayload.CODEC);
         ServerPlayNetworking.registerGlobalReceiver(TalkPayload.TYPE, (payload, context) ->
                 context.player().getServer().execute(() -> {

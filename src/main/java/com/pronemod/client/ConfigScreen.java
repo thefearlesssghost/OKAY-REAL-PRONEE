@@ -37,6 +37,18 @@ public class ConfigScreen extends Screen {
         });
     }
 
+    /** A button that steps through a few named choices (config.pronemod.<id>.<n>). */
+    private void cycle(String id, int count, IntSupplier get, IntConsumer set) {
+        adders.add(() -> {
+            int i = rowIndex++;
+            addRenderableWidget(Button.builder(label(id, Component.translatable("config.pronemod." + id + "." + get.getAsInt())),
+                    button -> {
+                        set.accept((get.getAsInt() + 1) % count);
+                        button.setMessage(label(id, Component.translatable("config.pronemod." + id + "." + get.getAsInt())));
+                    }).bounds(colX(i), rowY(i), 150, 20).build());
+        });
+    }
+
     private void slider(String id, int min, int max, String unit, IntSupplier get, IntConsumer set) {
         adders.add(() -> {
             int i = rowIndex++;
@@ -90,6 +102,9 @@ public class ConfigScreen extends Screen {
         slider("holdTicks", 6, 40, " ticks", () -> cfg.holdTicks, v -> cfg.holdTicks = v);
         toggle("tickSounds", () -> cfg.tickSounds, v -> cfg.tickSounds = v);
         toggle("reduceMotion", () -> cfg.reduceMotion, v -> cfg.reduceMotion = v);
+        cycle("talkDisplay", 3, () -> cfg.talkDisplay, v -> cfg.talkDisplay = v);
+        slider("subtitleScale", 50, 200, "%", () -> cfg.subtitleScale, v -> cfg.subtitleScale = v);
+        toggle("overheardInChat", () -> cfg.overheardInChat, v -> cfg.overheardInChat = v);
         // In the world
         toggle("nod", () -> cfg.nod, v -> cfg.nod = v);
         toggle("shove", () -> cfg.shove, v -> cfg.shove = v);
@@ -99,8 +114,21 @@ public class ConfigScreen extends Screen {
         toggle("roaming", () -> cfg.roaming, v -> cfg.roaming = v);
         slider("groupFrequency", 0, 100, "%", () -> cfg.groupFrequency, v -> cfg.groupFrequency = v);
         slider("chatRange", 8, 64, " blocks", () -> cfg.chatRange, v -> cfg.chatRange = v);
+        toggle("routes", () -> cfg.routes, v -> cfg.routes = v);
+        slider("walkPace", 50, 100, "%", () -> cfg.walkPace, v -> cfg.walkPace = v);
+        toggle("overheard", () -> cfg.overheard, v -> cfg.overheard = v);
+        slider("activeRange", 16, 96, " blocks", () -> cfg.activeRange, v -> cfg.activeRange = v);
+        slider("maxHangouts", 0, 12, "", () -> cfg.maxHangouts, v -> cfg.maxHangouts = v);
+        toggle("performanceMode", () -> cfg.performanceMode, v -> cfg.performanceMode = v);
         int rows = (adders.size() + 1) / 2;
         rowH = Math.max(21, Math.min(24, (height - 36 - 36) / Math.max(1, rows)));
+        if (top + rows * rowH > height - 34) {
+            // a short window: squeeze the rows (buttons overlap slightly rather than going off screen)
+            top = 26;
+            rowH = Math.max(14, (height - 26 - 34) / Math.max(1, rows));
+        } else {
+            top = 36;
+        }
         adders.forEach(Runnable::run);
         addRenderableWidget(Button.builder(CommonComponents.GUI_DONE, b -> onClose())
                 .bounds(width / 2 - 100, height - 28, 200, 20).build());

@@ -26,6 +26,12 @@ public final class ProneConfig {
     public boolean tickSounds = true;
     /** No sliding popup, no look pull, no nodding: everything just appears and stays still. */
     public boolean reduceMotion = false;
+    /** Where villager talk shows up: 0 = chat, 1 = subtitles at the bottom of the screen, 2 = both. */
+    public int talkDisplay = 1;
+    /** Overheard chatter between villagers also goes in chat (it's always shown as subtitles). */
+    public boolean overheardInChat = false;
+    /** Subtitle size, percent. */
+    public int subtitleScale = 100;
 
     // ---- in the world ----
     public boolean nod = true;
@@ -37,8 +43,30 @@ public final class ProneConfig {
     public boolean roaming = true;
     /** How often villagers gather in groups, 0 (never) to 100 (as often as possible). */
     public int groupFrequency = 30;
-    /** How far (blocks) a conversation can be overheard in chat. */
+    /** How far (blocks) a conversation can be heard. */
     public int chatRange = 24;
+    /** Villagers walk tagged routes along the roads (an evening stroll, a market run, a curious wander...). */
+    public boolean routes = true;
+    /** How fast villagers walk when they aren't in a hurry, percent of normal (they still run from danger). */
+    public int walkPace = 80;
+    /** Villagers you pass talk among themselves, and you overhear it. */
+    public boolean overheard = true;
+    /** How far (blocks) from a player villagers do group, route and chatter work; less is lighter. */
+    public int activeRange = 40;
+    /** The most hangouts going at once. */
+    public int maxHangouts = 4;
+    /** Lighter on the CPU: checks run half as often and fewer things start each tick. */
+    public boolean performanceMode = false;
+
+    /** Ticks between the periodic checks (doubled in performance mode). */
+    public int every(int ticks) {
+        return performanceMode ? ticks * 2 : ticks;
+    }
+
+    /** How many things may start per check (halved in performance mode). */
+    public int budget(int n) {
+        return performanceMode ? Math.max(1, n / 2) : n;
+    }
 
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
     private static ProneConfig instance = new ProneConfig();
@@ -81,5 +109,10 @@ public final class ProneConfig {
         holdTicks = Math.max(6, Math.min(40, holdTicks));
         groupFrequency = Math.max(0, Math.min(100, groupFrequency));
         chatRange = Math.max(8, Math.min(64, chatRange));
+        talkDisplay = Math.max(0, Math.min(2, talkDisplay));
+        subtitleScale = Math.max(50, Math.min(200, subtitleScale));
+        walkPace = Math.max(50, Math.min(100, walkPace));
+        activeRange = Math.max(16, Math.min(96, activeRange));
+        maxHangouts = Math.max(0, Math.min(12, maxHangouts));
     }
 }

@@ -58,5 +58,18 @@
   "talk.pronemod.group.3": "Trio of villagers",
   "talk.pronemod.group.4": "Quartet of villagers",
   "talk.pronemod.notalking.group": "The villagers aren't talking to you right now",
-  "talk.pronemod.interrupt": "Interrupt"
+  "talk.pronemod.interrupt": "Interrupt",
+  "config.pronemod.talkDisplay": "Villager Talk",
+  "config.pronemod.talkDisplay.0": "Chat",
+  "config.pronemod.talkDisplay.1": "Subtitles",
+  "config.pronemod.talkDisplay.2": "Both",
+  "config.pronemod.subtitleScale": "Subtitle Size",
+  "config.pronemod.overheardInChat": "Overheard in Chat",
+  "config.pronemod.routes": "Villager Routes",
+  "config.pronemod.walkPace": "Walking Pace",
+  "config.pronemod.overheard": "Overheard Chatter",
+  "config.pronemod.activeRange": "Active Range",
+  "config.pronemod.maxHangouts": "Max Hangouts",
+  "config.pronemod.performanceMode": "Performance Mode",
+  "talk.pronemod.you": "You"
 }

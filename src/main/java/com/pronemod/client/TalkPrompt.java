@@ -110,6 +110,34 @@ public final class TalkPrompt {
         int rx1 = x + w + m - 1;
         int ry1 = y + h + m - 1;
         int mid = (rx0 + rx1) / 2;
+        java.util.List<int[]> path = ringPath(rx0, ry0, rx1, ry1, mid);
+        int lit = blocked ? 0 : Math.round(p * path.size());
+        for (int i = 0; i < path.size(); i++) {
+            int[] dot = path.get(i);
+            int dx = dot[0] + rx0;
+            int dy = dot[1] + ry0;
+            g.fill(dx, dy, dx + 1, dy + 1, alpha(i < lit ? RING_FILL : RING_BACK, f));
+        }
+        drawPips(g, members, mid, ry1, blocked, f);
+    }
+
+    /** The ring's pixels for a key of this size, worked out once per size (relative to the ring's corner). */
+    private static int cachedW = -1;
+    private static int cachedH = -1;
+    private static java.util.List<int[]> cachedRing = java.util.List.of();
+
+    private static java.util.List<int[]> ringPath(int rx0, int ry0, int rx1, int ry1, int mid) {
+        int rw = rx1 - rx0;
+        int rh = ry1 - ry0;
+        if (rw != cachedW || rh != cachedH) {
+            cachedRing = buildRing(0, 0, rw, rh, mid - rx0);
+            cachedW = rw;
+            cachedH = rh;
+        }
+        return cachedRing; // relative to the ring's top-left corner
+    }
+
+    private static java.util.List<int[]> buildRing(int rx0, int ry0, int rx1, int ry1, int mid) {
         java.util.List<int[]> path = new java.util.ArrayList<>();
         for (int px = mid; px <= rx1; px++) {
             path.add(new int[] {px, ry0});
@@ -126,11 +154,10 @@ public final class TalkPrompt {
         for (int px = rx0 + 1; px < mid; px++) {
             path.add(new int[] {px, ry0});
         }
-        int lit = blocked ? 0 : Math.round(p * path.size());
-        for (int i = 0; i < path.size(); i++) {
-            int[] dot = path.get(i);
-            g.fill(dot[0], dot[1], dot[0] + 1, dot[1] + 1, alpha(i < lit ? RING_FILL : RING_BACK, f));
-        }
+        return path;
+    }
+
+    private static void drawPips(GuiGraphics g, int members, int mid, int ry1, boolean blocked, float f) {
         // One small pip per villager under the ring: this is a group.
         if (members > 1) {
             int pip = 3;

@@ -20,6 +20,7 @@ import net.minecraft.world.entity.ai.util.DefaultRandomPos;
 import net.minecraft.world.entity.animal.IronGolem;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.util.Mth;
 import net.minecraft.world.entity.npc.Villager;
 import net.minecraft.world.entity.schedule.Activity;
 import net.minecraft.world.level.block.Block;
@@ -78,8 +79,42 @@ public final class VillagerGroups {
         return ProneConfig.get().groups;
     }
 
-    /** This villager and the neighbours it's standing with (itself first); just itself if it's alone. */
+    /**
+     * This villager and the neighbours it's standing with (itself first); just itself if it's alone. Comes from
+     * the group index (rebuilt every half second in one pass over the villagers near players); a villager the
+     * index doesn't cover is worked out on the spot.
+     */
     public static List<Villager> party(Villager v) {
+        if (!enabled() || !GroupRule.usable(v)) {
+            return List.of(v);
+        }
+        long now = v.level().getGameTime();
+        List<Villager> component = index.get(v.getUUID());
+        if (component != null && now - indexedAt <= 20L) {
+            if (component.size() <= GroupRule.MAX_GROUP) {
+                // already a whole group: put this villager first, the rest nearest first
+                if (component.get(0) == v) {
+                    return component;
+                }
+                List<Villager> out = new ArrayList<>(component.size());
+                out.add(v);
+                for (Villager m : component) {
+                    if (m != v && GroupRule.usable(m)) {
+                        out.add(m);
+                    }
+                }
+                return out;
+            }
+            return cachedCluster(v, component, now);
+        }
+        return liveParty(v);
+    }
+
+    /**
+     * The group worked out right now (cached for the tick). Talking uses this, so the group you talk to is exactly
+     * the one your screen shows.
+     */
+    public static List<Villager> liveParty(Villager v) {
         if (!enabled() || !GroupRule.usable(v)) {
             return List.of(v);
         }
@@ -90,12 +125,154 @@ public final class VillagerGroups {
         }
         List<Villager> pool = v.level().getEntitiesOfClass(Villager.class,
                 v.getBoundingBox().inflate(GroupRule.SEARCH, 4.0D, GroupRule.SEARCH), GroupRule::usable);
-        List<Villager> members = List.copyOf(GroupRule.cluster(v, pool));
+        return remember(v, GroupRule.cluster(v, pool), now);
+    }
+
+    private static List<Villager> cachedCluster(Villager v, List<Villager> pool, long now) {
+        Cached c = cache.get(v.getUUID());
+        if (c != null && c.at() == now) {
+            return c.members();
+        }
+        return remember(v, GroupRule.cluster(v, pool), now);
+    }
+
+    private static List<Villager> remember(Villager v, List<Villager> members, long now) {
+        List<Villager> copy = List.copyOf(members);
         if (cache.size() > 400) {
             cache.clear();
         }
-        cache.put(v.getUUID(), new Cached(now, members));
-        return members;
+        cache.put(v.getUUID(), new Cached(now, copy));
+        return copy;
+    }
+
+    // ---- the group index: one pass, a spatial grid, union-find --------------------------------------
+
+    /** Each indexed villager's whole cluster (chained neighbours; can be more than four in a crowd). */
+    private static final Map<UUID, List<Villager>> index = new HashMap<>();
+    private static long indexedAt = Long.MIN_VALUE / 2;
+    /** Every distinct cluster from the last rebuild (for the scans that go group by group). */
+    private static final List<List<Villager>> clusters = new ArrayList<>();
+
+    /** Packs a grid cell (4-block cells) into one long. */
+    private static long cell(int cx, int cz) {
+        return ((long) cx << 32) ^ (cz & 0xFFFFFFFFL);
+    }
+
+    private static int find(int[] parent, int i) {
+        while (parent[i] != i) {
+            parent[i] = parent[parent[i]];
+            i = parent[i];
+        }
+        return i;
+    }
+
+    /**
+     * Rebuilds the index: villagers near players go into a grid of 4-block cells, each is linked to neighbours
+     * within GroupRule.LINK in its own and the 8 surrounding cells (union-find), and the linked sets are the
+     * clusters. That's one entity query per player and a handful of distance checks per villager, instead of a
+     * search around every villager.
+     */
+    private static void rebuildIndex(MinecraftServer server) {
+        index.clear();
+        clusters.clear();
+        near.clear();
+        double range = ProneConfig.get().activeRange;
+        for (ServerLevel level : server.getAllLevels()) {
+            if (level.players().isEmpty()) {
+                continue;
+            }
+            indexedAt = level.getGameTime();
+            Set<Villager> seen = new HashSet<>();
+            List<Villager> all = new ArrayList<>();
+            for (ServerPlayer player : level.players()) {
+                for (Villager v : level.getEntitiesOfClass(Villager.class, player.getBoundingBox().inflate(range, 12.0D,
+                        range), GroupRule::usable)) {
+                    if (seen.add(v)) {
+                        all.add(v);
+                    }
+                }
+            }
+            near.put(level, all);
+            int n = all.size();
+            if (n == 0 || !enabled()) {
+                continue;
+            }
+            Map<Long, List<Integer>> grid = new HashMap<>();
+            int[] parent = new int[n];
+            for (int i = 0; i < n; i++) {
+                parent[i] = i;
+                Villager v = all.get(i);
+                grid.computeIfAbsent(cell(Mth.floor(v.getX() / GroupRule.LINK), Mth.floor(v.getZ() / GroupRule.LINK)),
+                        k -> new ArrayList<>(4)).add(i);
+            }
+            double link = GroupRule.LINK * GroupRule.LINK;
+            for (int i = 0; i < n; i++) {
+                Villager v = all.get(i);
+                int cx = Mth.floor(v.getX() / GroupRule.LINK);
+                int cz = Mth.floor(v.getZ() / GroupRule.LINK);
+                for (int dx = -1; dx <= 1; dx++) {
+                    for (int dz = -1; dz <= 1; dz++) {
+                        List<Integer> bucket = grid.get(cell(cx + dx, cz + dz));
+                        if (bucket == null) {
+                            continue;
+                        }
+                        for (int j : bucket) {
+                            if (j > i) {
+                                Villager o = all.get(j);
+                                if (o.distanceToSqr(v) <= link && Math.abs(o.getY() - v.getY()) < 3.0D) {
+                                    parent[find(parent, i)] = find(parent, j);
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            Map<Integer, List<Villager>> sets = new HashMap<>();
+            for (int i = 0; i < n; i++) {
+                sets.computeIfAbsent(find(parent, i), k -> new ArrayList<>(2)).add(all.get(i));
+            }
+            for (List<Villager> set : sets.values()) {
+                if (set.size() < 2) {
+                    continue;
+                }
+                List<Villager> frozen = List.copyOf(set);
+                clusters.add(frozen);
+                for (Villager m : frozen) {
+                    index.put(m.getUUID(), frozen);
+                }
+            }
+        }
+    }
+
+    /** Every awake villager within the active range of a player, from the last index rebuild. */
+    private static final Map<ServerLevel, List<Villager>> near = new HashMap<>();
+
+    public static List<Villager> nearPlayers(ServerLevel level) {
+        return near.getOrDefault(level, List.of());
+    }
+
+    /** Whether this villager is at a hangout right now. */
+    public static boolean isHanging(Villager v) {
+        return hanging.contains(v.getUUID());
+    }
+
+    /** The groups found in the last index rebuild (each a real group of 2 to 4, by its first member). */
+    static List<List<Villager>> groupsNow() {
+        List<List<Villager>> out = new ArrayList<>();
+        Set<Villager> done = new HashSet<>();
+        for (List<Villager> c : clusters) {
+            for (Villager v : c) {
+                if (done.contains(v) || !GroupRule.usable(v)) {
+                    continue;
+                }
+                List<Villager> g = party(v);
+                done.addAll(g);
+                if (g.size() >= 2) {
+                    out.add(g);
+                }
+            }
+        }
+        return out;
     }
 
     /** "pair", "trio" or "quad" if this villager is in a group, otherwise null. */
@@ -176,13 +353,17 @@ public final class VillagerGroups {
 
     public static void tick(MinecraftServer server) {
         int t = server.getTickCount();
-        if (t % 20 == 0) {
+        ProneConfig cfg = ProneConfig.get();
+        if (t % 10 == 0) {
+            rebuildIndex(server);
+        }
+        if (t % cfg.every(20) == 0) {
             scan(server);
         }
-        if (t % 20 == 10) {
+        if (t % cfg.every(20) == 10) {
             upkeepHangouts(server);
         }
-        if (t % 40 == 5) {
+        if (t % cfg.every(40) == 5) {
             for (ServerLevel level : server.getAllLevels()) {
                 wander(level);
             }
@@ -197,27 +378,15 @@ public final class VillagerGroups {
         if (!enabled()) {
             return;
         }
-        for (ServerLevel level : server.getAllLevels()) {
-            Set<Villager> pool = new HashSet<>();
-            for (ServerPlayer player : level.players()) {
-                pool.addAll(level.getEntitiesOfClass(Villager.class, player.getBoundingBox().inflate(48.0D),
-                        GroupRule::usable));
+        for (List<Villager> party : groupsNow()) {
+            Villager v = party.get(0);
+            long now = v.level().getGameTime();
+            if (now - lastDecision(party) < DECISION_GAP) {
+                continue;
             }
-            Set<Villager> done = new HashSet<>();
-            long now = level.getGameTime();
-            for (Villager v : pool) {
-                if (done.contains(v)) {
-                    continue;
-                }
-                List<Villager> party = party(v);
-                done.addAll(party);
-                if (party.size() < 2 || now - lastDecision(party) < DECISION_GAP) {
-                    continue;
-                }
-                if (!level.getEntitiesOfClass(net.minecraft.world.entity.LivingEntity.class,
-                        v.getBoundingBox().inflate(9.0D), e -> e instanceof Enemy && e.isAlive()).isEmpty()) {
-                    decide(v, null, "monster", false, now);
-                }
+            if (!v.level().getEntitiesOfClass(net.minecraft.world.entity.LivingEntity.class,
+                    v.getBoundingBox().inflate(9.0D), e -> e instanceof Enemy && e.isAlive()).isEmpty()) {
+                decide(v, null, "monster", false, now);
             }
         }
     }
@@ -403,6 +572,7 @@ public final class VillagerGroups {
     }
 
     private static void go(Villager v, Vec3 from, int dist, float speed) {
+        com.pronemod.routes.VillagerRoutes.hurry(v, 300L);
         Vec3 away = DefaultRandomPos.getPosAway(v, dist, 7, from);
         if (away != null) {
             v.getBrain().setMemory(MemoryModuleType.WALK_TARGET, new WalkTarget(away, speed, 0));
@@ -486,23 +656,26 @@ public final class VillagerGroups {
             return;
         }
         int started = 0;
-        Set<Villager> pool = new HashSet<>();
-        for (ServerPlayer player : level.players()) {
-            pool.addAll(level.getEntitiesOfClass(Villager.class, player.getBoundingBox().inflate(40.0D),
-                    VillagerGroups::idle));
+        List<Villager> list = new ArrayList<>();
+        for (Villager v : nearPlayers(level)) {
+            if (idle(v) && com.pronemod.routes.VillagerRoutes.walking(v) == null) {
+                list.add(v);
+            }
         }
-        List<Villager> list = new ArrayList<>(pool);
         java.util.Collections.shuffle(list, RAND);
         double hangChance = cfg.groupFrequency / 30000.0D;
+        int budget = cfg.budget(4);
         for (Villager v : list) {
-            if (started >= 4) {
+            if (started >= budget) {
                 break;
             }
-            if (cfg.groups && RAND.nextDouble() < hangChance && startHangout(level, v, list)) {
+            if (cfg.groups && hangouts.size() < cfg.maxHangouts && RAND.nextDouble() < hangChance
+                    && startHangout(level, v, list)) {
                 started++;
                 continue;
             }
-            if (cfg.roaming && RAND.nextDouble() < 0.10D) {
+            // (the route system does the walking now; this plain road stroll is the fallback when it's off)
+            if (cfg.roaming && !cfg.routes && RAND.nextDouble() < 0.10D) {
                 BlockPos road = findRoad(level, v);
                 if (road != null && v.getNavigation().createPath(road, 1) != null) {
                     heading.put(v.getUUID(), new Vec3(road.getX() - v.getX(), 0, road.getZ() - v.getZ()).normalize());
@@ -601,17 +774,7 @@ public final class VillagerGroups {
             // Overheard chatter, now and then, only if someone's close enough to hear it
             if (arrived >= 2 && now >= h.chatAt) {
                 h.chatAt = now + 400L + RAND.nextInt(500);
-                Villager speaker = h.members.get(RAND.nextInt(h.members.size()));
-                boolean heard = false;
-                for (ServerPlayer p : h.level.players()) {
-                    heard |= p.distanceToSqr(speaker) < 14.0D * 14.0D;
-                }
-                if (heard && VillagerChat.speakTopic(speaker, null, "hangout", null, 2)) {
-                    Villager other = h.members.get(RAND.nextInt(h.members.size()));
-                    if (other != speaker) {
-                        VillagerChat.speakTopic(other, null, "hangout_reply", null, 50);
-                    }
-                }
+                Overheard.converse(h.level, h.members, false);
             }
         }
     }
