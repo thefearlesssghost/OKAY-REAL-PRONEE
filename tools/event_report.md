@@ -10,7 +10,7 @@ Every category has a line for every outcome and mood a villager can remember it 
 
 ## Cycles
 
-25200 runs: each scenario played through its stages in random situations that fit its 'when'.
+33600 runs: each scenario played through its stages in random situations that fit its 'when'.
 Every stage found a line, every line held in its situation, every blank was filled.
 
 ## Coverage

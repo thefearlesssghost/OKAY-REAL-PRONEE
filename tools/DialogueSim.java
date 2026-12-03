@@ -2,6 +2,7 @@ import com.pronemod.dialogue.DialogueBank;
 import com.pronemod.dialogue.DialogueLine;
 import com.pronemod.dialogue.DialogueSelector;
 import com.pronemod.dialogue.Facts;
+import com.pronemod.dialogue.TagVocabulary;
 
 import java.io.FileInputStream;
 import java.io.FileWriter;
@@ -49,66 +50,9 @@ public final class DialogueSim {
 
     // ---------------------------------------------------------------- the game's tag vocabulary
 
-    static String[] withShady(String[] jobs) {
-        String[] all = java.util.Arrays.copyOf(jobs, jobs.length + 1);
-        all[jobs.length] = "shady";
-        return all;
-    }
 
-    static final String[] JOBS = {"none", "nitwit", "armorer", "butcher", "cartographer", "cleric", "farmer",
-            "fisherman", "fletcher", "leatherworker", "librarian", "mason", "shepherd", "toolsmith", "weaponsmith"};
 
-    /** What the game turns each kind of held item into (an item can give several tags). */
-    static final String[][] ITEMS = {
-            {"none"}, {"meat_cooked"}, {"meat_raw"}, {"burger"}, {"bacon"}, {"marshmallow"},
-            {"marshmallow_golden"}, {"marshmallow_burnt"}, {"rotten_flesh"}, {"knife"}, {"sword"},
-            {"sword", "sword_diamond"}, {"sword", "sword_netherite"}, {"bow"}, {"axe"}, {"explosive"},
-            {"emerald"}, {"diamond"}, {"gold"}, {"golden_apple"}, {"flower"}, {"bread"}, {"wheat"}, {"cake"},
-            {"sweets"}, {"book"}, {"book", "enchanted_book"}, {"fishing_rod"}, {"pickaxe"},
-            {"pickaxe", "pickaxe_diamond"}, {"hoe"}, {"potion"}, {"map"}, {"map", "compass"}, {"fish"}, {"egg"},
-            {"torch"}, {"milk"}, {"bone_meal"}, {"stick"}, {"coal"}, {"iron"}, {"chestplate"}, {"ender_pearl"},
-            {"flint"}, {"leather"}, {"saddle"}, {"clay"}, {"stone_bricks"}, {"shears"}, {"wool"}, {"composter"},
-            {"lectern"}, {"pumpkin"}, {"other"}};
-
-    static final Map<String, Set<String>> VOCAB = new HashMap<String, Set<String>>();
-
-    static {
-        VOCAB.put("mood", set("friendly", "neutral", "annoyed", "furious"));
-        VOCAB.put("age", set("adult", "baby"));
-        VOCAB.put("job", set(withShady(JOBS)));
-        Set<String> held = new HashSet<String>();
-        for (String[] item : ITEMS) {
-            held.addAll(Arrays.asList(item));
-        }
-        VOCAB.put("held", held);
-        VOCAB.put("state", set("prone", "sitting", "seated", "by_campfire", "sneaking", "low_health", "hungry",
-                "burning", "wet", "pumpkin_head", "diamond_armor", "no_armor", "mounted"));
-        VOCAB.put("time", set("day", "night"));
-        VOCAB.put("weather", set("clear", "rain", "thunder"));
-        VOCAB.put("near", set("zombie", "golem"));
-        VOCAB.put("history", set("first_meeting", "shopped", "witnessed", "rude", "regular", "heard_bad", "heard_good"));
-        VOCAB.put("group", set("pair", "trio", "quad"));
-        VOCAB.put("cause", set("player", "monster"));
-        VOCAB.put("personality", set("cheerful", "grumpy", "shy", "chatty", "proud"));
-        VOCAB.put("last", set("greet", "antagonize", "none"));
-        VOCAB.put("humor", set("dry", "sincere"));
-        VOCAB.put("callback", set("sword", "bow", "axe", "emerald", "diamond", "flower", "bread", "book", "map",
-                "fishing_rod", "pickaxe", "fish", "cake", "torch", "shears", "potion", "hoe", "golden_apple"));
-        // random-event tags (events.txt, scenarios.txt)
-        VOCAB.put("event", new HashSet<String>(com.pronemod.dialogue.Scenario.CATEGORIES));
-        VOCAB.put("past", new HashSet<String>(com.pronemod.dialogue.Scenario.CATEGORIES));
-        VOCAB.put("outcome", new HashSet<String>(com.pronemod.dialogue.Scenario.OUTCOMES));
-        VOCAB.put("mechanic", new HashSet<String>(com.pronemod.dialogue.Scenario.MECHANICS));
-        VOCAB.put("choice", set("a", "b"));
-        VOCAB.put("biome", new HashSet<String>(com.pronemod.dialogue.Scenario.BIOMES));
-        VOCAB.put("scenario", new HashSet<String>());
-        VOCAB.put("awkward", set("mild", "very"));
-        VOCAB.put("chase", set("you", "it"));
-        VOCAB.put("dealer", set("smooth", "twitchy", "showman"));
-        VOCAB.put("lean", set("warm", "cool"));
-        // the route tags (RouteTag.java)
-        VOCAB.put("route", set("curious_wander", "evening_stroll", "morning_rounds", "market_run", "well_visit", "gossip_circuit", "long_way_home", "field_check", "fence_inspection", "garden_admirer", "sunset_watcher", "bell_loiterer", "errand_runner", "window_shopper", "edge_patrol", "riverside_walk", "square_lap", "neighbourly_visits", "shortcut_taker", "dawdler", "pacer", "stargazer", "rain_walker", "rain_dodger", "busybody", "side_street_shuffle", "main_road_parade", "lost_again", "supply_run", "workshop_hop", "bench_warmer", "night_owl", "early_bird", "lunch_break", "flower_picker", "crop_counter", "golem_fan", "cat_chaser"));
-    }
+    static final Map<String, Set<String>> VOCAB = TagVocabulary.VOCAB;
 
     static Set<String> set(String... values) {
         return new HashSet<String>(Arrays.asList(values));
@@ -136,7 +80,7 @@ public final class DialogueSim {
     static Facts situation(Random r, String job, String age, String mood) {
         Facts f = new Facts();
         f.add("job", job).add("age", age).add("mood", mood);
-        String[] item = r.nextDouble() < 0.35 ? ITEMS[0] : ITEMS[1 + r.nextInt(ITEMS.length - 1)];
+        String[] item = r.nextDouble() < 0.35 ? TagVocabulary.ITEMS[0] : TagVocabulary.ITEMS[1 + r.nextInt(TagVocabulary.ITEMS.length - 1)];
         for (String tag : item) {
             f.add("held", tag);
         }
@@ -331,7 +275,7 @@ public final class DialogueSim {
         Stats s = new Stats(bank.lines.size());
         for (int v = 0; v < sessions; v++) {
             boolean baby = world.nextDouble() < 0.12;
-            String job = baby ? "none" : world.nextInt(12) == 0 ? "shady" : JOBS[world.nextInt(JOBS.length)];
+            String job = baby ? "none" : world.nextInt(12) == 0 ? "shady" : TagVocabulary.JOBS[world.nextInt(TagVocabulary.JOBS.length)];
             String age = baby ? "baby" : "adult";
             String dealer = job.equals("shady") ? new String[] {"smooth", "twitchy", "showman"}[world.nextInt(3)] : null;
             String personality = PERSONALITIES[world.nextInt(PERSONALITIES.length)];

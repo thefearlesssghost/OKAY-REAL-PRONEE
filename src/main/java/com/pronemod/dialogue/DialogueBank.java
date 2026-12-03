@@ -54,6 +54,67 @@ public final class DialogueBank {
         return this;
     }
 
+    /**
+     * Adds the lines of a player's own file after checking each against the game's tag vocabulary and the topics
+     * known so far. Lines with a typo'd tag, an unknown topic or no text are left out and reported, never half-used.
+     * Returns how many were added.
+     */
+    public int merge(DialogueBank other, String source, List<String> report) {
+        for (String e : other.errors) {
+            report.add(source + ", line " + e);
+        }
+        for (Map.Entry<String, List<String>> e : other.topicsByDir.entrySet()) {
+            List<String> mine = topicsByDir.get(e.getKey());
+            if (mine == null) {
+                mine = new ArrayList<String>();
+                topicsByDir.put(e.getKey(), mine);
+            }
+            for (String t : e.getValue()) {
+                if (!mine.contains(t)) {
+                    mine.add(t);
+                }
+            }
+        }
+        openTopics.addAll(other.openTopics);
+        Set<String> known = new HashSet<String>();
+        for (List<String> t : topicsByDir.values()) {
+            known.addAll(t);
+        }
+        int added = 0;
+        for (DialogueLine line : other.lines) {
+            String problem = null;
+            for (Map.Entry<String, Set<String>> c : line.conditions.entrySet()) {
+                for (String v : c.getValue()) {
+                    problem = problem != null ? problem : TagVocabulary.check(c.getKey(), v);
+                }
+            }
+            if (problem == null && line.isPlayerLine() && !known.contains(line.topic())) {
+                problem = "topic '" + line.topic() + "' isn't in a topics row";
+            }
+            if (problem == null && line.kind == DialogueLine.Kind.REPLY) {
+                for (String t : line.topics) {
+                    if (!t.startsWith("@") && !t.equals("*") && !known.contains(t)) {
+                        problem = "reply topic '" + t + "' doesn't exist";
+                    }
+                }
+            }
+            if (problem == null && line.text.length() > MAX_TEXT) {
+                problem = "text is longer than " + MAX_TEXT + " characters";
+            }
+            if (problem != null) {
+                report.add(source + ", line " + line.sourceLine + ": " + problem + " (line skipped)");
+                continue;
+            }
+            lines.add(new DialogueLine(lines.size(), line.kind, new ArrayList<String>(line.topics),
+                    new HashMap<String, Set<String>>(line.conditions), line.text, line.sourceLine,
+                    new HashMap<String, String>(line.sets)));
+            added++;
+        }
+        return added;
+    }
+
+    public static final int MAX_TEXT = 220;
+
     public String directionOf(String topic) {
         for (Map.Entry<String, List<String>> e : topicsByDir.entrySet()) {
             if (e.getValue().contains(topic)) {

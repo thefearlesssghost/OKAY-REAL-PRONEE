@@ -1,0 +1,53 @@
+# Your own dialogue
+
+Drop any `.txt` files into `config/pronemod/dialogue/` (created by you, next to `pronemod.json`). They load after the
+built-in bank, in file-name order, when the game starts or when an operator runs `/prone reload`. The "Your Own
+Dialogue" toggle in the Prone settings switches them off.
+
+A file can mix three kinds of rows. `#` starts a note. Fields are split by `|`.
+
+    # a line:   kind | topics | conditions | text
+    greet      | hello_pack | time=day weather=rain | Morning, neighbour. Wet enough for you?
+    reply      | hello_pack | mood=friendly job=farmer | Morning! The wheat's drinking well.
+    # a topic the player can bring up (a * marks an opener a villager may talk past)
+    topics greet | hello_pack
+    # a random-event scenario: scenario | id | category | mechanic | when | params
+    scenario | my_bread | requests | carry | weather=clear | item:bread label:Warm_Loaf say:...
+
+Kinds: `greet`, `antagonize`, `goodbye` (what you say), `reply` (what the villager says back), `refuse`.
+Conditions are `key=value` separated by spaces; commas inside a value mean "any of"; `sets=story:name` opens a story.
+
+Anything wrong (a typo'd key, a value that can never be true, a topic with no `topics` row, text over 220 characters,
+a bad scenario) is skipped and reported in the log, and by `/prone reload`, with the file name and line number.
+A bad row never stops the rest of the file, and a bad file never stops the game.
+
+## Condition keys and their values
+
+- `age`: adult, baby
+- `awkward`: mild, very
+- `biome`: badlands, desert, forest, jungle, mountain, plains, savanna, shore, snow, swamp, taiga
+- `callback`: axe, book, bow, bread, cake, diamond, emerald, fish, fishing_rod, flower, golden_apple, hoe, map, pickaxe, potion, shears, sword, torch
+- `cause`: monster, player
+- `chase`: it, you
+- `choice`: a, b
+- `dealer`: showman, smooth, twitchy
+- `event`: comedy, danger, drama, mystery, nature, requests, trade
+- `group`: pair, quad, trio
+- `held`: axe, bacon, bone_meal, book, bow, bread, burger, cake, chestplate, clay, coal, compass, composter, diamond, egg, emerald, enchanted_book, ender_pearl, explosive, fish, fishing_rod, flint, flower, gold, golden_apple, hoe, iron, knife, leather, lectern, map, marshmallow, marshmallow_burnt, marshmallow_golden, meat_cooked, meat_raw, milk, none, other, pickaxe, pickaxe_diamond, potion, pumpkin, rotten_flesh, saddle, shears, stick, stone_bricks, sweets, sword, sword_diamond, sword_netherite, torch, wheat, wool
+- `history`: first_meeting, heard_bad, heard_good, regular, rude, shopped, witnessed
+- `humor`: dry, sincere
+- `job`: armorer, butcher, cartographer, cleric, farmer, fisherman, fletcher, leatherworker, librarian, mason, nitwit, none, shady, shepherd, toolsmith, weaponsmith
+- `last`: antagonize, greet, none
+- `lean`: cool, warm
+- `mechanic`: carry, choice, escort, find, supply
+- `mood`: annoyed, friendly, furious, neutral
+- `near`: golem, zombie
+- `outcome`: failed, helped, refused
+- `past`: comedy, danger, drama, mystery, nature, requests, trade
+- `personality`: chatty, cheerful, grumpy, proud, shy
+- `route`: bell_loiterer, bench_warmer, busybody, cat_chaser, crop_counter, curious_wander, dawdler, early_bird, edge_patrol, errand_runner, evening_stroll, fence_inspection, field_check, flower_picker, garden_admirer, golem_fan, gossip_circuit, long_way_home, lost_again, lunch_break, main_road_parade, market_run, morning_rounds, neighbourly_visits, night_owl, pacer, rain_dodger, rain_walker, riverside_walk, shortcut_taker, side_street_shuffle, square_lap, stargazer, sunset_watcher, supply_run, well_visit, window_shopper, workshop_hop
+- `scenario`: (any)
+- `state`: burning, by_campfire, diamond_armor, hungry, low_health, mounted, no_armor, prone, pumpkin_head, seated, sitting, sneaking, wet
+- `time`: day, night
+- `weather`: clear, rain, thunder
+- open keys (any value; set by your own `sets=` rows): [ask, scenario, story, thread]

@@ -31,7 +31,12 @@ public final class ScenarioBank {
             "job", "personality", "humor"));
 
     public static ScenarioBank load(InputStream in) throws IOException {
-        ScenarioBank bank = new ScenarioBank();
+        return new ScenarioBank().read(in);
+    }
+
+    /** Adds the rows of another file (a player's own scenarios) to this bank. */
+    public ScenarioBank read(InputStream in) throws IOException {
+        ScenarioBank bank = this;
         BufferedReader reader = new BufferedReader(new InputStreamReader(in, StandardCharsets.UTF_8));
         String row;
         int n = 0;
@@ -39,7 +44,7 @@ public final class ScenarioBank {
             n++;
             bank.parse(row, n);
         }
-        return bank;
+        return this;
     }
 
     public List<Scenario> inCategory(String category) {

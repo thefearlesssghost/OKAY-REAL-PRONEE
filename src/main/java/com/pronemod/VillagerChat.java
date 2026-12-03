@@ -232,8 +232,21 @@ public class VillagerChat {
         return scenarioBank;
     }
 
+    /** What the last load made of the player's own files (null when that's switched off). */
+    private static com.pronemod.dialogue.CustomBank lastCustomReport;
+
+    public static com.pronemod.dialogue.CustomBank customReport() {
+        return lastCustomReport;
+    }
+
+    /** config/pronemod/dialogue/: drop *.txt files here to add your own lines, topics and scenarios. */
+    public static java.nio.file.Path customDir() {
+        return net.fabricmc.loader.api.FabricLoader.getInstance().getConfigDir().resolve("pronemod").resolve("dialogue");
+    }
+
     /** Reads assets/pronemod/dialogue/lines.txt (and events.txt, scenarios.txt) from the mod jar. */
     public static void load(Logger log) {
+        scenarioBank = null;
         try (InputStream in = VillagerChat.class.getResourceAsStream("/assets/pronemod/dialogue/lines.txt")) {
             if (in == null) {
                 log.error("Couldn't find the villager dialogue lines; Greet and Antagonize are off");
@@ -256,6 +269,20 @@ public class VillagerChat {
             }
             for (String error : bank.errors) {
                 log.warn("Villager dialogue, line " + error);
+            }
+            if (ProneConfig.get().customDialogue) {
+                com.pronemod.dialogue.CustomBank custom = com.pronemod.dialogue.CustomBank.load(
+                        customDir(), bank, scenarioBank);
+                for (String problem : custom.report) {
+                    log.warn("Your dialogue: " + problem);
+                }
+                if (custom.files > 0) {
+                    log.info("Loaded " + custom.lines + " lines and " + custom.scenarios + " scenarios from "
+                            + custom.files + " of your dialogue files");
+                }
+                lastCustomReport = custom;
+            } else {
+                lastCustomReport = null;
             }
             selector = new DialogueSelector(bank);
             log.info("Loaded " + bank.lines.size() + " villager dialogue lines");

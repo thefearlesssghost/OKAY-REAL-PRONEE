@@ -35,6 +35,24 @@ public class ProneMod implements ModInitializer {
         ShadyDialogue.load(LOG);
         ShadyDeals.load(LOG);
         ShadySpawner.register();
+        net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback.EVENT.register((dispatcher, registry, env) ->
+                dispatcher.register(net.minecraft.commands.Commands.literal("prone")
+                        .requires(src -> src.hasPermission(2))
+                        .then(net.minecraft.commands.Commands.literal("reload").executes(ctx -> {
+                            VillagerChat.load(LOG);
+                            com.pronemod.dialogue.CustomBank c = VillagerChat.customReport();
+                            String msg = c == null ? "Prone dialogue reloaded (your own files are switched off)."
+                                    : "Prone dialogue reloaded: " + c.lines + " lines and " + c.scenarios
+                                    + " scenarios from " + c.files + " of your files"
+                                    + (c.report.isEmpty() ? "." : ", " + c.report.size() + " problems:");
+                            ctx.getSource().sendSuccess(() -> net.minecraft.network.chat.Component.literal(msg), false);
+                            for (int i = 0; c != null && i < Math.min(8, c.report.size()); i++) {
+                                String problem = c.report.get(i);
+                                ctx.getSource().sendSuccess(() -> net.minecraft.network.chat.Component.literal(
+                                        " - " + problem), false);
+                            }
+                            return 1;
+                        }))));
 
         // Villager talk shown as subtitles (or chat) on the client.
         PayloadTypeRegistry.playS2C().register(LinePayload.TYPE, LinePayload.CODEC);

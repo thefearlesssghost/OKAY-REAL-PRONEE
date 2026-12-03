@@ -57,6 +57,8 @@ public final class ProneConfig {
     public int maxHangouts = 4;
     /** Random events: a beggar, a lost keepsake, a villager in a mood. How many at once, and minutes between them. */
     public boolean events = true;
+    /** Read your own dialogue files from config/pronemod/dialogue/ (restart or /prone reload to pick up changes). */
+    public boolean customDialogue = true;
     public int maxEvents = 2;
     public int eventGap = 6;
     /** Lighter on the CPU: checks run half as often and fewer things start each tick. */

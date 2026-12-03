@@ -120,6 +120,7 @@ public class ConfigScreen extends Screen {
         slider("activeRange", 16, 96, " blocks", () -> cfg.activeRange, v -> cfg.activeRange = v);
         slider("maxHangouts", 0, 12, "", () -> cfg.maxHangouts, v -> cfg.maxHangouts = v);
         toggle("events", () -> cfg.events, v -> cfg.events = v);
+        toggle("customDialogue", () -> cfg.customDialogue, v -> cfg.customDialogue = v);
         slider("maxEvents", 0, 6, "", () -> cfg.maxEvents, v -> cfg.maxEvents = v);
         slider("eventGap", 1, 30, " min", () -> cfg.eventGap, v -> cfg.eventGap = v);
         toggle("performanceMode", () -> cfg.performanceMode, v -> cfg.performanceMode = v);
