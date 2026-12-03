@@ -1,17 +1,16 @@
 package com.pronemod;
 
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.passive.EntityVillager;
-import net.minecraft.entity.player.EntityPlayer;
-import net.minecraft.nbt.NBTTagCompound;
-import net.minecraft.nbt.NBTTagList;
-import net.minecraft.world.World;
-import net.minecraftforge.common.IExtendedEntityProperties;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.npc.Villager;
+import net.minecraft.world.entity.player.Player;
 
 import java.util.ArrayDeque;
 import java.util.HashMap;
 import java.util.Map;
-import java.util.UUID;
 
 /**
  * What a villager thinks of each player, saved with the villager. A score from -10 to 10:
@@ -24,9 +23,7 @@ import java.util.UUID;
  * Greeting raises it (once a minute), antagonizing lowers it, an apology helps a lot, and hitting a villager
  * (or being seen doing it) lowers it a lot. Grudges fade: a bad score creeps back up by 1 every 2 minutes.
  */
-public class VillagerMemory implements IExtendedEntityProperties {
-    public static final String KEY = "pronemod_chat";
-
+public class VillagerMemory {
     public static final int MAX = 10;
     public static final int FRIENDLY = 4;
     public static final int ANNOYED = -3;
@@ -45,32 +42,60 @@ public class VillagerMemory implements IExtendedEntityProperties {
         long lastApology = Long.MIN_VALUE / 2;
         long shoppedAt = Long.MIN_VALUE / 2;
         long witnessedAt = Long.MIN_VALUE / 2;
+
+        static final Codec<Opinion> CODEC = RecordCodecBuilder.create(i -> i.group(
+                Codec.INT.fieldOf("score").forGetter(o -> o.score),
+                Codec.LONG.fieldOf("updated").forGetter(o -> o.updated),
+                Codec.LONG.fieldOf("shopped").forGetter(o -> o.shoppedAt),
+                Codec.LONG.fieldOf("witnessed").forGetter(o -> o.witnessedAt)
+        ).apply(i, (score, updated, shopped, witnessed) -> {
+            Opinion o = new Opinion();
+            o.score = score;
+            o.updated = updated;
+            o.shoppedAt = shopped;
+            o.witnessedAt = witnessed;
+            return o;
+        }));
     }
 
-    private final Map<UUID, Opinion> opinions = new HashMap<UUID, Opinion>();
+    /** Opinions by player UUID (as text, so it saves cleanly). */
+    private final Map<String, Opinion> opinions = new HashMap<>();
 
     /** Lines this villager said lately (not saved: it's only to avoid repeats). */
-    public final ArrayDeque<Integer> recentLines = new ArrayDeque<Integer>();
-    /** Whether the "run from players I'm furious with" AI has been added to this villager. */
-    public boolean fleeTaskAdded;
+    public final ArrayDeque<Integer> recentLines = new ArrayDeque<>();
     /** World time of the last trade refusal, so clicking repeatedly doesn't flood the chat. */
     public long lastRefusal = Long.MIN_VALUE / 2;
 
-    public static VillagerMemory get(EntityVillager villager) {
-        return (VillagerMemory) villager.getExtendedProperties(KEY);
+    static final Codec<VillagerMemory> CODEC = Codec.unboundedMap(Codec.STRING, Opinion.CODEC).xmap(map -> {
+        VillagerMemory m = new VillagerMemory();
+        m.opinions.putAll(map);
+        return m;
+    }, m -> new HashMap<>(m.opinions));
+
+    public static AttachmentType<VillagerMemory> TYPE;
+
+    static void register() {
+        TYPE = AttachmentRegistry.<VillagerMemory>builder()
+                .persistent(CODEC)
+                .initializer(VillagerMemory::new)
+                .buildAndRegister(ResourceLocation.fromNamespaceAndPath(ProneMod.MOD_ID, "villager_memory"));
     }
 
-    public boolean knows(EntityPlayer player) {
-        return opinions.containsKey(player.getUniqueID());
+    public static VillagerMemory get(Villager villager) {
+        return villager.getAttachedOrCreate(TYPE);
+    }
+
+    public boolean knows(Player player) {
+        return opinions.containsKey(player.getStringUUID());
     }
 
     /** This villager's opinion of the player (made on first meeting), with any grudge faded to now. */
-    public Opinion opinion(EntityPlayer player, long now) {
-        Opinion o = opinions.get(player.getUniqueID());
+    public Opinion opinion(Player player, long now) {
+        Opinion o = opinions.get(player.getStringUUID());
         if (o == null) {
             o = new Opinion();
             o.updated = now;
-            opinions.put(player.getUniqueID(), o);
+            opinions.put(player.getStringUUID(), o);
         }
         if (o.score < 0 && now > o.updated) {
             int fade = (int) Math.min(-o.score, (now - o.updated) / FADE_TICKS);
@@ -97,7 +122,7 @@ public class VillagerMemory implements IExtendedEntityProperties {
     }
 
     /** The mood toward a player right now, without creating a record for them. */
-    public String moodToward(EntityPlayer player, long now) {
+    public String moodToward(Player player, long now) {
         return knows(player) ? mood(opinion(player, now).score) : "neutral";
     }
 
@@ -142,45 +167,5 @@ public class VillagerMemory implements IExtendedEntityProperties {
         while (recentLines.size() > 8) {
             recentLines.removeFirst();
         }
-    }
-
-    // ---- saving ---------------------------------------------------------------------------------
-
-    @Override
-    public void saveNBTData(NBTTagCompound compound) {
-        NBTTagList list = new NBTTagList();
-        for (Map.Entry<UUID, Opinion> e : opinions.entrySet()) {
-            Opinion o = e.getValue();
-            NBTTagCompound tag = new NBTTagCompound();
-            tag.setLong("Most", e.getKey().getMostSignificantBits());
-            tag.setLong("Least", e.getKey().getLeastSignificantBits());
-            tag.setInteger("Score", o.score);
-            tag.setLong("Updated", o.updated);
-            tag.setLong("Shopped", o.shoppedAt);
-            tag.setLong("Witnessed", o.witnessedAt);
-            list.appendTag(tag);
-        }
-        NBTTagCompound mine = new NBTTagCompound();
-        mine.setTag("Opinions", list);
-        compound.setTag(KEY, mine);
-    }
-
-    @Override
-    public void loadNBTData(NBTTagCompound compound) {
-        opinions.clear();
-        NBTTagList list = compound.getCompoundTag(KEY).getTagList("Opinions", 10);
-        for (int i = 0; i < list.tagCount(); i++) {
-            NBTTagCompound tag = list.getCompoundTagAt(i);
-            Opinion o = new Opinion();
-            o.score = tag.getInteger("Score");
-            o.updated = tag.getLong("Updated");
-            o.shoppedAt = tag.getLong("Shopped");
-            o.witnessedAt = tag.getLong("Witnessed");
-            opinions.put(new UUID(tag.getLong("Most"), tag.getLong("Least")), o);
-        }
-    }
-
-    @Override
-    public void init(Entity entity, World world) {
     }
 }

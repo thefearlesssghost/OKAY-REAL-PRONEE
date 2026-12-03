@@ -2,6 +2,7 @@ package com.pronemod.dialogue;
 
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
@@ -11,23 +12,87 @@ import java.util.Set;
  * Picks what you say and what the villager says back.
  *
  * What you say: a line for your direction (greet or antagonize) whose conditions hold. If any lines fit your
- * situation (the meat in your hand, the storm, the villager being annoyed with you), one of those is
- * picked most of the time; otherwise a general one.
+ * situation (the meat in your hand, the storm, the villager being annoyed with you), one of those is picked most
+ * of the time (Tuning.contextChance); otherwise a general one. Lines for the villager's job or age count as
+ * general ones for that villager. More specific lines get a small extra weight.
  *
- * What they say back: every reply whose conditions hold is scored, and one of the best is picked:
+ * What they say back: every reply whose conditions hold is scored:
  *   +10  answers exactly what you said ("How's it going?" -> "Fine, just bored")
  *    +4  ...if what you said was only an opener ("Hello."), so a remark about your situation can win instead
  *    +2  a general answer for your direction, or a remark that fits any opener
  *    +3  each thing about your situation it mentions (held item, pose, nearby, history); +2 time or weather
  *   +16  instead, for things that can't wait (you're on fire, there's a zombie, they saw you hit someone)
  *    +1  the villager's job
- * So a reply that answers you AND mentions your situation beats one that only answers you, which beats a
- * general one. Anything within a point of the best can be picked. Lines this villager said recently are skipped
- * while there's anything else nearly as good.
+ *
+ * Then two hard rules keep it consistent:
+ *   1. If anything can't wait, only those lines are used.
+ *   2. If you said something specific (not just an opener) and some reply answers it exactly, only exact
+ *      answers are used. A general "Rude!" never beats a real comeback to "You smell like a compost bin."
+ *
+ * Within that, it's a weighted draw rather than "always the top line": a reply within Tuning.window points of
+ * the best gets weight e^((score - best) / temperature), so better-fitting lines come up more often but the
+ * rest still get their turn. Lines this villager said recently are weighted down hard (Tuning.recentPenalty).
+ * The defaults came out of tools/DialogueSim.java (1000 generations of tuning); see that file.
  */
 public final class DialogueSelector {
-    /** How often you bring up your situation when you could (the rest of the time you say something general). */
-    public static final float CONTEXT_CHANCE = 0.65F;
+
+    /** The knobs the simulator tunes. Defaults are the tuned values. */
+    public static final class Tuning {
+        /** How often you bring up your situation when you could. */
+        public float contextChance = 0.63F;
+        /** Extra weight per condition on your own lines (more specific lines come up a bit more). */
+        public float specificityBias = 0.0F;
+        /** Score points per step of weight falloff. Higher = flatter, more variety. */
+        public float temperature = 18.05F;
+        /** Replies more than this many points below the best are never used. Capped at 7 (see clamp). */
+        public int window = 5;
+        /** If fewer replies than this are in the window, it opens up 2 more points (still within the rules). */
+        public int minOptions = 5;
+        /** Weight multiplier for a line this villager said recently. */
+        public float recentPenalty = 0.064F;
+
+        public Tuning copy() {
+            Tuning t = new Tuning();
+            t.contextChance = contextChance;
+            t.specificityBias = specificityBias;
+            t.temperature = temperature;
+            t.window = window;
+            t.minOptions = minOptions;
+            t.recentPenalty = recentPenalty;
+            return t;
+        }
+
+        /** Keeps every knob in a range where the hard rules and the job/situation bonuses still mean something. */
+        public Tuning clamp() {
+            contextChance = Math.max(0.3F, Math.min(0.95F, contextChance));
+            specificityBias = Math.max(0F, Math.min(2F, specificityBias));
+            temperature = Math.max(0.5F, Math.min(20F, temperature));
+            window = Math.max(1, Math.min(7, window));
+            minOptions = Math.max(1, Math.min(8, minOptions));
+            recentPenalty = Math.max(0.005F, Math.min(1F, recentPenalty));
+            return this;
+        }
+
+        @Override
+        public String toString() {
+            return String.format("contextChance=%.2f specificityBias=%.2f temperature=%.2f window=%d minOptions=%d"
+                    + " recentPenalty=%.3f", contextChance, specificityBias, temperature, window, minOptions,
+                    recentPenalty);
+        }
+    }
+
+    /** A reply that could be said, and how likely it is. */
+    public static final class Option {
+        public final DialogueLine line;
+        public final int score;
+        public final double weight;
+
+        Option(DialogueLine line, int score, double weight) {
+            this.line = line;
+            this.score = score;
+            this.weight = weight;
+        }
+    }
 
     public static final int EXACT = 10;
     public static final int EXACT_OPEN = 4;
@@ -35,9 +100,45 @@ public final class DialogueSelector {
     public static final int URGENT = 16;
 
     private final DialogueBank bank;
+    public Tuning tuning;
+    /** Replies that could answer a topic at all, so each pick doesn't scan the whole bank. */
+    private final Map<String, List<DialogueLine>> replyIndex = new HashMap<String, List<DialogueLine>>();
+    private final Map<DialogueLine.Kind, List<DialogueLine>> kindIndex = new HashMap<DialogueLine.Kind, List<DialogueLine>>();
 
     public DialogueSelector(DialogueBank bank) {
+        this(bank, new Tuning());
+    }
+
+    public DialogueSelector(DialogueBank bank, Tuning tuning) {
         this.bank = bank;
+        this.tuning = tuning;
+        for (DialogueLine.Kind k : DialogueLine.Kind.values()) {
+            kindIndex.put(k, new ArrayList<DialogueLine>());
+        }
+        for (DialogueLine line : bank.lines) {
+            kindIndex.get(line.kind).add(line);
+        }
+    }
+
+    private List<DialogueLine> repliesFor(DialogueLine said) {
+        String topic = said.topic();
+        String dir = said.kind == DialogueLine.Kind.GREET ? "greet" : "antagonize";
+        String key = dir + "|" + topic;
+        List<DialogueLine> list = replyIndex.get(key);
+        if (list == null) {
+            boolean open = bank.openTopics.contains(topic);
+            list = new ArrayList<DialogueLine>();
+            for (DialogueLine line : kindIndex.get(DialogueLine.Kind.REPLY)) {
+                for (String t : line.topics) {
+                    if (t.equals(topic) || t.equals("@" + dir) || t.equals("*") || (open && t.equals("@open"))) {
+                        list.add(line);
+                        break;
+                    }
+                }
+            }
+            replyIndex.put(key, list);
+        }
+        return list;
     }
 
     public DialogueBank bank() {
@@ -49,61 +150,117 @@ public final class DialogueSelector {
         DialogueLine.Kind kind = "greet".equals(dir) ? DialogueLine.Kind.GREET : DialogueLine.Kind.ANTAGONIZE;
         List<DialogueLine> general = new ArrayList<DialogueLine>();
         List<DialogueLine> situational = new ArrayList<DialogueLine>();
-        for (DialogueLine line : bank.lines) {
-            if (line.kind == kind && holds(line, facts, false)) {
-                (line.conditions.isEmpty() ? general : situational).add(line);
+        for (DialogueLine line : kindIndex.get(kind)) {
+            if (holds(line, facts, false)) {
+                (isSituational(line) ? situational : general).add(line);
             }
         }
-        List<DialogueLine> pool = !situational.isEmpty() && (general.isEmpty() || rand.nextFloat() < CONTEXT_CHANCE)
-                ? situational : general;
-        return pick(pool, rand, recent);
+        boolean useSituation = !situational.isEmpty()
+                && (general.isEmpty() || (rand.nextFloat() < tuning.contextChance && !allRecent(situational, recent)));
+        List<DialogueLine> pool = useSituation ? situational : general;
+        if (pool.isEmpty()) {
+            return null;
+        }
+        double[] weights = new double[pool.size()];
+        for (int i = 0; i < pool.size(); i++) {
+            DialogueLine line = pool.get(i);
+            double w = 1 + tuning.specificityBias * Math.max(0, line.conditions.size() - 1);
+            if (recent != null && recent.contains(line.id)) {
+                w *= tuning.recentPenalty;
+            }
+            weights[i] = w;
+        }
+        return pool.get(draw(weights, rand));
+    }
+
+    /**
+     * Whether one of your lines is about your situation. Lines that only depend on who you're talking to (their
+     * job, or that they're a kid) are ordinary lines for that villager, so they don't crowd out the rest.
+     */
+    public static boolean isSituational(DialogueLine line) {
+        for (String key : line.conditions.keySet()) {
+            if (!key.equals("job") && !key.equals("age")) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /** The villager's answer to what the player said, or null if nothing fits. */
     public DialogueLine pickReply(Facts facts, DialogueLine said, Random rand, Collection<Integer> recent) {
-        return pick(topReplies(facts, said, recent), rand, recent);
+        List<Option> options = options(facts, said, recent);
+        if (options.isEmpty()) {
+            return null;
+        }
+        double[] weights = new double[options.size()];
+        for (int i = 0; i < weights.length; i++) {
+            weights[i] = options.get(i).weight;
+        }
+        return options.get(draw(weights, rand)).line;
     }
 
-    /**
-     * The replies one could be picked from: the best, give or take a point (so a job's +1 doesn't drown out
-     * everything else). If that leaves fewer than MIN_OPTIONS, or this villager said all of them lately,
-     * it widens to anything nearly as good, so you don't hear one line every single time.
-     */
-    public List<DialogueLine> topReplies(Facts facts, DialogueLine said, Collection<Integer> recent) {
+    /** Every reply that could be said back, with its weight (they don't need to add up to 1). */
+    public List<Option> options(Facts facts, DialogueLine said, Collection<Integer> recent) {
         List<DialogueLine> candidates = new ArrayList<DialogueLine>();
         List<Integer> scores = new ArrayList<Integer>();
-        int bestScore = Integer.MIN_VALUE;
-        for (DialogueLine line : bank.lines) {
-            if (line.kind != DialogueLine.Kind.REPLY) {
+        boolean open = bank.openTopics.contains(said.topic());
+        boolean anyUrgent = false;
+        boolean anyExact = false;
+        for (DialogueLine line : repliesFor(said)) {
+            int score = score(line, facts, said);
+            if (score < 0) {
                 continue;
             }
-            int score = score(line, facts, said);
-            if (score >= 0) {
-                candidates.add(line);
-                scores.add(score);
-                bestScore = Math.max(bestScore, score);
-            }
+            candidates.add(line);
+            scores.add(score);
+            anyUrgent |= isUrgentLine(line);
+            anyExact |= line.topics.contains(said.topic());
         }
-        List<DialogueLine> tier = new ArrayList<DialogueLine>();
-        for (int slack : TIERS) {
-            tier = new ArrayList<DialogueLine>();
-            for (int i = 0; i < candidates.size(); i++) {
-                if (scores.get(i) >= bestScore - slack) {
-                    tier.add(candidates.get(i));
-                }
+
+        // The hard rules.
+        List<DialogueLine> kept = new ArrayList<DialogueLine>();
+        List<Integer> keptScores = new ArrayList<Integer>();
+        int best = Integer.MIN_VALUE;
+        for (int i = 0; i < candidates.size(); i++) {
+            DialogueLine line = candidates.get(i);
+            if (anyUrgent && !isUrgentLine(line)) {
+                continue;
             }
-            if (tier.size() >= MIN_OPTIONS && (recent == null || !allRecent(tier, recent))) {
-                break;
+            if (!anyUrgent && !open && anyExact && !line.topics.contains(said.topic())) {
+                continue;
             }
+            kept.add(line);
+            keptScores.add(scores.get(i));
+            best = Math.max(best, scores.get(i));
         }
-        return tier;
+
+        // The window, opened up a little if it's too thin.
+        int window = tuning.window;
+        int inWindow = countWithin(keptScores, best, window);
+        if (inWindow < tuning.minOptions) {
+            window = Math.min(window + 2, 7);
+        }
+
+        List<Option> options = new ArrayList<Option>();
+        for (int i = 0; i < kept.size(); i++) {
+            int score = keptScores.get(i);
+            if (score < best - window) {
+                continue;
+            }
+            double w = Math.exp((score - best) / (double) tuning.temperature);
+            if (recent != null && recent.contains(kept.get(i).id)) {
+                w *= tuning.recentPenalty;
+            }
+            options.add(new Option(kept.get(i), score, w));
+        }
+        return options;
     }
 
-    /** How far below the best score a reply may be: normally, then when the best are too few or all said lately. */
-    private static final int[] TIERS = {1, 3};
-    public static final int MIN_OPTIONS = 3;
-
+    /** True if you've said every one of these lately (then you talk about something else instead). */
     private static boolean allRecent(List<DialogueLine> lines, Collection<Integer> recent) {
+        if (recent == null) {
+            return false;
+        }
         for (DialogueLine line : lines) {
             if (!recent.contains(line.id)) {
                 return false;
@@ -112,15 +269,37 @@ public final class DialogueSelector {
         return true;
     }
 
-    /** What an annoyed villager says instead of opening its shop. */
+    private static int countWithin(List<Integer> scores, int best, int window) {
+        int n = 0;
+        for (int s : scores) {
+            if (s >= best - window) {
+                n++;
+            }
+        }
+        return n;
+    }
+
+    /** What an annoyed villager says instead of opening its shop. Job-specific ones come up a bit more. */
     public DialogueLine pickRefusal(Facts facts, Random rand, Collection<Integer> recent) {
         List<DialogueLine> pool = new ArrayList<DialogueLine>();
-        for (DialogueLine line : bank.lines) {
-            if (line.kind == DialogueLine.Kind.REFUSE && holds(line, facts, true)) {
+        for (DialogueLine line : kindIndex.get(DialogueLine.Kind.REFUSE)) {
+            if (holds(line, facts, true)) {
                 pool.add(line);
             }
         }
-        return pick(pool, rand, recent);
+        if (pool.isEmpty()) {
+            return null;
+        }
+        double[] weights = new double[pool.size()];
+        for (int i = 0; i < weights.length; i++) {
+            DialogueLine line = pool.get(i);
+            double w = line.conditions.containsKey("job") ? 3 : 1;
+            if (recent != null && recent.contains(line.id)) {
+                w *= tuning.recentPenalty;
+            }
+            weights[i] = w;
+        }
+        return pool.get(draw(weights, rand));
     }
 
     /** A reply's score for this conversation, or -1 if it can't be used. */
@@ -165,6 +344,15 @@ public final class DialogueSelector {
         return score;
     }
 
+    public static boolean isUrgentLine(DialogueLine line) {
+        for (Map.Entry<String, Set<String>> c : line.conditions.entrySet()) {
+            if (isUrgent(c.getKey(), c.getValue())) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     public static boolean isUrgent(String key, Set<String> values) {
         return (key.equals("state") && values.contains("burning"))
                 || (key.equals("near") && values.contains("zombie"))
@@ -199,21 +387,18 @@ public final class DialogueSelector {
         return true;
     }
 
-    private static DialogueLine pick(List<DialogueLine> pool, Random rand, Collection<Integer> recent) {
-        if (pool.isEmpty()) {
-            return null;
+    private static int draw(double[] weights, Random rand) {
+        double total = 0;
+        for (double w : weights) {
+            total += w;
         }
-        if (recent != null && !recent.isEmpty()) {
-            List<DialogueLine> fresh = new ArrayList<DialogueLine>();
-            for (DialogueLine line : pool) {
-                if (!recent.contains(line.id)) {
-                    fresh.add(line);
-                }
-            }
-            if (!fresh.isEmpty()) {
-                pool = fresh;
+        double r = rand.nextDouble() * total;
+        for (int i = 0; i < weights.length; i++) {
+            r -= weights[i];
+            if (r < 0) {
+                return i;
             }
         }
-        return pool.get(rand.nextInt(pool.size()));
+        return weights.length - 1;
     }
 }

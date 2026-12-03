@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "id": "pronemod",
+  "version": "${version}",
+  "name": "Prone",
+  "description": "Greet and antagonize villagers. They remember how you treat them.",
+  "authors": ["thefearlesssghost"],
+  "license": "All-Rights-Reserved",
+  "environment": "*",
+  "entrypoints": {
+    "main": ["com.pronemod.ProneMod"],
+    "client": ["com.pronemod.client.ProneModClient"]
+  },
+  "depends": {
+    "fabricloader": ">=0.16.0",
+    "minecraft": "~1.21.1",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}

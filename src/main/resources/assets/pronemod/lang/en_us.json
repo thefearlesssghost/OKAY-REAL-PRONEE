@@ -1,0 +1,13 @@
+{
+  "key.categories.pronemod": "Prone",
+  "key.pronemod.greet": "Greet Villager",
+  "key.pronemod.antagonize": "Antagonize Villager",
+  "talk.pronemod.greet": "Greet",
+  "talk.pronemod.antagonize": "Antagonize",
+  "talk.pronemod.mood.friendly": "Friendly",
+  "talk.pronemod.mood.neutral": "Neutral",
+  "talk.pronemod.mood.annoyed": "Annoyed",
+  "talk.pronemod.mood.furious": "Furious",
+  "talk.pronemod.nobody": "You must press near a villager to talk",
+  "talk.pronemod.noserver": "This server doesn't have Prone installed"
+}

@@ -1,0 +1,907 @@
+import com.pronemod.dialogue.DialogueBank;
+import com.pronemod.dialogue.DialogueLine;
+import com.pronemod.dialogue.DialogueSelector;
+import com.pronemod.dialogue.Facts;
+
+import java.io.FileInputStream;
+import java.io.FileWriter;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.PrintWriter;
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.Comparator;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Random;
+import java.util.Set;
+import java.util.TreeMap;
+
+/**
+ * The context simulation loop for the villager line bank. Pure Java, no Minecraft needed:
+ *
+ *   javac -d build/sim src/main/java/com/pronemod/dialogue/*.java tools/DialogueSim.java
+ *   java -cp build/sim DialogueSim src/main/resources/assets/pronemod/dialogue/lines.txt [generations] [report.md]
+ *
+ * 1. Lint: every tag in lines.txt must be one the game can produce (typos make a line silently unreachable).
+ * 2. Tune: a small population of picker settings (DialogueSelector.Tuning) is run through random villager
+ *    conversations every generation (random job, age, mood, held item, pose, weather, time, threats, history),
+ *    scored, and the best are kept and mutated. Every candidate in a generation sees the same conversations,
+ *    so they're compared fairly; each generation draws new ones, so nothing wins on a lucky draw.
+ * 3. Validate: one long run with the winner (and with the old "best line within 1 point" picker for
+ *    comparison), and a report of what never got said.
+ *
+ * Consistency (must hold, heavily penalised if not):
+ *   - urgent things (fire, zombie, witnessed) always get an urgent line          (hard rule in the picker)
+ *   - a specific remark gets an exact answer when one exists                     (hard rule in the picker)
+ *   - when a reply that mentions your situation exists, one is picked most of the time  (>= 60%)
+ *   - your own lines bring up your situation most of the time when they can            (>= 60%)
+ *   - a villager almost never repeats something it said in its last 8 lines            (<= 2%)
+ *   - the single best-scoring reply still comes up a fair share of the time            (>= 35%)
+ * Variety (maximised): how many different lines get said, how evenly, and how often it's NOT the top line.
+ */
+public final class DialogueSim {
+
+    // ---------------------------------------------------------------- the game's tag vocabulary
+
+    static final String[] JOBS = {"none", "nitwit", "armorer", "butcher", "cartographer", "cleric", "farmer",
+            "fisherman", "fletcher", "leatherworker", "librarian", "mason", "shepherd", "toolsmith", "weaponsmith"};
+
+    /** What the game turns each kind of held item into (an item can give several tags). */
+    static final String[][] ITEMS = {
+            {"none"}, {"meat_cooked"}, {"meat_raw"}, {"burger"}, {"bacon"}, {"marshmallow"},
+            {"marshmallow_golden"}, {"marshmallow_burnt"}, {"rotten_flesh"}, {"knife"}, {"sword"},
+            {"sword", "sword_diamond"}, {"sword", "sword_netherite"}, {"bow"}, {"axe"}, {"explosive"},
+            {"emerald"}, {"diamond"}, {"gold"}, {"golden_apple"}, {"flower"}, {"bread"}, {"wheat"}, {"cake"},
+            {"sweets"}, {"book"}, {"book", "enchanted_book"}, {"fishing_rod"}, {"pickaxe"},
+            {"pickaxe", "pickaxe_diamond"}, {"hoe"}, {"potion"}, {"map"}, {"map", "compass"}, {"fish"}, {"egg"},
+            {"torch"}, {"milk"}, {"bone_meal"}, {"stick"}, {"coal"}, {"iron"}, {"chestplate"}, {"ender_pearl"},
+            {"flint"}, {"leather"}, {"saddle"}, {"clay"}, {"stone_bricks"}, {"shears"}, {"wool"}, {"composter"},
+            {"lectern"}, {"pumpkin"}, {"other"}};
+
+    static final Map<String, Set<String>> VOCAB = new HashMap<String, Set<String>>();
+
+    static {
+        VOCAB.put("mood", set("friendly", "neutral", "annoyed", "furious"));
+        VOCAB.put("age", set("adult", "baby"));
+        VOCAB.put("job", set(JOBS));
+        Set<String> held = new HashSet<String>();
+        for (String[] item : ITEMS) {
+            held.addAll(Arrays.asList(item));
+        }
+        VOCAB.put("held", held);
+        VOCAB.put("state", set("prone", "sitting", "seated", "by_campfire", "sneaking", "low_health", "hungry",
+                "burning", "wet", "pumpkin_head", "diamond_armor", "no_armor", "mounted"));
+        VOCAB.put("time", set("day", "night"));
+        VOCAB.put("weather", set("clear", "rain", "thunder"));
+        VOCAB.put("near", set("zombie", "golem"));
+        VOCAB.put("history", set("first_meeting", "shopped", "witnessed"));
+    }
+
+    static Set<String> set(String... values) {
+        return new HashSet<String>(Arrays.asList(values));
+    }
+
+    // ---------------------------------------------------------------- random situations
+
+    static final String[] STATES = {"prone", "sitting", "seated", "by_campfire", "sneaking", "low_health",
+            "hungry", "burning", "wet", "pumpkin_head", "mounted"};
+    static final double[] STATE_CHANCE = {0.08, 0.06, 0.05, 0.07, 0.07, 0.06, 0.08, 0.02, 0.08, 0.04, 0.04};
+
+    /** A villager's opinion of you, -10..10, like VillagerMemory: 30% friendly, 35% neutral, 25% annoyed, 10% furious. */
+    static int pickScore(Random r) {
+        double x = r.nextDouble();
+        return x < 0.30 ? 4 + r.nextInt(7) : x < 0.65 ? -2 + r.nextInt(6) : x < 0.90 ? -6 + r.nextInt(4)
+                : -10 + r.nextInt(4);
+    }
+
+    /** VillagerMemory.mood: friendly >= 4, furious <= -7, annoyed <= -3. */
+    static String mood(int score) {
+        return score >= 4 ? "friendly" : score <= -7 ? "furious" : score <= -3 ? "annoyed" : "neutral";
+    }
+
+    /** The player's situation for one exchange. Mood, job and age are the villager's, filled in by the caller. */
+    static Facts situation(Random r, String job, String age, String mood) {
+        Facts f = new Facts();
+        f.add("job", job).add("age", age).add("mood", mood);
+        String[] item = r.nextDouble() < 0.35 ? ITEMS[0] : ITEMS[1 + r.nextInt(ITEMS.length - 1)];
+        for (String tag : item) {
+            f.add("held", tag);
+        }
+        for (int i = 0; i < STATES.length; i++) {
+            if (r.nextDouble() < STATE_CHANCE[i]) {
+                f.add("state", STATES[i]);
+            }
+        }
+        double armor = r.nextDouble();
+        if (armor < 0.30) {
+            f.add("state", "no_armor");
+        } else if (armor < 0.40) {
+            f.add("state", "diamond_armor");
+        }
+        boolean night = r.nextDouble() < 0.4;
+        f.add("time", night ? "night" : "day");
+        double w = r.nextDouble();
+        if (w < 0.08) {
+            f.add("weather", "rain").add("weather", "thunder");
+        } else {
+            f.add("weather", w < 0.35 ? "rain" : "clear");
+        }
+        if (r.nextDouble() < (night ? 0.12 : 0.02)) {
+            f.add("near", "zombie");
+        }
+        if (r.nextDouble() < 0.2) {
+            f.add("near", "golem");
+        }
+        if (r.nextDouble() < 0.15) {
+            f.add("history", "first_meeting");
+        }
+        if (r.nextDouble() < 0.3) {
+            f.add("history", "shopped");
+        }
+        if (r.nextDouble() < 0.03) {
+            f.add("history", "witnessed");
+        }
+        return f;
+    }
+
+    // ---------------------------------------------------------------- one evaluation
+
+    static final class Stats {
+        long exchanges;
+        long situationalAvailable, situationalPicked;
+        long playerSituationAvailable, playerSituationPicked;
+        long urgentAvailable, urgentPicked;
+        long specificSaid, specificExact, specificNoExactExists;
+        long bestPicked;
+        long repeats, playerRepeats;
+        long jobLineAvailable, jobLinePicked;
+        long noReply;
+        // Expected values computed from the picker's actual weights (no sampling noise).
+        double expSituation, expTop, expRepeat, expJob, expChoices;
+        long repeatAvoidable;
+        int[] replyCounts;
+        int[] playerCounts;
+        double fitness;
+
+        Stats(int lines) {
+            replyCounts = new int[lines];
+            playerCounts = new int[lines];
+        }
+
+        double rate(long a, long b) {
+            return b == 0 ? 1 : a / (double) b;
+        }
+
+        double situationRate() { return situationalAvailable == 0 ? 1 : expSituation / situationalAvailable; }
+        double effectiveChoices() { return (exchanges - noReply) == 0 ? 0 : expChoices / (exchanges - noReply); }
+        double playerSituationRate() { return rate(playerSituationPicked, playerSituationAvailable); }
+        double urgentRate() { return rate(urgentPicked, urgentAvailable); }
+        double exactRate() { return rate(specificExact, specificSaid - specificNoExactExists); }
+        double bestShare() { return (exchanges - noReply) == 0 ? 1 : expTop / (exchanges - noReply); }
+        double repeatRate() { return repeatAvoidable == 0 ? 0 : expRepeat / repeatAvoidable; }
+        double sampledRepeatRate() { return rate(repeats, exchanges - noReply); }
+        double playerRepeatRate() { return rate(playerRepeats, exchanges); }
+        double jobLineRate() { return jobLineAvailable == 0 ? 0 : expJob / jobLineAvailable; }
+
+        double coverage(int[] counts, int total) {
+            int used = 0;
+            for (int c : counts) {
+                if (c > 0) {
+                    used++;
+                }
+            }
+            return used / (double) total;
+        }
+
+        double entropy(int[] counts, int total) {
+            long sum = 0;
+            for (int c : counts) {
+                sum += c;
+            }
+            if (sum == 0) {
+                return 0;
+            }
+            double h = 0;
+            for (int c : counts) {
+                if (c > 0) {
+                    double p = c / (double) sum;
+                    h -= p * Math.log(p);
+                }
+            }
+            return h / Math.log(total);
+        }
+    }
+
+    final DialogueBank bank;
+    final int replyTotal;
+    final int playerTotal;
+
+    DialogueSim(DialogueBank bank) {
+        this.bank = bank;
+        int replies = 0;
+        int players = 0;
+        for (DialogueLine line : bank.lines) {
+            if (line.kind == DialogueLine.Kind.REPLY) {
+                replies++;
+            } else if (line.isPlayerLine()) {
+                players++;
+            }
+        }
+        replyTotal = replies;
+        playerTotal = players;
+    }
+
+    /** Runs `sessions` villagers through `perSession` exchanges each with one set of picker settings. */
+    Stats run(DialogueSelector.Tuning tuning, long seed, int sessions, int perSession) {
+        DialogueSelector selector = new DialogueSelector(bank, tuning);
+        Random world = new Random(seed);
+        Random picks = new Random(seed * 31 + 7);
+        Stats s = new Stats(bank.lines.size());
+        for (int v = 0; v < sessions; v++) {
+            boolean baby = world.nextDouble() < 0.12;
+            String job = baby ? "none" : JOBS[world.nextInt(JOBS.length)];
+            String age = baby ? "baby" : "adult";
+            int[] score = {pickScore(world)};
+            String mood = mood(score[0]);
+            ArrayDeque<Integer> villagerRecent = new ArrayDeque<Integer>();
+            ArrayDeque<Integer> playerRecent = new ArrayDeque<Integer>();
+            Facts f = situation(world, job, age, mood);
+            for (int e = 0; e < perSession; e++) {
+                if (e > 0 && world.nextDouble() < 0.5) {
+                    f = situation(world, job, age, mood);
+                }
+                if (world.nextDouble() < 0.15) {
+                    score[0] = pickScore(world); // time passes, or it's someone else talking to them
+                }
+                f.get("mood").clear();
+                f.add("mood", mood(score[0]));
+                String dir = world.nextDouble() < 0.55 ? "greet" : "antagonize";
+                exchange(selector, s, f, dir, picks, villagerRecent, playerRecent, score);
+            }
+        }
+        return s;
+    }
+
+    void exchange(DialogueSelector sel, Stats s, Facts f, String dir, Random rand,
+                  ArrayDeque<Integer> villagerRecent, ArrayDeque<Integer> playerRecent, int[] score) {
+        s.exchanges++;
+        // What you say.
+        boolean situationalExists = false;
+        DialogueLine.Kind kind = dir.equals("greet") ? DialogueLine.Kind.GREET : DialogueLine.Kind.ANTAGONIZE;
+        boolean generalExists = false;
+        for (DialogueLine line : bank.lines) {
+            if (line.kind == kind && DialogueSelector.holds(line, f, false)) {
+                if (!DialogueSelector.isSituational(line)) {
+                    generalExists = true;
+                } else {
+                    situationalExists = true;
+                }
+            }
+        }
+        DialogueLine said = sel.pickPlayerLine(f, dir, rand, playerRecent);
+        if (said == null) {
+            s.noReply++;
+            return;
+        }
+        if (situationalExists && generalExists) {
+            s.playerSituationAvailable++;
+            if (DialogueSelector.isSituational(said)) {
+                s.playerSituationPicked++;
+            }
+        }
+        if (playerRecent.contains(said.id)) {
+            s.playerRepeats++;
+        }
+        // Like VillagerChat: your line changes their opinion before they answer.
+        // (VillagerChat: insult -2, apology +3, greeting +1 at most once a minute)
+        int by = dir.equals("antagonize") ? -2 : said.topic().equals("apology") ? 3 : rand.nextDouble() < 0.5 ? 1 : 0;
+        score[0] = Math.max(-10, Math.min(10, score[0] + by));
+        f = f.copy();
+        f.get("mood").clear();
+        f.add("mood", mood(score[0]));
+        remember(playerRecent, said.id);
+        s.playerCounts[said.id]++;
+
+        // What they say back.
+        List<DialogueSelector.Option> options = sel.options(f, said, villagerRecent);
+        DialogueLine reply = sel.pickReply(f, said, rand, villagerRecent);
+        if (reply == null) {
+            s.noReply++;
+            return;
+        }
+        int best = Integer.MIN_VALUE;
+        int replyScore = 0;
+        double total = 0;
+        for (DialogueSelector.Option o : options) {
+            best = Math.max(best, o.score);
+            total += o.weight;
+            if (o.line == reply) {
+                replyScore = o.score;
+            }
+        }
+        double pTop = 0, pSituation = 0, pRecent = 0, pJob = 0, h = 0;
+        boolean urgentOption = false, situationalOption = false, jobOption = false, freshOption = false;
+        for (DialogueSelector.Option o : options) {
+            double p = o.weight / total;
+            if (o.score == best) {
+                pTop += p;
+            }
+            if (mentionsSituation(o.line)) {
+                situationalOption = true;
+                pSituation += p;
+            }
+            if (o.line.conditions.containsKey("job")) {
+                jobOption = true;
+                pJob += p;
+            }
+            if (villagerRecent.contains(o.line.id)) {
+                pRecent += p;
+            } else {
+                freshOption = true;
+            }
+            urgentOption |= DialogueSelector.isUrgentLine(o.line);
+            if (p > 0) {
+                h -= p * Math.log(p);
+            }
+        }
+        s.expTop += pTop;
+        s.expChoices += Math.exp(h);
+        if (replyScore == best) {
+            s.bestPicked++;
+        }
+        if (freshOption) {
+            s.repeatAvoidable++;
+            s.expRepeat += pRecent;
+        }
+        if (urgentOption) {
+            s.urgentAvailable++;
+            if (DialogueSelector.isUrgentLine(reply)) {
+                s.urgentPicked++;
+            }
+        } else {
+            if (situationalOption) {
+                s.situationalAvailable++;
+                s.expSituation += pSituation;
+                if (mentionsSituation(reply)) {
+                    s.situationalPicked++;
+                }
+            }
+            if (jobOption) {
+                s.jobLineAvailable++;
+                s.expJob += pJob;
+            }
+            if (!bank.openTopics.contains(said.topic()) && !f.has("mood", "furious")) {
+                s.specificSaid++;
+                if (!exactExists(sel, f, said)) {
+                    s.specificNoExactExists++;
+                } else if (reply.topics.contains(said.topic())) {
+                    s.specificExact++;
+                }
+            }
+        }
+        if (villagerRecent.contains(reply.id)) {
+            s.repeats++;
+        }
+        remember(villagerRecent, reply.id);
+        s.replyCounts[reply.id]++;
+    }
+
+    boolean exactExists(DialogueSelector sel, Facts f, DialogueLine said) {
+        for (DialogueLine line : bank.lines) {
+            if (line.kind == DialogueLine.Kind.REPLY && line.topics.contains(said.topic())
+                    && DialogueSelector.holds(line, f, true)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** A reply that refers to what's going on (not just the villager's own job or mood). */
+    static boolean mentionsSituation(DialogueLine line) {
+        for (String key : line.conditions.keySet()) {
+            if (!key.equals("mood") && !key.equals("job") && !key.equals("age")) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    static void remember(ArrayDeque<Integer> recent, int id) {
+        recent.addLast(id);
+        while (recent.size() > 8) {
+            recent.removeFirst();
+        }
+    }
+
+    /** Consistency floors (see the class comment). */
+    static final double SITUATION_FLOOR = 0.60;
+    static final double PLAYER_SITUATION_FLOOR = 0.60;
+    static final double TOP_FLOOR = 0.35;
+    static final double REPEAT_CEILING = 0.02;
+
+    double fitness(Stats s) {
+        // Variety: how many lines are realistically in play each time (effective choices), how often it isn't
+        // the top line, how much of the bank gets used at all, and the player's side of the same.
+        double choices = Math.min(1, Math.log(s.effectiveChoices()) / Math.log(12));
+        double notTop = 1 - s.bestShare();
+        double coverage = s.coverage(s.replyCounts, replyTotal);
+        double playerCoverage = s.coverage(s.playerCounts, playerTotal);
+        double fit = 0.45 * choices + 0.20 * notTop + 0.15 * coverage + 0.10 * playerCoverage
+                + 0.10 * s.jobLineRate();
+        // Consistency: floors, not things to trade away for variety.
+        fit -= 5 * Math.max(0, SITUATION_FLOOR - s.situationRate());
+        fit -= 5 * Math.max(0, PLAYER_SITUATION_FLOOR - s.playerSituationRate());
+        fit -= 8 * Math.max(0, s.repeatRate() - REPEAT_CEILING);
+        fit -= 2 * Math.max(0, s.playerRepeatRate() - 0.05);
+        fit -= 5 * Math.max(0, TOP_FLOOR - s.bestShare());
+        fit -= 10 * (1 - s.urgentRate());
+        fit -= 10 * (1 - s.exactRate());
+        s.fitness = fit;
+        return fit;
+    }
+
+    // ---------------------------------------------------------------- the tuning loop
+
+    static final class Candidate {
+        final DialogueSelector.Tuning tuning;
+        double fitnessSum;
+        int evaluations;
+        double last;
+        final int born;
+
+        Candidate(DialogueSelector.Tuning tuning, int born) {
+            this.tuning = tuning.clamp();
+            this.born = born;
+        }
+
+        double mean() {
+            return evaluations == 0 ? Double.NEGATIVE_INFINITY : fitnessSum / evaluations;
+        }
+    }
+
+    static DialogueSelector.Tuning mutate(DialogueSelector.Tuning t, Random r, double strength) {
+        DialogueSelector.Tuning m = t.copy();
+        m.contextChance += (float) (r.nextGaussian() * 0.05 * strength);
+        m.specificityBias += (float) (r.nextGaussian() * 0.15 * strength);
+        m.temperature *= (float) Math.exp(r.nextGaussian() * 0.2 * strength);
+        if (r.nextDouble() < 0.25 * strength) {
+            m.window += r.nextBoolean() ? 1 : -1;
+        }
+        if (r.nextDouble() < 0.25 * strength) {
+            m.minOptions += r.nextBoolean() ? 1 : -1;
+        }
+        m.recentPenalty *= (float) Math.exp(r.nextGaussian() * 0.3 * strength);
+        return m.clamp();
+    }
+
+    static DialogueSelector.Tuning random(Random r) {
+        DialogueSelector.Tuning t = new DialogueSelector.Tuning();
+        t.contextChance = 0.4F + r.nextFloat() * 0.5F;
+        t.specificityBias = r.nextFloat() * 1.5F;
+        t.temperature = 0.5F + r.nextFloat() * 12F;
+        t.window = 1 + r.nextInt(7);
+        t.minOptions = 1 + r.nextInt(8);
+        t.recentPenalty = 0.005F + r.nextFloat() * 0.5F;
+        return t.clamp();
+    }
+
+    /** The picker as it was before: only lines within a point of the best, picked evenly, recent ones skipped. */
+    static DialogueSelector.Tuning oldPicker() {
+        DialogueSelector.Tuning t = new DialogueSelector.Tuning();
+        t.contextChance = 0.65F;
+        t.specificityBias = 0F;
+        t.temperature = 1000F;
+        t.window = 1;
+        t.minOptions = 3;
+        t.recentPenalty = 0.005F;
+        return t;
+    }
+
+    public static void main(String[] args) throws IOException {
+        String path = args.length > 0 ? args[0] : "src/main/resources/assets/pronemod/dialogue/lines.txt";
+        int generations = args.length > 1 ? Integer.parseInt(args[1]) : 1000;
+        String reportPath = args.length > 2 ? args[2] : "tools/sim_report.md";
+
+        DialogueBank bank;
+        InputStream in = new FileInputStream(path);
+        try {
+            bank = DialogueBank.load(in);
+        } finally {
+            in.close();
+        }
+        DialogueSim sim = new DialogueSim(bank);
+        List<String> report = new ArrayList<String>();
+        report.add("# Villager dialogue simulation report");
+        report.add("");
+
+        // 1. Lint.
+        List<String> problems = new ArrayList<String>(bank.errors);
+        problems.addAll(lint(bank));
+        System.out.println("Lines: " + bank.lines.size() + " (" + sim.replyTotal + " replies, " + sim.playerTotal
+                + " player lines)");
+        report.add("Lines: " + bank.lines.size() + " (" + sim.replyTotal + " villager replies, " + sim.playerTotal
+                + " player lines, " + (bank.lines.size() - sim.replyTotal - sim.playerTotal) + " refusals)");
+        report.add("");
+        report.add("## Lint");
+        report.add("");
+        if (problems.isEmpty()) {
+            report.add("No problems: every tag is one the game produces, every topic exists.");
+        } else {
+            for (String p : problems) {
+                report.add("- " + p);
+            }
+        }
+        List<String> unreachable = reachability(bank);
+        report.add("");
+        report.add("## Reachability");
+        report.add("");
+        if (unreachable.isEmpty()) {
+            report.add("Every reply can come up: for each one, a situation built from its own tags puts it in the"
+                    + " picker's options for at least one thing you can say.");
+        } else {
+            for (String p : unreachable) {
+                report.add("- " + p);
+            }
+        }
+        problems.addAll(unreachable);
+        System.out.println("Lint problems: " + problems.size());
+        for (String p : problems) {
+            System.out.println("  " + p);
+        }
+
+        // 2. Tune.
+        Random evo = new Random(20261202L);
+        List<Candidate> population = new ArrayList<Candidate>();
+        population.add(new Candidate(new DialogueSelector.Tuning(), 0));
+        population.add(new Candidate(oldPicker(), 0));
+        while (population.size() < 8) {
+            population.add(new Candidate(random(evo), 0));
+        }
+        final int sessions = 40;
+        final int perSession = 10;
+        List<String> log = new ArrayList<String>();
+        List<DialogueSelector.Tuning> finalists = new ArrayList<DialogueSelector.Tuning>();
+        long start = System.currentTimeMillis();
+        for (int g = 1; g <= generations; g++) {
+            long seed = 1000003L * g + 17;
+            for (Candidate c : population) {
+                Stats s = sim.run(c.tuning, seed, sessions, perSession);
+                c.last = sim.fitness(s);
+                c.fitnessSum += c.last;
+                c.evaluations++;
+            }
+            // Rank on this generation's conversations (everyone saw the same ones), with a survivor's track
+            // record counting for half so one lucky or unlucky draw doesn't decide it.
+            Collections.sort(population, new Comparator<Candidate>() {
+                public int compare(Candidate a, Candidate b) {
+                    return Double.compare(score(b), score(a));
+                }
+
+                double score(Candidate c) {
+                    return c.evaluations <= 1 ? c.last : 0.5 * c.last + 0.5 * c.mean();
+                }
+            });
+            if (g % 25 == 0) {
+                finalists.add(population.get(0).tuning.copy());
+            }
+            if (g % 50 == 0 || g == 1) {
+                Candidate top = population.get(0);
+                String line = String.format("gen %4d  leader: this gen %.4f, avg %.4f over %3d gens | %s", g,
+                        top.last, top.mean(), top.evaluations, top.tuning);
+                System.out.println(line);
+                log.add(line);
+            }
+            // Keep the top 3, refill with mutants of them (and the odd random newcomer).
+            double strength = 1.0 - 0.7 * g / (double) generations;
+            List<Candidate> next = new ArrayList<Candidate>(population.subList(0, 3));
+            while (next.size() < 8) {
+                if (evo.nextDouble() < 0.1) {
+                    next.add(new Candidate(random(evo), g));
+                } else {
+                    Candidate parent = next.get(evo.nextInt(3));
+                    next.add(new Candidate(mutate(parent.tuning, evo, strength), g));
+                }
+            }
+            population = next;
+        }
+        long seconds = (System.currentTimeMillis() - start) / 1000;
+        for (Candidate c : population) {
+            finalists.add(c.tuning.copy());
+        }
+        finalists.add(new DialogueSelector.Tuning());
+
+        // Final round: every generation's leader (one every 25 generations), the last population and the
+        // hand-set defaults all play the same 30,000 fresh exchanges. One generation is only 400 exchanges, so
+        // this is what actually picks the winner.
+        DialogueSelector.Tuning winnerTuning = null;
+        double winnerFit = Double.NEGATIVE_INFINITY;
+        List<String> finalRound = new ArrayList<String>();
+        for (DialogueSelector.Tuning t : finalists) {
+            Stats st = sim.run(t, 4242L, 3000, 10);
+            double fit = sim.fitness(st);
+            finalRound.add(String.format("%.4f  situation %.0f%%  top tier %.0f%%  choices %.1f  | %s", fit,
+                    100 * st.situationRate(), 100 * st.bestShare(), st.effectiveChoices(), t));
+            if (fit > winnerFit) {
+                winnerFit = fit;
+                winnerTuning = t;
+            }
+        }
+        Collections.sort(finalRound, Collections.reverseOrder());
+        System.out.println("Winner after " + generations + " generations + final round of " + finalists.size()
+                + " (" + seconds + "s loop): " + winnerTuning);
+
+        // 3. Validate.
+        Stats now = sim.run(winnerTuning, 99L, 20000, 10);
+        Stats before = sim.run(oldPicker(), 99L, 20000, 10);
+        sim.fitness(now);
+        sim.fitness(before);
+
+        report.add("");
+        report.add("## Tuning loop");
+        report.add("");
+        report.add(generations + " generations, 8 settings each, " + (sessions * perSession)
+                + " exchanges per setting per generation (" + (long) generations * 8 * sessions * perSession
+                + " exchanges total), " + seconds + "s.");
+        report.add("");
+        report.add("```");
+        report.addAll(log);
+        report.add("```");
+        report.add("");
+        report.add("Final round: the leader every 25 generations, the last population and the old hand-set"
+                + " defaults, all on the same 30,000 fresh exchanges. Top 10:");
+        report.add("");
+        report.add("```");
+        report.addAll(finalRound.subList(0, Math.min(10, finalRound.size())));
+        report.add("```");
+        report.add("");
+        report.add("Winner: `" + winnerTuning + "`");
+        report.add("");
+        report.add("## Validation: 200,000 exchanges (20,000 villagers x 10)");
+        report.add("");
+        report.add("| | old picker | new picker |");
+        report.add("|---|---|---|");
+        row(report, "Urgent things answered urgently", before.urgentRate(), now.urgentRate());
+        row(report, "Specific remarks answered exactly (when possible)", before.exactRate(), now.exactRate());
+        row(report, "Reply mentions your situation (when one could)", before.situationRate(), now.situationRate());
+        row(report, "Your line mentions your situation (when one could)", before.playerSituationRate(),
+                now.playerSituationRate());
+        row(report, "Reply is from the top-scoring tier", before.bestShare(), now.bestShare());
+        row(report, "Job-specific reply (when one could)", before.jobLineRate(), now.jobLineRate());
+        row(report, "Villager repeats one of its last 8 lines (when it had a fresh one)", before.repeatRate(),
+                now.repeatRate());
+        report.add(String.format("| Lines realistically in play per reply (effective choices) | %.1f | %.1f |",
+                before.effectiveChoices(), now.effectiveChoices()));
+        row(report, "You repeat one of your last 8 lines", before.playerRepeatRate(), now.playerRepeatRate());
+        row(report, "Villager replies ever said", before.coverage(before.replyCounts, sim.replyTotal),
+                now.coverage(now.replyCounts, sim.replyTotal));
+        row(report, "Player lines ever said", before.coverage(before.playerCounts, sim.playerTotal),
+                now.coverage(now.playerCounts, sim.playerTotal));
+        row(report, "Evenness of replies (entropy, 1 = perfectly even)",
+                before.entropy(before.replyCounts, sim.replyTotal), now.entropy(now.replyCounts, sim.replyTotal));
+        report.add(String.format("| Fitness | %.4f | %.4f |", before.fitness, now.fitness));
+
+        // Most said, and never said.
+        report.add("");
+        report.add("## Most-said replies (new picker)");
+        report.add("");
+        Integer[] order = new Integer[bank.lines.size()];
+        for (int i = 0; i < order.length; i++) {
+            order[i] = i;
+        }
+        final int[] counts = now.replyCounts;
+        Arrays.sort(order, new Comparator<Integer>() {
+            public int compare(Integer a, Integer b) {
+                return counts[b] - counts[a];
+            }
+        });
+        long total = now.exchanges - now.noReply;
+        for (int i = 0; i < 10; i++) {
+            DialogueLine line = bank.lines.get(order[i]);
+            report.add(String.format("- %.2f%%  %s", 100.0 * counts[order[i]] / total, line.text));
+        }
+        report.add("");
+        report.add("## Never said in 200,000 exchanges");
+        report.add("");
+        int never = 0;
+        Map<String, Integer> neverByKind = new TreeMap<String, Integer>();
+        for (DialogueLine line : bank.lines) {
+            boolean used = line.kind == DialogueLine.Kind.REPLY ? now.replyCounts[line.id] > 0
+                    : !line.isPlayerLine() || now.playerCounts[line.id] > 0;
+            if (!used) {
+                never++;
+                report.add("- line " + line.sourceLine + ": " + line.kind.name().toLowerCase() + " | "
+                        + line.topics + " | " + line.conditions + " | " + line.text);
+            }
+        }
+        if (never == 0) {
+            report.add("Nothing. Every line was said at least once.");
+        }
+        System.out.println(String.format("Validation: exact %.3f urgent %.3f situation %.3f top %.3f repeat %.4f"
+                        + " choices %.2f coverage %.3f entropy %.3f | never said: %d", now.exactRate(),
+                now.urgentRate(), now.situationRate(), now.bestShare(), now.repeatRate(), now.effectiveChoices(),
+                now.coverage(now.replyCounts, sim.replyTotal), now.entropy(now.replyCounts, sim.replyTotal),
+                never));
+        System.out.println(String.format("Old picker:  exact %.3f urgent %.3f situation %.3f top %.3f repeat %.4f"
+                        + " choices %.2f coverage %.3f entropy %.3f", before.exactRate(), before.urgentRate(),
+                before.situationRate(), before.bestShare(), before.repeatRate(), before.effectiveChoices(),
+                before.coverage(before.replyCounts, sim.replyTotal),
+                before.entropy(before.replyCounts, sim.replyTotal)));
+
+        PrintWriter out = new PrintWriter(new FileWriter(reportPath));
+        try {
+            for (String line : report) {
+                out.println(line);
+            }
+        } finally {
+            out.close();
+        }
+        System.out.println("Report: " + reportPath);
+    }
+
+    static void row(List<String> report, String name, double before, double now) {
+        report.add(String.format("| %s | %.1f%% | %.1f%% |", name, 100 * before, 100 * now));
+    }
+
+    /**
+     * For every reply: for each thing you could say that it answers, set up the situation both lines describe
+     * (yours before they answer, theirs after) and check the picker could actually say it.
+     */
+    static List<String> reachability(DialogueBank bank) {
+        List<String> problems = new ArrayList<String>();
+        DialogueSelector sel = new DialogueSelector(bank);
+        for (DialogueLine reply : bank.lines) {
+            if (reply.kind != DialogueLine.Kind.REPLY) {
+                continue;
+            }
+            boolean reachable = false;
+            for (DialogueLine said : bank.lines) {
+                if (reachable) {
+                    break;
+                }
+                if (!said.isPlayerLine() || !answers(bank, reply, said)) {
+                    continue;
+                }
+                Facts f = new Facts();
+                if (!merge(f, reply) || !merge(f, said)) {
+                    continue;
+                }
+                if (f.get("age").isEmpty()) {
+                    f.add("age", "adult");
+                }
+                if (f.get("job").isEmpty()) {
+                    f.add("job", f.has("age", "baby") ? "none" : "farmer");
+                }
+                if (f.get("held").isEmpty()) {
+                    f.add("held", "none");
+                }
+                Facts mine = f.copy();
+                mine.add("mood", said.conditions.containsKey("mood")
+                        ? said.conditions.get("mood").iterator().next() : "neutral");
+                if (!DialogueSelector.holds(said, mine, false)) {
+                    continue;
+                }
+                Set<String> after = moodsAfter(said);
+                for (String mood : moodsFor(reply)) {
+                    if (!after.contains(mood)) {
+                        continue;
+                    }
+                    Facts theirs = f.copy();
+                    theirs.add("mood", mood);
+                    for (DialogueSelector.Option o : sel.options(theirs, said, null)) {
+                        if (o.line == reply) {
+                            reachable = true;
+                        }
+                    }
+                }
+            }
+            if (!reachable) {
+                problems.add("line " + reply.sourceLine + " can never be said (something better always wins): "
+                        + reply.text);
+            }
+        }
+        return problems;
+    }
+
+    static boolean answers(DialogueBank bank, DialogueLine reply, DialogueLine said) {
+        String dir = said.kind == DialogueLine.Kind.GREET ? "greet" : "antagonize";
+        boolean open = bank.openTopics.contains(said.topic());
+        for (String t : reply.topics) {
+            if (t.equals(said.topic()) || t.equals("@" + dir) || t.equals("*") || (open && t.equals("@open"))) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** Adds a line's conditions (one value each, not mood). False if they clash with what's already there. */
+    static boolean merge(Facts f, DialogueLine line) {
+        for (Map.Entry<String, Set<String>> c : line.conditions.entrySet()) {
+            String key = c.getKey();
+            if (key.equals("mood")) {
+                continue;
+            }
+            Set<String> have = f.get(key);
+            boolean single = key.equals("job") || key.equals("age") || key.equals("time") || key.equals("held");
+            if (single && !have.isEmpty()) {
+                boolean ok = false;
+                for (String v : c.getValue()) {
+                    ok |= have.contains(v);
+                }
+                if (!ok) {
+                    return false;
+                }
+                continue;
+            }
+            f.add(key, c.getValue().iterator().next());
+        }
+        return true;
+    }
+
+    /** The moods a villager can be in right after hearing this line (opinion changes as in VillagerChat). */
+    static Set<String> moodsAfter(DialogueLine said) {
+        Set<String> out = new HashSet<String>();
+        int[] deltas = said.kind == DialogueLine.Kind.ANTAGONIZE ? new int[] {-2}
+                : said.topic().equals("apology") ? new int[] {3} : new int[] {0, 1};
+        Set<String> need = said.conditions.get("mood");
+        for (int score = -10; score <= 10; score++) {
+            if (need != null && !need.contains(mood(score))) {
+                continue;
+            }
+            for (int d : deltas) {
+                out.add(mood(Math.max(-10, Math.min(10, score + d))));
+            }
+        }
+        return out;
+    }
+
+    static List<String> moodsFor(DialogueLine reply) {
+        Set<String> m = reply.conditions.get("mood");
+        return m == null ? Arrays.asList("friendly", "neutral", "annoyed") : new ArrayList<String>(m);
+    }
+
+    static List<String> lint(DialogueBank bank) {
+        List<String> problems = new ArrayList<String>();
+        Set<String> topics = new HashSet<String>();
+        for (List<String> t : bank.topicsByDir.values()) {
+            topics.addAll(t);
+        }
+        Set<String> answered = new HashSet<String>();
+        for (DialogueLine line : bank.lines) {
+            for (Map.Entry<String, Set<String>> c : line.conditions.entrySet()) {
+                Set<String> known = VOCAB.get(c.getKey());
+                if (known == null) {
+                    problems.add("line " + line.sourceLine + ": unknown condition key '" + c.getKey() + "'");
+                    continue;
+                }
+                for (String v : c.getValue()) {
+                    if (!known.contains(v)) {
+                        problems.add("line " + line.sourceLine + ": " + c.getKey() + "=" + v + " is never true");
+                    }
+                }
+            }
+            if (line.isPlayerLine() && !topics.contains(line.topic())) {
+                problems.add("line " + line.sourceLine + ": topic '" + line.topic() + "' isn't in a topics row");
+            }
+            if (line.kind == DialogueLine.Kind.REPLY) {
+                for (String t : line.topics) {
+                    if (!t.startsWith("@") && !t.equals("*") && !topics.contains(t)) {
+                        problems.add("line " + line.sourceLine + ": reply topic '" + t + "' doesn't exist");
+                    }
+                    answered.add(t);
+                }
+            }
+        }
+        for (String t : topics) {
+            if (!answered.contains(t)) {
+                problems.add("topic '" + t + "' has no reply that answers it exactly");
+            }
+        }
+        return problems;
+    }
+}

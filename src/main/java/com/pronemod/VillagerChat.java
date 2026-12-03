@@ -1,56 +1,67 @@
 package com.pronemod;
 
-import com.google.common.base.Predicate;
 import com.pronemod.dialogue.DialogueBank;
 import com.pronemod.dialogue.DialogueLine;
 import com.pronemod.dialogue.DialogueSelector;
 import com.pronemod.dialogue.Facts;
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.ai.EntityAIAvoidEntity;
-import net.minecraft.entity.monster.EntityIronGolem;
-import net.minecraft.entity.monster.EntityZombie;
-import net.minecraft.entity.passive.EntityHorse;
-import net.minecraft.entity.passive.EntityPig;
-import net.minecraft.entity.passive.EntityVillager;
-import net.minecraft.entity.player.EntityPlayer;
-import net.minecraft.entity.player.EntityPlayerMP;
-import net.minecraft.init.Blocks;
-import net.minecraft.init.Items;
-import net.minecraft.item.Item;
-import net.minecraft.item.ItemArmor;
-import net.minecraft.item.ItemAxe;
-import net.minecraft.item.ItemBow;
-import net.minecraft.item.ItemFishingRod;
-import net.minecraft.item.ItemHoe;
-import net.minecraft.item.ItemPickaxe;
-import net.minecraft.item.ItemStack;
-import net.minecraft.item.ItemSword;
-import net.minecraft.util.AxisAlignedBB;
-import net.minecraft.util.BlockPos;
-import net.minecraft.util.ChatComponentText;
-import net.minecraft.util.ChatComponentTranslation;
-import net.minecraft.util.ChatStyle;
-import net.minecraft.util.EnumChatFormatting;
-import net.minecraft.util.IChatComponent;
-import net.minecraft.world.World;
-import net.minecraftforge.event.entity.EntityEvent;
-import net.minecraftforge.event.entity.EntityJoinWorldEvent;
-import net.minecraftforge.event.entity.living.LivingAttackEvent;
-import net.minecraftforge.event.entity.player.EntityInteractEvent;
-import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
-import net.minecraftforge.fml.common.gameevent.TickEvent;
-import org.apache.logging.log4j.Logger;
+import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.fabricmc.fabric.api.event.player.UseEntityCallback;
+import net.minecraft.ChatFormatting;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.tags.ItemTags;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.Pose;
+import net.minecraft.world.entity.ai.behavior.EntityTracker;
+import net.minecraft.world.entity.ai.memory.MemoryModuleType;
+import net.minecraft.world.entity.ai.memory.WalkTarget;
+import net.minecraft.world.entity.ai.util.DefaultRandomPos;
+import net.minecraft.world.entity.animal.IronGolem;
+import net.minecraft.world.entity.animal.Pig;
+import net.minecraft.world.entity.animal.horse.AbstractHorse;
+import net.minecraft.world.entity.monster.Strider;
+import net.minecraft.world.entity.monster.Zombie;
+import net.minecraft.world.entity.npc.Villager;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.AxeItem;
+import net.minecraft.world.item.BowItem;
+import net.minecraft.world.item.CrossbowItem;
+import net.minecraft.world.item.FishingRodItem;
+import net.minecraft.world.item.HoeItem;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.PickaxeItem;
+import net.minecraft.world.item.SpawnEggItem;
+import net.minecraft.world.item.SwordItem;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
+import org.slf4j.Logger;
 
 import java.io.InputStream;
+import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Map;
 import java.util.Random;
+import java.util.UUID;
 
 /**
- * Greet and Antagonize. Look at a villager and press the Greet or Antagonize key: you say a line that fits
- * what you're doing (in chat, to everyone nearby), and a moment later the villager answers what you said, in
- * a way that fits how they feel about you. Server side; the lines and the picking are in the dialogue package.
+ * Greet and Antagonize. Look at a villager and press Greet (G) or Antagonize (H): you say a line that fits what
+ * you're doing (in chat, to everyone nearby), and a moment later the villager answers what you said, in a way
+ * that fits how they feel about you. Server side; the lines and the picking are in the dialogue package.
  */
 public class VillagerChat {
     /** How far away (blocks) you can talk to a villager, and how far away others hear it. */
@@ -59,21 +70,26 @@ public class VillagerChat {
     /** Ticks between conversations for one player, and before the villager answers. */
     public static final int COOLDOWN = 30;
     public static final int REPLY_DELAY = 25;
+    /** How close a player a villager is furious with has to be before it runs. */
+    public static final double FLEE_RANGE = 12.0D;
 
     private static DialogueSelector selector;
     private static final Random RAND = new Random();
-    private static final List<Pending> pending = new ArrayList<Pending>();
+    private static final List<Pending> pending = new ArrayList<>();
+    /** Per player: when they last talked, and the lines they said lately. */
+    private static final Map<UUID, Long> lastTalk = new HashMap<>();
+    private static final Map<UUID, ArrayDeque<Integer>> playerLines = new HashMap<>();
 
     /** A villager about to answer. */
     private static final class Pending {
-        final EntityVillager villager;
-        final EntityPlayer player;
+        final Villager villager;
+        final ServerPlayer player;
         final String text;
         final String mood;
         final boolean antagonized;
         int ticks = REPLY_DELAY;
 
-        Pending(EntityVillager villager, EntityPlayer player, String text, String mood, boolean antagonized) {
+        Pending(Villager villager, ServerPlayer player, String text, String mood, boolean antagonized) {
             this.villager = villager;
             this.player = player;
             this.text = text;
@@ -84,12 +100,11 @@ public class VillagerChat {
 
     /** Reads assets/pronemod/dialogue/lines.txt from the mod jar. */
     public static void load(Logger log) {
-        InputStream in = VillagerChat.class.getResourceAsStream("/assets/pronemod/dialogue/lines.txt");
-        if (in == null) {
-            log.error("Couldn't find the villager dialogue lines; Greet and Antagonize are off");
-            return;
-        }
-        try {
+        try (InputStream in = VillagerChat.class.getResourceAsStream("/assets/pronemod/dialogue/lines.txt")) {
+            if (in == null) {
+                log.error("Couldn't find the villager dialogue lines; Greet and Antagonize are off");
+                return;
+            }
             DialogueBank bank = DialogueBank.load(in);
             for (String error : bank.errors) {
                 log.warn("Villager dialogue, line " + error);
@@ -98,60 +113,62 @@ public class VillagerChat {
             log.info("Loaded " + bank.lines.size() + " villager dialogue lines");
         } catch (Exception e) {
             log.error("Couldn't read the villager dialogue lines", e);
-        } finally {
-            try {
-                in.close();
-            } catch (Exception ignored) {
-            }
         }
+    }
+
+    static void registerEvents() {
+        ServerTickEvents.END_SERVER_TICK.register(VillagerChat::onServerTick);
+        UseEntityCallback.EVENT.register((player, level, hand, entity, hit) -> {
+            if (level.isClientSide() || !(entity instanceof Villager villager)
+                    || !(player instanceof ServerPlayer serverPlayer)) {
+                return InteractionResult.PASS;
+            }
+            return onInteract(serverPlayer, villager, player.getItemInHand(hand));
+        });
+        ServerLivingEntityEvents.ALLOW_DAMAGE.register((entity, source, amount) -> {
+            if (entity instanceof Villager victim && source.getEntity() instanceof Player player) {
+                onHit(victim, player);
+            }
+            return true;
+        });
     }
 
     // ---- talking --------------------------------------------------------------------------------
 
     /** Server: the player greeted (or antagonized) this villager. */
-    public static void talk(EntityPlayer player, EntityVillager villager, boolean antagonize) {
-        if (selector == null || !ProneConfig.villagerChat || !villager.isEntityAlive() || !player.isEntityAlive()
-                || player.getDistanceSqToEntity(villager) > (TALK_RANGE + 2.0D) * (TALK_RANGE + 2.0D)) {
+    public static void talk(ServerPlayer player, Villager villager, boolean antagonize) {
+        if (selector == null || !villager.isAlive() || !player.isAlive()
+                || player.distanceToSqr(villager) > (TALK_RANGE + 2.0D) * (TALK_RANGE + 2.0D)) {
             return;
         }
-        World world = player.worldObj;
-        long now = world.getTotalWorldTime();
-        PoseState state = PoseState.get(player);
-        if (state != null) {
-            if (now - state.lastTalk < COOLDOWN) {
-                return;
-            }
-            state.lastTalk = now;
+        Level level = player.level();
+        long now = level.getGameTime();
+        Long last = lastTalk.get(player.getUUID());
+        if (last != null && now - last < COOLDOWN) {
+            return;
         }
+        lastTalk.put(player.getUUID(), now);
+        ArrayDeque<Integer> mine = playerLines.computeIfAbsent(player.getUUID(), k -> new ArrayDeque<>());
+
         VillagerMemory memory = VillagerMemory.get(villager);
-        if (memory == null) {
-            return;
-        }
         boolean firstMeeting = !memory.knows(player);
         VillagerMemory.Opinion opinion = memory.opinion(player, now);
 
         // What you say depends on how they felt about you before you said it (that's when you'd apologize)
         Facts facts = facts(player, villager, opinion, firstMeeting, now);
-        DialogueLine said = selector.pickPlayerLine(facts, antagonize ? "antagonize" : "greet", RAND,
-                state == null ? null : state.recentLines);
+        DialogueLine said = selector.pickPlayerLine(facts, antagonize ? "antagonize" : "greet", RAND, mine);
         if (said == null) {
             return;
         }
-        if (state != null) {
-            state.rememberLine(said.id);
-        }
+        remember(mine, said.id);
 
         // ...and how they answer depends on how they feel after hearing it
-        String before = VillagerMemory.mood(opinion.score);
         if (antagonize) {
             VillagerMemory.change(opinion, -2);
         } else if (said.topic().equals("apology")) {
             VillagerMemory.apologized(opinion, now);
         } else {
             VillagerMemory.greeted(opinion, now);
-        }
-        if (!ProneConfig.villagerGrudges && opinion.score < 0) {
-            opinion.score = 0; // grudges off: they can still like you, never hold it against you
         }
         String mood = VillagerMemory.mood(opinion.score);
         facts = facts(player, villager, opinion, firstMeeting, now);
@@ -164,34 +181,23 @@ public class VillagerChat {
         }
         memory.remember(reply.id);
 
-        say(world, villager, player.getDisplayName(), fill(said.text, player, villager), false);
-        villager.getNavigator().clearPathEntity();
-        villager.getLookHelper().setLookPositionWithEntity(player, 30.0F, 30.0F);
-        pending.add(new Pending(villager, player, fill(reply.text, player, villager), mood, antagonize));
-
-        if (mood.equals("friendly") && !before.equals("friendly")) {
-            player.triggerAchievement(ProneAchievements.goodNeighbor);
-        }
-        if (mood.equals("furious") && !before.equals("furious")) {
-            player.triggerAchievement(ProneAchievements.runOutOfTown);
-        }
+        say(level, player, player.getDisplayName(), fill(said.text, player));
+        villager.getNavigation().stop();
+        lookAt(villager, player);
+        pending.add(new Pending(villager, player, fill(reply.text, player), mood, antagonize));
     }
 
-    /** Server tick: villagers whose turn it is answer. */
-    @SubscribeEvent
-    public void onServerTick(TickEvent.ServerTickEvent event) {
-        if (event.phase != TickEvent.Phase.END || pending.isEmpty()) {
-            return;
-        }
+    private static void onServerTick(MinecraftServer server) {
+        // Villagers whose turn it is answer.
         Iterator<Pending> it = pending.iterator();
         while (it.hasNext()) {
             Pending p = it.next();
-            if (!p.villager.isEntityAlive()) {
+            if (!p.villager.isAlive() || p.villager.isRemoved()) {
                 it.remove();
                 continue;
             }
             if (!p.mood.equals("furious")) {
-                p.villager.getLookHelper().setLookPositionWithEntity(p.player, 30.0F, 30.0F);
+                lookAt(p.villager, p.player);
             }
             if (--p.ticks > 0) {
                 continue;
@@ -199,135 +205,122 @@ public class VillagerChat {
             it.remove();
             answer(p);
         }
+        // Villagers run from players they're furious with.
+        if (server.getTickCount() % 10 == 0) {
+            for (ServerLevel level : server.getAllLevels()) {
+                for (ServerPlayer player : level.players()) {
+                    flee(level, player);
+                }
+            }
+        }
     }
 
     private static void answer(Pending p) {
-        EntityVillager v = p.villager;
-        World world = v.worldObj;
-        say(world, v, villagerName(v), p.text, true);
-        float pitch = (v.isChild() ? 1.5F : 1.0F) + (RAND.nextFloat() - RAND.nextFloat()) * 0.2F;
-        String sound;
+        Villager v = p.villager;
+        Level level = v.level();
+        say(level, v, v.getDisplayName().copy().withStyle(ChatFormatting.GREEN), p.text);
+        float pitch = (v.isBaby() ? 1.5F : 1.0F) + (RAND.nextFloat() - RAND.nextFloat()) * 0.2F;
+        SoundEvent sound;
         if (p.mood.equals("furious")) {
-            sound = "mob.villager.hit";
-            world.setEntityState(v, (byte) 13);
+            sound = SoundEvents.VILLAGER_HURT;
+            level.broadcastEntityEvent(v, (byte) 13);
         } else if (p.antagonized || p.mood.equals("annoyed")) {
-            sound = "mob.villager.no";
-            world.setEntityState(v, (byte) 13);
+            sound = SoundEvents.VILLAGER_NO;
+            level.broadcastEntityEvent(v, (byte) 13);
+        } else if (p.mood.equals("friendly")) {
+            sound = SoundEvents.VILLAGER_YES;
+            level.broadcastEntityEvent(v, (byte) 14);
         } else {
-            sound = p.mood.equals("friendly") ? "mob.villager.yes" : "mob.villager.idle";
-            if (p.mood.equals("friendly")) {
-                world.setEntityState(v, (byte) 14);
-            }
+            sound = SoundEvents.VILLAGER_AMBIENT;
         }
-        world.playSoundAtEntity(v, sound, 1.0F, pitch);
+        level.playSound(null, v.getX(), v.getY(), v.getZ(), sound, SoundSource.NEUTRAL, 1.0F, pitch);
+    }
+
+    private static void lookAt(Villager villager, Player player) {
+        villager.getLookControl().setLookAt(player, 30.0F, 30.0F);
+        villager.getBrain().setMemory(MemoryModuleType.LOOK_TARGET, new EntityTracker(player, true));
     }
 
     /** A line in chat for everyone within earshot, in the usual "<Name> text" form. */
-    private static void say(World world, Entity speaker, IChatComponent name, String text, boolean villager) {
-        IChatComponent line = new ChatComponentTranslation("chat.type.text", name, new ChatComponentText(text));
-        for (EntityPlayer p : world.playerEntities) {
-            if (p instanceof EntityPlayerMP && p.getDistanceSqToEntity(speaker) <= HEAR_RANGE * HEAR_RANGE) {
-                p.addChatMessage(line);
+    private static void say(Level level, Entity speaker, Component name, String text) {
+        Component line = Component.translatable("chat.type.text", name, Component.literal(text));
+        for (Player p : level.players()) {
+            if (p instanceof ServerPlayer sp && p.distanceToSqr(speaker) <= HEAR_RANGE * HEAR_RANGE) {
+                sp.sendSystemMessage(line);
             }
         }
     }
 
-    /** The villager's name tag if it has one, otherwise its job ("Farmer", "Librarian"...), in green. */
-    private static IChatComponent villagerName(EntityVillager v) {
-        IChatComponent name = v.getDisplayName().createCopy();
-        name.setChatStyle(new ChatStyle().setColor(EnumChatFormatting.GREEN));
-        return name;
+    private static String fill(String text, Player player) {
+        return text.replace("{player}", player.getName().getString());
     }
 
-    private static String fill(String text, EntityPlayer player, EntityVillager villager) {
-        return text.replace("{player}", player.getName());
+    private static void remember(ArrayDeque<Integer> recent, int id) {
+        recent.addLast(id);
+        while (recent.size() > 8) {
+            recent.removeFirst();
+        }
     }
 
     // ---- refusing to trade, running away, seeing you hit someone -----------------------------
 
     /** Right-clicking a villager that's annoyed with you: no shop, just a few words. */
-    @SubscribeEvent
-    public void onInteract(EntityInteractEvent event) {
-        if (!(event.target instanceof EntityVillager) || event.entityPlayer.worldObj.isRemote
-                || !ProneConfig.villagerChat) {
-            return;
+    private static InteractionResult onInteract(ServerPlayer player, Villager villager, ItemStack held) {
+        if (villager.isBaby() || held.is(Items.NAME_TAG) || held.getItem() instanceof SpawnEggItem) {
+            return InteractionResult.PASS;
         }
-        EntityVillager villager = (EntityVillager) event.target;
-        EntityPlayer player = event.entityPlayer;
         VillagerMemory memory = VillagerMemory.get(villager);
-        if (memory == null || villager.isChild()) {
-            return;
-        }
-        long now = player.worldObj.getTotalWorldTime();
-        ItemStack held = player.getHeldItem();
-        if (held != null && (held.getItem() == Items.spawn_egg || held.getItem() == Items.name_tag)) {
-            return;
-        }
+        long now = player.level().getGameTime();
         String mood = memory.moodToward(player, now);
-        if (ProneConfig.villagerGrudges && (mood.equals("annoyed") || mood.equals("furious"))) {
-            event.setCanceled(true);
+        if (mood.equals("annoyed") || mood.equals("furious")) {
             if (selector != null && now - memory.lastRefusal >= 40L) {
                 memory.lastRefusal = now;
                 Facts facts = facts(player, villager, memory.opinion(player, now), false, now);
                 DialogueLine line = selector.pickRefusal(facts, RAND, memory.recentLines);
                 if (line != null) {
                     memory.remember(line.id);
-                    player.addChatMessage(new ChatComponentTranslation("chat.type.text", villagerName(villager),
-                            new ChatComponentText(fill(line.text, player, villager))));
-                    player.worldObj.playSoundAtEntity(villager, "mob.villager.no", 1.0F, 1.0F);
-                    player.worldObj.setEntityState(villager, (byte) 13);
+                    player.sendSystemMessage(Component.translatable("chat.type.text",
+                            villager.getDisplayName().copy().withStyle(ChatFormatting.GREEN),
+                            Component.literal(fill(line.text, player))));
+                    villager.level().playSound(null, villager.getX(), villager.getY(), villager.getZ(),
+                            SoundEvents.VILLAGER_NO, SoundSource.NEUTRAL, 1.0F, 1.0F);
+                    villager.level().broadcastEntityEvent(villager, (byte) 13);
                 }
             }
-            return;
+            return InteractionResult.SUCCESS;
         }
         VillagerMemory.shopped(memory.opinion(player, now), now);
+        return InteractionResult.PASS;
     }
 
-    /** Villagers run from players they're furious with. */
-    @SubscribeEvent
-    public void onJoin(EntityJoinWorldEvent event) {
-        if (!(event.entity instanceof EntityVillager) || event.world.isRemote) {
+    /** Furious villagers near this player walk away from them. */
+    private static void flee(ServerLevel level, ServerPlayer player) {
+        if (player.isSpectator()) {
             return;
         }
-        final EntityVillager villager = (EntityVillager) event.entity;
-        final VillagerMemory memory = VillagerMemory.get(villager);
-        if (memory == null || memory.fleeTaskAdded) {
-            return;
-        }
-        memory.fleeTaskAdded = true;
-        villager.tasks.addTask(1, new EntityAIAvoidEntity<EntityPlayer>(villager, EntityPlayer.class,
-                new Predicate<EntityPlayer>() {
-                    @Override
-                    public boolean apply(EntityPlayer player) {
-                        return ProneConfig.villagerChat && ProneConfig.villagerGrudges && player != null
-                                && memory.moodToward(player, villager.worldObj.getTotalWorldTime()).equals("furious");
-                    }
-                }, 12.0F, 0.6D, 0.75D));
-    }
-
-    @SubscribeEvent
-    public void onConstructing(EntityEvent.EntityConstructing event) {
-        if (event.entity instanceof EntityVillager && event.entity.getExtendedProperties(VillagerMemory.KEY) == null) {
-            event.entity.registerExtendedProperties(VillagerMemory.KEY, new VillagerMemory());
+        long now = level.getGameTime();
+        AABB around = player.getBoundingBox().inflate(FLEE_RANGE, 6.0D, FLEE_RANGE);
+        for (Villager v : level.getEntitiesOfClass(Villager.class, around, Entity::isAlive)) {
+            VillagerMemory memory = VillagerMemory.get(v);
+            if (!memory.moodToward(player, now).equals("furious")) {
+                continue;
+            }
+            Vec3 away = DefaultRandomPos.getPosAway(v, 16, 7, player.position());
+            if (away != null) {
+                v.getBrain().setMemory(MemoryModuleType.WALK_TARGET, new WalkTarget(away, 0.75F, 0));
+            }
         }
     }
 
     /** Hitting a villager: it remembers, and so does every villager that saw it happen. */
-    @SubscribeEvent
-    public void onAttack(LivingAttackEvent event) {
-        if (!(event.entityLiving instanceof EntityVillager) || event.entityLiving.worldObj.isRemote
-                || !(event.source.getEntity() instanceof EntityPlayer) || !ProneConfig.villagerChat) {
-            return;
-        }
-        EntityVillager victim = (EntityVillager) event.entityLiving;
-        EntityPlayer player = (EntityPlayer) event.source.getEntity();
-        long now = victim.worldObj.getTotalWorldTime();
-        AxisAlignedBB around = victim.getEntityBoundingBox().expand(16.0D, 8.0D, 16.0D);
-        for (EntityVillager v : victim.worldObj.getEntitiesWithinAABB(EntityVillager.class, around)) {
-            VillagerMemory memory = VillagerMemory.get(v);
-            if (memory == null || (v != victim && !v.canEntityBeSeen(victim))) {
+    private static void onHit(Villager victim, Player player) {
+        long now = victim.level().getGameTime();
+        AABB around = victim.getBoundingBox().inflate(16.0D, 8.0D, 16.0D);
+        for (Villager v : victim.level().getEntitiesOfClass(Villager.class, around, Entity::isAlive)) {
+            if (v != victim && !v.hasLineOfSight(victim)) {
                 continue;
             }
+            VillagerMemory memory = VillagerMemory.get(v);
             VillagerMemory.Opinion o = memory.opinion(player, now);
             VillagerMemory.change(o, v == victim ? -5 : -3);
             VillagerMemory.witnessed(o, now);
@@ -336,59 +329,54 @@ public class VillagerChat {
 
     // ---- what's true right now ----------------------------------------------------------------
 
-    static Facts facts(EntityPlayer player, EntityVillager villager, VillagerMemory.Opinion opinion,
-                       boolean firstMeeting, long now) {
-        World world = player.worldObj;
+    static Facts facts(Player player, Villager villager, VillagerMemory.Opinion opinion, boolean firstMeeting,
+                       long now) {
+        Level level = player.level();
         Facts f = new Facts();
         f.add("mood", VillagerMemory.mood(opinion.score));
-        f.add("age", villager.isChild() ? "baby" : "adult");
+        f.add("age", villager.isBaby() ? "baby" : "adult");
         f.add("job", job(villager));
-        f.add("held", held(player.getHeldItem()));
+        for (String tag : held(player.getMainHandItem())) {
+            f.add("held", tag);
+        }
 
-        Pose pose = PoseState.poseOf(player);
-        if (pose == Pose.PRONE) {
+        // Crawling (vanilla's swimming pose on land) counts as prone. Sitting and seats come with the poses.
+        if (player.getPose() == Pose.SWIMMING && !player.isInWater()) {
             f.add("state", "prone");
-        } else if (pose == Pose.SITTING || pose == Pose.LYING) {
-            f.add("state", "sitting");
         }
-        if (player.ridingEntity instanceof EntitySeat) {
-            f.add("state", "seated");
-        }
-        if ((f.has("state", "seated") || f.has("state", "sitting"))
-                && CampfireWarmth.nearestLitFire(world, player.posX, player.posY, player.posZ) != null) {
-            f.add("state", "by_campfire");
-        }
-        if (player.ridingEntity instanceof EntityHorse || player.ridingEntity instanceof EntityPig) {
+        Entity vehicle = player.getVehicle();
+        if (vehicle instanceof AbstractHorse || vehicle instanceof Pig || vehicle instanceof Strider) {
             f.add("state", "mounted");
         }
-        if (player.isSneaking()) {
+        if (player.isShiftKeyDown()) {
             f.add("state", "sneaking");
         }
         if (player.getHealth() <= 6.0F) {
             f.add("state", "low_health");
         }
-        if (player.getFoodStats().getFoodLevel() <= 6) {
+        if (player.getFoodData().getFoodLevel() <= 6) {
             f.add("state", "hungry");
         }
-        if (player.isBurning()) {
+        if (player.isOnFire()) {
             f.add("state", "burning");
         }
-        if (player.isWet()) {
+        if (player.isInWaterRainOrBubble()) {
             f.add("state", "wet");
         }
         armor(player, f);
 
-        f.add("time", world.isDaytime() ? "day" : "night");
-        if (world.isThundering()) {
+        f.add("time", level.isDay() ? "day" : "night");
+        if (level.isThundering()) {
             f.add("weather", "rain").add("weather", "thunder");
         } else {
-            f.add("weather", world.isRaining() ? "rain" : "clear");
+            f.add("weather", level.isRaining() ? "rain" : "clear");
         }
-        AxisAlignedBB around = villager.getEntityBoundingBox();
-        if (!world.getEntitiesWithinAABB(EntityZombie.class, around.expand(12.0D, 6.0D, 12.0D)).isEmpty()) {
+        AABB around = villager.getBoundingBox();
+        if (!level.getEntitiesOfClass(Zombie.class, around.inflate(12.0D, 6.0D, 12.0D), Entity::isAlive).isEmpty()) {
             f.add("near", "zombie");
         }
-        if (!world.getEntitiesWithinAABB(EntityIronGolem.class, around.expand(16.0D, 8.0D, 16.0D)).isEmpty()) {
+        if (!level.getEntitiesOfClass(IronGolem.class, around.inflate(16.0D, 8.0D, 16.0D), Entity::isAlive)
+                .isEmpty()) {
             f.add("near", "golem");
         }
         if (firstMeeting) {
@@ -403,35 +391,26 @@ public class VillagerChat {
         return f;
     }
 
-    private static String job(EntityVillager v) {
-        switch (v.getProfession()) {
-            case 1:
-                return "librarian";
-            case 2:
-                return "priest";
-            case 3:
-                return "blacksmith";
-            case 4:
-                return "butcher";
-            default:
-                return "farmer";
-        }
+    /** The villager's profession id: none, nitwit, armorer, librarian... */
+    private static String job(Villager v) {
+        return BuiltInRegistries.VILLAGER_PROFESSION.getKey(v.getVillagerData().getProfession()).getPath();
     }
 
-    private static void armor(EntityPlayer player, Facts f) {
+    private static void armor(Player player, Facts f) {
         int worn = 0;
         int diamond = 0;
-        for (int slot = 0; slot < 4; slot++) {
-            ItemStack piece = player.getCurrentArmor(slot);
-            if (piece == null) {
+        for (EquipmentSlot slot : new EquipmentSlot[] {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS,
+                EquipmentSlot.FEET}) {
+            ItemStack piece = player.getItemBySlot(slot);
+            if (piece.isEmpty()) {
                 continue;
             }
             worn++;
-            if (piece.getItem() instanceof ItemArmor
-                    && ((ItemArmor) piece.getItem()).getArmorMaterial() == ItemArmor.ArmorMaterial.DIAMOND) {
+            if (piece.is(Items.DIAMOND_HELMET) || piece.is(Items.DIAMOND_CHESTPLATE)
+                    || piece.is(Items.DIAMOND_LEGGINGS) || piece.is(Items.DIAMOND_BOOTS)) {
                 diamond++;
             }
-            if (slot == 3 && piece.getItem() == Item.getItemFromBlock(Blocks.pumpkin)) {
+            if (slot == EquipmentSlot.HEAD && piece.is(Items.CARVED_PUMPKIN)) {
                 f.add("state", "pumpkin_head");
             }
         }
@@ -442,109 +421,127 @@ public class VillagerChat {
         }
     }
 
-    /** Sorts what you're holding into the groups the lines talk about. */
-    static String held(ItemStack stack) {
-        if (stack == null) {
-            return "none";
+    /** Sorts what you're holding into the groups the lines talk about (an item can be in several). */
+    static List<String> held(ItemStack stack) {
+        List<String> tags = new ArrayList<>();
+        if (stack.isEmpty()) {
+            tags.add("none");
+            return tags;
         }
         Item i = stack.getItem();
-        if (i == ProneMod.burger || i == ProneMod.baconBurger) {
-            return "burger";
+        if (any(stack, Items.COOKED_PORKCHOP, Items.COOKED_BEEF, Items.COOKED_CHICKEN, Items.COOKED_MUTTON,
+                Items.COOKED_RABBIT)) {
+            tags.add("meat_cooked");
+        } else if (any(stack, Items.PORKCHOP, Items.BEEF, Items.CHICKEN, Items.MUTTON, Items.RABBIT)) {
+            tags.add("meat_raw");
+        } else if (stack.is(Items.ROTTEN_FLESH)) {
+            tags.add("rotten_flesh");
+        } else if (i instanceof SwordItem) {
+            tags.add("sword");
+            if (stack.is(Items.DIAMOND_SWORD)) {
+                tags.add("sword_diamond");
+            } else if (stack.is(Items.NETHERITE_SWORD)) {
+                tags.add("sword_netherite");
+            }
+        } else if (i instanceof BowItem || i instanceof CrossbowItem) {
+            tags.add("bow");
+        } else if (i instanceof AxeItem) {
+            tags.add("axe");
+        } else if (i instanceof PickaxeItem) {
+            tags.add("pickaxe");
+            if (stack.is(Items.DIAMOND_PICKAXE) || stack.is(Items.NETHERITE_PICKAXE)) {
+                tags.add("pickaxe_diamond");
+            }
+        } else if (i instanceof HoeItem) {
+            tags.add("hoe");
+        } else if (i instanceof FishingRodItem) {
+            tags.add("fishing_rod");
+        } else if (any(stack, Items.TNT, Items.FLINT_AND_STEEL, Items.FIRE_CHARGE)) {
+            tags.add("explosive");
+        } else if (stack.is(Items.EMERALD)) {
+            tags.add("emerald");
+        } else if (stack.is(Items.DIAMOND)) {
+            tags.add("diamond");
+        } else if (any(stack, Items.GOLD_INGOT, Items.GOLD_NUGGET)) {
+            tags.add("gold");
+        } else if (any(stack, Items.GOLDEN_APPLE, Items.ENCHANTED_GOLDEN_APPLE)) {
+            tags.add("golden_apple");
+        } else if (stack.is(ItemTags.SMALL_FLOWERS)) {
+            tags.add("flower");
+        } else if (stack.is(Items.BREAD)) {
+            tags.add("bread");
+        } else if (stack.is(Items.WHEAT)) {
+            tags.add("wheat");
+        } else if (stack.is(Items.CAKE)) {
+            tags.add("cake");
+        } else if (any(stack, Items.COOKIE, Items.PUMPKIN_PIE)) {
+            tags.add("sweets");
+        } else if (stack.is(Items.ENCHANTED_BOOK)) {
+            tags.add("book");
+            tags.add("enchanted_book");
+        } else if (any(stack, Items.BOOK, Items.WRITABLE_BOOK, Items.WRITTEN_BOOK)) {
+            tags.add("book");
+        } else if (any(stack, Items.POTION, Items.SPLASH_POTION, Items.LINGERING_POTION)) {
+            tags.add("potion");
+        } else if (stack.is(Items.COMPASS)) {
+            tags.add("map");
+            tags.add("compass");
+        } else if (any(stack, Items.MAP, Items.FILLED_MAP, Items.CLOCK)) {
+            tags.add("map");
+        } else if (any(stack, Items.COD, Items.SALMON, Items.COOKED_COD, Items.COOKED_SALMON, Items.TROPICAL_FISH,
+                Items.PUFFERFISH)) {
+            tags.add("fish");
+        } else if (stack.is(Items.EGG)) {
+            tags.add("egg");
+        } else if (any(stack, Items.TORCH, Items.SOUL_TORCH)) {
+            tags.add("torch");
+        } else if (stack.is(Items.MILK_BUCKET)) {
+            tags.add("milk");
+        } else if (stack.is(Items.BONE_MEAL)) {
+            tags.add("bone_meal");
+        } else if (stack.is(Items.STICK)) {
+            tags.add("stick");
+        } else if (any(stack, Items.COAL, Items.CHARCOAL)) {
+            tags.add("coal");
+        } else if (stack.is(Items.IRON_INGOT)) {
+            tags.add("iron");
+        } else if (any(stack, Items.LEATHER_CHESTPLATE, Items.CHAINMAIL_CHESTPLATE, Items.IRON_CHESTPLATE,
+                Items.GOLDEN_CHESTPLATE, Items.DIAMOND_CHESTPLATE, Items.NETHERITE_CHESTPLATE)) {
+            tags.add("chestplate");
+        } else if (stack.is(Items.ENDER_PEARL)) {
+            tags.add("ender_pearl");
+        } else if (stack.is(Items.FLINT)) {
+            tags.add("flint");
+        } else if (any(stack, Items.LEATHER, Items.RABBIT_HIDE)) {
+            tags.add("leather");
+        } else if (stack.is(Items.SADDLE)) {
+            tags.add("saddle");
+        } else if (stack.is(Items.CLAY_BALL)) {
+            tags.add("clay");
+        } else if (stack.is(Items.STONE_BRICKS)) {
+            tags.add("stone_bricks");
+        } else if (stack.is(Items.SHEARS)) {
+            tags.add("shears");
+        } else if (stack.is(ItemTags.WOOL)) {
+            tags.add("wool");
+        } else if (stack.is(Items.COMPOSTER)) {
+            tags.add("composter");
+        } else if (stack.is(Items.LECTERN)) {
+            tags.add("lectern");
+        } else if (any(stack, Items.CARVED_PUMPKIN, Items.PUMPKIN)) {
+            tags.add("pumpkin");
+        } else {
+            tags.add("other");
         }
-        if (i == ProneMod.cookedBacon) {
-            return "bacon";
+        return tags;
+    }
+
+    private static boolean any(ItemStack stack, Item... items) {
+        for (Item item : items) {
+            if (stack.is(item)) {
+                return true;
+            }
         }
-        if (i == ProneMod.rawBacon) {
-            return "meat_raw";
-        }
-        if (i == ProneMod.marshmallow) {
-            return "marshmallow";
-        }
-        if (i == ProneMod.marshmallowGolden) {
-            return "marshmallow_golden";
-        }
-        if (i == ProneMod.marshmallowBurnt) {
-            return "marshmallow_burnt";
-        }
-        if (i == ProneMod.kitchenKnife) {
-            return "knife";
-        }
-        if (i == Items.cooked_porkchop || i == Items.cooked_beef || i == Items.cooked_chicken
-                || i == Items.cooked_mutton || i == Items.cooked_rabbit) {
-            return "meat_cooked";
-        }
-        if (i == Items.porkchop || i == Items.beef || i == Items.chicken || i == Items.mutton || i == Items.rabbit) {
-            return "meat_raw";
-        }
-        if (i == Items.rotten_flesh) {
-            return "rotten_flesh";
-        }
-        if (i instanceof ItemSword) {
-            return "sword";
-        }
-        if (i instanceof ItemBow) {
-            return "bow";
-        }
-        if (i instanceof ItemAxe) {
-            return "axe";
-        }
-        if (i instanceof ItemPickaxe) {
-            return "pickaxe";
-        }
-        if (i instanceof ItemHoe) {
-            return "hoe";
-        }
-        if (i instanceof ItemFishingRod) {
-            return "fishing_rod";
-        }
-        if (i == Item.getItemFromBlock(Blocks.tnt) || i == Items.flint_and_steel || i == Items.fire_charge) {
-            return "explosive";
-        }
-        if (i == Items.emerald) {
-            return "emerald";
-        }
-        if (i == Items.diamond) {
-            return "diamond";
-        }
-        if (i == Items.gold_ingot || i == Items.gold_nugget) {
-            return "gold";
-        }
-        if (i == Items.golden_apple) {
-            return "golden_apple";
-        }
-        if (i == Item.getItemFromBlock(Blocks.red_flower) || i == Item.getItemFromBlock(Blocks.yellow_flower)) {
-            return "flower";
-        }
-        if (i == Items.bread || i == Items.wheat) {
-            return "bread";
-        }
-        if (i == Items.cake) {
-            return "cake";
-        }
-        if (i == Items.cookie || i == Items.pumpkin_pie) {
-            return "sweets";
-        }
-        if (i == Items.book || i == Items.writable_book || i == Items.written_book || i == Items.enchanted_book) {
-            return "book";
-        }
-        if (i == Items.potionitem) {
-            return "potion";
-        }
-        if (i == Items.map || i == Items.filled_map || i == Items.compass || i == Items.clock) {
-            return "map";
-        }
-        if (i == Items.fish || i == Items.cooked_fish) {
-            return "fish";
-        }
-        if (i == Items.egg) {
-            return "egg";
-        }
-        if (i == Item.getItemFromBlock(Blocks.torch)) {
-            return "torch";
-        }
-        if (i == Items.milk_bucket) {
-            return "milk";
-        }
-        return "other";
+        return false;
     }
 }

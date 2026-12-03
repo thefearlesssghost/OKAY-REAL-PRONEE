@@ -10,10 +10,15 @@
 # conditions:  key=value, commas mean "any of", spaces mean "and". Keys:
 #   mood     friendly, neutral, annoyed, furious  (how the villager feels about you)
 #   age      adult, baby                        (replies are grown-ups only unless they say age=baby)
-#   job      farmer, librarian, priest, blacksmith, butcher
+#   job      none nitwit armorer butcher cartographer cleric farmer fisherman fletcher leatherworker
+#            librarian mason shepherd toolsmith weaponsmith   (1.21.1 profession ids; none = unemployed)
 #   held     meat_cooked meat_raw burger bacon marshmallow marshmallow_golden marshmallow_burnt rotten_flesh
 #            knife sword bow axe explosive emerald diamond gold golden_apple flower bread cake sweets book
 #            fishing_rod pickaxe hoe potion map fish egg torch milk none
+#            wheat bone_meal stick coal iron chestplate ender_pearl flint leather saddle enchanted_book
+#            clay stone_bricks shears wool compass composter lectern pumpkin
+#            pickaxe_diamond sword_diamond sword_netherite   (an item can give several: a diamond sword is
+#            sword + sword_diamond, an enchanted book is book + enchanted_book, a compass is map + compass)
 #   state    prone sitting seated by_campfire sneaking low_health hungry burning wet pumpkin_head
 #            diamond_armor no_armor mounted
 #   time     day, night            weather  clear, rain, thunder
@@ -61,7 +66,7 @@ greet | compliment |  | I like your eyebrow. Singular.
 greet | compliment | age=baby | You're getting so big!
 greet | compliment | job=farmer | Your crops look fantastic this year.
 greet | compliment | job=librarian | You look like someone who's read a lot of books.
-greet | compliment | job=blacksmith | Those are some strong arms. Well, arm. You keep them folded.
+greet | compliment | job=armorer,weaponsmith,toolsmith | Those are some strong arms. Well, arm. You keep them folded.
 
 greet | weather | weather=clear time=day | Fine weather we're having.
 greet | weather | weather=clear time=day | Beautiful day, isn't it?
@@ -69,14 +74,20 @@ greet | weather | weather=clear time=night | Lovely night. Look at those stars.
 greet | weather | weather=rain | Bit wet today, huh?
 greet | weather | weather=rain | Some rain we're having.
 greet | weather | weather=thunder | Quite a storm, isn't it?
+greet | weather | weather=rain | Good day for ducks, eh?
+greet | weather | weather=rain | Think it'll ever stop raining?
+greet | weather | weather=rain state=wet | I'm soaked through. Got a towel?
+greet | weather | weather=thunder | Hear that thunder? Stay inside.
+greet | weather | weather=thunder | Lightning's getting close.
+greet | weather | weather=clear time=night | Quiet night. Too quiet.
 
 greet | business |  | How's business?
 greet | business |  | Selling anything good today?
 greet | business |  | Got any deals for me?
 greet | business | job=farmer | How are the crops coming along?
 greet | business | job=librarian | Read any good books lately?
-greet | business | job=priest | Any blessings to spare today?
-greet | business | job=blacksmith | Forge running hot today?
+greet | business | job=cleric | Any blessings to spare today?
+greet | business | job=armorer,weaponsmith,toolsmith | Forge running hot today?
 greet | business | job=butcher | What's fresh today?
 greet | business | history=shopped | Back again! Still got those deals?
 
@@ -166,6 +177,8 @@ antagonize | tease_food | held=meat_cooked,burger,bacon | Smell that? That's wha
 antagonize | night_taunt | time=night | Sleep tight. Don't let the zombies bite.
 antagonize | night_taunt | time=night | Hear that groaning? They're coming for you.
 antagonize | night_taunt | time=night | Dark out. Hope your door holds.
+antagonize | night_taunt | time=night | Something's scratching at your door tonight. Bet on it.
+antagonize | night_taunt | time=night | Phantoms love a villager who can't sleep.
 
 # =====================================================================================================
 # REPLIES: GREET TOPICS
@@ -199,8 +212,8 @@ reply | how_are_you | mood=annoyed | Don't ask.
 reply | how_are_you | mood=annoyed | Why do you care all of a sudden?
 reply | how_are_you | job=farmer mood=friendly,neutral | Fine, just bored. Watching wheat grow is less exciting than it sounds.
 reply | how_are_you | job=librarian mood=friendly,neutral | Quietly. As always. Very quietly.
-reply | how_are_you | job=priest mood=friendly,neutral | Blessed, mostly. Tired of blessing, partly.
-reply | how_are_you | job=blacksmith mood=friendly,neutral | Hot. It's always hot. I work next to lava.
+reply | how_are_you | job=cleric mood=friendly,neutral | Blessed, mostly. Tired of blessing, partly.
+reply | how_are_you | job=armorer,weaponsmith,toolsmith mood=friendly,neutral | Hot. It's always hot. I work next to lava.
 reply | how_are_you | job=butcher mood=friendly,neutral | Busy. The pigs don't chop themselves.
 reply | how_are_you | weather=rain mood=friendly,neutral | Damp. Thank you for asking. I'm damp.
 reply | how_are_you | time=night mood=friendly,neutral | Nervous. It's dark, in case you hadn't noticed.
@@ -217,7 +230,7 @@ reply | compliment | mood=annoyed | Nice try. Still not forgiving you.
 reply | compliment | mood=annoyed | Flattery won't fix what you said.
 reply | compliment | mood=annoyed | Hrmm. Save it.
 reply | compliment | job=farmer mood=friendly,neutral | It's all in the bonemeal. Don't tell anyone.
-reply | compliment | job=blacksmith mood=friendly,neutral | Hrmm. Fifty years at the anvil will do that.
+reply | compliment | job=armorer,weaponsmith,toolsmith mood=friendly,neutral | Hrmm. Fifty years at the anvil will do that.
 reply | compliment | job=librarian mood=friendly,neutral | I have read every book here. Twice.
 
 # ---- weather ----
@@ -251,6 +264,10 @@ reply | weather | weather=rain mood=friendly | Hrmm! The wheat's drinking well t
 reply | weather | weather=rain mood=neutral | Wet, gray, and slippery. Like a squid.
 reply | weather | weather=rain mood=annoyed | It's raining and you're here. Two bad things at once.
 reply | weather | weather=thunder mood=annoyed | Go stand under a tall tree. Trust me.
+reply | weather | weather=rain state=wet mood=friendly,neutral | You need a towel. Hrmm. I have a sheep. Same idea.
+reply | weather | weather=rain state=wet mood=annoyed | Drip somewhere else.
+reply | weather | weather=thunder mood=friendly | Hrmm! Inside, both of us. You first. No, me first.
+reply | weather | weather=clear time=night mood=friendly,neutral | Too quiet means zombies. Hrmm. Thanks for that.
 
 # ---- business ----
 reply | business | mood=friendly | Booming! Well, steady. Well, it exists.
@@ -266,10 +283,10 @@ reply | business | job=farmer mood=friendly,neutral | The wheat's high and the c
 reply | business | job=farmer mood=friendly,neutral | Crops are fine. Something keeps trampling them. Was it you?
 reply | business | job=librarian mood=friendly,neutral | Slow. Nobody reads anymore.
 reply | business | job=librarian mood=friendly,neutral | I just finished a book about a book. It was okay.
-reply | business | job=priest mood=friendly,neutral | Blessings are free. Enchanting supplies are not.
-reply | business | job=priest mood=friendly,neutral | Redstone's up, ender pearls are up, faith is steady.
-reply | business | job=blacksmith mood=friendly,neutral | Hot and loud. My favorite kind of day.
-reply | business | job=blacksmith mood=friendly,neutral | Everyone wants diamond. Nobody wants to pay for diamond.
+reply | business | job=cleric mood=friendly,neutral | Blessings are free. Enchanting supplies are not.
+reply | business | job=cleric mood=friendly,neutral | Redstone's up, ender pearls are up, faith is steady.
+reply | business | job=armorer,weaponsmith,toolsmith mood=friendly,neutral | Hot and loud. My favorite kind of day.
+reply | business | job=armorer,weaponsmith,toolsmith mood=friendly,neutral | Everyone wants diamond. Nobody wants to pay for diamond.
 reply | business | job=butcher mood=friendly,neutral | Fresh pork. Fresher than you'd like to know.
 reply | business | job=butcher mood=friendly,neutral | The pigs are nervous. That means business is good.
 reply | business | history=shopped mood=friendly,neutral | Back again? My prices haven't gotten any worse. Yet.
@@ -302,7 +319,7 @@ reply | offer_food | held=burger mood=friendly,neutral | I don't know what that 
 reply | offer_food | held=cake mood=friendly,neutral | Cake! Is it someone's birthday? Is it MINE?
 reply | offer_food | held=bread mood=friendly,neutral | Ah, honest food. My kind of traveler.
 reply | offer_food | held=marshmallow_golden mood=friendly,neutral | Perfectly toasted! You have patience I can only dream of.
-reply | offer_food | held=sweets mood=friendly,neutral | Sweets! Don't tell the priest. He says they're sinful.
+reply | offer_food | held=sweets mood=friendly,neutral | Sweets! Don't tell the cleric. He says they're sinful.
 reply | offer_food | job=butcher held=meat_cooked,bacon,burger mood=friendly,neutral | Thanks, but I see enough meat at work.
 reply | offer_food | job=butcher held=meat_cooked,bacon,burger mood=friendly,neutral | Hrmm. Cooked it a bit long. I'll eat it anyway. Professional courtesy.
 reply | offer_food | job=butcher held=meat_cooked,bacon,burger mood=friendly | From my own shop, I bet. Hrmm. I'll take it back.
@@ -328,9 +345,9 @@ reply | apology | mood=annoyed | Well. That's a start.
 reply | apology | mood=neutral | Hrmm. Alright. We're even. Mostly.
 reply | apology | mood=neutral | Apology accepted. Don't make me regret it.
 reply | apology | mood=neutral | Fine. Fresh start. Wipe your feet this time.
-reply | apology | mood=friendly | Already forgotten! Mostly.
-reply | apology | mood=friendly | Hrmm! Water under the bridge.
-reply | apology | mood=friendly | Apology accepted. You're alright, {player}.
+reply | apology | mood=neutral | Already forgotten! Mostly.
+reply | apology | mood=neutral | Hrmm! Water under the bridge.
+reply | apology | mood=neutral | Apology accepted. You're alright, {player}.
 
 # =====================================================================================================
 # REPLIES: ANTAGONIZE TOPICS
@@ -390,7 +407,7 @@ reply | insult_prices | mood=annoyed | They just went up. For you.
 reply | insult_prices | mood=annoyed | Price check: you're banned.
 reply | insult_prices | mood=annoyed | Complain to the golem.
 reply | insult_prices | job=librarian mood=friendly,neutral | Enchanted books don't write themselves. I write them. Slowly.
-reply | insult_prices | job=blacksmith mood=friendly,neutral | You try smelting iron all day for one emerald.
+reply | insult_prices | job=armorer,weaponsmith,toolsmith mood=friendly,neutral | You try smelting iron all day for one emerald.
 reply | insult_prices | history=shopped mood=friendly,neutral,annoyed | You bought it anyway, didn't you? Hrmm.
 
 # ---- insult brains ----
@@ -404,7 +421,7 @@ reply | insult_brains | mood=annoyed | Smart enough to stop talking to you.
 reply | insult_brains | mood=annoyed | Bright idea: leave.
 reply | insult_brains | mood=annoyed | You're the expert on stupid. I'll take your word for it.
 reply | insult_brains | job=librarian mood=friendly,neutral,annoyed | I have read every book in this village. What have YOU read?
-reply | insult_brains | job=priest mood=friendly,neutral,annoyed | I will pray for you. You clearly need it.
+reply | insult_brains | job=cleric mood=friendly,neutral,annoyed | I will pray for you. You clearly need it.
 reply | insult_brains | held=explosive mood=neutral,annoyed | Says the one holding TNT next to a stranger.
 
 # ---- insult village ----
@@ -523,7 +540,7 @@ reply | hello jab | held=marshmallow_burnt | Hrmm. That's charcoal on a stick.
 reply | hello jab | held=marshmallow_burnt | You're supposed to take it OUT of the fire.
 reply | hello jab | held=rotten_flesh | Put that away. The flies are starting to follow you instead of me.
 reply | hello jab | held=rotten_flesh | Hrmm! Is that... zombie? Why are you HOLDING it?
-reply | hello jab | held=rotten_flesh | I'm not buying that. Nobody's buying that. Well, the priest might.
+reply | hello jab | held=rotten_flesh | I'm not buying that. Nobody's buying that. Well, the cleric might.
 reply | hello jab | held=knife | Why are you holding a knife like that? Why are you holding a knife at all?
 reply | hello jab | held=knife | Hrmm. Nice knife. Please keep it pointed at the ground.
 reply | hello jab | held=knife | Is that from the butcher? Did you pay for it?
@@ -546,7 +563,7 @@ reply | hello jab | held=diamond | Show-off.
 reply | hello jab | held=diamond | Hrmm. A diamond. Must have dug deep for that.
 reply | hello | held=diamond mood=friendly,neutral | Ooh. What are you going to make with that?
 reply | hello jab | held=gold | Gold? Hrmm. Too soft for tools. Pretty, though.
-reply | hello | held=gold mood=friendly,neutral | Gold! The priest would love a word with you.
+reply | hello | held=gold mood=friendly,neutral | Gold! The cleric would love a word with you.
 reply | hello jab | held=gold | Waving gold around in public. Brave.
 reply | hello jab | held=golden_apple | You're eating gold? Must be nice.
 reply | hello jab | held=golden_apple | Hrmm. A golden apple. Did you rob a dungeon?
@@ -560,7 +577,7 @@ reply | hello | held=bread mood=friendly | Fresh bread! The farmer will be proud
 reply | hello | held=cake mood=friendly,neutral | Is it someone's birthday? Is it MY birthday?
 reply | hello jab | held=cake | You're carrying a whole cake. In your hand. Hrmm.
 reply | hello | held=cake mood=friendly | Cake! Hrmm! Do we have plates? We don't have plates.
-reply | hello | held=sweets mood=friendly,neutral | Sweets! Hrmm. Don't tell the priest.
+reply | hello | held=sweets mood=friendly,neutral | Sweets! Hrmm. Don't tell the cleric.
 reply | hello jab | held=sweets | Too much sugar will rot that grin right off.
 reply | hello | held=sweets mood=friendly | Is that a cookie? I would sell a cousin for a cookie.
 reply | hello | held=book mood=friendly,neutral | A reader! Finally, someone around here who doesn't just stare at crops.
@@ -577,7 +594,7 @@ reply | hello jab | held=hoe | Hrmm. Are you going to use that, or just carry it
 reply | hello | held=hoe job=farmer mood=friendly,neutral | Ah, a hoe! Do you want to help with the wheat? You don't. Nobody does.
 reply | hello jab | held=potion | What's in the bottle? Hrmm? Is it a witch thing?
 reply | hello jab | held=potion | Don't drink that near me. Or throw it near me.
-reply | hello | held=potion job=priest mood=friendly,neutral | A potion! Brewed it yourself? Hrmm. Respectable.
+reply | hello | held=potion job=cleric mood=friendly,neutral | A potion! Brewed it yourself? Hrmm. Respectable.
 reply | hello jab | held=map | Lost? Hrmm. The village is here. You're in it.
 reply | hello | held=map mood=friendly,neutral | Going exploring? There's a big world out there. Mostly trees.
 reply | hello jab | held=map | Need directions? Away. Go that way. Away.
@@ -611,7 +628,7 @@ reply | hello jab | state=sneaking | I can still see you, you know.
 reply | hello jab | state=sneaking | Hrmm. Why are you creeping?
 reply | hello jab | state=sneaking | Sneaking around my house? Very suspicious.
 reply | hello jab | state=low_health | You look awful. Have you tried not getting hit?
-reply | hello | state=low_health mood=friendly,neutral | Hrmm! You're hurt! Go see the priest. Or a bed. Or both.
+reply | hello | state=low_health mood=friendly,neutral | Hrmm! You're hurt! Go see the cleric. Or a bed. Or both.
 reply | hello jab | state=low_health | You're bleeding on my path.
 reply | hello jab | state=hungry | Your stomach is louder than my brother's snoring.
 reply | hello | state=hungry mood=friendly,neutral | You look hungry. The farmer has bread. For emeralds. Obviously.
@@ -628,7 +645,7 @@ reply | hello | state=diamond_armor mood=friendly,neutral | Hrmm! Shiny armor. Y
 reply | hello jab | state=diamond_armor | Clank, clank. We heard you coming a mile away.
 reply | hello jab | state=no_armor | Brave of you to walk around like that. Or foolish. Probably foolish.
 reply | hello jab | state=no_armor | Hrmm. No armor? Do you WANT to be zombie food?
-reply | hello | state=no_armor mood=friendly,neutral | Traveling light, I see. The blacksmith can fix that. For emeralds.
+reply | hello | state=no_armor mood=friendly,neutral | Traveling light, I see. The armorer can fix that. For emeralds.
 reply | hello jab | state=mounted | Nice ride. Does it know where it's going? Because you don't look like you do.
 reply | hello jab | state=mounted | Hrmm! Keep that animal off my crops.
 reply | hello | state=mounted mood=friendly,neutral | What a fine animal! Better looking than you, honestly.
@@ -659,15 +676,15 @@ reply | hello | job=farmer mood=friendly,neutral | Mind the crops. Every carrot 
 reply | hello | job=farmer mood=friendly,neutral | Hrmm. Watch your step. That's the potato patch.
 reply | hello | job=librarian mood=friendly,neutral | Shh. Even out here, I'd prefer quiet.
 reply | hello | job=librarian mood=friendly,neutral | Hrmm. Speak softly. I'm thinking about books.
-reply | hello | job=priest mood=friendly,neutral | May the Overworld bless you. Or at least ignore you.
-reply | hello | job=priest mood=friendly,neutral | Hrmm. Have you confessed your griefing lately?
-reply | hello | job=blacksmith mood=friendly,neutral | Need something sharpened? Besides your wit, I mean.
-reply | hello | job=blacksmith mood=friendly,neutral | Hrmm! Mind the forge. It bites.
+reply | hello | job=cleric mood=friendly,neutral | May the Overworld bless you. Or at least ignore you.
+reply | hello | job=cleric mood=friendly,neutral | Hrmm. Have you confessed your griefing lately?
+reply | hello | job=weaponsmith,toolsmith mood=friendly,neutral | Need something sharpened? Besides your wit, I mean.
+reply | hello | job=armorer,weaponsmith,toolsmith mood=friendly,neutral | Hrmm! Mind the forge. It bites.
 reply | hello | job=butcher mood=friendly,neutral | Don't look at the cleaver. Everyone looks at the cleaver.
 reply | hello | job=butcher mood=friendly,neutral | Hrmm. Fresh pork today. Very fresh. Don't ask how fresh.
 reply | jab | job=butcher mood=neutral,annoyed | I have a cleaver. Just so you know.
 reply | jab | job=librarian mood=neutral,annoyed | Shh! Rudeness is ALSO too loud.
-reply | jab | job=priest mood=neutral,annoyed | I'll pray for your manners. They need it.
+reply | jab | job=cleric mood=neutral,annoyed | I'll pray for your manners. They need it.
 
 # =====================================================================================================
 # THINGS THAT CAN'T WAIT (these win over answering you)
@@ -681,6 +698,11 @@ reply | * | near=zombie mood=annoyed | There's a zombie, and of course YOU'RE he
 reply | * | history=witnessed mood=friendly,neutral,annoyed | I saw what you did to that villager. Stay away from me.
 reply | * | history=witnessed mood=friendly,neutral,annoyed | Hrmm! You hit one of us! I saw it! Everyone saw it!
 reply | * | history=witnessed mood=friendly,neutral,annoyed | Don't you talk to me after what you did.
+reply | * | history=witnessed mood=friendly,neutral,annoyed | Hrmm. I know what you did. Everybody knows.
+reply | * | state=burning mood=friendly,neutral,annoyed | You smell like a campfire. Because you ARE one!
+reply | * | near=zombie mood=friendly,neutral | Hrmm! It's coming this way! Do something!
+reply | * | near=zombie mood=friendly,neutral,annoyed | Not now! There's a ZOMBIE!
+reply | * | near=zombie mood=friendly,neutral | Behind you! Hrmm! BEHIND YOU!
 
 # =====================================================================================================
 # GENERAL ANSWERS (only used when nothing better fits)
@@ -706,6 +728,29 @@ reply | * | mood=furious | Golem! GOLEM! It's THEM!
 reply | * | mood=furious | Hrmm! HRMM! Nope! Nope nope nope!
 reply | * | mood=furious age=baby | MOOOOM! It's the mean one!
 reply | * | mood=furious age=baby | Waaah! Leave me alone!
+reply | * | mood=furious | Not you! Anyone but you!
+reply | * | mood=furious | I'm not talking! I'm RUNNING!
+reply | * | mood=furious | Hrmm! Somebody ring the bell!
+reply | * | mood=furious | Keep away from my house! And my family! And my house!
+reply | * | mood=furious | No no no no NO.
+reply | * | mood=furious | I can hear you following me!
+reply | * | mood=furious | Help! It's the one who insults everybody!
+reply | * | mood=furious | I'd rather face a creeper!
+reply | * | mood=furious age=baby | Nooo! Golem, help!
+reply | * | mood=furious age=baby | I'm hiding under the bed!
+reply | * | mood=furious job=librarian | Shh! SHH! Go AWAY!
+reply | * | mood=furious job=butcher | I've got a cleaver and I'm STILL running!
+reply | * | mood=furious job=farmer | Trample the carrots, I don't care, just stay away!
+reply | * | mood=furious job=cleric | Begone! BEGONE! ...It's not working! Run!
+reply | * | mood=furious job=nitwit | Hrmm?! Oh! It's YOU! Bye!
+reply | * | mood=furious job=fisherman | I'd rather swim with the drowned!
+reply | * | mood=furious job=armorer,weaponsmith,toolsmith | Not even my anvil would stop you! Run!
+reply | * | mood=furious job=cartographer | I know every escape route! Every single one!
+reply | * | mood=furious job=shepherd | Scatter, sheep! SCATTER!
+reply | * | mood=furious job=mason | Somebody wall me in! Quick!
+reply | * | mood=furious job=fletcher | No arrows for you! Only running!
+reply | * | mood=furious job=leatherworker | You're not getting my hide! Or any hide!
+reply | * | mood=furious job=none | I don't even have a job to lose and I'm STILL running!
 
 # =====================================================================================================
 # REFUSING TO TRADE (right-clicking a villager that's annoyed with you)
@@ -719,8 +764,8 @@ refuse | - |  | Hrmm. Come back when you've learned some manners.
 refuse | - | job=butcher | No meat for mean people.
 refuse | - | job=librarian | My books are not for the likes of you.
 refuse | - | job=farmer | Grow your own wheat.
-refuse | - | job=priest | Not even the Overworld would bless this trade.
-refuse | - | job=blacksmith | I'll sharpen your manners first. Then we'll see.
+refuse | - | job=cleric | Not even the Overworld would bless this trade.
+refuse | - | job=armorer,weaponsmith,toolsmith | I'll sharpen your manners first. Then we'll see.
 
 # =====================================================================================================
 # BABY VILLAGERS (kids don't hold grudges for long, so these don't depend on mood)
@@ -796,3 +841,663 @@ reply | * | age=baby state=burning | You're ON FIRE! MOOOOM!
 reply | * | age=baby near=zombie | ZOMBIE! Hide me! HIDE ME!
 reply | @greet | age=baby | Hrmm! Hi!
 reply | @antagonize | age=baby | Meanie!
+
+
+# =====================================================================================================
+# 1.21.1 PROFESSIONS: each job's own greetings and comebacks (merged from villager_dialogue.json)
+#   greetings answer 'Hello' (and any greeting, as a fallback); comebacks answer any jab or insult;
+#   item lines answer 'Hello' or talk of business when you hold something that job cares about
+# =====================================================================================================
+
+# ---- unemployed (none) ----
+reply | hello @greet | job=none mood=friendly,neutral | Greetings, traveler. You wouldn't happen to know of any open workstations?
+reply | hello @greet | job=none mood=friendly,neutral | Hrm. Hello. I'm between professions at the moment.
+reply | hello @greet | job=none mood=friendly,neutral | Ah, a visitor! I'd offer you a trade, but I've nothing to trade.
+reply | hello @greet | job=none mood=friendly,neutral | Good day. I'm keeping my options open. Very open. Entirely open.
+reply | hello @greet | job=none mood=friendly,neutral | Hello! If you see a lectern lying about, send it my way.
+reply | hello @greet | job=none mood=friendly,neutral | Well met. I'm what you'd call... available.
+reply | hello @greet | job=none mood=friendly,neutral | Greetings! I've been told I have a great deal of potential.
+reply | hello @greet | job=none mood=friendly,neutral | Hello there. Any work going in your neck of the woods?
+reply | hello @greet | job=none mood=friendly,neutral | Good morrow. I'm considering a career in farming. Or anything, really.
+reply | hello @greet | job=none mood=friendly,neutral | Ah, hello. I was just wandering. Professionally.
+reply | hello @greet | job=none mood=friendly,neutral | Welcome, friend. Pardon the brown robe. It's all I've got.
+reply | hello @greet | job=none mood=friendly,neutral | Hail, {player}. Fine weather for job hunting.
+reply | hello @greet | job=none mood=friendly,neutral | Hello! I hear the librarian's got a cushy gig. Must be nice.
+reply | hello @greet | job=none mood=friendly,neutral | Greetings. I'd shake your hand, but our arms don't really do that.
+reply | hello @greet | job=none mood=friendly,neutral | Good day! Ask me again tomorrow and I might have a job.
+reply | jab @antagonize | job=none mood=neutral,annoyed | Go on, kick a man while he's unemployed.
+reply | jab @antagonize | job=none mood=neutral,annoyed | Rude. I don't even have anything you could want.
+reply | jab @antagonize | job=none mood=neutral,annoyed | Hrmph! I'll remember this when I'm a wealthy toolsmith.
+reply | jab @antagonize | job=none mood=neutral,annoyed | Is this how you treat all the job seekers?
+reply | jab @antagonize | job=none mood=neutral,annoyed | I've had worse days. Not many, but some.
+reply | jab @antagonize | job=none mood=neutral,annoyed | You'd not speak to me so if I had a workstation.
+reply | jab @antagonize | job=none mood=neutral,annoyed | Charming. Truly. Away with you.
+reply | jab @antagonize | job=none mood=neutral,annoyed | Hrm! And here I thought my day couldn't get worse.
+reply | jab @antagonize | job=none mood=neutral,annoyed | Mock me all you like. I've nothing left to lose.
+reply | jab @antagonize | job=none mood=neutral,annoyed | Leave me be. I've a busy day of standing around.
+reply | jab @antagonize | job=none mood=neutral,annoyed | Bah! You're no better than the zombies.
+reply | jab @antagonize | job=none mood=neutral,annoyed | I may be jobless, but I'm not witless. Off with you.
+reply | jab @antagonize | job=none mood=neutral,annoyed | Hmph. I'll tell the iron golem about you.
+reply | jab @antagonize | job=none mood=neutral,annoyed | Was that necessary? Truly?
+reply | jab @antagonize | job=none mood=neutral,annoyed | Begone, before I find a job and refuse to trade with you.
+reply | hello business | job=none held=composter mood=friendly,neutral | Is that a composter? Is it for me? Please say it's for me.
+reply | hello business | job=none held=composter mood=friendly,neutral | A composter! I could be a farmer! I could be somebody!
+reply | hello business | job=none held=lectern mood=friendly,neutral | A lectern... I've always fancied myself the bookish type.
+
+# ---- nitwit ----
+reply | hello @greet | job=nitwit mood=friendly,neutral | Hrrm? Oh! Hello! I thought you were a tree.
+reply | hello @greet | job=nitwit mood=friendly,neutral | Hello! Did you know the sun comes up every day? Every single one!
+reply | hello @greet | job=nitwit mood=friendly,neutral | Greetings! I've been staring at this wall. It's going well.
+reply | hello @greet | job=nitwit mood=friendly,neutral | Hi! I don't work. I'm on a permanent break.
+reply | hello @greet | job=nitwit mood=friendly,neutral | Oh, a visitor! Do you want to see my robe? It's green.
+reply | hello @greet | job=nitwit mood=friendly,neutral | Hello! I tried to read a book once. It was mostly words.
+reply | hello @greet | job=nitwit mood=friendly,neutral | Hrm hrm! I counted the chickens. There's either four or a lot.
+reply | hello @greet | job=nitwit mood=friendly,neutral | Hello, friend! Have you ever looked at a cow? Really looked?
+reply | hello @greet | job=nitwit mood=friendly,neutral | Hi! The librarian says I'm 'a lot.' I think that's nice.
+reply | hello @greet | job=nitwit mood=friendly,neutral | Greetings! I'm the village thinker. Mostly I think about bread.
+reply | hello @greet | job=nitwit mood=friendly,neutral | Hello! I sleep in, I wander around, I go to bed. Living the dream.
+reply | hello @greet | job=nitwit mood=friendly,neutral | Oh! You startled me. I was busy doing nothing.
+reply | hello @greet | job=nitwit mood=friendly,neutral | Hi there! Want to stand here with me? It's a good spot.
+reply | hello @greet | job=nitwit mood=friendly,neutral | Hello! I once found a stick. It's my best stick.
+reply | hello @greet | job=nitwit mood=friendly,neutral | Hrrm! Hi! What's your name? Wait, don't tell me. I'll forget.
+reply | jab @antagonize | job=nitwit mood=neutral,annoyed | Hey! That's not nice! I think!
+reply | jab @antagonize | job=nitwit mood=neutral,annoyed | Hrm? Was that an insult? I'll get back to you.
+reply | jab @antagonize | job=nitwit mood=neutral,annoyed | You're mean! Meaner than the creeper. And that creeper was mean.
+reply | jab @antagonize | job=nitwit mood=neutral,annoyed | I'm telling the iron golem! Where'd he go?
+reply | jab @antagonize | job=nitwit mood=neutral,annoyed | Oh, sure, pick on the one in green.
+reply | jab @antagonize | job=nitwit mood=neutral,annoyed | That hurt my feelings. Both of them.
+reply | jab @antagonize | job=nitwit mood=neutral,annoyed | Hmph! I don't need you. I've got my stick.
+reply | jab @antagonize | job=nitwit mood=neutral,annoyed | I don't get it, but I don't like it.
+reply | jab @antagonize | job=nitwit mood=neutral,annoyed | Ow, my pride! I didn't know I had pride!
+reply | jab @antagonize | job=nitwit mood=neutral,annoyed | You're not invited to my nap anymore.
+reply | jab @antagonize | job=nitwit mood=neutral,annoyed | Hrrm! I'll have you know I'm very important. Somebody said so once.
+reply | jab @antagonize | job=nitwit mood=neutral,annoyed | Fine! I'll go stare at a different wall!
+reply | jab @antagonize | job=nitwit mood=neutral,annoyed | Rude! I was going to share my bread with you. I don't have bread, but I was going to.
+reply | jab @antagonize | job=nitwit mood=neutral,annoyed | Hmph. My mother says I'm special.
+reply | jab @antagonize | job=nitwit mood=neutral,annoyed | Words hurt, you know! Probably. I'm not sure what words are.
+reply | hello business | job=nitwit held=stick mood=friendly,neutral | A stick! I have one too! We're stick friends now!
+reply | hello business | job=nitwit held=stick mood=friendly,neutral | Ooh, is that your best stick? Mine's better. Probably.
+reply | hello business | job=nitwit held=bread mood=friendly,neutral | Bread! Is that for me? It's for me. I've decided.
+
+# ---- armorer ----
+reply | hello @greet | job=armorer mood=friendly,neutral | Well met. Mind the blast furnace, it bites.
+reply | hello @greet | job=armorer mood=friendly,neutral | Greetings, traveler. You look a mite underdressed for the Overworld.
+reply | hello @greet | job=armorer mood=friendly,neutral | Hail! Need something between you and a skeleton's arrow?
+reply | hello @greet | job=armorer mood=friendly,neutral | Good day. Chainmail's in fashion this season. Has been for centuries.
+reply | hello @greet | job=armorer mood=friendly,neutral | Ah, a customer. I can tell by the arrow holes.
+reply | hello @greet | job=armorer mood=friendly,neutral | Hello! Iron in, armor out. Simple trade, honest work.
+reply | hello @greet | job=armorer mood=friendly,neutral | Well met, {player}. That tunic of yours has seen better days.
+reply | hello @greet | job=armorer mood=friendly,neutral | Greetings. A good helmet's saved more heads than any prayer.
+reply | hello @greet | job=armorer mood=friendly,neutral | Hail and well met. Come for the plate, stay for... more plate.
+reply | hello @greet | job=armorer mood=friendly,neutral | Ah, hello. Don't touch the furnace. I say that to everyone. Everyone touches it.
+reply | hello @greet | job=armorer mood=friendly,neutral | Welcome! I've a shield with your name on it. Not literally. Emeralds first.
+reply | hello @greet | job=armorer mood=friendly,neutral | Good morrow. The forge is hot and so are my prices.
+reply | hello @greet | job=armorer mood=friendly,neutral | Hrm, a visitor. I'd shake your hand, but mine's covered in soot.
+reply | hello @greet | job=armorer mood=friendly,neutral | Greetings. Every adventurer thinks they don't need armor. Once.
+reply | hello @greet | job=armorer mood=friendly,neutral | Well met! Strong arms, strong armor, strong village.
+reply | jab @antagonize | job=armorer mood=neutral,annoyed | Mind your tongue, or I'll forge you a muzzle.
+reply | jab @antagonize | job=armorer mood=neutral,annoyed | I've hammered iron softer than your manners.
+reply | jab @antagonize | job=armorer mood=neutral,annoyed | Speak to me like that again and you'll pay double for chainmail.
+reply | jab @antagonize | job=armorer mood=neutral,annoyed | Hrmph. I've seen zombies with more courtesy.
+reply | jab @antagonize | job=armorer mood=neutral,annoyed | You'll come crawling back when a creeper finds you in that tunic.
+reply | jab @antagonize | job=armorer mood=neutral,annoyed | Careful. I know exactly where your armor's weak points are.
+reply | jab @antagonize | job=armorer mood=neutral,annoyed | Bold words for someone with no helmet.
+reply | jab @antagonize | job=armorer mood=neutral,annoyed | Off with you. The blast furnace is better company.
+reply | jab @antagonize | job=armorer mood=neutral,annoyed | I hope your boots rust.
+reply | jab @antagonize | job=armorer mood=neutral,annoyed | Hah! You couldn't dent a copper ingot.
+reply | jab @antagonize | job=armorer mood=neutral,annoyed | My anvil doesn't talk back. I prefer it.
+reply | jab @antagonize | job=armorer mood=neutral,annoyed | Insult my craft again and that diamond chestplate goes to someone else.
+reply | jab @antagonize | job=armorer mood=neutral,annoyed | Hrm. A shame. I'd just polished a shield for you.
+reply | jab @antagonize | job=armorer mood=neutral,annoyed | Begone, before I mistake you for scrap.
+reply | jab @antagonize | job=armorer mood=neutral,annoyed | Say that again in full netherite. Then we'll talk.
+reply | hello business | job=armorer held=iron mood=friendly,neutral | Iron! Now you're speaking my language.
+reply | hello business | job=armorer held=iron mood=friendly,neutral | Is that iron? Hand it here, I'll make something worth wearing.
+reply | hello business | job=armorer held=chestplate mood=friendly,neutral | Fine chestplate. Not mine, I can tell. The rivets are crooked.
+
+# ---- butcher ----
+reply | hello @greet | job=butcher mood=friendly,neutral | Fresh mutton! Fresh pork! Fresh... oh, hello.
+reply | hello @greet | job=butcher mood=friendly,neutral | Welcome, friend. Smoker's warm, the chops are hot.
+reply | hello @greet | job=butcher mood=friendly,neutral | Hail! You look hungry. Everyone looks hungry to me.
+reply | hello @greet | job=butcher mood=friendly,neutral | Good day! Bring me coal and I'll bring you dinner.
+reply | hello @greet | job=butcher mood=friendly,neutral | Greetings, {player}. You smell like adventure. And a bit like raw chicken.
+reply | hello @greet | job=butcher mood=friendly,neutral | Ah, a customer! Rabbit stew, today only. Every day only.
+reply | hello @greet | job=butcher mood=friendly,neutral | Hello! Don't ask what's in the sausage. Ask what isn't.
+reply | hello @greet | job=butcher mood=friendly,neutral | Well met. A full belly's the best armor there is. The armorer disagrees.
+reply | hello @greet | job=butcher mood=friendly,neutral | Greetings! Bring me sweet berries and I'll forget I saw you poach that pig.
+reply | hello @greet | job=butcher mood=friendly,neutral | Hrm, hello. Wipe your feet. I just cleaned the floor of... things.
+reply | hello @greet | job=butcher mood=friendly,neutral | Good morrow. I've cooked every animal in this village. Not the cat. Never the cat.
+reply | hello @greet | job=butcher mood=friendly,neutral | Ah, welcome! The smell of the smoker brings them all in.
+reply | hello @greet | job=butcher mood=friendly,neutral | Hello there! Fancy a steak? Of course you do.
+reply | hello @greet | job=butcher mood=friendly,neutral | Well met, traveler. Dried kelp's on the house. Nobody wants it.
+reply | hello @greet | job=butcher mood=friendly,neutral | Greetings! You're looking thin. Here, have... well, buy a pork chop.
+reply | jab @antagonize | job=butcher mood=neutral,annoyed | I've carved bigger mouths than yours.
+reply | jab @antagonize | job=butcher mood=neutral,annoyed | Watch it. I know my way around a cleaver.
+reply | jab @antagonize | job=butcher mood=neutral,annoyed | Keep talking and you'll be next on the menu.
+reply | jab @antagonize | job=butcher mood=neutral,annoyed | Hrmph! Go eat rotten flesh, then.
+reply | jab @antagonize | job=butcher mood=neutral,annoyed | Spoiled meat has better manners than you.
+reply | jab @antagonize | job=butcher mood=neutral,annoyed | You'll get no rabbit stew from me today.
+reply | jab @antagonize | job=butcher mood=neutral,annoyed | I've had pigs squeal less than you.
+reply | jab @antagonize | job=butcher mood=neutral,annoyed | Off with you, or into the smoker you go.
+reply | jab @antagonize | job=butcher mood=neutral,annoyed | Rude! I fed half this village, and this is the thanks?
+reply | jab @antagonize | job=butcher mood=neutral,annoyed | Insult the butcher, starve in the winter. Your choice.
+reply | jab @antagonize | job=butcher mood=neutral,annoyed | Hrm. I'll be charging extra for the gristle now.
+reply | jab @antagonize | job=butcher mood=neutral,annoyed | Go on, then. Hunt your own dinner. See how you like it.
+reply | jab @antagonize | job=butcher mood=neutral,annoyed | Bah! You've the charm of a raw cod.
+reply | jab @antagonize | job=butcher mood=neutral,annoyed | I'll remember your face. I remember every cut.
+reply | jab @antagonize | job=butcher mood=neutral,annoyed | Out! Before I lose my temper and my appetite.
+reply | hello business | job=butcher held=meat_raw mood=friendly,neutral | Raw? You're carrying it raw? Give it here, I'll cook it proper.
+reply | hello business | job=butcher held=meat_raw mood=friendly,neutral | Ah, a fine cut. Whose pig was that, I wonder?
+reply | hello business | job=butcher held=coal mood=friendly,neutral | Coal! Bless you. The smoker's been starving.
+
+# ---- cartographer ----
+reply | hello @greet | job=cartographer mood=friendly,neutral | Ah, a traveler! Tell me, what lies beyond the hills?
+reply | hello @greet | job=cartographer mood=friendly,neutral | Greetings! I've mapped every inch of this village. Twice.
+reply | hello @greet | job=cartographer mood=friendly,neutral | Hello! Lost? Don't worry, everyone's lost until they buy a map.
+reply | hello @greet | job=cartographer mood=friendly,neutral | Well met. I hear there's a mansion in the dark woods. Care to look?
+reply | hello @greet | job=cartographer mood=friendly,neutral | Good day! The world's bigger than you think. I've the maps to prove it.
+reply | hello @greet | job=cartographer mood=friendly,neutral | Hail, explorer. You've the look of someone who wanders too far.
+reply | hello @greet | job=cartographer mood=friendly,neutral | Greetings! Bring me glass panes and I'll show you the ocean's secrets.
+reply | hello @greet | job=cartographer mood=friendly,neutral | Ah, hello. Mind the ink, it's still wet.
+reply | hello @greet | job=cartographer mood=friendly,neutral | Welcome, {player}. Where've you been? Where are you going? I must know.
+reply | hello @greet | job=cartographer mood=friendly,neutral | Good morrow! North is that way. Probably. The compass is acting up.
+reply | hello @greet | job=cartographer mood=friendly,neutral | Hello there! I've a banner pattern you'd love. Or at least tolerate.
+reply | hello @greet | job=cartographer mood=friendly,neutral | Hrm, a visitor. Seen a monument? Big, wet, full of angry fish?
+reply | hello @greet | job=cartographer mood=friendly,neutral | Greetings! Every map's an adventure waiting to happen. For you, not me.
+reply | hello @greet | job=cartographer mood=friendly,neutral | Well met. I'd go exploring myself, but I'm busy drawing where you've been.
+reply | hello @greet | job=cartographer mood=friendly,neutral | Ah, hello! The edge of the world is a myth. I've checked. Mostly.
+reply | jab @antagonize | job=cartographer mood=neutral,annoyed | I'll draw you a map. It'll lead straight into a ravine.
+reply | jab @antagonize | job=cartographer mood=neutral,annoyed | Hrm. I hope you get lost in the Nether.
+reply | jab @antagonize | job=cartographer mood=neutral,annoyed | Mock me again and I'll leave your house off every map.
+reply | jab @antagonize | job=cartographer mood=neutral,annoyed | Off with you. There's a swamp to the east that suits you.
+reply | jab @antagonize | job=cartographer mood=neutral,annoyed | Charming. I'll mark this spot 'Here Be Fools.'
+reply | jab @antagonize | job=cartographer mood=neutral,annoyed | You'll get no treasure maps from me, scoundrel.
+reply | jab @antagonize | job=cartographer mood=neutral,annoyed | Bah! Go find your own way home.
+reply | jab @antagonize | job=cartographer mood=neutral,annoyed | I've charted oceans less shallow than you.
+reply | jab @antagonize | job=cartographer mood=neutral,annoyed | Careful. I know where all the shipwrecks are. You could be the next one.
+reply | jab @antagonize | job=cartographer mood=neutral,annoyed | Fine! Wander aimlessly, see if I care.
+reply | jab @antagonize | job=cartographer mood=neutral,annoyed | I'll be noting this in the margins, you know.
+reply | jab @antagonize | job=cartographer mood=neutral,annoyed | Hmph! The woodland mansion is that way. Go knock.
+reply | jab @antagonize | job=cartographer mood=neutral,annoyed | Rude, and a poor sense of direction to boot.
+reply | jab @antagonize | job=cartographer mood=neutral,annoyed | I hope your compass spins forever.
+reply | jab @antagonize | job=cartographer mood=neutral,annoyed | Away with you, you uncharted lout.
+reply | hello business | job=cartographer held=map mood=friendly,neutral | A map! Let me see. ...Hrm. Your scale is all wrong.
+reply | hello business | job=cartographer held=map mood=friendly,neutral | Ooh, where's that one go? Don't tell me. Yes, tell me.
+reply | hello business | job=cartographer held=compass mood=friendly,neutral | A compass! Points home, you know. Or to wherever home thinks it is.
+
+# ---- cleric ----
+reply | hello @greet | job=cleric mood=friendly,neutral | Blessings upon you, traveler. Mind the brewing stand.
+reply | hello @greet | job=cleric mood=friendly,neutral | Greetings, child. Have you any rotten flesh? For... reasons.
+reply | hello @greet | job=cleric mood=friendly,neutral | Ah, a visitor. The stars told me you'd come. They tell me lots of things.
+reply | hello @greet | job=cleric mood=friendly,neutral | Peace be with you. And redstone. Mostly redstone.
+reply | hello @greet | job=cleric mood=friendly,neutral | Hail, {player}. You carry a heavy burden. Or a heavy pack.
+reply | hello @greet | job=cleric mood=friendly,neutral | Welcome. Do not be alarmed by the glowing. That's just the lighting.
+reply | hello @greet | job=cleric mood=friendly,neutral | Good day. I can sell you an ender pearl. Don't ask where I got it.
+reply | hello @greet | job=cleric mood=friendly,neutral | Greetings, seeker. The End is near. Literally. Bring pearls.
+reply | hello @greet | job=cleric mood=friendly,neutral | Blessings. Lapis brings luck. Or so I tell my customers.
+reply | hello @greet | job=cleric mood=friendly,neutral | Ah, hello. Rotten flesh in, redstone out. The mysteries are many.
+reply | hello @greet | job=cleric mood=friendly,neutral | Hrm. You have the aura of someone who's died at least twice.
+reply | hello @greet | job=cleric mood=friendly,neutral | Well met. The village is safe under my watch. Mostly the golem's watch.
+reply | hello @greet | job=cleric mood=friendly,neutral | Greetings. I've been reading about the Wither. Don't build one.
+reply | hello @greet | job=cleric mood=friendly,neutral | Peace, traveler. Have you been to the Nether? You smell of it.
+reply | hello @greet | job=cleric mood=friendly,neutral | Good morrow. Bottles o' enchanting, fresh from... a place.
+reply | jab @antagonize | job=cleric mood=neutral,annoyed | You will regret those words in the next life. Or the next respawn.
+reply | jab @antagonize | job=cleric mood=neutral,annoyed | The Void has a place for ones like you.
+reply | jab @antagonize | job=cleric mood=neutral,annoyed | Blasphemer! I'll pray for your spawn point.
+reply | jab @antagonize | job=cleric mood=neutral,annoyed | Hrm. Your soul is as dim as a cave without torches.
+reply | jab @antagonize | job=cleric mood=neutral,annoyed | I have seen the End, and it was kinder than you.
+reply | jab @antagonize | job=cleric mood=neutral,annoyed | May every creeper find you.
+reply | jab @antagonize | job=cleric mood=neutral,annoyed | Away, heretic. My brewing stand is better company.
+reply | jab @antagonize | job=cleric mood=neutral,annoyed | I shall pray for you. Not very hard, though.
+reply | jab @antagonize | job=cleric mood=neutral,annoyed | Watch yourself. The phantoms listen to me.
+reply | jab @antagonize | job=cleric mood=neutral,annoyed | Hmph. No glowstone for you.
+reply | jab @antagonize | job=cleric mood=neutral,annoyed | Best sleep in a bed tonight. Phantoms are drawn to the rude.
+reply | jab @antagonize | job=cleric mood=neutral,annoyed | I curse your enchanting table to roll nothing but Bane of Arthropods.
+reply | jab @antagonize | job=cleric mood=neutral,annoyed | Speak again, and the endermen shall hear of it.
+reply | jab @antagonize | job=cleric mood=neutral,annoyed | Your rotten flesh is no longer welcome here.
+reply | jab @antagonize | job=cleric mood=neutral,annoyed | Begone. Even the zombie villagers had kinder words.
+reply | hello business | job=cleric held=rotten_flesh mood=friendly,neutral | Ah, rotten flesh. You understand me.
+reply | hello business | job=cleric held=rotten_flesh mood=friendly,neutral | You brought flesh. I won't ask. You won't ask.
+reply | hello business | job=cleric held=ender_pearl mood=friendly,neutral | An ender pearl... You've been staring at endermen, haven't you?
+
+# ---- farmer ----
+reply | hello @greet | job=farmer mood=friendly,neutral | Morning! Or afternoon. The crops don't care which.
+reply | hello @greet | job=farmer mood=friendly,neutral | Hello, friend! Wheat's coming in nice this year.
+reply | hello @greet | job=farmer mood=friendly,neutral | Greetings! Watch your step, I just tilled that.
+reply | hello @greet | job=farmer mood=friendly,neutral | Hail! Want some bread? Bring me wheat and I'll make it worth your while.
+reply | hello @greet | job=farmer mood=friendly,neutral | Good day, {player}! Don't trample the farmland, please.
+reply | hello @greet | job=farmer mood=friendly,neutral | Ah, a visitor. Carrots, potatoes, beetroot. Pick your poison.
+reply | hello @greet | job=farmer mood=friendly,neutral | Hello there! The bees have been busy. So have I.
+reply | hello @greet | job=farmer mood=friendly,neutral | Well met! Pumpkins are ripe. Don't wear one on your head, though.
+reply | hello @greet | job=farmer mood=friendly,neutral | Hrm, howdy. Composter's full, life is good.
+reply | hello @greet | job=farmer mood=friendly,neutral | Greetings! You look like you could use a golden carrot.
+reply | hello @greet | job=farmer mood=friendly,neutral | Good morrow! Rain's coming. The crops love it. My knees don't.
+reply | hello @greet | job=farmer mood=friendly,neutral | Hello! Melons are sweet this season. Seeds are sweeter. To the chickens.
+reply | hello @greet | job=farmer mood=friendly,neutral | Ah, welcome! Hard work, honest soil, and the occasional crow.
+reply | hello @greet | job=farmer mood=friendly,neutral | Well met, traveler. Bone meal's the secret. Don't ask where it comes from.
+reply | hello @greet | job=farmer mood=friendly,neutral | Hello! You've dirt on your boots. A friend of the earth, I see.
+reply | jab @antagonize | job=farmer mood=neutral,annoyed | I've pulled weeds with more sense than you.
+reply | jab @antagonize | job=farmer mood=neutral,annoyed | Off my farmland, you ingrate!
+reply | jab @antagonize | job=farmer mood=neutral,annoyed | Hrmph! Go eat dirt. Plenty of it around.
+reply | jab @antagonize | job=farmer mood=neutral,annoyed | I'll set the crows on you. I don't control crows, but I'll try.
+reply | jab @antagonize | job=farmer mood=neutral,annoyed | You'll get no bread from me today.
+reply | jab @antagonize | job=farmer mood=neutral,annoyed | Insult a farmer, go hungry. That's the rule.
+reply | jab @antagonize | job=farmer mood=neutral,annoyed | Bah! Trampled my crops, didn't you? I know it was you.
+reply | jab @antagonize | job=farmer mood=neutral,annoyed | May your seeds never sprout.
+reply | jab @antagonize | job=farmer mood=neutral,annoyed | Rude! I've had rabbits with better manners. And they ate my carrots.
+reply | jab @antagonize | job=farmer mood=neutral,annoyed | Out of my field before I till you under.
+reply | jab @antagonize | job=farmer mood=neutral,annoyed | I hope you only ever find poisonous potatoes.
+reply | jab @antagonize | job=farmer mood=neutral,annoyed | Hmph! Go hoe your own row.
+reply | jab @antagonize | job=farmer mood=neutral,annoyed | You've the charm of a dead bush.
+reply | jab @antagonize | job=farmer mood=neutral,annoyed | Keep talking and I'll compost you.
+reply | jab @antagonize | job=farmer mood=neutral,annoyed | Away with you. The pumpkins are better company.
+reply | hello business | job=farmer held=wheat mood=friendly,neutral | Now that's good wheat. You grow that yourself?
+reply | hello business | job=farmer held=wheat mood=friendly,neutral | Wheat! Hand it over, I'll have bread by sundown.
+reply | hello business | job=farmer held=bone_meal mood=friendly,neutral | Bone meal! The good stuff. Don't waste it on grass.
+
+# ---- fisherman ----
+reply | hello @greet | job=fisherman mood=friendly,neutral | Ahoy, landlubber! Bring me string and I'll make it worth your while.
+reply | hello @greet | job=fisherman mood=friendly,neutral | Greetings! The fish are biting. So is the cold.
+reply | hello @greet | job=fisherman mood=friendly,neutral | Hail, friend. Ever caught a saddle on a fishing line? I have. Twice.
+reply | hello @greet | job=fisherman mood=friendly,neutral | Good day! Cod's fresh, salmon's fresher.
+reply | hello @greet | job=fisherman mood=friendly,neutral | Well met, {player}. The sea's calm today. Too calm.
+reply | hello @greet | job=fisherman mood=friendly,neutral | Ah, a visitor. Smells like fish? That's me. Sorry.
+reply | hello @greet | job=fisherman mood=friendly,neutral | Hello there! The trick to fishing is patience. And lying about the size.
+reply | hello @greet | job=fisherman mood=friendly,neutral | Hrm, howdy. Got any coal? The campfire's dying.
+reply | hello @greet | job=fisherman mood=friendly,neutral | Greetings! I once reeled in an enchanted bow. Nobody believes me.
+reply | hello @greet | job=fisherman mood=friendly,neutral | Good morrow! The barrel's full of cod. Want some?
+reply | hello @greet | job=fisherman mood=friendly,neutral | Ahoy! You've the look of someone who fell in a lake recently.
+reply | hello @greet | job=fisherman mood=friendly,neutral | Welcome, traveler. Pufferfish are free. Nobody ever takes them.
+reply | hello @greet | job=fisherman mood=friendly,neutral | Hello! A rainy day's a good fishing day. A sunny one too. All of 'em.
+reply | hello @greet | job=fisherman mood=friendly,neutral | Well met! The drowned took my best rod. I'll get it back one day.
+reply | hello @greet | job=fisherman mood=friendly,neutral | Greetings. The ocean keeps her secrets. I keep my fish.
+reply | jab @antagonize | job=fisherman mood=neutral,annoyed | I've thrown back fish with more sense.
+reply | jab @antagonize | job=fisherman mood=neutral,annoyed | Go jump in the ocean, see if the drowned like you better.
+reply | jab @antagonize | job=fisherman mood=neutral,annoyed | Hrmph! You smell worse than my bait barrel.
+reply | jab @antagonize | job=fisherman mood=neutral,annoyed | Off with you, before I hook you by the collar.
+reply | jab @antagonize | job=fisherman mood=neutral,annoyed | Bah! Pufferfish have better manners.
+reply | jab @antagonize | job=fisherman mood=neutral,annoyed | I'll give you a fish. A pufferfish. Eat it.
+reply | jab @antagonize | job=fisherman mood=neutral,annoyed | You're slipperier than a salmon and twice as ugly.
+reply | jab @antagonize | job=fisherman mood=neutral,annoyed | Mock me again and it's tropical fish only for you.
+reply | jab @antagonize | job=fisherman mood=neutral,annoyed | May your line never catch anything but boots.
+reply | jab @antagonize | job=fisherman mood=neutral,annoyed | Rude! I've been out since dawn and this is my thanks?
+reply | jab @antagonize | job=fisherman mood=neutral,annoyed | The guardians are nicer than you, and they shoot lasers.
+reply | jab @antagonize | job=fisherman mood=neutral,annoyed | Hrm. I hope a squid inks you.
+reply | jab @antagonize | job=fisherman mood=neutral,annoyed | Get, before I throw you to the axolotls.
+reply | jab @antagonize | job=fisherman mood=neutral,annoyed | Hmph! Keep your emeralds, keep your rudeness.
+reply | jab @antagonize | job=fisherman mood=neutral,annoyed | You'll not get one cod from me. Not one.
+reply | hello business | job=fisherman held=fishing_rod mood=friendly,neutral | A fellow angler! Catch anything good? Lie to me, I don't mind.
+reply | hello business | job=fisherman held=fishing_rod mood=friendly,neutral | Nice rod. Mind the drowned, they're jealous types.
+reply | hello business | job=fisherman held=fish mood=friendly,neutral | Ah, a cod. Respectable. Not salmon, but respectable.
+
+# ---- fletcher ----
+reply | hello @greet | job=fletcher mood=friendly,neutral | Hail! Arrows, bows, and a bit of flint. What'll it be?
+reply | hello @greet | job=fletcher mood=friendly,neutral | Greetings, archer. Or archer-to-be.
+reply | hello @greet | job=fletcher mood=friendly,neutral | Good day! Sticks for emeralds. Best deal in the village.
+reply | hello @greet | job=fletcher mood=friendly,neutral | Well met! Mind the feathers, they get everywhere.
+reply | hello @greet | job=fletcher mood=friendly,neutral | Ah, {player}! You look like you've been shot at recently.
+reply | hello @greet | job=fletcher mood=friendly,neutral | Hello! A good bow's worth ten swords. The weaponsmith disagrees. Loudly.
+reply | hello @greet | job=fletcher mood=friendly,neutral | Greetings! Tipped arrows today. Don't ask what's on them.
+reply | hello @greet | job=fletcher mood=friendly,neutral | Hrm, a visitor. Bring me flint and you'll have my friendship.
+reply | hello @greet | job=fletcher mood=friendly,neutral | Well met, traveler. Skeletons use my arrows sometimes. Not by my choice.
+reply | hello @greet | job=fletcher mood=friendly,neutral | Good morrow! Every arrow straight, every bow true. Mostly.
+reply | hello @greet | job=fletcher mood=friendly,neutral | Ah, hello. A crossbow? Fancy. I've bolts for that.
+reply | hello @greet | job=fletcher mood=friendly,neutral | Greetings! You'd be surprised how many sticks I go through.
+reply | hello @greet | job=fletcher mood=friendly,neutral | Hello there! Aim high, shoot true, and don't hit the chickens.
+reply | hello @greet | job=fletcher mood=friendly,neutral | Well met! Target practice is behind the house. Don't shoot the farmer.
+reply | hello @greet | job=fletcher mood=friendly,neutral | Hail! String's in short supply. The spiders keep running off.
+reply | jab @antagonize | job=fletcher mood=neutral,annoyed | Careful. I never miss.
+reply | jab @antagonize | job=fletcher mood=neutral,annoyed | I've fletched arrows sharper than your wit.
+reply | jab @antagonize | job=fletcher mood=neutral,annoyed | Hrmph! Go dodge a skeleton, then.
+reply | jab @antagonize | job=fletcher mood=neutral,annoyed | Speak like that again and you'll be the target practice.
+reply | jab @antagonize | job=fletcher mood=neutral,annoyed | Bah! Your arrows come crooked from now on.
+reply | jab @antagonize | job=fletcher mood=neutral,annoyed | You've the aim of a blind pillager.
+reply | jab @antagonize | job=fletcher mood=neutral,annoyed | Off with you, or I'll pin you to the wall.
+reply | jab @antagonize | job=fletcher mood=neutral,annoyed | Rude! I hope your bowstring snaps.
+reply | jab @antagonize | job=fletcher mood=neutral,annoyed | Hrm. I've seen spiders spin better words.
+reply | jab @antagonize | job=fletcher mood=neutral,annoyed | Go on, run. I'll give you a head start. A small one.
+reply | jab @antagonize | job=fletcher mood=neutral,annoyed | May every arrow you fire veer left.
+reply | jab @antagonize | job=fletcher mood=neutral,annoyed | Mock the fletcher, lose your flint. That's how it works.
+reply | jab @antagonize | job=fletcher mood=neutral,annoyed | I'll find a use for you. Maybe as a scarecrow.
+reply | jab @antagonize | job=fletcher mood=neutral,annoyed | Hmph! My arrows have more point than you do.
+reply | jab @antagonize | job=fletcher mood=neutral,annoyed | Away, before I tip an arrow with something nasty.
+reply | hello business | job=fletcher held=bow mood=friendly,neutral | Let me see that bow. ...Hrm. Who strung this? A zombie?
+reply | hello business | job=fletcher held=bow mood=friendly,neutral | A bow! A person of taste, finally.
+reply | hello business | job=fletcher held=flint mood=friendly,neutral | Flint! You beautiful soul.
+
+# ---- leatherworker ----
+reply | hello @greet | job=leatherworker mood=friendly,neutral | Greetings! Fine leather, finer stitching.
+reply | hello @greet | job=leatherworker mood=friendly,neutral | Hail, traveler. Your boots look tired. Mine look great.
+reply | hello @greet | job=leatherworker mood=friendly,neutral | Good day! Rabbit hide in, sturdy armor out.
+reply | hello @greet | job=leatherworker mood=friendly,neutral | Well met! Dyed leather's the fashion. Trust me.
+reply | hello @greet | job=leatherworker mood=friendly,neutral | Ah, a visitor! Need a saddle? Of course you need a saddle.
+reply | hello @greet | job=leatherworker mood=friendly,neutral | Hello, {player}! That cap of yours is fraying. Let's fix that.
+reply | hello @greet | job=leatherworker mood=friendly,neutral | Greetings! The cauldron's full, the leather's soaking.
+reply | hello @greet | job=leatherworker mood=friendly,neutral | Hrm, hello. Mind the smell. It's leather. Mostly.
+reply | hello @greet | job=leatherworker mood=friendly,neutral | Good morrow! Horse armor? I've got it. Leather, sure, but it's something.
+reply | hello @greet | job=leatherworker mood=friendly,neutral | Welcome! Every cow has a destiny. Mostly my destiny.
+reply | hello @greet | job=leatherworker mood=friendly,neutral | Hello there! A bundle's handy. Fits everything. Or tries to.
+reply | hello @greet | job=leatherworker mood=friendly,neutral | Well met! Leather's light. Iron's heavy. Choose wisely.
+reply | hello @greet | job=leatherworker mood=friendly,neutral | Greetings! I made a tunic in every color. Some colors were mistakes.
+reply | hello @greet | job=leatherworker mood=friendly,neutral | Ah, hello. Bring me flint and I'll stitch you something nice.
+reply | hello @greet | job=leatherworker mood=friendly,neutral | Good day! Hides, scutes, leather. I work with it all.
+reply | jab @antagonize | job=leatherworker mood=neutral,annoyed | I've tanned hides thinner than your skull.
+reply | jab @antagonize | job=leatherworker mood=neutral,annoyed | Hrmph! Go wear a pumpkin, see if I care.
+reply | jab @antagonize | job=leatherworker mood=neutral,annoyed | You've the charm of wet leather.
+reply | jab @antagonize | job=leatherworker mood=neutral,annoyed | I'll stitch your mouth shut if you keep that up.
+reply | jab @antagonize | job=leatherworker mood=neutral,annoyed | Bah! I'm raising my prices. Just for you.
+reply | jab @antagonize | job=leatherworker mood=neutral,annoyed | Off with you, before I make you into a saddle.
+reply | jab @antagonize | job=leatherworker mood=neutral,annoyed | Rude! I spent all day stretching hides for this?
+reply | jab @antagonize | job=leatherworker mood=neutral,annoyed | May your boots always pinch.
+reply | jab @antagonize | job=leatherworker mood=neutral,annoyed | Hrm. I hope your armor never takes dye.
+reply | jab @antagonize | job=leatherworker mood=neutral,annoyed | Speak again and it's rabbit-hide boots for you. Only rabbit hide.
+reply | jab @antagonize | job=leatherworker mood=neutral,annoyed | Go on, run. Those boots won't get you far.
+reply | jab @antagonize | job=leatherworker mood=neutral,annoyed | Mock me again and see if that tunic survives the next creeper.
+reply | jab @antagonize | job=leatherworker mood=neutral,annoyed | Hmph! I've worked with cows that had better manners.
+reply | jab @antagonize | job=leatherworker mood=neutral,annoyed | Your horse deserves a better rider.
+reply | jab @antagonize | job=leatherworker mood=neutral,annoyed | Begone, before I lose my patience and my needle.
+reply | hello business | job=leatherworker held=leather mood=friendly,neutral | Ooh, good hide. Who's the cow? Never mind. Don't tell me.
+reply | hello business | job=leatherworker held=leather mood=friendly,neutral | Leather! You've brought me a present. How thoughtful.
+reply | hello business | job=leatherworker held=saddle mood=friendly,neutral | A saddle! Where'd you find that? Not one of mine, the stitching's sloppy.
+
+# ---- librarian ----
+reply | hello @greet | job=librarian mood=friendly,neutral | Shh! This is a library. Well, a lectern. Shh anyway.
+reply | hello @greet | job=librarian mood=friendly,neutral | Greetings, scholar. Read anything good lately?
+reply | hello @greet | job=librarian mood=friendly,neutral | Ah, a visitor. Paper and emeralds, the cornerstones of civilization.
+reply | hello @greet | job=librarian mood=friendly,neutral | Good day! I've an enchanted book you might like. Mending, maybe. Maybe.
+reply | hello @greet | job=librarian mood=friendly,neutral | Hello, {player}. You look like the reading type. Somewhat.
+reply | hello @greet | job=librarian mood=friendly,neutral | Well met. Mind the candles, the books are flammable.
+reply | hello @greet | job=librarian mood=friendly,neutral | Greetings! Have you met the nitwit? I'm sorry if you have.
+reply | hello @greet | job=librarian mood=friendly,neutral | Hrm, a visitor. Do you know the difference between 'their' and 'there'? Good.
+reply | hello @greet | job=librarian mood=friendly,neutral | Good morrow. Bookshelves are an investment. Ask any enchanter.
+reply | hello @greet | job=librarian mood=friendly,neutral | Ah, welcome. Knowledge is power. So are emeralds.
+reply | hello @greet | job=librarian mood=friendly,neutral | Hello there! I've catalogued every book in the village. All four of them.
+reply | hello @greet | job=librarian mood=friendly,neutral | Well met. A quiet village is a happy village. Keep your voice down.
+reply | hello @greet | job=librarian mood=friendly,neutral | Greetings! Compasses, clocks, books. All the useful things.
+reply | hello @greet | job=librarian mood=friendly,neutral | Ah, hello. I trade in wisdom. And name tags, occasionally.
+reply | hello @greet | job=librarian mood=friendly,neutral | Good day! I'm reading about the Ender Dragon. Dreadful creature.
+reply | jab @antagonize | job=librarian mood=neutral,annoyed | How dare you! In a library, no less!
+reply | jab @antagonize | job=librarian mood=neutral,annoyed | Hrmph! I've read pamphlets with more depth than you.
+reply | jab @antagonize | job=librarian mood=neutral,annoyed | Your grammar is as poor as your manners.
+reply | jab @antagonize | job=librarian mood=neutral,annoyed | Shh! Insults are not permitted in the library.
+reply | jab @antagonize | job=librarian mood=neutral,annoyed | You'll be getting no Mending books from me. Ever.
+reply | jab @antagonize | job=librarian mood=neutral,annoyed | Bah! Go read a sign, at least.
+reply | jab @antagonize | job=librarian mood=neutral,annoyed | I'll catalogue you under 'Fools,' bottom shelf.
+reply | jab @antagonize | job=librarian mood=neutral,annoyed | Off with you, you illiterate lout.
+reply | jab @antagonize | job=librarian mood=neutral,annoyed | Rude! I'd write a strongly worded letter, but you couldn't read it.
+reply | jab @antagonize | job=librarian mood=neutral,annoyed | Hmph! Bane of Arthropods only for you, from now on.
+reply | jab @antagonize | job=librarian mood=neutral,annoyed | May your torches all go out at once.
+reply | jab @antagonize | job=librarian mood=neutral,annoyed | I've seen sheep with sharper wit.
+reply | jab @antagonize | job=librarian mood=neutral,annoyed | Speak again and that book costs sixty-four emeralds.
+reply | jab @antagonize | job=librarian mood=neutral,annoyed | Hrm. Ignorance must be bliss for you.
+reply | jab @antagonize | job=librarian mood=neutral,annoyed | Away! Before you drool on my books.
+reply | hello business | job=librarian held=book mood=friendly,neutral | Oh, a book! A fellow reader. Finally.
+reply | hello business | job=librarian held=book mood=friendly,neutral | Is that a book? Let me see. ...It's blank. Disappointing.
+reply | hello business | job=librarian held=book mood=friendly,neutral | Careful with that book. They bruise.
+reply | hello business | job=librarian held=enchanted_book mood=friendly,neutral | An enchanted book! Is it Mending? Please say it's Mending.
+reply | hello business | job=librarian held=enchanted_book mood=friendly,neutral | Ooh. Don't wave that around, the magic leaks.
+
+# ---- mason ----
+reply | hello @greet | job=mason mood=friendly,neutral | Hail! Stone's the foundation of everything. Remember that.
+reply | hello @greet | job=mason mood=friendly,neutral | Greetings! Mind the stonecutter, it's sharp.
+reply | hello @greet | job=mason mood=friendly,neutral | Good day! Bring me clay and I'll bring you bricks.
+reply | hello @greet | job=mason mood=friendly,neutral | Well met, {player}. Your house is wood? Hrm. We'll fix that.
+reply | hello @greet | job=mason mood=friendly,neutral | Ah, a visitor. Terracotta in every color, if you've the emeralds.
+reply | hello @greet | job=mason mood=friendly,neutral | Hello! Polished andesite, finest in the land. Don't laugh.
+reply | hello @greet | job=mason mood=friendly,neutral | Greetings, builder. Or would-be builder.
+reply | hello @greet | job=mason mood=friendly,neutral | Hrm, hello. Quartz is the future. Mark my words.
+reply | hello @greet | job=mason mood=friendly,neutral | Good morrow! Every great wall starts with one brick.
+reply | hello @greet | job=mason mood=friendly,neutral | Welcome! Stone bricks don't burn. Your wooden hut does.
+reply | hello @greet | job=mason mood=friendly,neutral | Hello there! Dripstone, deepslate, tuff. I know my rocks.
+reply | hello @greet | job=mason mood=friendly,neutral | Well met! I once built a wall so straight the golem wept.
+reply | hello @greet | job=mason mood=friendly,neutral | Greetings! Glazed terracotta makes a fine floor. Ask anyone.
+reply | hello @greet | job=mason mood=friendly,neutral | Ah, hello. Cobble is honest. Cobble is good.
+reply | hello @greet | job=mason mood=friendly,neutral | Good day! A sturdy house keeps out the zombies. Mostly.
+reply | jab @antagonize | job=mason mood=neutral,annoyed | I've chiseled stone with more feeling.
+reply | jab @antagonize | job=mason mood=neutral,annoyed | Hrmph! Go build a dirt hut, then.
+reply | jab @antagonize | job=mason mood=neutral,annoyed | You've the brains of a cobblestone.
+reply | jab @antagonize | job=mason mood=neutral,annoyed | Insult me again and I'll wall you in.
+reply | jab @antagonize | job=mason mood=neutral,annoyed | Bah! Dense as deepslate, you are.
+reply | jab @antagonize | job=mason mood=neutral,annoyed | Off with you, before I set you in mortar.
+reply | jab @antagonize | job=mason mood=neutral,annoyed | Rude! Cracked bricks only for you, from now on.
+reply | jab @antagonize | job=mason mood=neutral,annoyed | May your roof always leak.
+reply | jab @antagonize | job=mason mood=neutral,annoyed | Hrm. Go build with sand, see how that goes.
+reply | jab @antagonize | job=mason mood=neutral,annoyed | I've had gravel fall on me with more grace than you.
+reply | jab @antagonize | job=mason mood=neutral,annoyed | Speak again and I'll tell the zombies where you sleep.
+reply | jab @antagonize | job=mason mood=neutral,annoyed | Hmph! You build like a pillager.
+reply | jab @antagonize | job=mason mood=neutral,annoyed | Your castle walls will crumble, mark my words.
+reply | jab @antagonize | job=mason mood=neutral,annoyed | I'd throw a brick at you, but bricks are precious.
+reply | jab @antagonize | job=mason mood=neutral,annoyed | Away, before I mistake you for rubble.
+reply | hello business | job=mason held=clay mood=friendly,neutral | Clay! Give it here, it wants to be a brick.
+reply | hello business | job=mason held=clay mood=friendly,neutral | Ah, clay. Soft now. Not for long.
+reply | hello business | job=mason held=stone_bricks mood=friendly,neutral | Stone bricks. Now that's a person with standards.
+
+# ---- shepherd ----
+reply | hello @greet | job=shepherd mood=friendly,neutral | Baa— I mean, hello! I spend too much time with the sheep.
+reply | hello @greet | job=shepherd mood=friendly,neutral | Greetings! The wool's soft this season.
+reply | hello @greet | job=shepherd mood=friendly,neutral | Good day! Need a bed? I've wool in every color.
+reply | hello @greet | job=shepherd mood=friendly,neutral | Well met, {player}! Mind the sheep, they wander.
+reply | hello @greet | job=shepherd mood=friendly,neutral | Ah, a visitor. Ever seen a pink sheep? Rare, they are.
+reply | hello @greet | job=shepherd mood=friendly,neutral | Hello! I've a banner in mind for you. Something with a creeper face, maybe.
+reply | hello @greet | job=shepherd mood=friendly,neutral | Greetings! Shears are sharp, wool is soft, life is good.
+reply | hello @greet | job=shepherd mood=friendly,neutral | Hrm, hello. Don't mind the grass, the sheep ate it.
+reply | hello @greet | job=shepherd mood=friendly,neutral | Good morrow! Paintings? I've got some. They're mostly abstract.
+reply | hello @greet | job=shepherd mood=friendly,neutral | Welcome! A carpet for every floor, that's my motto.
+reply | hello @greet | job=shepherd mood=friendly,neutral | Hello there! Dyes in, colors out. Simple magic.
+reply | hello @greet | job=shepherd mood=friendly,neutral | Well met! The sheep trust me. Mostly.
+reply | hello @greet | job=shepherd mood=friendly,neutral | Greetings! You need a bed. Everyone needs a bed. Phantoms, you know.
+reply | hello @greet | job=shepherd mood=friendly,neutral | Ah, hello. Ever tried counting sheep? I do it all day. It's my job.
+reply | hello @greet | job=shepherd mood=friendly,neutral | Good day! The rainbow sheep is my favorite. Don't ask why. He just knows.
+reply | jab @antagonize | job=shepherd mood=neutral,annoyed | I've shorn sheep with better manners.
+reply | jab @antagonize | job=shepherd mood=neutral,annoyed | Hrmph! Sleep on the floor tonight, then.
+reply | jab @antagonize | job=shepherd mood=neutral,annoyed | Baa-d form, traveler. Very baa-d.
+reply | jab @antagonize | job=shepherd mood=neutral,annoyed | Off with you, before I set the flock on you.
+reply | jab @antagonize | job=shepherd mood=neutral,annoyed | Pulled the wool over your own eyes, you have.
+reply | jab @antagonize | job=shepherd mood=neutral,annoyed | Bah! And I mean that with my whole heart. Bah!
+reply | jab @antagonize | job=shepherd mood=neutral,annoyed | Rude! My sheep are listening, you know.
+reply | jab @antagonize | job=shepherd mood=neutral,annoyed | May your beds always be the wrong color.
+reply | jab @antagonize | job=shepherd mood=neutral,annoyed | Hrm. Scratchy wool only for you, from now on.
+reply | jab @antagonize | job=shepherd mood=neutral,annoyed | Go on, run. The sheep won't follow you. Nobody will.
+reply | jab @antagonize | job=shepherd mood=neutral,annoyed | Speak again and I'll dye you pink.
+reply | jab @antagonize | job=shepherd mood=neutral,annoyed | Hmph! Even the black sheep is nicer than you.
+reply | jab @antagonize | job=shepherd mood=neutral,annoyed | Your banner will be ugly. I'll see to it.
+reply | jab @antagonize | job=shepherd mood=neutral,annoyed | Away, before I lose my temper and my shears.
+reply | jab @antagonize | job=shepherd mood=neutral,annoyed | Insult the shepherd, sleep with the phantoms.
+reply | hello business | job=shepherd held=shears mood=friendly,neutral | Shears! Careful where you point those. The sheep are watching.
+reply | hello business | job=shepherd held=shears mood=friendly,neutral | A fellow shearer! Gentle with them, mind.
+reply | hello business | job=shepherd held=wool mood=friendly,neutral | Wool! Bring it here, we'll give it some proper color.
+
+# ---- toolsmith ----
+reply | hello @greet | job=toolsmith mood=friendly,neutral | Hail! A good pickaxe is a miner's best friend.
+reply | hello @greet | job=toolsmith mood=friendly,neutral | Greetings! Bring me iron and I'll make you a tool you'll love.
+reply | hello @greet | job=toolsmith mood=friendly,neutral | Good day! Picks, shovels, axes, hoes. All the essentials.
+reply | hello @greet | job=toolsmith mood=friendly,neutral | Well met, {player}. That pick looks worn. Let me guess, diamonds?
+reply | hello @greet | job=toolsmith mood=friendly,neutral | Ah, a visitor. The smithing table's been busy today.
+reply | hello @greet | job=toolsmith mood=friendly,neutral | Hello! A bell? Sure, I can sell you a bell. Don't ring it indoors.
+reply | hello @greet | job=toolsmith mood=friendly,neutral | Greetings, miner. Or are you a digger? There's a difference.
+reply | hello @greet | job=toolsmith mood=friendly,neutral | Hrm, hello. Efficiency's the key. Efficiency five, ideally.
+reply | hello @greet | job=toolsmith mood=friendly,neutral | Good morrow! Every good adventure starts with a good tool.
+reply | hello @greet | job=toolsmith mood=friendly,neutral | Welcome! Don't use your sword to dig. I see you doing that.
+reply | hello @greet | job=toolsmith mood=friendly,neutral | Hello there! Stone tools for beginners, diamond for the bold.
+reply | hello @greet | job=toolsmith mood=friendly,neutral | Well met! I've an enchanted pickaxe in the back. Not cheap, though.
+reply | hello @greet | job=toolsmith mood=friendly,neutral | Greetings! Fortune or Silk Touch? It's an important question.
+reply | hello @greet | job=toolsmith mood=friendly,neutral | Ah, hello. You look like you've been in a cave. Find anything good?
+reply | hello @greet | job=toolsmith mood=friendly,neutral | Good day! Shovels are underrated. Nobody appreciates the shovel.
+reply | jab @antagonize | job=toolsmith mood=neutral,annoyed | I've forged dull hoes sharper than your tongue.
+reply | jab @antagonize | job=toolsmith mood=neutral,annoyed | Hrmph! Go dig with your hands, then.
+reply | jab @antagonize | job=toolsmith mood=neutral,annoyed | You've the wits of a wooden pickaxe.
+reply | jab @antagonize | job=toolsmith mood=neutral,annoyed | Insult me again and it's stone tools only for you.
+reply | jab @antagonize | job=toolsmith mood=neutral,annoyed | Bah! May your pick break one block before the diamonds.
+reply | jab @antagonize | job=toolsmith mood=neutral,annoyed | Off with you, before I take a hammer to your manners.
+reply | jab @antagonize | job=toolsmith mood=neutral,annoyed | Rude! I polished that axe just for you.
+reply | jab @antagonize | job=toolsmith mood=neutral,annoyed | Hrm. I hope you dig straight down.
+reply | jab @antagonize | job=toolsmith mood=neutral,annoyed | Speak again and your tools will rust in a week.
+reply | jab @antagonize | job=toolsmith mood=neutral,annoyed | Go on, mine some gravel. See how that works out.
+reply | jab @antagonize | job=toolsmith mood=neutral,annoyed | Hmph! You'll not get Silk Touch from me.
+reply | jab @antagonize | job=toolsmith mood=neutral,annoyed | Your tools are as blunt as you are.
+reply | jab @antagonize | job=toolsmith mood=neutral,annoyed | I've met iron golems with more grace.
+reply | jab @antagonize | job=toolsmith mood=neutral,annoyed | May you always find coal and never diamonds.
+reply | jab @antagonize | job=toolsmith mood=neutral,annoyed | Away, before I mistake you for scrap metal.
+reply | hello business | job=toolsmith held=pickaxe mood=friendly,neutral | Nice pick. Solid. Unremarkable, but solid.
+reply | hello business | job=toolsmith held=pickaxe mood=friendly,neutral | That pick's seen some stone. Want it sharpened? For a price.
+reply | hello business | job=toolsmith held=pickaxe_diamond mood=friendly,neutral | A diamond pick! Look at you. Don't drop it in lava.
+
+# ---- weaponsmith ----
+reply | hello @greet | job=weaponsmith mood=friendly,neutral | Hail, warrior! Need a blade?
+reply | hello @greet | job=weaponsmith mood=friendly,neutral | Greetings! Swords, axes, and a bit of attitude.
+reply | hello @greet | job=weaponsmith mood=friendly,neutral | Good day! A sharp blade solves most problems.
+reply | hello @greet | job=weaponsmith mood=friendly,neutral | Well met, {player}. That sword's chipped. Let's get you a new one.
+reply | hello @greet | job=weaponsmith mood=friendly,neutral | Ah, a visitor. The grindstone's been singing all day.
+reply | hello @greet | job=weaponsmith mood=friendly,neutral | Hello! Bring me coal and iron, I'll bring you steel.
+reply | hello @greet | job=weaponsmith mood=friendly,neutral | Greetings, fighter. Or would-be fighter.
+reply | hello @greet | job=weaponsmith mood=friendly,neutral | Hrm, hello. Sharpness five. That's the dream.
+reply | hello @greet | job=weaponsmith mood=friendly,neutral | Good morrow! An axe in one hand, a shield in the other. Classic.
+reply | hello @greet | job=weaponsmith mood=friendly,neutral | Welcome! Pillagers came by last week. They won't again.
+reply | hello @greet | job=weaponsmith mood=friendly,neutral | Hello there! Don't swing that thing indoors, please.
+reply | hello @greet | job=weaponsmith mood=friendly,neutral | Well met! I've an enchanted blade that'd make the Wither blush.
+reply | hello @greet | job=weaponsmith mood=friendly,neutral | Greetings! The fletcher thinks bows are better. He's wrong.
+reply | hello @greet | job=weaponsmith mood=friendly,neutral | Ah, hello. You've the look of someone who fought an enderman. And lost.
+reply | hello @greet | job=weaponsmith mood=friendly,neutral | Good day! Every village needs a weaponsmith. Especially come raid season.
+reply | jab @antagonize | job=weaponsmith mood=neutral,annoyed | Say that again. I dare you. I've got a sword.
+reply | jab @antagonize | job=weaponsmith mood=neutral,annoyed | Hrmph! I've sharpened blades duller than your wit.
+reply | jab @antagonize | job=weaponsmith mood=neutral,annoyed | Watch it. I know which end of the sword to hold.
+reply | jab @antagonize | job=weaponsmith mood=neutral,annoyed | Insult me again and you'll fight the next raid with a stick.
+reply | jab @antagonize | job=weaponsmith mood=neutral,annoyed | Bah! Go punch a tree, see if it helps.
+reply | jab @antagonize | job=weaponsmith mood=neutral,annoyed | Off with you, before I test this axe on something.
+reply | jab @antagonize | job=weaponsmith mood=neutral,annoyed | Rude! I've forged blades for heroes. You're no hero.
+reply | jab @antagonize | job=weaponsmith mood=neutral,annoyed | May your sword break mid-swing.
+reply | jab @antagonize | job=weaponsmith mood=neutral,annoyed | Hrm. Wooden swords only for you, from now on.
+reply | jab @antagonize | job=weaponsmith mood=neutral,annoyed | Speak again and the grindstone eats your enchantments.
+reply | jab @antagonize | job=weaponsmith mood=neutral,annoyed | Hmph! I've had pillagers with better manners.
+reply | jab @antagonize | job=weaponsmith mood=neutral,annoyed | Your blade will dull, and so will your wits.
+reply | jab @antagonize | job=weaponsmith mood=neutral,annoyed | Go on, run. The raiders are coming, and you're unarmed.
+reply | jab @antagonize | job=weaponsmith mood=neutral,annoyed | I'd challenge you to a duel, but it wouldn't be fair. To me.
+reply | jab @antagonize | job=weaponsmith mood=neutral,annoyed | Away, before I lose my temper and you lose your trade privileges.
+reply | hello business | job=weaponsmith held=sword mood=friendly,neutral | Nice sword. Respectable. Not as good as mine.
+reply | hello business | job=weaponsmith held=sword mood=friendly,neutral | Let me see the edge on that. ...Hrm. Come back when it's sharp.
+reply | hello business | job=weaponsmith held=sword_diamond mood=friendly,neutral | Now that's a blade. Where'd you get it? It wasn't from me, and I'm offended.
+
+# ---- any job, by what you're holding ----
+reply | hello | held=emerald mood=friendly,neutral | Is that an emerald? You have my full attention.
+reply | hello | held=emerald mood=friendly,neutral | Ah, {player}! My favorite customer. You're holding an emerald, so yes, my favorite.
+reply | hello | held=golden_apple mood=friendly,neutral | A golden apple?! Put that away before the nitwit sees it.
+reply | jab threat @antagonize | held=sword_diamond,sword_netherite mood=neutral,annoyed | Big words for... oh. That's a big sword. Never mind.
+reply | jab threat @antagonize | held=sword_diamond,sword_netherite mood=neutral,annoyed | Hrm. Speak your mind, I suppose. You've the sword for it.
+reply | jab threat @antagonize | held=sword_netherite mood=neutral,annoyed | I... have no response. Please put that away.
+reply | jab threat @antagonize | held=sword_netherite mood=neutral,annoyed | Gulp. Point taken. Literally.
+reply | jab threat @antagonize | held=pumpkin mood=neutral,annoyed | Insulting me while holding a pumpkin? I can't take you seriously.
+
+# =====================================================================================================
+# 1.21.1 PROFESSIONS: what YOU can say to each job, and their answers
+# =====================================================================================================
+
+greet | compliment | job=fisherman | You've got the steadiest hands on the river.
+greet | compliment | job=shepherd | Your sheep look very well kept.
+greet | compliment | job=fletcher | Those are some fine-looking arrows.
+greet | compliment | job=cartographer | Your maps are works of art.
+greet | compliment | job=leatherworker | That's some fine stitching on your apron.
+greet | compliment | job=mason | Those are the straightest walls I've ever seen.
+greet | compliment | job=cleric | You have a very calming presence.
+greet | compliment | job=butcher | Best cuts in the Overworld, I hear.
+greet | compliment | job=nitwit | You've got a... very relaxed energy.
+greet | compliment | job=none | I can tell you'll make a great worker someday.
+
+greet | business | job=fisherman | Fish biting today?
+greet | business | job=shepherd | How's the flock?
+greet | business | job=fletcher | Got any arrows to spare?
+greet | business | job=cartographer | Mapped anywhere new lately?
+greet | business | job=leatherworker | Any good hides come in?
+greet | business | job=mason | Cut any good stone today?
+greet | business | job=armorer | Any new armor on the rack?
+greet | business | job=weaponsmith | Got anything sharp for me?
+greet | business | job=toolsmith | Any new picks on the bench?
+greet | business | job=nitwit | Busy day? ...Any day?
+greet | business | job=none | Found any work yet?
+
+antagonize | insult_smell | job=fisherman | You smell like a bait barrel.
+antagonize | insult_smell | job=leatherworker | You smell like a wet saddle.
+antagonize | insult_smell | job=shepherd | You smell like damp sheep.
+antagonize | insult_smell | job=cleric | Is that rotten flesh? Oh. It's you.
+antagonize | insult_brains | job=nitwit | Is anyone home in there? Hello? Echo?
+antagonize | insult_brains | job=cartographer | All those maps and you still look lost.
+antagonize | insult_prices | job=armorer,weaponsmith,toolsmith | Iron's cheap. Your prices aren't.
+antagonize | insult_prices | job=fletcher | Emeralds for sticks? STICKS?
+antagonize | insult_looks | job=mason | You look like you were carved out of cobblestone. Badly.
+antagonize | jab | job=none | Get a job.
+antagonize | jab | job=nitwit | Do you do anything? Anything at all?
+
+# ---- business ----
+reply | business | job=fisherman mood=friendly,neutral | Hrmm. They're biting. So are the drowned, mind.
+reply | business | job=fisherman mood=friendly,neutral | Slow. The fish have gotten clever. Or I've gotten worse.
+reply | business | job=shepherd mood=friendly,neutral | The flock's fine. One wandered off. They always come back.
+reply | business | job=shepherd mood=friendly,neutral | Wool's thick this season. Good for beds.
+reply | business | job=fletcher mood=friendly,neutral | Spare? Hrmm. For emeralds, nothing's spare.
+reply | business | job=fletcher mood=friendly,neutral | Sticks I've got. It's feathers I'm short on.
+reply | business | job=cartographer mood=friendly,neutral | Hrmm! Found a whole new swamp. Nobody wanted it.
+reply | business | job=cartographer mood=friendly,neutral | I mapped the hills. Then someone dug them up. Was it you?
+reply | business | job=leatherworker mood=friendly,neutral | A few. The cows have been very uncooperative.
+reply | business | job=leatherworker mood=friendly,neutral | Hrmm. Rabbit hide. Lots of rabbit hide. Too much rabbit hide.
+reply | business | job=mason mood=friendly,neutral | Cut forty blocks of andesite. Nobody's bought one.
+reply | business | job=mason mood=friendly,neutral | Hrmm. Stone doesn't rush. Neither do I.
+reply | business | job=armorer mood=friendly,neutral | Chainmail, iron, a shield or two. Try something on.
+reply | business | job=armorer mood=friendly,neutral | Hrmm. The rack's full. The customers aren't.
+reply | business | job=weaponsmith mood=friendly,neutral | Everything I have is sharp. That's the whole job.
+reply | business | job=weaponsmith mood=friendly,neutral | Hrmm! A new axe. Don't swing it near the farmer.
+reply | business | job=toolsmith mood=friendly,neutral | New picks, new shovels, and a hoe nobody wants.
+reply | business | job=toolsmith mood=friendly,neutral | Hrmm. The bench is full. Mining season, you know.
+reply | business | job=nitwit mood=friendly,neutral | Hrmm? Busy? I stood in three different places today.
+reply | business | job=nitwit mood=friendly,neutral | Work? I've heard of it. Sounds exhausting.
+reply | business | job=none mood=friendly,neutral | Hrmm. Not yet. If you see a free workstation, it's mine.
+reply | business | job=none mood=friendly,neutral | Still looking. The lecterns are all taken.
+
+# ---- compliment ----
+reply | compliment | job=fisherman mood=friendly,neutral | Steady hands, patient heart, wet boots. That's the trade.
+reply | compliment | job=shepherd mood=friendly,neutral | Hrmm! I brush every single one. Twice.
+reply | compliment | job=fletcher mood=friendly,neutral | Straight as a sunbeam, every one. Well, most.
+reply | compliment | job=cartographer mood=friendly,neutral | Hrmm! Finally, someone who appreciates a good border.
+reply | compliment | job=leatherworker mood=friendly,neutral | Fifty stitches an inch. Don't count. Just trust me.
+reply | compliment | job=mason mood=friendly,neutral | A level, a string, and forty years of squinting.
+reply | compliment | job=cleric mood=friendly,neutral | Hrmm. It's the robes. And the glowing. Mostly the glowing.
+reply | compliment | job=butcher mood=friendly,neutral | Hrmm! Best in the Overworld. Also the only one for miles.
+reply | compliment | job=nitwit mood=friendly,neutral | Thanks! I've been practicing relaxing all day.
+reply | compliment | job=none mood=friendly,neutral | Hrmm! You think so? Tell the librarian. She's not hiring.
+reply | compliment | job=armorer mood=friendly,neutral | Hrmm. Iron doesn't flatter. Neither do I. But thanks.
+
+# ---- how are you ----
+reply | how_are_you | job=fisherman mood=friendly,neutral | Damp. Always damp. The fish don't care.
+reply | how_are_you | job=shepherd mood=friendly,neutral | Fine. I count sheep all day and still never sleep.
+reply | how_are_you | job=fletcher mood=friendly,neutral | Hrmm. Got a splinter. Got forty splinters.
+reply | how_are_you | job=cartographer mood=friendly,neutral | A little lost. Professionally, that's a problem.
+reply | how_are_you | job=leatherworker mood=friendly,neutral | Busy. The tanning vat waits for no one.
+reply | how_are_you | job=mason mood=friendly,neutral | Hrmm. Solid. Like a good wall.
+reply | how_are_you | job=armorer mood=friendly,neutral | Hot. The blast furnace and I are not getting along.
+reply | how_are_you | job=weaponsmith mood=friendly,neutral | Sharp. Always sharp.
+reply | how_are_you | job=toolsmith mood=friendly,neutral | Hrmm. Tired. Everyone broke their pickaxe on the same day.
+reply | how_are_you | job=nitwit mood=friendly,neutral | Great! I don't know why. I just am!
+reply | how_are_you | job=none mood=friendly,neutral | Hrmm. Restless. A villager needs a purpose. Or a lectern.
+
+# ---- their comebacks to your job-specific insults ----
+reply | insult_smell | job=fisherman mood=friendly,neutral,annoyed | That's the smell of the sea. You smell like a cave.
+reply | insult_smell | job=leatherworker mood=friendly,neutral,annoyed | Leather's supposed to smell. You're not.
+reply | insult_smell | job=shepherd mood=friendly,neutral,annoyed | Hrmm! That's honest sheep. You smell like gunpowder and bad choices.
+reply | insult_smell | job=cleric mood=friendly,neutral,annoyed | That's incense. Mostly. Some of it is rotten flesh. It's for work.
+reply | insult_brains | job=nitwit mood=friendly,neutral,annoyed | Hrmm? Hello? ...Oh, that was rude, wasn't it.
+reply | insult_brains | job=nitwit mood=friendly,neutral,annoyed | I'm thinking right now! About bread!
+reply | insult_brains | job=cartographer mood=friendly,neutral,annoyed | I'm never lost. I'm surveying.
+reply | insult_prices | job=armorer,weaponsmith,toolsmith mood=friendly,neutral,annoyed | Iron's cheap. Skill isn't.
+reply | insult_prices | job=fletcher mood=friendly,neutral,annoyed | Straight. Feathered. Flint-tipped. You couldn't make one.
+reply | insult_looks | job=mason mood=friendly,neutral,annoyed | Cobblestone is honest. You're not.
+reply | jab | job=none mood=friendly,neutral,annoyed | Hrmm! I'm LOOKING! You think I want to stand here?
+reply | jab | job=none mood=friendly,neutral,annoyed | Low blow. Very low.
+reply | jab | job=nitwit mood=friendly,neutral,annoyed | Hrmm? I do lots! I breathe! I blink!
+reply | jab | job=nitwit mood=friendly,neutral,annoyed | I'm doing something right now. Ignoring you. Badly.
+
+# ---- refusing to trade ----
+refuse | - | job=fisherman | No fish for foul mouths.
+refuse | - | job=shepherd | My wool's too soft for the likes of you.
+refuse | - | job=fletcher | You'll get an arrow from me. Not the way you'd like.
+refuse | - | job=cartographer | Find your own way. You're good at being lost.
+refuse | - | job=leatherworker | My leather's for polite customers only.
+refuse | - | job=mason | Build your own walls. Out of dirt, probably.
+refuse | - | job=armorer | Armor? For you? I'd rather you went without.
+refuse | - | job=weaponsmith | I don't arm people like you.
+refuse | - | job=toolsmith | Dig with your hands.
