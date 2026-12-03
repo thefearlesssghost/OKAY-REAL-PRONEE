@@ -95,7 +95,8 @@ public final class TalkHud {
         }
         String moodText = ProneModClient.moodOf(lastTarget);
         Component greet = Component.translatable("talk.pronemod.greet");
-        Component antagonize = Component.translatable("talk.pronemod.antagonize");
+        Component antagonize = Component.translatable(
+                ProneModClient.interrupting(lastTarget) ? "talk.pronemod.interrupt" : "talk.pronemod.antagonize");
         Component bye = Component.translatable("talk.pronemod.goodbye");
         Component greetKey = ProneModClient.greetKey().getTranslatedKeyMessage();
         Component antagonizeKey = ProneModClient.antagonizeKey().getTranslatedKeyMessage();

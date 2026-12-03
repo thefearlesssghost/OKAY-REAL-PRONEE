@@ -149,12 +149,32 @@ public final class DialogueSelector {
 
     /** What the player says. dir is "greet" or "antagonize". */
     public DialogueLine pickPlayerLine(Facts facts, String dir, Random rand, Collection<Integer> recent) {
+        return pickPlayerLine(facts, dir, rand, recent, null);
+    }
+
+    /** As above, but only lines about one topic if there are any (Interrupt, to a group). */
+    public DialogueLine pickPlayerLine(Facts facts, String dir, Random rand, Collection<Integer> recent,
+                                       String onlyTopic) {
+        if (onlyTopic != null) {
+            DialogueLine only = pickPlayerLine(facts, dir, rand, recent, onlyTopic, true);
+            if (only != null) {
+                return only;
+            }
+        }
+        return pickPlayerLine(facts, dir, rand, recent, null, false);
+    }
+
+    private DialogueLine pickPlayerLine(Facts facts, String dir, Random rand, Collection<Integer> recent,
+                                        String onlyTopic, boolean restrict) {
         DialogueLine.Kind kind = "greet".equals(dir) ? DialogueLine.Kind.GREET
                 : "goodbye".equals(dir) ? DialogueLine.Kind.GOODBYE : DialogueLine.Kind.ANTAGONIZE;
         List<DialogueLine> general = new ArrayList<DialogueLine>();
         List<DialogueLine> situational = new ArrayList<DialogueLine>();
         List<DialogueLine> followUps = new ArrayList<DialogueLine>();
         for (DialogueLine line : kindIndex.get(kind)) {
+            if (restrict && !line.topic().equals(onlyTopic)) {
+                continue;
+            }
             if (holds(line, facts, false)) {
                 if (line.conditions.containsKey("story")) {
                     followUps.add(line);

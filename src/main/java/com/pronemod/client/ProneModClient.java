@@ -506,6 +506,11 @@ public class ProneModClient implements ClientModInitializer {
         return moodIsFor(v) && (state == MoodPayload.TALKING || state == MoodPayload.WINDOW);
     }
 
+    /** To a group (not yet annoyed with you), the antagonize key is "Interrupt". */
+    static boolean interrupting(Villager v) {
+        return membersOf(v).size() > 1 && moodIsFor(v) && !"annoyed".equals(mood) && !"furious".equals(mood);
+    }
+
     static boolean ignoringYou(Villager v) {
         return moodIsFor(v) && state == MoodPayload.IGNORING;
     }

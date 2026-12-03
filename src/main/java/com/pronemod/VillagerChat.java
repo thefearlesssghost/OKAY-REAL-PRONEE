@@ -130,6 +130,70 @@ public class VillagerChat {
         }
     }
 
+    /** When each group's last queued line will be done, so its members speak one at a time, never over each other. */
+    private static final Map<UUID, Long> freeAt = new HashMap<>();
+
+    /**
+     * Queues a line. A group's lines are lined up in the order they were queued, each starting after the one before
+     * has been on screen long enough to read, plus a beat.
+     */
+    private static void queue(Pending p) {
+        List<Villager> party = VillagerGroups.party(p.villager);
+        if (party.size() > 1 && p.player != null) {
+            UUID key = GroupRule.lead(party).getUUID();
+            long now = p.villager.level().getGameTime();
+            long start = Math.max(now + p.ticks, freeAt.getOrDefault(key, 0L) + 10L);
+            p.ticks = (int) (start - now);
+            freeAt.put(key, start + 12L + p.text.length() * 2L / 3L);
+            if (freeAt.size() > 200) {
+                freeAt.values().removeIf(t -> t < now);
+            }
+        }
+        pending.add(p);
+    }
+
+    /** Where each villager was headed before you stopped it to talk, so it carries on afterwards. */
+    private record Resume(Villager villager, Vec3 goal, long after) {
+    }
+
+    private static final Map<UUID, Resume> resumes = new HashMap<>();
+
+    /** Stops a walking villager for a chat (remembering where it was going). */
+    private static void halt(Villager m, long now) {
+        if (m instanceof ShadyVillager) {
+            m.getNavigation().stop();
+            return;
+        }
+        Resume old = resumes.get(m.getUUID());
+        Vec3 goal = old != null ? old.goal() : null;
+        if (goal == null) {
+            goal = m.getBrain().getMemory(MemoryModuleType.WALK_TARGET)
+                    .map(w -> w.getTarget().currentPosition()).orElse(null);
+        }
+        if (goal != null) {
+            resumes.put(m.getUUID(), new Resume(m, goal, now + 120L));
+        }
+        m.getNavigation().stop();
+        m.getBrain().eraseMemory(MemoryModuleType.WALK_TARGET);
+    }
+
+    /** Villagers who finished talking pick their walk back up. */
+    private static void resumeWalks(long now) {
+        Iterator<Resume> it = resumes.values().iterator();
+        while (it.hasNext()) {
+            Resume r = it.next();
+            Villager v = r.villager();
+            if (!v.isAlive() || v.isRemoved() || now > r.after() + 2400L) {
+                it.remove();
+            } else if (now >= r.after() && !holding.containsKey(v.getUUID())) {
+                it.remove();
+                if (v.getBrain().getMemory(MemoryModuleType.WALK_TARGET).isEmpty() && !v.isSleeping()) {
+                    v.getBrain().setMemory(MemoryModuleType.WALK_TARGET, new WalkTarget(r.goal(), 0.45F, 1));
+                }
+            }
+        }
+    }
+
     /** A villager about to answer. */
     private static final class Pending {
         final Villager villager;
@@ -291,7 +355,7 @@ public class VillagerChat {
             DialogueLine line = selector.pickTopic(facts, "ignoring", RAND, memory.recentLines);
             if (line != null) {
                 memory.remember(line.id);
-                pending.add(new Pending(villager, player, fill(line.text, player), VillagerMemory.mood(view.score),
+                queue(new Pending(villager, player, fill(line.text, player), VillagerMemory.mood(view.score),
                         true, 10));
             }
             return null;
@@ -300,11 +364,17 @@ public class VillagerChat {
         if (goodbye && !convo.active(now) && now >= convo.goodbyeUntil) {
             return null;
         }
+        // Whoever was walking along stops for you.
+        for (Villager m : party) {
+            halt(m, now);
+        }
+        // To a group, "antagonize" is Interrupt (until they're properly annoyed, then it's the real thing).
+        boolean interrupt = group && antagonize && !VillagerMemory.mood(look(party, player, now).score).equals("annoyed");
 
         // What you say depends on how they felt about you before you said it (that's when you'd apologize)
         Facts facts = facts(player, villager, look(party, player, now), firstMeeting, now, personality, convo);
         String dir = goodbye ? "goodbye" : antagonize ? "antagonize" : "greet";
-        DialogueLine said = selector.pickPlayerLine(facts, dir, RAND, mine);
+        DialogueLine said = selector.pickPlayerLine(facts, dir, RAND, mine, interrupt ? "interrupt" : null);
         if (said == null) {
             return null;
         }
@@ -315,10 +385,13 @@ public class VillagerChat {
         // ...and how they answer depends on how they feel after hearing it (all of them heard it)
         String before = VillagerMemory.mood(look(party, player, now).score);
         if (antagonize) {
+            boolean joke = said.topic().equals("interrupt");
             for (Villager m : party) {
                 VillagerMemory.Opinion o = VillagerMemory.get(m).opinion(player, now);
-                VillagerMemory.change(o, VillagerMemory.insultCost(VillagerMemory.personality(m)));
-                o.insults++;
+                VillagerMemory.change(o, joke ? -1 : VillagerMemory.insultCost(VillagerMemory.personality(m)));
+                if (!joke) {
+                    o.insults++;
+                }
             }
         } else if (said.topic().equals("apology")) {
             for (Villager m : party) {
@@ -361,10 +434,9 @@ public class VillagerChat {
 
         say(level, player, player.getDisplayName(), fill(said.text, player));
         for (Villager m : party) {
-            m.getNavigation().stop();
             lookAt(m, player);
         }
-        pending.add(new Pending(villager, player, fill(reply.text, player), mood, antagonize, REPLY_DELAY));
+        queue(new Pending(villager, player, fill(reply.text, player), mood, antagonize, REPLY_DELAY));
 
         // Keep track of the conversation.
         if (goodbye || mood.equals("furious")) {
@@ -409,7 +481,7 @@ public class VillagerChat {
             DialogueLine dismiss = selector.pickTopic(after, "dismiss", RAND, memory.recentLines);
             if (dismiss != null) {
                 memory.remember(dismiss.id);
-                pending.add(new Pending(villager, player, fill(dismiss.text, player), mood, antagonize,
+                queue(new Pending(villager, player, fill(dismiss.text, player), mood, antagonize,
                         REPLY_DELAY + 30));
                 if (group) {
                     // and somebody else in the group agrees that's that
@@ -436,7 +508,8 @@ public class VillagerChat {
                 holding.remove(m.getUUID());
             }
         }
-        return new Outcome(said.topic(), mood, antagonize, !ended);
+        // (no chorus over a story: they let the one telling it finish, and you ask about it)
+        return new Outcome(said.topic(), mood, antagonize, !ended && story == null);
     }
 
     /**
@@ -495,7 +568,7 @@ public class VillagerChat {
             DialogueLine line = selector.pickTopic(facts, "help", RAND, memory.recentLines);
             if (line != null) {
                 memory.remember(line.id);
-                pending.add(new Pending(villager, player, fill(line.text, player), "furious", true,
+                queue(new Pending(villager, player, fill(line.text, player), "furious", true,
                         REPLY_DELAY + 20));
             }
         }
@@ -640,7 +713,7 @@ public class VillagerChat {
         }
         memory.remember(line.id);
         String text = player != null ? fill(line.text, player) : line.text.replace("{player}", "friend");
-        pending.add(new Pending(v, player, text, mood, false, delay));
+        queue(new Pending(v, player, text, mood, false, delay));
         return true;
     }
 
@@ -677,9 +750,9 @@ public class VillagerChat {
 
     /** A villager will answer in a moment (after the usual pause), looking at the player meanwhile. */
     static void queueSay(Villager villager, ServerPlayer player, String text, String mood, boolean antagonized) {
-        villager.getNavigation().stop();
+        halt(villager, player.level().getGameTime());
         lookAt(villager, player);
-        pending.add(new Pending(villager, player, text, mood, antagonized, REPLY_DELAY));
+        queue(new Pending(villager, player, text, mood, antagonized, REPLY_DELAY));
     }
 
     /** The Shady Villager says something in chat (same form as any villager, with a low, muttering voice). */
@@ -694,6 +767,9 @@ public class VillagerChat {
         ShadySpawner.tick(server);
         VillagerGroups.tick(server);
         tickNods();
+        if (server.getTickCount() % 10 == 0 && !resumes.isEmpty()) {
+            resumeWalks(server.overworld().getGameTime());
+        }
         if (server.getTickCount() % 2 == 0 && !holding.isEmpty()) {
             holdVillagers();
         }
@@ -954,7 +1030,7 @@ public class VillagerChat {
         DialogueLine line = selector.pickTopic(f, topic, RAND, memory.recentLines);
         if (line != null) {
             memory.remember(line.id);
-            pending.add(new Pending(v, player, fill(line.text, player), mood, false, 4));
+            queue(new Pending(v, player, fill(line.text, player), mood, false, 4));
         }
     }
 

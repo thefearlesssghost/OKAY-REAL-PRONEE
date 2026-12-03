@@ -39,9 +39,9 @@
 # The picker and its scoring are in DialogueSelector.java; tools/DialogueSim.java tests this file.
 
 topics greet      | hello* how_are_you compliment weather business news offer_food night_chat apology followup chase_call chase_back
-topics antagonize | jab* insult_looks insult_smell insult_prices insult_brains insult_village mock_voice threat show_off tease_food night_taunt followup chase_taunt chase_shoo
+topics antagonize | jab* insult_looks insult_smell insult_prices insult_brains insult_village mock_voice threat show_off tease_food night_taunt followup chase_taunt chase_shoo interrupt
 topics goodbye    | goodbye
-topics villager   | dismiss ignoring help chased following chime backup g_bye g_dismiss g_standup g_standup_reply g_backdown g_backdown_reply g_run g_run_reply g_rally g_rally_reply hangout hangout_reply
+topics villager   | dismiss ignoring help chased following chime backup g_interrupt g_bye g_dismiss g_standup g_standup_reply g_backdown g_backdown_reply g_run g_run_reply g_rally g_rally_reply hangout hangout_reply
 
 # =====================================================================================================
 # WHAT YOU SAY: GREET
@@ -3364,3 +3364,56 @@ reply | ignoring | group=pair,trio,quad mood=annoyed | Don't answer him. Don't e
 reply | ignoring | group=pair,trio,quad mood=annoyed | La la la. All of us. La la la.
 reply | ignoring | group=pair,trio,quad mood=annoyed personality=proud | We do not recall granting you another audience. Collectively.
 reply | ignoring | group=pair,trio,quad mood=annoyed personality=grumpy | Talk to the golem. All of us agree.
+
+# ---- Interrupt: what you do instead of antagonizing a group (until they're annoyed). Light and silly, a small cost. ----
+antagonize | interrupt | group=pair,trio,quad | Sorry to interrupt! I'm not sorry, but it sounded polite.
+antagonize | interrupt | group=pair,trio,quad | Excuse me, excuse me, excuse me. Hi.
+antagonize | interrupt | group=pair,trio,quad | Don't mind me. I'm just interrupting. Carry on. Actually, don't.
+antagonize | interrupt | group=pair,trio,quad | Hold that thought. Drop it, actually. Mine's better.
+antagonize | interrupt | group=pair,trio,quad | Is this a private conversation? Because I'm listening anyway.
+antagonize | interrupt | group=pair,trio,quad | Quick, before you finish your sentence: hello!
+antagonize | interrupt | group=pair,trio,quad | Pardon me, I just have one very important question. Are you done yet?
+antagonize | interrupt | group=pair,trio,quad | I couldn't help but overhear. I tried REALLY hard to help it.
+antagonize | interrupt | group=pair,trio,quad | Sorry, sorry, go on. No wait, I've got a better story.
+antagonize | interrupt | group=pair | Two of you talking? Let me even the odds.
+antagonize | interrupt | group=trio,quad | A whole crowd! More people to interrupt!
+antagonize | interrupt | group=pair,trio,quad time=night | Pardon the interruption. Zombie report: none yet.
+antagonize | interrupt | group=pair,trio,quad weather=rain | Sorry to cut in, but you're all standing in the rain.
+
+reply | interrupt | group=pair,trio,quad mood=friendly | Ha! Rude! But welcome. Pull up a... nothing. Stand with us.
+reply | interrupt | group=pair,trio,quad mood=friendly | We were just getting to the good part! You can have the ending.
+reply | interrupt | group=pair,trio,quad mood=friendly | You've got terrible timing. We love it.
+reply | interrupt | group=pair,trio,quad mood=friendly | Oh good, we were running out of things to say to each other.
+reply | interrupt | group=pair,trio,quad mood=friendly personality=cheerful | Interrupt away! The more the merrier! Is that how it goes?
+reply | interrupt | group=pair,trio,quad mood=friendly personality=chatty | Oh, I was in the middle of... hang on. What was I saying? Doesn't matter. Hi!
+reply | interrupt | group=pair,trio,quad mood=friendly personality=proud | Most would be offended. I admire the confidence.
+reply | interrupt | group=pair,trio,quad mood=friendly time=night | Interrupt all you like. We were only talking about zombies anyway.
+reply | interrupt | group=pair,trio,quad mood=neutral | Hrmm. We were talking. Now we're not. Thanks for that.
+reply | interrupt | group=pair,trio,quad mood=neutral | Sure, we weren't busy. Only talking. Together. About something.
+reply | interrupt | group=pair,trio,quad mood=neutral | That was a very confident interruption. Seven out of ten.
+reply | interrupt | group=pair,trio,quad mood=neutral | We were mid-sentence. We'll have to start again. Where were we?
+reply | interrupt | group=pair,trio,quad mood=neutral personality=shy | ...Um. I think I was speaking. Was I speaking? I'll stop.
+reply | interrupt | group=pair,trio,quad mood=neutral personality=grumpy | Do you do this to everyone, or are we special?
+reply | interrupt | group=pair,trio,quad mood=neutral job=librarian | Shh! That's what the rule is for. Interrupting is against it.
+reply | interrupt | group=pair,trio,quad mood=neutral weather=rain | We were standing in the rain talking. You've doubled the misery.
+reply | interrupt | group=pair,trio,quad mood=annoyed | That's the third time you've cut us off. We're counting.
+reply | interrupt | group=pair,trio,quad mood=annoyed | Excuse YOU. We were speaking.
+reply | interrupt | group=pair,trio,quad mood=annoyed | You have two ears and one mouth. Use them in that ratio.
+reply | interrupt | group=pair,trio,quad mood=annoyed personality=proud | I have never been so rudely interrupted. Well, once. By you.
+reply | interrupt | group=pair,trio,quad mood=annoyed personality=grumpy | Seriously? Right now? Of all the moments?
+reply | interrupt | group=pair,trio,quad mood=annoyed personality=chatty | And I was GOING to say — oh, never mind. It's gone now. Thanks.
+reply | interrupt | group=pair,trio,quad mood=annoyed last=antagonize | First the insults, now the interrupting. You're on a streak.
+reply | interrupt | group=pair,trio,quad mood=annoyed time=night | It's night, we're scared, and you're being annoying. Choose one.
+
+# a neighbour reacts to the interruption
+reply | g_interrupt | group=pair,trio,quad mood=friendly | Who was talking? Was it me?
+reply | g_interrupt | group=pair,trio,quad mood=friendly | I'd say it was rude, but it was also kind of funny.
+reply | g_interrupt | group=pair,trio,quad mood=friendly | Wait, I was about to say that! Same thing, right?
+reply | g_interrupt | group=pair,trio,quad mood=friendly personality=cheerful | Let them in! There's room for everyone!
+reply | g_interrupt | group=pair,trio,quad mood=neutral | I was going somewhere with that. I'll never know where.
+reply | g_interrupt | group=pair,trio,quad mood=neutral | Hrmm. You get one of those. Per day.
+reply | g_interrupt | group=pair,trio,quad mood=neutral | Don't encourage them. They'll do it again.
+reply | g_interrupt | group=pair,trio,quad mood=neutral personality=shy | ...I wasn't going to say anything anyway. Don't mind me.
+reply | g_interrupt | group=pair,trio,quad mood=annoyed | Right? The nerve!
+reply | g_interrupt | group=pair,trio,quad mood=annoyed | Say something. No, wait, don't. They'll interrupt that too.
+reply | g_interrupt | group=pair,trio,quad mood=annoyed personality=grumpy | I told you. Didn't I tell you? They always do this.

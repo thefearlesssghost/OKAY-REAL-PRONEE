@@ -57,5 +57,6 @@
   "talk.pronemod.group.2": "Pair of villagers",
   "talk.pronemod.group.3": "Trio of villagers",
   "talk.pronemod.group.4": "Quartet of villagers",
-  "talk.pronemod.notalking.group": "The villagers aren't talking to you right now"
+  "talk.pronemod.notalking.group": "The villagers aren't talking to you right now",
+  "talk.pronemod.interrupt": "Interrupt"
 }

@@ -279,7 +279,8 @@ public final class VillagerGroups {
             }
         }
         java.util.Collections.shuffle(mates, RAND);
-        String chorus = antagonized ? "backup" : topic.equals("goodbye") ? "g_bye" : "chime";
+        String chorus = topic.equals("interrupt") ? "g_interrupt" : antagonized ? "backup"
+                : topic.equals("goodbye") ? "g_bye" : "chime";
         for (int i = 0; i < extras; i++) {
             VillagerChat.speakTopic(mates.get(i), player, chorus, null,
                     VillagerChat.REPLY_DELAY + 26 * (i + 1) + RAND.nextInt(10));
