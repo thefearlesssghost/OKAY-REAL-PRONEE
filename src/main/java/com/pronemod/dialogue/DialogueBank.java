@@ -39,15 +39,19 @@ public final class DialogueBank {
     public final List<String> errors = new ArrayList<String>();
 
     public static DialogueBank load(InputStream in) throws IOException {
-        DialogueBank bank = new DialogueBank();
+        return new DialogueBank().read(in);
+    }
+
+    /** Adds the rows of another file (the event lines live in their own file) to this bank. */
+    public DialogueBank read(InputStream in) throws IOException {
         BufferedReader reader = new BufferedReader(new InputStreamReader(in, StandardCharsets.UTF_8));
         String row;
         int n = 0;
         while ((row = reader.readLine()) != null) {
             n++;
-            bank.parse(row, n);
+            parse(row, n);
         }
-        return bank;
+        return this;
     }
 
     public String directionOf(String topic) {

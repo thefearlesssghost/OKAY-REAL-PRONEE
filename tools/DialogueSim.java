@@ -94,6 +94,15 @@ public final class DialogueSim {
         VOCAB.put("humor", set("dry", "sincere"));
         VOCAB.put("callback", set("sword", "bow", "axe", "emerald", "diamond", "flower", "bread", "book", "map",
                 "fishing_rod", "pickaxe", "fish", "cake", "torch", "shears", "potion", "hoe", "golden_apple"));
+        // random-event tags (events.txt, scenarios.txt)
+        VOCAB.put("event", set("requests", "trade", "drama", "comedy", "mystery", "nature", "danger"));
+        VOCAB.put("past", set("requests", "trade", "drama", "comedy", "mystery", "nature", "danger"));
+        VOCAB.put("outcome", set("helped", "refused", "failed"));
+        VOCAB.put("mechanic", set("carry", "find", "supply", "escort", "choice"));
+        VOCAB.put("choice", set("a", "b"));
+        VOCAB.put("biome", set("plains", "forest", "desert", "snow", "taiga", "savanna", "jungle", "swamp",
+                "badlands", "mountain", "shore"));
+        VOCAB.put("scenario", new HashSet<String>());
         VOCAB.put("awkward", set("mild", "very"));
         VOCAB.put("chase", set("you", "it"));
         VOCAB.put("dealer", set("smooth", "twitchy", "showman"));
@@ -713,11 +722,8 @@ public final class DialogueSim {
         return t;
     }
 
-    public static void main(String[] args) throws IOException {
-        String path = args.length > 0 ? args[0] : "src/main/resources/assets/pronemod/dialogue/lines.txt";
-        int generations = args.length > 1 ? Integer.parseInt(args[1]) : 1000;
-        String reportPath = args.length > 2 ? args[2] : "tools/sim_report.md";
-
+    /** lines.txt plus the event lines and scenarios next to it (their ids become valid scenario= values). */
+    static DialogueBank loadBank(String path) throws IOException {
         DialogueBank bank;
         InputStream in = new FileInputStream(path);
         try {
@@ -725,6 +731,42 @@ public final class DialogueSim {
         } finally {
             in.close();
         }
+        java.io.File dir = new java.io.File(path).getAbsoluteFile().getParentFile();
+        java.io.File events = new java.io.File(dir, "events.txt");
+        if (events.exists()) {
+            InputStream ev = new FileInputStream(events);
+            try {
+                bank.read(ev);
+            } finally {
+                ev.close();
+            }
+        }
+        java.io.File scenarios = new java.io.File(dir, "scenarios.txt");
+        if (scenarios.exists()) {
+            InputStream sc = new FileInputStream(scenarios);
+            try {
+                com.pronemod.dialogue.ScenarioBank sb = com.pronemod.dialogue.ScenarioBank.load(sc);
+                for (String e : sb.errors) {
+                    bank.errors.add("scenarios.txt " + e);
+                }
+                Set<String> ids = new HashSet<String>();
+                for (com.pronemod.dialogue.Scenario x : sb.scenarios) {
+                    ids.add(x.id);
+                }
+                VOCAB.put("scenario", ids);
+            } finally {
+                sc.close();
+            }
+        }
+        return bank;
+    }
+
+    public static void main(String[] args) throws IOException {
+        String path = args.length > 0 ? args[0] : "src/main/resources/assets/pronemod/dialogue/lines.txt";
+        int generations = args.length > 1 ? Integer.parseInt(args[1]) : 1000;
+        String reportPath = args.length > 2 ? args[2] : "tools/sim_report.md";
+
+        DialogueBank bank = loadBank(path);
         DialogueSim sim = new DialogueSim(bank);
         List<String> report = new ArrayList<String>();
         report.add("# Villager dialogue simulation report");

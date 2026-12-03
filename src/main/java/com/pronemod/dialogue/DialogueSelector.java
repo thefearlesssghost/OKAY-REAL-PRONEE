@@ -482,6 +482,12 @@ public final class DialogueSelector {
                 score += 3;
             } else if (key.equals("time") || key.equals("weather")) {
                 score += 2;
+            } else if (key.equals("scenario")) {
+                score += 6; // a line written for this very scenario beats the category's general ones
+            } else if (key.equals("past") || key.equals("outcome")) {
+                score += 3;
+            } else if (key.equals("biome") || key.equals("choice") || key.equals("event")) {
+                score += 1;
             } else if (key.equals("story") || key.equals("ask") || key.equals("callback")) {
                 score += 3;
             } else if (key.equals("awkward") || key.equals("dealer") || key.equals("chase")

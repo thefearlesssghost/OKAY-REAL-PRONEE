@@ -38,6 +38,7 @@
 #   awkward  mild, very           (you keep greeting: 4th greeting in a row, 6th and on)
 #   lean     warm, cool           (neutral, but nearly friendly / nearly annoyed)
 #   story    the story this villager just told you      ask  the question you just asked about it
+#   scenario, event, mechanic, choice, past, outcome, biome: random-event tags (see events.txt)
 #   sets=key:value is not a condition: saying the line makes key=value true (opens a story, asks a question)
 #
 # Replies without a mood are never used by a furious villager (they only run). {player} is your name.
@@ -46,7 +47,7 @@
 topics greet      | hello* how_are_you compliment weather business news offer_food night_chat apology followup chase_call chase_back
 topics antagonize | jab* insult_looks insult_smell insult_prices insult_brains insult_village mock_voice threat show_off tease_food night_taunt followup chase_taunt chase_shoo interrupt
 topics goodbye    | goodbye
-topics villager   | dismiss ignoring help chased following chime backup g_interrupt g_bye g_dismiss g_standup g_standup_reply g_backdown g_backdown_reply g_run g_run_reply g_rally g_rally_reply hangout hangout_reply overheard overheard_you overheard_reply overheard_end route_start route_blocked route_rain route_danger route_curious duet duet_reply duet_end aside straight wit_respect joke_gossip joke_gossip_reply beg_call beg_ask beg_thanks beg_tip beg_refused beg_bye beg_giveup lost_ask lost_wait lost_thanks lost_rude lost_bye lost_giveup rude_insult rude_reply rude_you rude_greet rude_back rude_bye rude_end
+topics villager   | dismiss ignoring help chased following chime backup g_interrupt g_bye g_dismiss g_standup g_standup_reply g_backdown g_backdown_reply g_run g_run_reply g_rally g_rally_reply hangout hangout_reply overheard overheard_you overheard_reply overheard_end route_start route_blocked route_rain route_danger route_curious duet duet_reply duet_end aside straight wit_respect joke_gossip joke_gossip_reply beg_call beg_ask beg_thanks beg_tip beg_refused beg_bye beg_giveup lost_ask lost_wait lost_thanks lost_rude lost_bye lost_giveup rude_insult rude_reply rude_you rude_greet rude_back rude_bye rude_end ev_ask ev_yes ev_no ev_nudge ev_hint ev_wait ev_done ev_receive ev_late ev_after
 
 # =====================================================================================================
 # WHAT YOU SAY: GREET

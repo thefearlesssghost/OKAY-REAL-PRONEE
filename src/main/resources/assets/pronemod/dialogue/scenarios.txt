@@ -1,0 +1,108 @@
+# Prone random-event scenarios. One per row: scenario | id | category | mechanic | when | params
+#
+# mechanics:  carry   a parcel to another villager (item, label, say, target jobs or "any", pay)
+#             find    a lost thing hidden nearby (item, label, say, terrain flat/ridge/shore, pay)
+#             supply  something they need from your hands (want ids, * wildcards, count, say; pay and/or give, givecount)
+#             escort  walk them home (pay)
+#             choice  greet = a, antagonize = b (pa/pb emeralds, fa/fb opinion change)
+# when:       weather (clear rain thunder)  biome (plains forest desert snow taiga savanna jungle swamp badlands
+#             mountain shore)  time (day night)  mood (friendly neutral annoyed)  job  personality  humor
+# Every line the scenario speaks lives in events.txt, locked to it with scenario=<id> (or event=<category>).
+
+# ===== REQUESTS: errands, lost things, walking someone home =====
+scenario | bread_run      | requests | carry  | time=day mood=friendly,neutral | item:bread label:Warm_Loaf say:a_warm_loaf target:farmer,butcher,shepherd pay:2-3
+scenario | fish_parcel    | requests | carry  | biome=plains,swamp,shore,jungle weather=clear | item:cooked_cod label:Wrapped_Fish say:a_wrapped_fish target:fisherman,butcher,cleric pay:2-3
+scenario | cold_remedy    | requests | carry  | weather=rain,thunder mood=friendly,neutral | item:potion label:Cold_Remedy say:a_bottle_of_cold_remedy target:cleric,librarian pay:3-4
+scenario | seed_sack      | requests | carry  | biome=plains,savanna,forest time=day | item:wheat_seeds label:Seed_Sack say:a_sack_of_seed target:farmer pay:2-3
+scenario | sealed_letter  | requests | carry  | mood=friendly,neutral | item:paper label:Sealed_Letter say:a_sealed_letter target:librarian,cartographer,cleric pay:2-4
+scenario | toy_horse      | requests | find   | time=day weather=clear mood=friendly,neutral | item:stick label:Wooden_Horse say:a_wooden_horse terrain:flat pay:2-3
+scenario | cat_collar     | requests | find   | biome=plains,forest,swamp,jungle,shore mood=friendly,neutral | item:name_tag label:Cat's_Collar say:the_cat's_collar terrain:shore pay:2-3
+scenario | home_by_dark   | requests | escort | time=night mood=friendly,neutral | pay:2-3
+scenario | storm_walk     | requests | escort | weather=rain,thunder mood=friendly,neutral | pay:2-3
+scenario | need_a_light   | requests | supply | time=night mood=friendly,neutral | want:lantern,torch,soul_torch count:1 say:a_light pay:2
+scenario | blanket_wool   | requests | supply | biome=snow,taiga,mountain mood=friendly,neutral | want:*_wool count:2 say:wool_for_a_blanket pay:3
+scenario | hungry_hands   | requests | supply | time=day mood=friendly,neutral | want:bread,baked_potato,cooked_beef,cooked_porkchop count:2 say:something_hot_to_eat pay:2
+
+# ===== TRADE: peddlers, buyers, hagglers =====
+scenario | spice_peddler  | trade | supply | biome=desert,badlands,savanna,jungle time=day mood=friendly,neutral | want:emerald count:2 say:two_emeralds give:cocoa_beans givecount:6
+scenario | fur_trader     | trade | supply | biome=snow,taiga,mountain mood=friendly,neutral | want:emerald count:3 say:three_emeralds give:leather givecount:4
+scenario | fish_seller    | trade | supply | biome=plains,swamp,shore,forest time=day mood=friendly,neutral | want:emerald count:1 say:one_emerald give:cooked_salmon givecount:4
+scenario | honey_jar      | trade | supply | biome=plains,forest,savanna weather=clear time=day mood=friendly,neutral | want:emerald count:2 say:two_emeralds give:honey_bottle givecount:2
+scenario | rain_hat       | trade | supply | weather=rain,thunder mood=friendly,neutral | want:emerald count:3 say:three_emeralds give:leather_helmet givecount:1
+scenario | cactus_deal    | trade | supply | biome=desert,badlands mood=friendly,neutral | want:emerald count:1 say:one_emerald give:cactus givecount:5
+scenario | wheat_buyer    | trade | supply | biome=plains,savanna,forest,taiga time=day mood=friendly,neutral | want:wheat count:8 say:eight_wheat pay:3
+scenario | coal_buyer     | trade | supply | biome=snow,taiga,mountain mood=friendly,neutral | want:coal,charcoal count:6 say:six_coal pay:3
+scenario | carrot_price   | trade | choice | time=day | pa:1-2 pb:0 fa:2 fb:-1
+scenario | cheap_hat      | trade | choice | weather=clear | pa:1-2 pb:0 fa:2 fb:-1
+scenario | overpriced_bell | trade | choice | mood=friendly,neutral,annoyed | pa:1 pb:0 fa:2 fb:-1
+scenario | bargain_boots  | trade | choice | weather=rain,thunder | pa:1-2 pb:0 fa:2 fb:-1
+
+# ===== DRAMA: village disputes, you pick a side =====
+scenario | fence_feud     | drama | choice | job=farmer,shepherd,none time=day | pa:1-2 pb:0 fa:2 fb:-2
+scenario | bell_rota      | drama | choice | time=day | pa:1-2 pb:0 fa:2 fb:-2
+scenario | borrowed_axe   | drama | choice | job=toolsmith,mason,butcher,weaponsmith,armorer,leatherworker | pa:1-2 pb:0 fa:2 fb:-2
+scenario | wedding_snub   | drama | choice | mood=friendly,neutral,annoyed | pa:1 pb:0 fa:2 fb:-2
+scenario | rumour_about_you | drama | choice | mood=neutral,annoyed | pa:0 pb:0 fa:1 fb:-2
+scenario | wheat_boundary | drama | choice | biome=plains,savanna,forest time=day | pa:1-2 pb:0 fa:2 fb:-2
+scenario | noisy_neighbour | drama | choice | time=night | pa:1 pb:0 fa:2 fb:-2
+scenario | shared_well    | drama | choice | weather=clear time=day | pa:1-2 pb:0 fa:2 fb:-2
+scenario | stolen_credit  | drama | choice | job=librarian,cartographer,cleric,fletcher,fisherman | pa:1-2 pb:0 fa:2 fb:-2
+scenario | market_stall   | drama | choice | time=day | pa:1-2 pb:0 fa:2 fb:-2
+scenario | rooster_dispute | drama | choice | time=day personality=grumpy,proud,chatty | pa:1 pb:0 fa:2 fb:-2
+scenario | roof_cat_ruling | drama | choice | weather=clear | pa:1 pb:0 fa:2 fb:-2
+
+# ===== COMEDY: villagers being villagers =====
+scenario | golem_belief   | comedy | choice | time=day | pa:1 pb:0 fa:2 fb:-1
+scenario | proposal_practice | comedy | choice | mood=friendly,neutral | pa:1-2 pb:0 fa:3 fb:-1
+scenario | talent_show    | comedy | supply | time=day mood=friendly,neutral | want:poppy,dandelion,cornflower,blue_orchid,allium,azure_bluet,oxeye_daisy,lily_of_the_valley count:1 say:a_flower_for_the_stage pay:2
+scenario | prankster_confession | comedy | choice | mood=friendly,neutral,annoyed | pa:1 pb:0 fa:2 fb:-1
+scenario | hat_contest    | comedy | choice | weather=clear time=day | pa:1 pb:0 fa:2 fb:-1
+scenario | rain_dance     | comedy | choice | weather=rain,thunder | pa:1 pb:0 fa:2 fb:-1
+scenario | snow_sculpture | comedy | choice | biome=snow,taiga,mountain | pa:1 pb:0 fa:2 fb:-1
+scenario | sunburn_pride  | comedy | choice | biome=desert,badlands,savanna weather=clear time=day | pa:1 pb:0 fa:2 fb:-1
+scenario | secret_recipe  | comedy | supply | time=day mood=friendly,neutral | want:baked_potato,bread,cookie,pumpkin_pie,cake count:1 say:a_taste_test pay:2
+scenario | whisper_day    | comedy | choice | mood=friendly,neutral | pa:1 pb:0 fa:2 fb:-1
+scenario | chicken_trial  | comedy | choice | biome=plains,forest,savanna,swamp time=day | pa:1 pb:0 fa:2 fb:-1
+scenario | night_karaoke  | comedy | choice | time=night | pa:1 pb:0 fa:2 fb:-1
+
+# ===== MYSTERY: things that don't add up =====
+scenario | bell_clapper   | mystery | find | time=day mood=friendly,neutral | item:iron_nugget label:Bell_Clapper say:the_bell's_clapper terrain:flat pay:3-4
+scenario | rusted_key     | mystery | find | biome=plains,swamp,shore,jungle,forest mood=friendly,neutral | item:tripwire_hook label:Rusted_Key say:an_old_rusted_key terrain:shore pay:3-4
+scenario | torn_map_page   | mystery | find | biome=mountain,plains,taiga,snow,badlands mood=friendly,neutral | item:paper label:Torn_Map_Page say:half_a_torn_map terrain:ridge pay:3-4
+scenario | humming_shard   | mystery | find | time=night mood=friendly,neutral | item:amethyst_shard label:Humming_Shard say:a_shard_that_hums terrain:flat pay:3-5
+scenario | hooded_stranger | mystery | choice | time=night | pa:1-2 pb:0 fa:2 fb:-1
+scenario | overnight_shrine | mystery | choice | time=day | pa:1-2 pb:0 fa:2 fb:-1
+scenario | wrong_footprints | mystery | choice | weather=rain,clear time=day | pa:1 pb:0 fa:2 fb:-1
+scenario | missing_pie     | mystery | choice | time=day | pa:1 pb:0 fa:2 fb:-1
+scenario | whispering_well | mystery | choice | time=night mood=friendly,neutral | pa:1-2 pb:0 fa:2 fb:-1
+scenario | moved_scarecrow | mystery | choice | biome=plains,savanna,forest,taiga time=day | pa:1 pb:0 fa:2 fb:-1
+scenario | locked_door     | mystery | choice | mood=friendly,neutral | pa:1 pb:0 fa:2 fb:-1
+scenario | baker_ghost     | mystery | choice | time=night | pa:1 pb:0 fa:2 fb:-1
+
+# ===== NATURE: weather, animals, land =====
+scenario | first_snow_cocoa | nature | supply | biome=snow,taiga weather=clear,rain mood=friendly,neutral | want:baked_potato,mushroom_stew,pumpkin_pie,cookie count:1 say:something_warm pay:2
+scenario | dry_well       | nature | supply | biome=desert,badlands,savanna weather=clear time=day mood=friendly,neutral | want:water_bucket count:1 say:a_bucket_of_water give:bucket givecount:1 pay:3
+scenario | mud_boards     | nature | supply | biome=swamp,jungle,plains,forest weather=rain,thunder mood=friendly,neutral | want:*_planks count:4 say:four_planks_for_the_mud pay:3
+scenario | shade_cloth    | nature | supply | biome=desert,badlands,savanna weather=clear time=day mood=friendly,neutral | want:*_carpet count:2 say:two_carpets_for_shade pay:3
+scenario | lost_lamb      | nature | find | biome=mountain,plains,taiga,snow,savanna mood=friendly,neutral | item:bell label:Lamb's_Bell say:the_lamb's_bell terrain:ridge pay:3-4
+scenario | net_float      | nature | find | biome=plains,swamp,shore,jungle,forest mood=friendly,neutral | item:string label:Net_Float say:a_net_float terrain:shore pay:2-3
+scenario | sun_hat        | nature | find | weather=clear time=day mood=friendly,neutral | item:leather_helmet label:Sun_Hat say:a_sun_hat terrain:ridge pay:2-3
+scenario | runaway_kite   | nature | find | weather=clear time=day mood=friendly,neutral | item:paper label:Runaway_Kite say:a_runaway_kite terrain:ridge pay:2-3
+scenario | snow_joy       | nature | choice | biome=snow,taiga,mountain | pa:1 pb:0 fa:2 fb:-1
+scenario | puddle_ruling  | nature | choice | weather=rain time=day | pa:1 pb:0 fa:2 fb:-1
+scenario | heat_dread     | nature | choice | biome=desert,badlands,savanna weather=clear | pa:1 pb:0 fa:2 fb:-1
+scenario | thunder_nerves | nature | choice | weather=thunder | pa:1 pb:0 fa:2 fb:-1
+
+# ===== DANGER: trouble nearby =====
+scenario | sick_neighbour | danger | supply | mood=friendly,neutral | want:golden_apple count:1 say:a_golden_apple pay:5
+scenario | sore_throat    | danger | supply | weather=rain,thunder,clear mood=friendly,neutral | want:honey_bottle count:1 say:a_little_honey pay:3
+scenario | gate_torches   | danger | supply | time=night mood=friendly,neutral | want:torch,soul_torch,lantern count:4 say:four_torches_for_the_gate pay:3
+scenario | watch_arrows   | danger | supply | mood=friendly,neutral | want:arrow count:8 say:eight_arrows pay:3
+scenario | zombie_on_path | danger | escort | time=night mood=friendly,neutral | pay:3-4
+scenario | scout_scare    | danger | escort | time=day mood=friendly,neutral | pay:3-4
+scenario | zombie_sighting | danger | choice | time=night | pa:1-2 pb:0 fa:2 fb:-2
+scenario | pillager_scout | danger | choice | time=day | pa:1-2 pb:0 fa:2 fb:-2
+scenario | creeper_hole   | danger | choice | time=day | pa:1 pb:0 fa:2 fb:-2
+scenario | lightning_fire | danger | choice | weather=thunder | pa:1-2 pb:0 fa:2 fb:-2
+scenario | wolf_howls     | danger | choice | time=night biome=taiga,snow,forest,plains | pa:1 pb:0 fa:2 fb:-2
+scenario | bridge_unsafe  | danger | choice | weather=rain,thunder,clear | pa:1 pb:0 fa:2 fb:-2

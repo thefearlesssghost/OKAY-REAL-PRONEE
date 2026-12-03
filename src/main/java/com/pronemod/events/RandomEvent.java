@@ -30,6 +30,21 @@ public abstract class RandomEvent {
     /** A short name for the event kind ("beggar", "lost", "rude"). */
     public abstract String id();
 
+    /** Extra facts the villager's lines are picked with (a scenario's tags lock its dialogue to it). */
+    protected Map<String, String> extra() {
+        return Map.of();
+    }
+
+    /** A second villager taking part (it carries the Event tag too), or null. */
+    protected net.minecraft.world.entity.npc.Villager partner() {
+        return null;
+    }
+
+    /** The player talked to the partner. Return true if the event took it. */
+    protected boolean onPartnerTalk(ServerPlayer player, int action, long now) {
+        return false;
+    }
+
     /** Every half second or so. */
     protected abstract void tick(ServerLevel level, long now);
 
@@ -65,12 +80,12 @@ public abstract class RandomEvent {
     /** The villager says something to a player. */
     protected final void say(ServerPlayer player, String topic, Map<String, String> subs, int delay) {
         VillagerChat.lookAt(villager, player);
-        VillagerChat.speakWith(villager, player, topic, Map.of(), delay, false, subs);
+        VillagerChat.speakWith(villager, player, topic, extra(), delay, false, subs);
     }
 
     /** The villager says something for anyone near to overhear (about a player, or nobody). */
     protected final void murmur(ServerPlayer about, String topic, Map<String, String> subs) {
-        VillagerChat.speakWith(villager, about, topic, Map.of(), 0, true, subs);
+        VillagerChat.speakWith(villager, about, topic, extra(), 0, true, subs);
     }
 
     /** Your standing with this villager changes. */

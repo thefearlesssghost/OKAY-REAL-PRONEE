@@ -225,7 +225,14 @@ public class VillagerChat {
         }
     }
 
-    /** Reads assets/pronemod/dialogue/lines.txt from the mod jar. */
+    private static com.pronemod.dialogue.ScenarioBank scenarioBank;
+
+    /** The random-event scenarios (null if they couldn't be read: only the three basic events run). */
+    public static com.pronemod.dialogue.ScenarioBank scenarios() {
+        return scenarioBank;
+    }
+
+    /** Reads assets/pronemod/dialogue/lines.txt (and events.txt, scenarios.txt) from the mod jar. */
     public static void load(Logger log) {
         try (InputStream in = VillagerChat.class.getResourceAsStream("/assets/pronemod/dialogue/lines.txt")) {
             if (in == null) {
@@ -233,6 +240,20 @@ public class VillagerChat {
                 return;
             }
             DialogueBank bank = DialogueBank.load(in);
+            try (InputStream ev = VillagerChat.class.getResourceAsStream("/assets/pronemod/dialogue/events.txt")) {
+                if (ev != null) {
+                    bank.read(ev);
+                }
+            }
+            try (InputStream sc = VillagerChat.class.getResourceAsStream("/assets/pronemod/dialogue/scenarios.txt")) {
+                if (sc != null) {
+                    scenarioBank = com.pronemod.dialogue.ScenarioBank.load(sc);
+                    for (String error : scenarioBank.errors) {
+                        log.warn("Event scenarios, line " + error);
+                    }
+                    log.info("Loaded " + scenarioBank.scenarios.size() + " random event scenarios");
+                }
+            }
             for (String error : bank.errors) {
                 log.warn("Villager dialogue, line " + error);
             }
@@ -833,6 +854,9 @@ public class VillagerChat {
         if (reply.conditions.containsKey("callback")) {
             o.callback = null; // delivered
         }
+        if (reply.conditions.containsKey("past")) {
+            VillagerMemory.eventBroughtUp(o); // they've mentioned it now
+        }
         if (!isDry(reply)) {
             return;
         }
@@ -1421,6 +1445,12 @@ public class VillagerChat {
         if (convo != null) {
             if (convo.last == null) {
                 f.add("last", "none"); // nothing said yet this conversation: the very first words
+                // a random event they had with you lately, and how it went
+                String past = VillagerMemory.pastEvent(opinion, now);
+                if (past != null) {
+                    f.add("past", past);
+                    f.add("outcome", VillagerMemory.pastOutcome(opinion));
+                }
                 // a wit's running bit: you're holding what they joked about last time
                 if (opinion.callback != null && now - opinion.callbackAt >= 1200L
                         && now - opinion.callbackAt < 240000L) {

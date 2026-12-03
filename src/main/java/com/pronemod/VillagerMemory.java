@@ -51,6 +51,10 @@ public class VillagerMemory {
         /** The held item of the last joke this villager made at you (a running bit), and when (saved). */
         String callback;
         long callbackAt = Long.MIN_VALUE / 2;
+        /** The last random event this villager had with you: its category and how it went (saved). */
+        String lastEvent;
+        String lastOutcome;
+        long lastEventAt = Long.MIN_VALUE / 2;
 
         /** A copy of this opinion with another score: how a group sees you (everyone's average) for what it says. */
         public Opinion view(int withScore) {
@@ -67,6 +71,9 @@ public class VillagerMemory {
             o.heardGoodAt = heardGoodAt;
             o.callback = callback;
             o.callbackAt = callbackAt;
+            o.lastEvent = lastEvent;
+            o.lastOutcome = lastOutcome;
+            o.lastEventAt = lastEventAt;
             return o;
         }
 
@@ -80,8 +87,12 @@ public class VillagerMemory {
                 Codec.LONG.optionalFieldOf("heardBad", Long.MIN_VALUE / 2).forGetter(o -> o.heardBadAt),
                 Codec.LONG.optionalFieldOf("heardGood", Long.MIN_VALUE / 2).forGetter(o -> o.heardGoodAt),
                 Codec.STRING.optionalFieldOf("callback", "").forGetter(o -> o.callback == null ? "" : o.callback),
-                Codec.LONG.optionalFieldOf("callbackAt", Long.MIN_VALUE / 2).forGetter(o -> o.callbackAt)
-        ).apply(i, (score, updated, shopped, witnessed, insults, kindness, heardBad, heardGood, callback, callbackAt) -> {
+                Codec.LONG.optionalFieldOf("callbackAt", Long.MIN_VALUE / 2).forGetter(o -> o.callbackAt),
+                Codec.STRING.optionalFieldOf("lastEvent", "").forGetter(o -> o.lastEvent == null ? "" : o.lastEvent),
+                Codec.STRING.optionalFieldOf("lastOutcome", "").forGetter(o -> o.lastOutcome == null ? "" : o.lastOutcome),
+                Codec.LONG.optionalFieldOf("lastEventAt", Long.MIN_VALUE / 2).forGetter(o -> o.lastEventAt)
+        ).apply(i, (score, updated, shopped, witnessed, insults, kindness, heardBad, heardGood, callback, callbackAt,
+                    lastEvent, lastOutcome, lastEventAt) -> {
             Opinion o = new Opinion();
             o.score = score;
             o.updated = updated;
@@ -93,6 +104,9 @@ public class VillagerMemory {
             o.heardGoodAt = heardGood;
             o.callback = callback.isEmpty() ? null : callback;
             o.callbackAt = callbackAt;
+            o.lastEvent = lastEvent.isEmpty() ? null : lastEvent;
+            o.lastOutcome = lastOutcome.isEmpty() ? null : lastOutcome;
+            o.lastEventAt = lastEventAt;
             return o;
         }));
     }
@@ -217,6 +231,33 @@ public class VillagerMemory {
             default -> 8;
         };
         return roll < chance;
+    }
+
+    /** Ticks an event is remembered for (two days), and the shortest wait before they bring it up. */
+    public static final long EVENT_MEMORY_TICKS = 48000L;
+
+    /** This villager remembers how a random event went with you: "requests", "helped". */
+    public static void noteEvent(Villager villager, Player player, long now, String category, String outcome) {
+        Opinion o = get(villager).opinion(player, now);
+        o.lastEvent = category;
+        o.lastOutcome = outcome;
+        o.lastEventAt = now;
+    }
+
+    /** The category of a recent event worth bringing up, or null. */
+    public static String pastEvent(Opinion o, long now) {
+        return o.lastEvent != null && o.lastOutcome != null && now - o.lastEventAt >= 600L
+                && now - o.lastEventAt < EVENT_MEMORY_TICKS ? o.lastEvent : null;
+    }
+
+    public static String pastOutcome(Opinion o) {
+        return o.lastOutcome;
+    }
+
+    /** They've brought it up: it's said. */
+    public static void eventBroughtUp(Opinion o) {
+        o.lastEvent = null;
+        o.lastOutcome = null;
     }
 
     /** How many exchanges they'll put up with before ending the conversation. */

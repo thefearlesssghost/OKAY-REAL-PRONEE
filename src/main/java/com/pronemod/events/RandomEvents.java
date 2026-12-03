@@ -26,6 +26,10 @@ import net.minecraft.world.entity.schedule.Activity;
 public final class RandomEvents {
     private static final Random RAND = new Random();
     private static final Map<UUID, RandomEvent> active = new HashMap<>();
+    /** The second villager of an event (the one a parcel goes to), by UUID. */
+    private static final Map<UUID, RandomEvent> partners = new HashMap<>();
+    /** The scenarios used lately, so the same one doesn't come round again soon. */
+    private static final java.util.ArrayDeque<String> recentScenarios = new java.util.ArrayDeque<>();
     private static long nextAt;
 
     private RandomEvents() {
@@ -33,18 +37,26 @@ public final class RandomEvents {
 
     /** Whether this villager is in the middle of an event (it carries the Event tag). */
     public static boolean tagged(Villager v) {
-        return !active.isEmpty() && active.containsKey(v.getUUID());
+        return (!active.isEmpty() && active.containsKey(v.getUUID()))
+                || (!partners.isEmpty() && partners.containsKey(v.getUUID()));
     }
 
     public static void clear() {
         active.clear();
+        partners.clear();
+        recentScenarios.clear();
         nextAt = 0L;
     }
 
     /** The player talked to a villager: an event gets first say. Returns true if it took the talk. */
     public static boolean onTalk(ServerPlayer player, Villager v, int action) {
+        long now = v.level().getGameTime();
         RandomEvent e = active.get(v.getUUID());
-        return e != null && e.onTalk(player, action, v.level().getGameTime());
+        if (e != null) {
+            return e.onTalk(player, action, now);
+        }
+        RandomEvent p = partners.get(v.getUUID());
+        return p != null && p.onPartnerTalk(player, action, now);
     }
 
     public static void tick(MinecraftServer server) {
@@ -69,6 +81,7 @@ public final class RandomEvents {
             }
         }
         active.clear();
+        partners.clear();
     }
 
     private static void update() {
@@ -76,6 +89,9 @@ public final class RandomEvents {
             Villager v = e.villager;
             if (!(v.level() instanceof ServerLevel level)) {
                 active.remove(v.getUUID());
+                if (e.partner() != null) {
+                    partners.remove(e.partner().getUUID());
+                }
                 continue;
             }
             long now = level.getGameTime();
@@ -91,6 +107,9 @@ public final class RandomEvents {
             if (e.done()) {
                 e.cleanup(level);
                 active.remove(v.getUUID());
+                if (e.partner() != null) {
+                    partners.remove(e.partner().getUUID());
+                }
             }
         }
     }
@@ -126,6 +145,9 @@ public final class RandomEvents {
             RandomEvent ev = make(level, pool, now);
             if (ev != null) {
                 active.put(ev.villager.getUUID(), ev);
+                if (ev.partner() != null) {
+                    partners.put(ev.partner().getUUID(), ev);
+                }
                 nextAt = now + (long) (cfg.eventGap * 1200L * (0.5D + RAND.nextDouble()));
             }
             return;
@@ -152,6 +174,12 @@ public final class RandomEvents {
     private static RandomEvent make(ServerLevel level, List<Villager> pool, long now) {
         if (pool.isEmpty()) {
             return null;
+        }
+        if (VillagerChat.scenarios() != null && RAND.nextInt(100) < 75) {
+            RandomEvent sc = ScenarioEvent.create(level, pool, now, RAND, recentScenarios);
+            if (sc != null) {
+                return sc;
+            }
         }
         int roll = RAND.nextInt(100);
         int[] order = roll < 35 ? new int[] {0, 1, 2} : roll < 70 ? new int[] {1, 0, 2} : new int[] {2, 0, 1};
