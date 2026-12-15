@@ -10,10 +10,14 @@ import java.util.Set;
  * apologise, and doesn't swing from gruff to chirpy in one breath.
  *
  * Plain Java, no Minecraft types, so tools can run it. One per villager-and-player conversation; fades on its own.
+ * Per exchange: {@link #afterPlayer}, then {@link #replyFeel} / {@link #bias} while the reply is picked, then
+ * {@link #afterReply}.
  */
 public final class Intent {
     /** Ticks after the last exchange before everything is forgotten (about two minutes). */
     public static final long FORGET = 2400L;
+    /** Exchanges after an apology during which they count as thawing. */
+    private static final int THAW_EXCHANGES = 3;
 
     /** 0..3: how sore they still are. */
     public float grievance;
@@ -23,6 +27,61 @@ public final class Intent {
     public float goodwill;
     /** They asked something and the player's next line wasn't an answer to it. */
     public boolean unanswered;
+    /** The player just apologised for something (cleared by the next exchange). */
+    public boolean apologised;
+    /** The tone of the villager's last reply (a TONE_ bit), or 0. */
+    private int lastTone;
+    public long at = Long.MIN_VALUE / 2;
+    /** Exchanges left in which they're still thawing after an apology. */
+    private int thaw;
+    /** Ordinary chat: grievance and fear ease once this reply is out. */
+    private boolean cooling;
+    /** How they felt just before the player's latest line (a feel word, or null). */
+    private String before;
+
+    // ---- tones as bits, so scoring hundreds of candidate replies doesn't touch strings ----
+    private static final int WARM = 1, EARNEST = 2, PLAYFUL = 4, WRY = 8, SLY = 16, GRUFF = 32, PROUD = 64,
+            ANXIOUS = 128, WISTFUL = 256, CURT = 512;
+
+    static int toneBits(Set<String> tones) {
+        int m = 0;
+        for (String t : tones) {
+            m |= toneBit(t);
+        }
+        return m;
+    }
+
+    private static int toneBit(String t) {
+        switch (t) {
+            case "warm": return WARM;
+            case "earnest": return EARNEST;
+            case "playful": return PLAYFUL;
+            case "wry": return WRY;
+            case "sly": return SLY;
+            case "gruff": return GRUFF;
+            case "proud": return PROUD;
+            case "anxious": return ANXIOUS;
+            case "wistful": return WISTFUL;
+            case "curt": return CURT;
+            default: return 0;
+        }
+    }
+
+    private static final Set<String> HOSTILE = Set.of("insult_looks", "insult_smell", "insult_prices",
+            "insult_brains", "insult_village", "jab", "mock_voice", "tease_food", "night_taunt", "chase_taunt",
+            "chase_shoo", "show_off");
+    private static final Set<String> KIND = Set.of("compliment", "offer_food", "chase_back");
+
+    private static boolean hostile(String topic) {
+        return HOSTILE.contains(topic) || topic.startsWith("insult");
+    }
+
+    private static boolean rough(String topic) {
+        return hostile(topic) || topic.equals("threat");
+    }
+
+    // ---- state ----
+
     /**
      * The one word for what's pending, used as the feel= tag: shaken (fear after a threat), sore (a grievance),
      * thawing (just apologised to), warm (a kindness), or null when nothing is.
@@ -36,27 +95,21 @@ public final class Intent {
     }
 
     /**
-     * The feel= to answer the player's latest line with. A threat out of the blue from someone you were getting
-     * on with (or already sore with) is answered by how they felt before it; otherwise the threat itself has
-     * shaken them and that is what shows.
+     * The feel= to answer the player's latest line with. A threat from someone they were getting on with (or
+     * were already sore with) is answered by how they felt before it; otherwise the threat itself has shaken them
+     * and that is what shows.
      */
     public String replyFeel(DialogueLine said) {
-        if (said.topic().equals("threat") && before != null && (before.equals("sore") || before.equals("warm"))) {
+        if (said.topic().equals("threat") && ("sore".equals(before) || "warm".equals(before))) {
             return before;
         }
         return feel();
     }
 
-    /** The player just apologised (cleared by the next exchange). */
-    public boolean apologised;
-    /** The tone of the villager's last reply, or null. */
-    public String lastTone;
-    public long at = Long.MIN_VALUE / 2;
-    private boolean cooling;
-    /** How they felt just before the player's latest line. */
-    private String before;
-    /** Exchanges left in which they're still thawing after an apology. */
-    private int thaw;
+    /** Whether anything at all is pending (nothing to apologise or make excuses for otherwise). */
+    public boolean pending() {
+        return grievance >= 0.5F || fear >= 0.5F;
+    }
 
     public void copyFrom(Intent o) {
         grievance = o.grievance;
@@ -67,6 +120,8 @@ public final class Intent {
         lastTone = o.lastTone;
         at = o.at;
         thaw = o.thaw;
+        cooling = o.cooling;
+        before = o.before;
     }
 
     public void clear() {
@@ -75,18 +130,10 @@ public final class Intent {
         goodwill = 0;
         unanswered = false;
         apologised = false;
-        lastTone = null;
+        lastTone = 0;
         thaw = 0;
-    }
-
-    private static boolean hostile(String topic) {
-        return topic.startsWith("insult") || topic.equals("jab") || topic.equals("mock_voice")
-                || topic.equals("tease_food") || topic.equals("night_taunt") || topic.equals("chase_taunt")
-                || topic.equals("chase_shoo") || topic.equals("show_off");
-    }
-
-    private static boolean kind(String topic) {
-        return topic.equals("compliment") || topic.equals("offer_food") || topic.equals("chase_back");
+        cooling = false;
+        before = null;
     }
 
     /** The player said something: update what's pending before the reply is chosen. */
@@ -109,9 +156,9 @@ public final class Intent {
             grievance = Math.min(3, grievance + 1);
             goodwill = Math.max(0, goodwill - 1);
         } else if (t.equals("apology")) {
-            apologised = grievance > 0;
+            apologised = grievance > 0 || fear > 0;
             if (apologised) {
-                thaw = 3;
+                thaw = THAW_EXCHANGES;
             }
             grievance = Math.max(0, grievance - 2);
             fear = Math.max(0, fear - 2); // "sorry" is what a shaken villager is waiting for
@@ -119,16 +166,14 @@ public final class Intent {
             // an excuse isn't an apology: it takes the edge off, but doesn't clear it
             grievance = Math.max(0, grievance - 0.5F);
             fear = Math.max(0, fear - 0.5F);
-        } else if (kind(t)) {
+        } else if (KIND.contains(t)) {
             grievance = Math.max(0, grievance - 1);
             fear = Math.max(0, fear - 0.5F);
             goodwill = Math.min(2, goodwill + 1);
-        } else if (t.equals("goodbye")) {
-            // leaving doesn't change how they feel
-        } else {
+        } else if (!t.equals("goodbye")) {
             cooling = true; // ordinary chat lets things cool, but only after this reply (it still feels them)
         }
-        if (wasAsked && (hostile(t) || t.equals("threat"))) {
+        if (wasAsked && rough(t)) {
             unanswered = true; // they asked something and got an insult back
         }
     }
@@ -143,121 +188,112 @@ public final class Intent {
             fear = Math.max(0, fear - 0.5F);
             cooling = false;
         }
-        lastTone = reply.tones.isEmpty() ? null : reply.tones.iterator().next();
-        String text = reply.text.trim();
-        boolean asks = text.endsWith("?") && !reply.topics.contains("dismiss");
-        if (asks) {
+        int tones = reply.toneMask();
+        lastTone = reply.tones.isEmpty() ? 0 : toneBit(reply.tones.iterator().next()); // the first listed
+        if (reply.text.trim().endsWith("?") && !reply.topics.contains("dismiss")) {
             unanswered = true;
         }
-        if (reply.tones.contains("anxious") && fear > 0) {
-            fear = Math.min(2, fear + 0.5F);
+        if ((tones & ANXIOUS) != 0 && fear > 0) {
+            fear = Math.min(2, fear + 0.5F); // saying it out loud makes it worse
         }
     }
 
-    private static boolean any(Set<String> tones, String... names) {
-        for (String n : names) {
-            if (tones.contains(n)) {
-                return true;
-            }
-        }
-        return false;
-    }
+    // ---- scoring ----
 
     /**
-     * A nudge to a reply's score (about -3..+4). Tones are descriptions, so this only leans; a line with no tone
-     * is left alone.
+     * A nudge to a reply's score (-3..+4). Tones are descriptions, so this only leans; a line with no tone is left
+     * alone.
      */
     public int bias(DialogueLine reply, DialogueLine said) {
-        Set<String> tones = reply.tones;
-        if (tones.isEmpty()) {
+        int tones = reply.toneMask();
+        if (tones == 0) {
             return 0;
         }
         int b = 0;
-        String t = said.topic();
+        boolean rough = rough(said.topic());
         if (apologised) {
-            if (any(tones, "warm", "earnest", "wistful")) {
+            if ((tones & (WARM | EARNEST | WISTFUL)) != 0) {
                 b += 3;
-            } else if (any(tones, "gruff", "curt")) {
+            } else if ((tones & (GRUFF | CURT)) != 0) {
                 b += 1; // a grudging "fine" is a thaw too
-            } else if (any(tones, "playful", "proud", "sly")) {
+            } else if ((tones & (PLAYFUL | PROUD | SLY)) != 0) {
                 b -= 2;
             }
-        } else if (grievance >= 1 && !hostile(t) && !t.equals("threat")) {
+        } else if (grievance >= 1 && !rough) {
             // still sore: cool, short, dry
-            if (any(tones, "gruff", "curt", "wry")) {
-                b += grievance >= 2 ? 3 : 2;
+            int step = grievance >= 2 ? 3 : 2;
+            if ((tones & (GRUFF | CURT | WRY)) != 0) {
+                b += step;
             }
-            if (any(tones, "warm", "playful")) {
-                b -= grievance >= 2 ? 3 : 2;
+            if ((tones & (WARM | PLAYFUL)) != 0) {
+                b -= step;
             }
         }
         if (fear >= 1 && !apologised) {
-            if (any(tones, "anxious")) {
+            if ((tones & ANXIOUS) != 0) {
                 b += 2;
-            } else if (any(tones, "curt")) {
+            } else if ((tones & CURT) != 0) {
                 b += 1;
-            } else if (any(tones, "proud", "playful", "sly")) {
+            } else if ((tones & (PROUD | PLAYFUL | SLY)) != 0) {
                 b -= 2;
             }
         }
-        if (goodwill >= 1 && grievance < 1 && !hostile(t)) {
-            if (any(tones, "warm", "playful", "earnest")) {
+        if (goodwill >= 1 && grievance < 1 && !hostile(said.topic())) {
+            if ((tones & (WARM | PLAYFUL | EARNEST)) != 0) {
                 b += 1;
-            } else if (any(tones, "gruff")) {
+            } else if ((tones & GRUFF) != 0) {
                 b -= 1;
             }
         }
-        if (unanswered && (hostile(t) || t.equals("threat")) && any(tones, "curt", "gruff", "wry")) {
+        if (unanswered && rough && (tones & (CURT | GRUFF | WRY)) != 0) {
             b += 1; // "I asked you something."
         }
         // no whiplash from the last line's tone
-        if (lastTone != null && !any(tones, lastTone) && clash(lastTone, tones)) {
+        if (lastTone != 0 && (tones & lastTone) == 0 && (tones & clashes(lastTone)) != 0) {
             b -= 1;
         }
         return Math.max(-3, Math.min(4, b));
     }
 
-    private static boolean clash(String last, Set<String> tones) {
+    /** Tones that jar right after this one. */
+    private static int clashes(int last) {
         switch (last) {
-            case "warm":
-                return any(tones, "gruff", "curt");
-            case "gruff":
-            case "curt":
-                return any(tones, "warm", "playful");
-            case "anxious":
-                return any(tones, "proud", "playful", "sly");
-            case "playful":
-                return any(tones, "anxious", "gruff");
-            case "proud":
-                return any(tones, "anxious");
-            default:
-                return false;
+            case WARM: return GRUFF | CURT;
+            case GRUFF:
+            case CURT: return WARM | PLAYFUL;
+            case ANXIOUS: return PROUD | PLAYFUL | SLY;
+            case PLAYFUL: return ANXIOUS | GRUFF;
+            case PROUD: return ANXIOUS;
+            default: return 0;
         }
     }
 
     /**
      * How likely the player's own line is, relative to others, given what's pending: after you've been rude an
-     * apology is likelier, and after a threat you tend to back off rather than push.
+     * apology or excuse is likelier (and with nothing to answer for, much less likely), and after a threat you tend
+     * to back off rather than push.
      */
     public double playerWeight(DialogueLine line) {
         String t = line.topic();
+        boolean sorry = t.equals("apology") || t.equals("excuse");
         double w = 1.0D;
+        if (sorry && !pending() && !line.conditions.containsKey("mood") && !line.conditions.containsKey("history")) {
+            return 0.2D; // "Sorry about before" with no before; lines written for an annoyed villager still fit
+        }
         if (grievance >= 1 && t.equals("apology")) {
             w *= 1.0D + 2.0D * grievance;
-        }
-        if (grievance >= 1 && t.equals("excuse")) {
+        } else if (grievance >= 1 && t.equals("excuse")) {
             w *= 1.0D + 1.5D * grievance;
-        }
-        if (grievance >= 1 && kind(t)) {
+        } else if (grievance >= 1 && KIND.contains(t)) {
             w *= 1.5D;
         }
         if (fear >= 1 && (t.equals("goodbye") || t.equals("apology"))) {
             w *= 2.5D;
         }
-        if (fear >= 1 && (t.equals("threat") || hostile(t))) {
+        if (fear >= 1 && rough(t)) {
             w *= 0.5D;
         }
-        if (goodwill >= 1 && grievance < 1 && (hostile(t) || t.equals("threat"))) {
+        if (goodwill >= 1 && grievance < 1 && rough(t)) {
             w *= 0.7D;
         }
         return w;
@@ -265,7 +301,8 @@ public final class Intent {
 
     @Override
     public String toString() {
+        String f = feel();
         return "grievance=" + grievance + " fear=" + fear + " goodwill=" + goodwill
-                + (unanswered ? " unanswered" : "") + (lastTone != null ? " last=" + lastTone : "");
+                + (unanswered ? " unanswered" : "") + (f != null ? " feel=" + f : "");
     }
 }

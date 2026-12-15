@@ -1,6 +1,7 @@
 package com.pronemod.dialogue;
 
 import java.util.Set;
+import java.util.regex.Pattern;
 
 /**
  * Blanks a line can leave for the moment it's said: {item} is what the player is holding ("diamond sword") and
@@ -8,6 +9,8 @@ import java.util.Set;
  * isn't just none/other), so it can never come out as "nice other".
  */
 public final class Slots {
+    private static final Pattern A_ITEM = Pattern.compile("\\b([Aa]) \\{item\\}");
+
     private Slots() {
     }
 
@@ -70,13 +73,16 @@ public final class Slots {
         if (text.indexOf('{') < 0) {
             return text;
         }
-        String item = item(f);
-        if (item != null) {
+        if (text.contains("{item}")) {
+            String item = item(f);
+            if (item == null) {
+                item = "thing"; // can't happen for a line that passed check(), but never show a raw blank
+            }
             if ("aeiou".indexOf(item.charAt(0)) >= 0) {
-                text = text.replaceAll("\\b([Aa]) \\{item\\}", "$1n {item}"); // "an emerald", "an axe"
+                text = A_ITEM.matcher(text).replaceAll("$1n {item}"); // "an emerald", "an axe"
             }
             text = text.replace("{item}", item);
         }
-        return text.replace("{job}", job(f));
+        return text.contains("{job}") ? text.replace("{job}", job(f)) : text;
     }
 }

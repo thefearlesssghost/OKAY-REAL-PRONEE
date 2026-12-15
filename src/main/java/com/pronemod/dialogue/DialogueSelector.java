@@ -155,30 +155,23 @@ public final class DialogueSelector {
     /** What you say, leaning on what's pending (an apology is likelier after you were rude). */
     public DialogueLine pickPlayerLine(Facts facts, String dir, Random rand, Collection<Integer> recent,
                                        String onlyTopic, Intent intent) {
-        this.pending = intent;
-        try {
-            return pickPlayerLine(facts, dir, rand, recent, onlyTopic);
-        } finally {
-            this.pending = null;
-        }
-    }
-
-    private Intent pending;
-
-    /** As above, but only lines about one topic if there are any (Interrupt, to a group). */
-    public DialogueLine pickPlayerLine(Facts facts, String dir, Random rand, Collection<Integer> recent,
-                                       String onlyTopic) {
         if (onlyTopic != null) {
-            DialogueLine only = pickPlayerLine(facts, dir, rand, recent, onlyTopic, true);
+            DialogueLine only = pickPlayerLine(facts, dir, rand, recent, onlyTopic, true, intent);
             if (only != null) {
                 return only;
             }
         }
-        return pickPlayerLine(facts, dir, rand, recent, null, false);
+        return pickPlayerLine(facts, dir, rand, recent, null, false, intent);
+    }
+
+    /** As above, but only lines about one topic if there are any (Interrupt, to a group). */
+    public DialogueLine pickPlayerLine(Facts facts, String dir, Random rand, Collection<Integer> recent,
+                                       String onlyTopic) {
+        return pickPlayerLine(facts, dir, rand, recent, onlyTopic, (Intent) null);
     }
 
     private DialogueLine pickPlayerLine(Facts facts, String dir, Random rand, Collection<Integer> recent,
-                                        String onlyTopic, boolean restrict) {
+                                        String onlyTopic, boolean restrict, Intent pending) {
         DialogueLine.Kind kind = "greet".equals(dir) ? DialogueLine.Kind.GREET
                 : "goodbye".equals(dir) ? DialogueLine.Kind.GOODBYE : DialogueLine.Kind.ANTAGONIZE;
         List<DialogueLine> general = new ArrayList<DialogueLine>();

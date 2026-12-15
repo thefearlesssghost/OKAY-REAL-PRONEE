@@ -31,6 +31,15 @@ public final class DialogueLine {
      * picked. Tools and the importer use it; see TagVocabulary.TONES.
      */
     public Set<String> tones = Collections.emptySet();
+    /** The tones as bits (see Intent), worked out the first time they're needed. */
+    private int toneMask = -1;
+
+    public int toneMask() {
+        if (toneMask < 0) {
+            toneMask = Intent.toneBits(tones);
+        }
+        return toneMask;
+    }
 
     DialogueLine(int id, Kind kind, List<String> topics, Map<String, Set<String>> conditions, String text,
                  int sourceLine, Map<String, String> sets) {

@@ -518,29 +518,13 @@ public class VillagerChat {
         memory.remember(reply.id);
         convo.intent.afterReply(reply);
 
-        say(level, player, player.getDisplayName(), fill(said.text, player));
+        say(level, player, player.getDisplayName(), fill(com.pronemod.dialogue.Slots.fill(said.text, facts), player));
         for (Villager m : party) {
             lookAt(m, player);
         }
         String replyText = fill(com.pronemod.dialogue.Slots.fill(reply.text, facts), player);
         queue(new Pending(villager, player, replyText, mood, antagonize && !respected,
                 REPLY_DELAY + beat(reply)));
-        // Sometimes they add a second thought: what's still hanging between you colours it ("...Anyway.").
-        // (Not to a group, and not when the next thing that happens is them walking off.)
-        boolean walksOff = antagonize && said.topic().equals("threat") && reply.tones.contains("anxious")
-                && !mood.equals("furious");
-        if (!group && !walksOff && !mood.equals("furious") && !goodbye) {
-            int chance = feel == null ? 18 : feel.equals("thawing") ? 55 : 42;
-            if (RAND.nextInt(100) < chance) {
-                Facts bf = facts.copy();
-                DialogueLine extra = selector.pickTopic(bf, "beat", RAND, memory.recentLines);
-                if (extra != null && extra.id != reply.id) {
-                    memory.remember(extra.id);
-                    queue(new Pending(villager, player, fill(com.pronemod.dialogue.Slots.fill(extra.text, bf), player),
-                            mood, false, REPLY_DELAY + beat(reply) + 38));
-                }
-            }
-        }
         noteJoke(villager, player, memory, reply, replyText, now);
         if (group && isDry(reply) && RAND.nextInt(100) < 35) {
             // somebody in the group who isn't in on it
@@ -612,7 +596,7 @@ public class VillagerChat {
             DialogueLine dismiss = selector.pickTopic(after, "dismiss", RAND, memory.recentLines);
             if (dismiss != null) {
                 memory.remember(dismiss.id);
-                queue(new Pending(villager, player, fill(dismiss.text, player), mood, antagonize,
+                queue(new Pending(villager, player, fill(com.pronemod.dialogue.Slots.fill(dismiss.text, after), player), mood, antagonize,
                         REPLY_DELAY + 30));
                 if (group) {
                     // and somebody else in the group agrees that's that
@@ -627,6 +611,19 @@ public class VillagerChat {
             if (mood.equals("annoyed")) {
                 for (Villager m : party) {
                     walkAway(m, player);
+                }
+            }
+        }
+        // Sometimes they add a second thought, coloured by what's still hanging between you ("...Anyway.").
+        // Only one to one, and only if the conversation goes on (never after their goodbye or as they walk off).
+        if (!ended && !group) {
+            int chance = feel == null ? 18 : feel.equals("thawing") ? 55 : 42;
+            if (RAND.nextInt(100) < chance) {
+                DialogueLine extra = selector.pickTopic(facts, "beat", RAND, memory.recentLines);
+                if (extra != null) {
+                    memory.remember(extra.id);
+                    queue(new Pending(villager, player, fill(com.pronemod.dialogue.Slots.fill(extra.text, facts), player),
+                            mood, false, REPLY_DELAY + beat(reply) + 38));
                 }
             }
         }
