@@ -44,7 +44,7 @@
 # Replies without a mood are never used by a furious villager (they only run). {player} is your name.
 # The picker and its scoring are in DialogueSelector.java; tools/DialogueSim.java tests this file.
 
-topics greet      | hello* how_are_you compliment weather business news offer_food night_chat apology followup chase_call chase_back
+topics greet      | excuse hello* how_are_you compliment weather business news offer_food night_chat apology followup chase_call chase_back
 topics antagonize | jab* insult_looks insult_smell insult_prices insult_brains insult_village mock_voice threat show_off tease_food night_taunt followup chase_taunt chase_shoo interrupt
 topics goodbye    | goodbye
 topics villager   | beat dismiss ignoring help chased following chime backup g_interrupt g_bye g_dismiss g_standup g_standup_reply g_backdown g_backdown_reply g_run g_run_reply g_rally g_rally_reply hangout hangout_reply overheard overheard_you overheard_reply overheard_end route_start route_blocked route_rain route_danger route_curious duet duet_reply duet_end aside straight wit_respect joke_gossip joke_gossip_reply beg_call beg_ask beg_thanks beg_tip beg_refused beg_bye beg_giveup rude_insult rude_reply rude_you rude_greet rude_back rude_bye rude_end ev_ask ev_yes ev_no ev_nudge ev_hint ev_wait ev_done ev_receive ev_late ev_after
@@ -5110,12 +5110,12 @@ reply | apology | feel=sore tone=curt | Accepted. Barely.
 reply | apology | feel=sore tone=wry | You apologised. Wonders never cease.
 reply | apology | feel=sore tone=gruff | I heard it. I'm still mad.
 reply | apology | feel=sore tone=curt | Give it time.
-reply | apology | feel=shaken tone=anxious | Thank you. I... thank you. I was really scared.
-reply | apology | feel=shaken tone=anxious | Okay. Okay. Just... don't do it again.
-reply | apology | feel=shaken tone=anxious | I accept. My heart doesn't yet.
-reply | apology | feel=shaken tone=anxious | That helps. I'll be fine. Soon.
-reply | apology | feel=shaken tone=curt | Fine. Let's drop it.
-reply | apology | feel=shaken tone=anxious | You apologised. Thank you.
+reply | apology | feel=thawing tone=anxious | Thank you. I... thank you. I was really scared.
+reply | apology | feel=thawing tone=anxious | Okay. Okay. Just... don't do it again.
+reply | apology | feel=thawing tone=anxious | I accept. My heart doesn't yet.
+reply | apology | feel=thawing tone=anxious | That helps. I'll be fine. Soon.
+reply | apology | feel=thawing tone=curt | Fine. Let's drop it.
+reply | apology | feel=thawing tone=anxious | You apologised. Thank you.
 reply | goodbye | feel=sore tone=curt | Bye. Finally.
 reply | goodbye | feel=sore tone=gruff | Go. Think about what you did.
 reply | goodbye | feel=sore tone=wry | Goodbye. Don't let the door hit you. There's no door. Imagine one.
@@ -5359,3 +5359,269 @@ reply | beat | held=sword,sword_diamond,sword_netherite,bow,axe,pickaxe,pickaxe_
 reply | beat | held=sword,sword_diamond,sword_netherite,bow,axe,pickaxe,pickaxe_diamond,book,enchanted_book,emerald,diamond,bread,cake,flower,map,fishing_rod,potion,golden_apple,shears,torch tone=earnest | That {item} looks useful.
 reply | beat | held=sword,sword_diamond,sword_netherite,bow,axe,pickaxe,pickaxe_diamond,book,enchanted_book,emerald,diamond,bread,cake,flower,map,fishing_rod,potion,golden_apple,shears,torch tone=playful | A {item}! I'm jealous.
 reply | beat | held=sword,sword_diamond,sword_netherite,bow,axe,pickaxe,pickaxe_diamond,book,enchanted_book,emerald,diamond,bread,cake,flower,map,fishing_rod,potion,golden_apple,shears,torch tone=earnest | You take care of that {item}.
+
+# ================= batch: excuses and what they were in the middle of =================
+greet | excuse | tone=earnest | Sorry about before. I haven't been myself today.
+greet | excuse | tone=earnest | I didn't mean it. It's been a very long day.
+greet | excuse | tone=playful | In my defence, it was a really long walk here.
+greet | excuse | tone=earnest | I can explain. Actually, I can't. But I can try.
+greet | excuse | tone=wry | You'd be grumpy too if you'd been where I've been.
+greet | excuse | tone=earnest | I was sleepy. I say things when I'm sleepy.
+greet | excuse | tone=playful | It was a joke! A bad one. A really bad one.
+greet | excuse | tone=earnest | I'm not usually like this. Honestly.
+greet | excuse | state=hungry tone=playful | Sorry. I get mean when I'm hungry. It's a medical thing.
+greet | excuse | state=hungry tone=earnest | I haven't eaten in ages. That's no excuse. It's just the truth.
+greet | excuse | state=low_health tone=earnest | I'm half dead. Please cut me some slack.
+greet | excuse | state=low_health tone=wry | Ask me again when I'm not one hit from the grave.
+greet | excuse | state=wet tone=playful | I'm soaked. I say strange things when I'm soggy.
+greet | excuse | state=burning tone=playful | I'm on fire! That's why I'm grumpy! Obviously!
+greet | excuse | time=night tone=earnest | It's dark out. I get cranky after dark.
+greet | excuse | time=night tone=wry | Everything sounds ruder at night. Not just me.
+greet | excuse | weather=rain tone=earnest | It's the rain. It does something to my manners.
+greet | excuse | weather=thunder tone=playful | It's the thunder. It's rattling my nerves. And my words.
+greet | excuse | mood=annoyed tone=earnest | Look, I know you're annoyed. In my defence, I had a reason.
+greet | excuse | history=rude tone=earnest | I know I've been rude lately. I've had a lot on my mind.
+reply | excuse | feel=sore tone=wry | An excuse. How original.
+reply | excuse | feel=sore tone=curt | I've heard better excuses from a cow.
+reply | excuse | feel=sore tone=gruff | That's not an apology. It's a speech.
+reply | excuse | feel=sore tone=wry | Fascinating. And completely beside the point.
+reply | excuse | feel=sore tone=curt | Explaining isn't the same as sorry.
+reply | excuse | feel=sore tone=gruff | Hrmm. I'm still waiting for the actual apology.
+reply | excuse | feel=sore tone=wry | I'll file that under 'noted'.
+reply | excuse | feel=sore tone=curt | Excuses don't unsay things.
+reply | excuse | feel=shaken tone=anxious | Okay. Okay. I'd like to believe that.
+reply | excuse | feel=shaken tone=anxious | That... that doesn't make it better. But thank you for saying.
+reply | excuse | feel=shaken tone=anxious | I'm too shaky to argue. I'll just nod.
+reply | excuse | feel=shaken tone=anxious | Please. Just don't do it again. Reason or no reason.
+reply | excuse | feel=shaken tone=curt | Fine. Noted. Please don't.
+reply | excuse | feel=shaken tone=anxious | I want to believe you. Give me a minute.
+reply | excuse | feel=thawing tone=earnest | I understand. We all have bad days.
+reply | excuse | feel=thawing tone=warm | That helps. Thank you for explaining.
+reply | excuse | feel=thawing tone=wry | That's a bad reason. But I'll take it.
+reply | excuse | feel=thawing tone=earnest | Fair enough. I'll let it go.
+reply | excuse | feel=thawing tone=warm | At least you told me why.
+reply | excuse | feel=thawing tone=playful | Explanation accepted. Don't make it a habit.
+reply | excuse | feel=warm tone=warm | No need to explain. We're friends.
+reply | excuse | feel=warm tone=playful | Oh, I wasn't bothered! But that's a good one.
+reply | excuse | feel=warm tone=earnest | You don't owe me an excuse. But thanks.
+reply | excuse | feel=warm tone=warm | I never took it personally.
+reply | excuse | feel=warm tone=playful | Ha! You'd make a decent villager.
+reply | excuse | feel=warm tone=earnest | It's okay. Truly.
+reply | excuse | tone=earnest | Hm. Fair enough. We all have those days.
+reply | excuse | tone=wry | That's an excuse. A decent one, I suppose.
+reply | excuse | tone=earnest | I understand. I'll let it go.
+reply | excuse | tone=curt | Excuses, excuses. Fine.
+reply | excuse | tone=playful | Ha! I've used that one myself.
+reply | excuse | tone=earnest | All right. No harm done.
+reply | excuse | tone=wry | You'll have to do better than that. But I'll allow it.
+reply | excuse | tone=earnest | I appreciate you saying so.
+reply | excuse | tone=gruff | Hrmm. Reasons aren't apologies. But all right.
+reply | excuse | tone=warm | That's kind of you to explain.
+reply | excuse | state=hungry tone=warm | Here, have something to eat. Then try again.
+reply | excuse | state=hungry tone=earnest | Hungry? That explains it. Eat something.
+reply | excuse | state=hungry tone=wry | Hunger. Our oldest excuse. Fair enough.
+reply | excuse | state=hungry tone=warm | Poor thing. Go find a loaf.
+reply | excuse | state=low_health tone=earnest | Half dead? Sit down. Rest.
+reply | excuse | state=low_health tone=anxious | Oh! You do look pale. Take care of yourself.
+reply | excuse | state=low_health tone=wry | That's a good one. Almost convincing.
+reply | excuse | state=wet tone=wry | Wet and rude. A rough combination.
+reply | excuse | state=wet tone=warm | Dry off first. Then we'll talk.
+reply | excuse | state=burning tone=anxious | You're on FIRE! Why are you talking?!
+reply | excuse | state=burning tone=wry | That's a very good excuse. Go put it out.
+reply | excuse | time=night tone=earnest | Night does that. I'm jumpy too.
+reply | excuse | time=night tone=wry | Everyone's meaner after dark. I've noticed.
+reply | excuse | time=night tone=warm | Get some rest. It's late.
+reply | excuse | weather=rain tone=wry | Rain makes us all a bit soggy upstairs.
+reply | excuse | weather=rain tone=earnest | I get that. Damp air, damp mood.
+reply | excuse | weather=thunder tone=anxious | The thunder's got me rattled too.
+reply | excuse | weather=thunder tone=earnest | I get that. Even I'm on edge.
+goodbye | goodbye | route=curious_wander tone=warm | Go on, see what's out there.
+reply | goodbye | route=curious_wander tone=warm | Thanks! I'll tell you if I find anything.
+reply | dismiss | route=curious_wander mood=friendly,neutral tone=playful | Sorry, I've got a whole village to poke around in. Bye!
+reply | dismiss | route=curious_wander mood=friendly,neutral tone=earnest | I'd love to stay, but there's a path I haven't looked down yet.
+reply | excuse | route=curious_wander tone=playful | Ha! Fair enough. I'm just here to see what's around the corner.
+goodbye | goodbye | route=evening_stroll tone=warm | Enjoy your evening walk.
+reply | goodbye | route=evening_stroll tone=warm | Thank you. It's the best part of the day.
+reply | dismiss | route=evening_stroll mood=friendly,neutral tone=wry | I must go. The evening stroll waits for no one. It's very slow.
+reply | dismiss | route=evening_stroll mood=friendly,neutral tone=earnest | I'll leave you here. My walk won't take itself.
+reply | excuse | route=evening_stroll tone=earnest | It's all right. I'm on my evening walk. No hurry.
+goodbye | goodbye | route=morning_rounds tone=warm | Don't let me keep you from your rounds.
+reply | goodbye | route=morning_rounds tone=warm | Rounds don't do themselves. Goodbye!
+reply | dismiss | route=morning_rounds mood=friendly,neutral tone=earnest | Sorry. Morning rounds. Work, bell, home. I'm already behind.
+reply | dismiss | route=morning_rounds mood=friendly,neutral tone=curt | I must get on. Rounds.
+reply | excuse | route=morning_rounds tone=earnest | Mm. I'd say stay, but I have my rounds to make.
+goodbye | goodbye | route=market_run tone=warm | Better hurry before the stalls pick up.
+reply | goodbye | route=market_run tone=warm | Yes, yes. Off to market. Bye!
+reply | dismiss | route=market_run mood=friendly,neutral tone=playful | Can't stay! The market's calling, and so are my emeralds.
+reply | dismiss | route=market_run mood=friendly,neutral tone=curt | Market run. I'm sorry. I've got to dash.
+reply | excuse | route=market_run tone=playful | Ha! If you're quick about it, I'll buy you bread at the market.
+goodbye | goodbye | route=well_visit tone=warm | Mind the bucket on the way to the well.
+reply | goodbye | route=well_visit tone=warm | I always do. Mostly. Bye!
+reply | dismiss | route=well_visit mood=friendly,neutral tone=earnest | Just popping to the well. I'll be back. Eventually.
+reply | dismiss | route=well_visit mood=friendly,neutral tone=wry | I've got to get water. It's a very exciting errand.
+reply | excuse | route=well_visit tone=earnest | That's fine. I'm only going to the well. Nothing important.
+goodbye | goodbye | route=gossip_circuit tone=warm | Say hi to your neighbours for me.
+reply | goodbye | route=gossip_circuit tone=warm | Oh, I will! I'll tell them everything. Bye!
+reply | dismiss | route=gossip_circuit mood=friendly,neutral tone=sly | Sorry, I've got to run. There's gossip in the next house that won't wait.
+reply | dismiss | route=gossip_circuit mood=friendly,neutral tone=playful | I'd stay, but the neighbours are expecting me. And my news.
+reply | excuse | route=gossip_circuit tone=sly | Don't worry. I'll share your excuse with the neighbours. In confidence.
+goodbye | goodbye | route=long_way_home tone=warm | Take the long way. It's nice out.
+reply | goodbye | route=long_way_home tone=warm | I always do. It's better that way. Bye!
+reply | dismiss | route=long_way_home mood=friendly,neutral tone=wistful | I should go. The long way home doesn't get shorter.
+reply | dismiss | route=long_way_home mood=friendly,neutral tone=earnest | I'm taking the long way home. It's a habit. I can't stop.
+reply | excuse | route=long_way_home tone=wistful | That's all right. I'm in no rush. I'm taking the long way home.
+goodbye | goodbye | route=field_check tone=warm | Go check those fields. Don't let me hold you.
+reply | goodbye | route=field_check tone=warm | The crops won't wait. Bye!
+reply | dismiss | route=field_check mood=friendly,neutral tone=gruff | The fields need checking. They won't check themselves.
+reply | dismiss | route=field_check mood=friendly,neutral tone=earnest | Sorry. I've got a row to inspect. It doesn't look right.
+reply | excuse | route=field_check tone=earnest | Fair. I'm only checking the fields. They'll still be crooked in an hour.
+goodbye | goodbye | route=fence_inspection tone=warm | Go on, that fence won't inspect itself.
+reply | goodbye | route=fence_inspection tone=warm | Right. If one board's loose, I'm blaming you. Bye!
+reply | dismiss | route=fence_inspection mood=friendly,neutral tone=gruff | There's a loose board somewhere. I'll find it. Goodbye.
+reply | dismiss | route=fence_inspection mood=friendly,neutral tone=curt | Fence inspection. No time for chat.
+reply | excuse | route=fence_inspection tone=gruff | Hmph. Fine. I'm on a fence. It won't wait either.
+goodbye | goodbye | route=garden_admirer tone=warm | Enjoy the flowers.
+reply | goodbye | route=garden_admirer tone=warm | Oh, I will. They're lovely today. Bye!
+reply | dismiss | route=garden_admirer mood=friendly,neutral tone=wistful | I'd love to chat, but the flowers are calling. Quietly.
+reply | dismiss | route=garden_admirer mood=friendly,neutral tone=warm | Sorry. The garden's in bloom. I've got to look at it.
+reply | excuse | route=garden_admirer tone=warm | It's quite all right. I'm only here for the flowers.
+goodbye | goodbye | route=sunset_watcher tone=warm | Don't miss the sunset.
+reply | goodbye | route=sunset_watcher tone=warm | I won't. Thank you. Bye!
+reply | dismiss | route=sunset_watcher mood=friendly,neutral tone=wistful | I'm sorry. The sunset's about to start. I can't miss it.
+reply | dismiss | route=sunset_watcher mood=friendly,neutral tone=earnest | Light's going. I've got to see it.
+reply | excuse | route=sunset_watcher tone=wistful | No worries. The sunset's not going anywhere. Neither am I.
+goodbye | goodbye | route=bell_loiterer tone=warm | Go on, enjoy your spot by the bell.
+reply | goodbye | route=bell_loiterer tone=warm | Thanks. It's the best seat in the village. Bye!
+reply | dismiss | route=bell_loiterer mood=friendly,neutral tone=earnest | Sorry, my spot by the bell's about to get taken.
+reply | dismiss | route=bell_loiterer mood=friendly,neutral tone=wry | I have loitering to attend to. Important work.
+reply | excuse | route=bell_loiterer tone=wry | Oh, don't mind me. I'm only here to loiter. Who needs a reason?
+goodbye | goodbye | route=errand_runner tone=warm | Don't let me keep you from your errands.
+reply | goodbye | route=errand_runner tone=warm | Right! Many errands! Thanks. Bye!
+reply | dismiss | route=errand_runner mood=friendly,neutral tone=curt | I've got errands. Several. Excuse me.
+reply | dismiss | route=errand_runner mood=friendly,neutral tone=earnest | Sorry. Errand run. I'm on a schedule.
+reply | excuse | route=errand_runner tone=earnest | I'll forgive you. I'm on an errand myself. No time for grudges.
+goodbye | goodbye | route=window_shopper tone=warm | Enjoy the shop windows.
+reply | goodbye | route=window_shopper tone=warm | I will. Just looking. Bye!
+reply | dismiss | route=window_shopper mood=friendly,neutral tone=playful | Sorry! The shop windows are waiting. I'm just looking. Bye!
+reply | dismiss | route=window_shopper mood=friendly,neutral tone=earnest | I'd love to stay, but there's a new display I haven't seen.
+reply | excuse | route=window_shopper tone=playful | Ooh, I love a good excuse. I'm only browsing, so I understand.
+goodbye | goodbye | route=edge_patrol tone=warm | Don't let me stop your patrol.
+reply | goodbye | route=edge_patrol tone=warm | Duty calls. Stay safe out here. Bye.
+reply | dismiss | route=edge_patrol mood=friendly,neutral tone=gruff | Patrol. I've got to check the edge of the village. Now.
+reply | dismiss | route=edge_patrol mood=friendly,neutral tone=proud | Someone has to watch the edge. It's me. Goodbye.
+reply | excuse | route=edge_patrol tone=proud | Hm. Understandable. I'm on patrol, so I have excuses of my own.
+goodbye | goodbye | route=riverside_walk tone=warm | Go enjoy the river.
+reply | goodbye | route=riverside_walk tone=warm | Thanks. The water's nice today. Bye!
+reply | dismiss | route=riverside_walk mood=friendly,neutral tone=earnest | I'm off to the water. I think better there.
+reply | dismiss | route=riverside_walk mood=friendly,neutral tone=wistful | The river's calling. I've got to go.
+reply | excuse | route=riverside_walk tone=earnest | It's all right. I'm only walking by the river. Not going anywhere.
+goodbye | goodbye | route=square_lap tone=warm | Don't let me stop your lap of the square.
+reply | goodbye | route=square_lap tone=warm | Thanks. One more lap, then home. Bye!
+reply | dismiss | route=square_lap mood=friendly,neutral tone=curt | I'm on my lap of the square. I don't stop mid-lap.
+reply | dismiss | route=square_lap mood=friendly,neutral tone=earnest | Sorry. If I stand still I lose count.
+reply | excuse | route=square_lap tone=wry | Yes, sure. I'm doing laps. Excuses are all around.
+goodbye | goodbye | route=neighbourly_visits tone=warm | Go on, your neighbours are waiting.
+reply | goodbye | route=neighbourly_visits tone=warm | Right. I'm sure they are. Bye!
+reply | dismiss | route=neighbourly_visits mood=friendly,neutral tone=warm | I've got neighbours to visit. They'll worry if I'm late.
+reply | dismiss | route=neighbourly_visits mood=friendly,neutral tone=earnest | Sorry. I promised a neighbour I'd drop by.
+reply | excuse | route=neighbourly_visits tone=warm | That's quite all right. I'm visiting a neighbour. Fair's fair.
+goodbye | goodbye | route=shortcut_taker tone=warm | Go on, take your shortcut.
+reply | goodbye | route=shortcut_taker tone=warm | Always do. Bye!
+reply | dismiss | route=shortcut_taker mood=friendly,neutral tone=curt | I've got a shortcut to take. It's faster. Don't follow.
+reply | dismiss | route=shortcut_taker mood=friendly,neutral tone=gruff | I'm cutting through. Don't try to stop me.
+reply | excuse | route=shortcut_taker tone=gruff | Fine. I'm taking a shortcut anyway. Goodbye.
+goodbye | goodbye | route=dawdler tone=warm | Take your time.
+reply | goodbye | route=dawdler tone=warm | I will. I always do. Bye!
+reply | dismiss | route=dawdler mood=friendly,neutral tone=wistful | Sorry, I... lost track of where I was going. Goodbye.
+reply | dismiss | route=dawdler mood=friendly,neutral tone=earnest | I should get along. Slowly. Bye.
+reply | excuse | route=dawdler tone=earnest | Mm. It's all right. I wasn't going anywhere fast.
+goodbye | goodbye | route=pacer tone=warm | Go on, don't stop pacing on my account.
+reply | goodbye | route=pacer tone=warm | Right. Thanks. Back and forth. Bye.
+reply | dismiss | route=pacer mood=friendly,neutral tone=gruff | I'm mid-pace. Can't stop. Goodbye.
+reply | dismiss | route=pacer mood=friendly,neutral tone=curt | I pace. I think. Excuse me.
+reply | excuse | route=pacer tone=gruff | Hrmm. I'm pacing. That's my excuse.
+goodbye | goodbye | route=stargazer tone=warm | Enjoy the stars.
+reply | goodbye | route=stargazer tone=warm | Thank you. Look up sometime. Bye!
+reply | dismiss | route=stargazer mood=friendly,neutral tone=wistful | I'm sorry, the stars are coming out. I don't want to miss them.
+reply | dismiss | route=stargazer mood=friendly,neutral tone=earnest | I've got an appointment with the sky. Goodbye.
+reply | excuse | route=stargazer tone=wistful | Mm. I'm only here for the stars. Anything else is a bonus.
+goodbye | goodbye | route=rain_walker tone=warm | Enjoy your walk in the rain.
+reply | goodbye | route=rain_walker tone=warm | I will. Nothing like it. Bye!
+reply | dismiss | route=rain_walker mood=friendly,neutral tone=playful | Sorry! The rain's best now. I can't miss it.
+reply | dismiss | route=rain_walker mood=friendly,neutral tone=earnest | I like the rain. I'm going out in it. Goodbye.
+reply | excuse | route=rain_walker tone=playful | Don't worry. I'm out in the rain, so I'm not particular.
+goodbye | goodbye | route=rain_dodger tone=warm | Hurry in out of the rain.
+reply | goodbye | route=rain_dodger tone=warm | Thanks. Quick, quick. Bye!
+reply | dismiss | route=rain_dodger mood=friendly,neutral tone=gruff | It's raining. I've got to go in. Now.
+reply | dismiss | route=rain_dodger mood=friendly,neutral tone=curt | I'm not staying out in this. Goodbye.
+reply | excuse | route=rain_dodger tone=gruff | Hrmm. Fine. But I'm not standing here in the rain.
+goodbye | goodbye | route=busybody tone=warm | Go on, somebody needs your opinion.
+reply | goodbye | route=busybody tone=warm | Oh, they always do. Bye!
+reply | dismiss | route=busybody mood=friendly,neutral tone=sly | I've got somewhere to be and someone's business to know.
+reply | dismiss | route=busybody mood=friendly,neutral tone=playful | Can't stay! Three errands and one rumour. Bye!
+reply | excuse | route=busybody tone=sly | Hmm. I'll note that down. And tell nobody. Mostly.
+goodbye | goodbye | route=side_street_shuffle tone=warm | Enjoy the quiet streets.
+reply | goodbye | route=side_street_shuffle tone=warm | I will. Thank you. Bye.
+reply | dismiss | route=side_street_shuffle mood=friendly,neutral tone=anxious | I should go. The side streets are quiet now. I like that.
+reply | dismiss | route=side_street_shuffle mood=friendly,neutral tone=earnest | Sorry. I like to walk where it's calm.
+reply | excuse | route=side_street_shuffle tone=anxious | It's all right. I'm only taking the quiet way.
+goodbye | goodbye | route=main_road_parade tone=warm | Don't let me hold up your parade.
+reply | goodbye | route=main_road_parade tone=warm | Never. I'm always on time. Bye!
+reply | dismiss | route=main_road_parade mood=friendly,neutral tone=proud | My public awaits on the main road. Farewell.
+reply | dismiss | route=main_road_parade mood=friendly,neutral tone=proud | I must make my stroll. The whole village expects it.
+reply | excuse | route=main_road_parade tone=proud | Naturally. I'm on parade. Excuses are for lesser people.
+goodbye | goodbye | route=lost_again tone=warm | Do you know where you're going?
+reply | goodbye | route=lost_again tone=warm | Mostly! Not really. Bye!
+reply | dismiss | route=lost_again mood=friendly,neutral tone=anxious | Oh, I'm lost again. I'd better go. Bye!
+reply | dismiss | route=lost_again mood=friendly,neutral tone=earnest | I need to find the... something. Goodbye!
+reply | excuse | route=lost_again tone=anxious | Oh! Excuses! Yes! I was going somewhere. I forget where.
+goodbye | goodbye | route=supply_run tone=warm | Go get your supplies.
+reply | goodbye | route=supply_run tone=warm | Thanks. Heavy load. Bye!
+reply | dismiss | route=supply_run mood=friendly,neutral tone=curt | Supplies. I'm running late. Goodbye.
+reply | dismiss | route=supply_run mood=friendly,neutral tone=gruff | I need to restock. It won't wait.
+reply | excuse | route=supply_run tone=earnest | I'm on a supply run. We're both busy, I think.
+goodbye | goodbye | route=workshop_hop tone=warm | Go on, those workshops need you.
+reply | goodbye | route=workshop_hop tone=warm | They do. Thank you. Bye!
+reply | dismiss | route=workshop_hop mood=friendly,neutral tone=earnest | I'm off to another workshop. I'll be back.
+reply | dismiss | route=workshop_hop mood=friendly,neutral tone=wry | So many workshops. So little time.
+reply | excuse | route=workshop_hop tone=earnest | I'm hopping between workshops. Don't mind my excuses either.
+goodbye | goodbye | route=bench_warmer tone=warm | Don't let me stop you warming the bench.
+reply | goodbye | route=bench_warmer tone=warm | It's a duty. Bye.
+reply | dismiss | route=bench_warmer mood=friendly,neutral tone=gruff | The bench is waiting. Goodbye.
+reply | dismiss | route=bench_warmer mood=friendly,neutral tone=curt | I've got a seat to take. Excuse me.
+reply | excuse | route=bench_warmer tone=gruff | Hm. I'm warming a bench. Can't move.
+goodbye | goodbye | route=night_owl tone=warm | Enjoy the night.
+reply | goodbye | route=night_owl tone=warm | I will. I love it. Bye!
+reply | dismiss | route=night_owl mood=friendly,neutral tone=sly | The night's young. I'm not. I'm going.
+reply | dismiss | route=night_owl mood=friendly,neutral tone=wistful | I come alive after dark. Goodbye.
+reply | excuse | route=night_owl tone=playful | Ha! Excuses at midnight. Classic.
+goodbye | goodbye | route=early_bird tone=warm | Go catch that worm.
+reply | goodbye | route=early_bird tone=warm | Ha! Thanks. Early starts. Bye!
+reply | dismiss | route=early_bird mood=friendly,neutral tone=warm | Sorry! Early bird gets the worm. I'm off!
+reply | dismiss | route=early_bird mood=friendly,neutral tone=earnest | Dawn's a-wasting. I have work to do.
+reply | excuse | route=early_bird tone=warm | It's all right. I'm up early. Nothing gets past me.
+goodbye | goodbye | route=lunch_break tone=warm | Enjoy your lunch.
+reply | goodbye | route=lunch_break tone=warm | Thanks. I'm starving. Bye!
+reply | dismiss | route=lunch_break mood=friendly,neutral tone=earnest | I've got to go. My lunch break's almost over.
+reply | dismiss | route=lunch_break mood=friendly,neutral tone=wry | Lunch break. Sacred. Goodbye.
+reply | excuse | route=lunch_break tone=earnest | I understand. I'm on a lunch break, I've got ten minutes.
+goodbye | goodbye | route=flower_picker tone=warm | Pick some for me too.
+reply | goodbye | route=flower_picker tone=warm | I will. Maybe. Bye!
+reply | dismiss | route=flower_picker mood=friendly,neutral tone=warm | I've got flowers to pick. They won't wait. Bye!
+reply | dismiss | route=flower_picker mood=friendly,neutral tone=earnest | Sorry. The best ones are gone by noon.
+reply | excuse | route=flower_picker tone=warm | Don't worry. I'll bring you a flower. For the excuse.
+goodbye | goodbye | route=crop_counter tone=warm | Go count those crops.
+reply | goodbye | route=crop_counter tone=warm | I've counted them twice. Thrice. Bye.
+reply | dismiss | route=crop_counter mood=friendly,neutral tone=gruff | I've lost count. I'll start over. Goodbye.
+reply | dismiss | route=crop_counter mood=friendly,neutral tone=curt | Crops. Counting. Excuse me.
+reply | excuse | route=crop_counter tone=gruff | Excuses don't grow wheat. But all right.
+goodbye | goodbye | route=golem_fan tone=warm | Say hi to the golem for me.
+reply | goodbye | route=golem_fan tone=warm | I will! He's the best. Bye!
+reply | dismiss | route=golem_fan mood=friendly,neutral tone=warm | The golem's walking by. I can't miss him. Bye!
+reply | dismiss | route=golem_fan mood=friendly,neutral tone=playful | I've got a date with an iron giant. Goodbye.
+reply | excuse | route=golem_fan tone=warm | Of course. Anything for a good excuse. The golem would approve.
+goodbye | goodbye | route=cat_chaser tone=warm | Go catch that cat.
+reply | goodbye | route=cat_chaser tone=warm | Wish me luck. Bye!
+reply | dismiss | route=cat_chaser mood=friendly,neutral tone=playful | The cat's escaped again! Sorry! Bye!
+reply | dismiss | route=cat_chaser mood=friendly,neutral tone=anxious | I must follow that cat. Goodbye!
+reply | excuse | route=cat_chaser tone=playful | Ha! Excuses. I'm chasing a cat. I can't judge.

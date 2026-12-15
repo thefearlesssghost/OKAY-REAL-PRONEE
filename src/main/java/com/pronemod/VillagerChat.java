@@ -501,7 +501,7 @@ public class VillagerChat {
         }
 
         convo.intent.afterPlayer(said, now);
-        String feel = convo.intent.feel();
+        String feel = convo.intent.replyFeel(said);
         if (feel != null) {
             facts.add("feel", feel);
         }
@@ -1510,6 +1510,11 @@ public class VillagerChat {
         }
         f.add("personality", personality);
         f.add("humor", VillagerMemory.humorous(villager) ? "dry" : "sincere");
+        // what they were in the middle of (a walk waits while you talk), for excuses and goodbyes
+        com.pronemod.routes.RouteTag walking = com.pronemod.routes.VillagerRoutes.walking(villager);
+        if (walking != null) {
+            f.add("route", walking.id());
+        }
         if (convo != null) {
             if (convo.last == null) {
                 f.add("last", "none"); // nothing said yet this conversation: the very first words

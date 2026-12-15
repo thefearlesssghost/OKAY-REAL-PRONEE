@@ -92,3 +92,13 @@ Sometimes a villager adds a second thought after their reply: a `reply` row with
 
 `{item}` in a line becomes what the player is holding ("diamond sword", "loaf of bread") and `{job}` the villager's
 trade. A line using `{item}` must have a `held=` condition naming real items, or it's skipped with a message.
+
+## Excuses and what they were doing
+
+`excuse` is something you can say (greet): an explanation rather than an apology. It takes the edge off a grudge
+but doesn't clear it, and it's likelier when they're sore. While a villager is walking one of its routes, the
+walk's `route=` tag is true in conversation too, so replies, their reasons for ending a chat (`dismiss`) and your
+goodbyes can be about what they were on their way to do ("Go check those fields. Don't let me hold you.").
+
+`tools/BankAudit.java` plays random conversations and reports how repetitive the bank is and which lines are
+never said (`java BankAudit 1000 1 1` lists unused lines by topic; `... 2` lists lines that can never come up).

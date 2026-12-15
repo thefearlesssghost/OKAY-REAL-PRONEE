@@ -71,7 +71,7 @@ public class FullDemo {
             cost(said);
             intent.afterPlayer(said, now);
             Facts after = facts(job, pers, st.held);
-            String feel = intent.feel();
+            String feel = intent.replyFeel(said);
             if (feel != null) after.add("feel", feel);
             DialogueLine reply = sel.pickReply(after, said, rand, theirs, intent);
             if (reply == null) continue;

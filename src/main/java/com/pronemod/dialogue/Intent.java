@@ -35,12 +35,26 @@ public final class Intent {
         return null;
     }
 
+    /**
+     * The feel= to answer the player's latest line with. A threat out of the blue from someone you were getting
+     * on with (or already sore with) is answered by how they felt before it; otherwise the threat itself has
+     * shaken them and that is what shows.
+     */
+    public String replyFeel(DialogueLine said) {
+        if (said.topic().equals("threat") && before != null && (before.equals("sore") || before.equals("warm"))) {
+            return before;
+        }
+        return feel();
+    }
+
     /** The player just apologised (cleared by the next exchange). */
     public boolean apologised;
     /** The tone of the villager's last reply, or null. */
     public String lastTone;
     public long at = Long.MIN_VALUE / 2;
     private boolean cooling;
+    /** How they felt just before the player's latest line. */
+    private String before;
     /** Exchanges left in which they're still thawing after an apology. */
     private int thaw;
 
@@ -81,6 +95,7 @@ public final class Intent {
             clear();
         }
         at = now;
+        before = feel();
         String t = said.topic();
         boolean wasAsked = unanswered;
         apologised = false;
@@ -100,6 +115,10 @@ public final class Intent {
             }
             grievance = Math.max(0, grievance - 2);
             fear = Math.max(0, fear - 2); // "sorry" is what a shaken villager is waiting for
+        } else if (t.equals("excuse")) {
+            // an excuse isn't an apology: it takes the edge off, but doesn't clear it
+            grievance = Math.max(0, grievance - 0.5F);
+            fear = Math.max(0, fear - 0.5F);
         } else if (kind(t)) {
             grievance = Math.max(0, grievance - 1);
             fear = Math.max(0, fear - 0.5F);
@@ -225,6 +244,9 @@ public final class Intent {
         double w = 1.0D;
         if (grievance >= 1 && t.equals("apology")) {
             w *= 1.0D + 2.0D * grievance;
+        }
+        if (grievance >= 1 && t.equals("excuse")) {
+            w *= 1.0D + 1.5D * grievance;
         }
         if (grievance >= 1 && kind(t)) {
             w *= 1.5D;
