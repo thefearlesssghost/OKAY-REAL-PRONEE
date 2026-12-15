@@ -87,6 +87,8 @@ public final class TagVocabulary {
         VOCAB.put("chase", set("you", "it"));
         VOCAB.put("dealer", set("smooth", "twitchy", "showman"));
         VOCAB.put("lean", set("warm", "cool"));
+        // what's still pending between them (Intent.java): still sore, shaken after a threat, thawing after an apology, warm after kindness
+        VOCAB.put("feel", set("sore", "shaken", "thawing", "warm"));
         // the route tags (RouteTag.java)
         VOCAB.put("route", set("curious_wander", "evening_stroll", "morning_rounds", "market_run", "well_visit", "gossip_circuit", "long_way_home", "field_check", "fence_inspection", "garden_admirer", "sunset_watcher", "bell_loiterer", "errand_runner", "window_shopper", "edge_patrol", "riverside_walk", "square_lap", "neighbourly_visits", "shortcut_taker", "dawdler", "pacer", "stargazer", "rain_walker", "rain_dodger", "busybody", "side_street_shuffle", "main_road_parade", "lost_again", "supply_run", "workshop_hop", "bench_warmer", "night_owl", "early_bird", "lunch_break", "flower_picker", "crop_counter", "golem_fan", "cat_chaser"));
     }

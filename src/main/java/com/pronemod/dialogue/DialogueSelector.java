@@ -523,6 +523,8 @@ public final class DialogueSelector {
             } else if (key.equals("awkward") || key.equals("dealer") || key.equals("chase")
                     || key.equals("group") || key.equals("cause")) {
                 score += 3;
+            } else if (key.equals("feel")) {
+                score += 3; // answers what's still hanging between you, so it beats a generic answer
             } else if (key.equals("personality") || key.equals("humor") || key.equals("lean") || key.equals("last")) {
                 score += 2;
             } else if (key.equals("job")) {

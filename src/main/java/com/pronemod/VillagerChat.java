@@ -501,6 +501,10 @@ public class VillagerChat {
         }
 
         convo.intent.afterPlayer(said, now);
+        String feel = convo.intent.feel();
+        if (feel != null) {
+            facts.add("feel", feel);
+        }
         DialogueLine reply = respected ? selector.pickTopic(facts, "wit_respect", RAND, memory.recentLines) : null;
         if (reply != null) {
             com.pronemod.events.EventAdvancements.award(player, "worth_a_laugh", "done");
@@ -518,9 +522,25 @@ public class VillagerChat {
         for (Villager m : party) {
             lookAt(m, player);
         }
-        String replyText = fill(reply.text, player);
+        String replyText = fill(com.pronemod.dialogue.Slots.fill(reply.text, facts), player);
         queue(new Pending(villager, player, replyText, mood, antagonize && !respected,
                 REPLY_DELAY + beat(reply)));
+        // Sometimes they add a second thought: what's still hanging between you colours it ("...Anyway.").
+        // (Not to a group, and not when the next thing that happens is them walking off.)
+        boolean walksOff = antagonize && said.topic().equals("threat") && reply.tones.contains("anxious")
+                && !mood.equals("furious");
+        if (!group && !walksOff && !mood.equals("furious") && !goodbye) {
+            int chance = feel == null ? 18 : feel.equals("thawing") ? 55 : 42;
+            if (RAND.nextInt(100) < chance) {
+                Facts bf = facts.copy();
+                DialogueLine extra = selector.pickTopic(bf, "beat", RAND, memory.recentLines);
+                if (extra != null && extra.id != reply.id) {
+                    memory.remember(extra.id);
+                    queue(new Pending(villager, player, fill(com.pronemod.dialogue.Slots.fill(extra.text, bf), player),
+                            mood, false, REPLY_DELAY + beat(reply) + 38));
+                }
+            }
+        }
         noteJoke(villager, player, memory, reply, replyText, now);
         if (group && isDry(reply) && RAND.nextInt(100) < 35) {
             // somebody in the group who isn't in on it

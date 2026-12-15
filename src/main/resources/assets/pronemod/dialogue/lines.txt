@@ -47,7 +47,7 @@
 topics greet      | hello* how_are_you compliment weather business news offer_food night_chat apology followup chase_call chase_back
 topics antagonize | jab* insult_looks insult_smell insult_prices insult_brains insult_village mock_voice threat show_off tease_food night_taunt followup chase_taunt chase_shoo interrupt
 topics goodbye    | goodbye
-topics villager   | dismiss ignoring help chased following chime backup g_interrupt g_bye g_dismiss g_standup g_standup_reply g_backdown g_backdown_reply g_run g_run_reply g_rally g_rally_reply hangout hangout_reply overheard overheard_you overheard_reply overheard_end route_start route_blocked route_rain route_danger route_curious duet duet_reply duet_end aside straight wit_respect joke_gossip joke_gossip_reply beg_call beg_ask beg_thanks beg_tip beg_refused beg_bye beg_giveup rude_insult rude_reply rude_you rude_greet rude_back rude_bye rude_end ev_ask ev_yes ev_no ev_nudge ev_hint ev_wait ev_done ev_receive ev_late ev_after
+topics villager   | beat dismiss ignoring help chased following chime backup g_interrupt g_bye g_dismiss g_standup g_standup_reply g_backdown g_backdown_reply g_run g_run_reply g_rally g_rally_reply hangout hangout_reply overheard overheard_you overheard_reply overheard_end route_start route_blocked route_rain route_danger route_curious duet duet_reply duet_end aside straight wit_respect joke_gossip joke_gossip_reply beg_call beg_ask beg_thanks beg_tip beg_refused beg_bye beg_giveup rude_insult rude_reply rude_you rude_greet rude_back rude_bye rude_end ev_ask ev_yes ev_no ev_nudge ev_hint ev_wait ev_done ev_receive ev_late ev_after
 
 # =====================================================================================================
 # WHAT YOU SAY: GREET
@@ -4776,3 +4776,586 @@ reply | overheard | weather=thunder tone=wry | Nothing like lightning to start a
 reply | overheard | weather=clear tone=warm | Look at that sky. Just look.
 reply | overheard | weather=clear tone=earnest | A clear day. Something must be wrong.
 reply | overheard | weather=clear tone=playful | Is it a holiday? It feels like one.
+
+# ================= batch: pending-intent states (feel=) and beats =================
+reply | hello | feel=sore tone=curt | Oh. It's you.
+reply | hello | feel=sore tone=gruff | Hello. I'm still thinking about earlier.
+reply | hello | feel=sore tone=wry | Hello, you. I haven't forgotten, if that's what you're hoping.
+reply | hello | feel=sore tone=curt | Mm. Yes. Hello.
+reply | hello | feel=sore tone=gruff | You've got nerve, coming back to say hello.
+reply | hello | feel=sore tone=wry | Oh, a greeting. After all that. How original.
+reply | hello | feel=sore tone=curt | I'll say hello when I'm ready to. Not yet.
+reply | hello | feel=sore tone=gruff | Hello. Keep it short.
+reply | hello | feel=sore tone=wry | Hello. I'm sure that's all you came to say. I'm sure.
+reply | hello | feel=sore tone=curt | Hello. Moving on.
+reply | hello | feel=sore tone=gruff | Well. Look who remembered manners.
+reply | hello | feel=sore tone=wry | Hello. The village is still here. Still unimpressed.
+reply | hello | feel=shaken tone=anxious | H-hello. Please... keep your distance.
+reply | hello | feel=shaken tone=anxious | Oh. Hello. I wasn't expecting you. Again.
+reply | hello | feel=shaken tone=anxious | Hello. I'm... fine. I'm fine. Don't worry about me.
+reply | hello | feel=shaken tone=curt | Hello. I'm very busy over there. Very.
+reply | hello | feel=shaken tone=anxious | Is that really just a hello? Okay. Okay. Hello.
+reply | hello | feel=shaken tone=anxious | You're being nice. I'm choosing to believe it.
+reply | hello | feel=shaken tone=anxious | Hello. Please don't do that again.
+reply | hello | feel=shaken tone=curt | Hello. I'll be going now.
+reply | hello | feel=shaken tone=anxious | I'll say hello. From here. Over here.
+reply | hello | feel=shaken tone=anxious | Hello. My heart's still going. Give it a minute.
+reply | hello | feel=shaken tone=anxious | Oh! You. Hello. Hello. Please stay calm.
+reply | hello | feel=shaken tone=anxious | Hi. I'm trying to act normal. Is it working?
+reply | hello | feel=thawing tone=earnest | Hello. That's better. Thank you.
+reply | hello | feel=thawing tone=warm | Hello again. I'm glad we're talking.
+reply | hello | feel=thawing tone=earnest | Hello. I haven't stopped thinking about that apology. Good thinking.
+reply | hello | feel=thawing tone=wry | Hello. Look at us. Being civil.
+reply | hello | feel=thawing tone=warm | Hello. Let's start fresh. Properly.
+reply | hello | feel=thawing tone=earnest | Hello. It's easier to say it now.
+reply | hello | feel=thawing tone=wistful | Hello. I'd rather it was always like this.
+reply | hello | feel=thawing tone=gruff | Hello. I'm still a bit prickly. Give it a day.
+reply | hello | feel=thawing tone=warm | Oh, hello. I was hoping you'd stop by.
+reply | hello | feel=thawing tone=earnest | Hello. We'll say no more about it.
+reply | hello | feel=thawing tone=warm | Hello! Come on over.
+reply | hello | feel=thawing tone=playful | Hello. You're forgiven. Mostly. Don't push it.
+reply | hello | feel=warm tone=warm | Hello again! I was hoping you'd drop by.
+reply | hello | feel=warm tone=playful | Oh, it's you! My favourite regular.
+reply | hello | feel=warm tone=warm | Hello, friend. Good to see you.
+reply | hello | feel=warm tone=earnest | Hello. I was thinking about what you said earlier.
+reply | hello | feel=warm tone=playful | Back already? Good. I was getting bored.
+reply | hello | feel=warm tone=warm | Hello! You've made my day twice now.
+reply | hello | feel=warm tone=earnest | Hello. Come in. Sit. Talk.
+reply | hello | feel=warm tone=warm | Hello! I saved you the good spot.
+reply | hello | feel=warm tone=playful | Look who's popular today. Hello, you.
+reply | hello | feel=warm tone=warm | There you are! Hello!
+reply | hello | feel=warm tone=wistful | Hello. You remind me of better days.
+reply | hello | feel=warm tone=earnest | Hello. It's good to see a friendly face.
+reply | weather | feel=sore tone=curt | The weather's fine. You're the problem.
+reply | weather | feel=sore tone=gruff | Don't change the subject. But yes, it's fine.
+reply | weather | feel=sore tone=wry | Weather. Yes. We're doing weather now.
+reply | weather | feel=sore tone=curt | It's weather. It's there.
+reply | weather | feel=sore tone=gruff | Talking about the sky won't fix what you said.
+reply | weather | feel=sore tone=wry | Fascinating weather, if you ignore everything else.
+reply | weather | feel=sore tone=curt | Clouds. Sun. Whatever. Go.
+reply | weather | feel=sore tone=gruff | I'm not discussing the weather with you.
+reply | weather | feel=sore tone=wry | Oh, small talk. How brave.
+reply | weather | feel=sore tone=curt | Weather's fine. We're not.
+reply | weather | feel=shaken tone=anxious | Weather? Oh. Yes. It's... fine. Isn't it?
+reply | weather | feel=shaken tone=anxious | It's nice out. I think. I wasn't looking.
+reply | weather | feel=shaken tone=anxious | Yes, the weather. Very normal. Thank you.
+reply | weather | feel=shaken tone=anxious | I can't focus on the sky right now. Sorry.
+reply | weather | feel=shaken tone=curt | Weather's fine. I should go.
+reply | weather | feel=shaken tone=anxious | Talking about weather helps. Keep going.
+reply | weather | feel=shaken tone=anxious | It's calm. Good. I could use calm.
+reply | weather | feel=shaken tone=anxious | I... yes. The weather. That's safe to talk about.
+reply | weather | feel=shaken tone=anxious | Fine weather. Fine. I'm fine.
+reply | weather | feel=shaken tone=anxious | Okay. The weather. We can do the weather.
+reply | weather | feel=thawing tone=earnest | The weather's a fine thing to talk about. Thank you.
+reply | weather | feel=thawing tone=warm | It's a lovely day, isn't it? Better, now.
+reply | weather | feel=thawing tone=earnest | Yes, the sky's lovely. Better than a minute ago.
+reply | weather | feel=thawing tone=wry | Back to the weather. Civilised.
+reply | weather | feel=thawing tone=warm | Weather's nice. The company's improving.
+reply | weather | feel=thawing tone=earnest | I'd rather talk weather than argue. Wouldn't you?
+reply | weather | feel=thawing tone=wistful | Rain or shine, it's easier when we're talking.
+reply | weather | feel=thawing tone=warm | Isn't it nice out? It feels nicer.
+reply | weather | feel=thawing tone=earnest | Mm. Fair weather. Fair enough.
+reply | weather | feel=thawing tone=playful | Look at us, making small talk. Almost friends.
+reply | weather | feel=warm tone=warm | Isn't it lovely? Nothing's going to ruin today.
+reply | weather | feel=warm tone=playful | Beautiful weather. And good company. Rare combo.
+reply | weather | feel=warm tone=warm | Sunshine, a friend, a fresh loaf. Perfect.
+reply | weather | feel=warm tone=earnest | Whatever the weather, you're welcome here.
+reply | weather | feel=warm tone=playful | I'd say the weather's perfect, but you're better.
+reply | weather | feel=warm tone=warm | It's a good day to talk. About anything.
+reply | weather | feel=warm tone=earnest | I'm happy. Weather aside, I'm just happy.
+reply | weather | feel=warm tone=warm | Even the rain would be nice with you around.
+reply | weather | feel=warm tone=wistful | Days like this I wish we had more of them.
+reply | weather | feel=warm tone=playful | Weather's great. Nothing could spoil it. Try me.
+reply | how_are_you | feel=sore tone=curt | How am I? Annoyed. Thanks for asking.
+reply | how_are_you | feel=sore tone=gruff | Fine. No thanks to you.
+reply | how_are_you | feel=sore tone=wry | Oh, now you care how I am.
+reply | how_are_you | feel=sore tone=curt | I'm fine. Don't ask again.
+reply | how_are_you | feel=sore tone=gruff | I was fine. Then there was you.
+reply | how_are_you | feel=sore tone=wry | Wonderful. Never better. Don't ask me again.
+reply | how_are_you | feel=sore tone=curt | Not great. You know why.
+reply | how_are_you | feel=sore tone=gruff | Better when you're not talking.
+reply | how_are_you | feel=sore tone=wry | Ask me later. I'll still be cross.
+reply | how_are_you | feel=sore tone=curt | Fine. Moving on.
+reply | how_are_you | feel=shaken tone=anxious | I'm... okay. I think. Ask me in a minute.
+reply | how_are_you | feel=shaken tone=anxious | Not good. A little better. A little.
+reply | how_are_you | feel=shaken tone=anxious | I'm fine. Please don't ask like that.
+reply | how_are_you | feel=shaken tone=anxious | Shaky. But you're being kind, so... better.
+reply | how_are_you | feel=shaken tone=curt | I'm managing. Barely.
+reply | how_are_you | feel=shaken tone=anxious | My hands won't stop trembling. Look at that.
+reply | how_are_you | feel=shaken tone=anxious | I'm all right. Don't make any sudden moves.
+reply | how_are_you | feel=shaken tone=anxious | Scared, honestly. Is that okay to say?
+reply | how_are_you | feel=shaken tone=anxious | I'll live. I think. Probably.
+reply | how_are_you | feel=shaken tone=anxious | Frazzled. But I'm trying.
+reply | how_are_you | feel=thawing tone=earnest | Better, honestly. That helped.
+reply | how_are_you | feel=thawing tone=warm | I'm doing better now. Thank you for asking.
+reply | how_are_you | feel=thawing tone=earnest | I'm all right. I'm glad we sorted it.
+reply | how_are_you | feel=thawing tone=wry | Recovering. Slowly. With dignity.
+reply | how_are_you | feel=thawing tone=warm | Much better than a minute ago.
+reply | how_are_you | feel=thawing tone=earnest | I feel lighter. It's a relief.
+reply | how_are_you | feel=thawing tone=wistful | Tired. But less tired than before.
+reply | how_are_you | feel=thawing tone=warm | I'm good. Really. It's good to be good.
+reply | how_are_you | feel=thawing tone=earnest | Settling down. Thank you.
+reply | how_are_you | feel=thawing tone=playful | I'm fine! Mostly! Ask again later!
+reply | how_are_you | feel=warm tone=warm | Wonderful! Thanks for asking!
+reply | how_are_you | feel=warm tone=playful | Living the dream. Specifically, yours.
+reply | how_are_you | feel=warm tone=warm | I'm great! Kind words do that.
+reply | how_are_you | feel=warm tone=earnest | I'm good. Honestly good. It's been a nice day.
+reply | how_are_you | feel=warm tone=playful | Top of the world! Or at least the top of this hill!
+reply | how_are_you | feel=warm tone=warm | Couldn't be happier! You?
+reply | how_are_you | feel=warm tone=earnest | All good. Thank you for being kind.
+reply | how_are_you | feel=warm tone=warm | Great! Because of you, actually.
+reply | how_are_you | feel=warm tone=playful | I'm well! The sheep are well! Everyone's well!
+reply | how_are_you | feel=warm tone=wistful | Better than I've been in a while.
+reply | business | feel=sore tone=curt | Business? Fine. Make it quick.
+reply | business | feel=sore tone=gruff | I'll trade. I won't enjoy it.
+reply | business | feel=sore tone=wry | Of course. Money forgives everything.
+reply | business | feel=sore tone=curt | What do you want. Buy or leave.
+reply | business | feel=sore tone=gruff | My prices just went up. Attitude surcharge.
+reply | business | feel=sore tone=wry | Business as usual. For me. Not for you.
+reply | business | feel=sore tone=curt | Emeralds. Goods. Done.
+reply | business | feel=sore tone=gruff | I'm still annoyed. But I'll take your emeralds.
+reply | business | feel=sore tone=wry | Let's see if your money's better than your manners.
+reply | business | feel=sore tone=curt | Stock's there. Pick. Pay. Go.
+reply | business | feel=shaken tone=anxious | Business? O-okay. Whatever you need.
+reply | business | feel=shaken tone=anxious | I'll give you a good price. A very good price.
+reply | business | feel=shaken tone=anxious | Take what you want. Just... calmly.
+reply | business | feel=shaken tone=anxious | Trading's safe. Trading I can do.
+reply | business | feel=shaken tone=curt | Yes, yes. Trade. Here.
+reply | business | feel=shaken tone=anxious | Fair prices. Super fair. Please don't haggle.
+reply | business | feel=shaken tone=anxious | Business. Yes. I'll do business. That's normal.
+reply | business | feel=shaken tone=anxious | I'll even throw something in. For free. Is that okay?
+reply | business | feel=shaken tone=anxious | Prices are... flexible. For you. Flexible.
+reply | business | feel=shaken tone=anxious | Trading, then. Good. Normal, safe trading.
+reply | business | feel=thawing tone=earnest | Business? Of course. A fair deal for a fair apology.
+reply | business | feel=thawing tone=warm | Let's trade. I'll be fair. Promise.
+reply | business | feel=thawing tone=wry | Back to business. Good. I was getting sentimental.
+reply | business | feel=thawing tone=earnest | I'll give you my honest price. No tricks.
+reply | business | feel=thawing tone=warm | Sure. And thank you, again.
+reply | business | feel=thawing tone=earnest | Business is easier with a clear air.
+reply | business | feel=thawing tone=playful | A deal and an apology. Quite the afternoon.
+reply | business | feel=thawing tone=wistful | Good to do business without the frost.
+reply | business | feel=thawing tone=earnest | What can I get you? Genuinely.
+reply | business | feel=thawing tone=warm | Let's find you something good.
+reply | business | feel=warm tone=warm | For you? I'll find the best I've got.
+reply | business | feel=warm tone=playful | Special prices for friends! Don't tell the others!
+reply | business | feel=warm tone=warm | Anything you like. I'll make it fair.
+reply | business | feel=warm tone=earnest | Trading with you is a pleasure.
+reply | business | feel=warm tone=playful | Buy two, get a smile free.
+reply | business | feel=warm tone=warm | I'll give you a good deal. A real one.
+reply | business | feel=warm tone=earnest | My best stock is yours. Take a look.
+reply | business | feel=warm tone=warm | Happy to help. What's on your mind?
+reply | business | feel=warm tone=playful | Come on, let's make a deal. I'm in a mood.
+reply | business | feel=warm tone=wistful | Customers like you made me love this job.
+reply | news | feel=sore tone=curt | News? I've got none. For you.
+reply | news | feel=sore tone=gruff | The news is you being rude. Old news.
+reply | news | feel=sore tone=wry | Oh, you want gossip now. How convenient.
+reply | news | feel=sore tone=curt | Nothing. Move on.
+reply | news | feel=sore tone=gruff | I'm not feeling chatty. Ask later.
+reply | news | feel=sore tone=wry | News: I'm cross. Spread it.
+reply | news | feel=sore tone=curt | Ask someone else.
+reply | news | feel=sore tone=gruff | I'll tell you when I'm not annoyed.
+reply | news | feel=sore tone=wry | Gossip costs extra today. Attitude tax.
+reply | news | feel=sore tone=curt | Mm. Nothing worth hearing.
+reply | news | feel=shaken tone=anxious | News? N-nothing. Nothing at all.
+reply | news | feel=shaken tone=anxious | I... heard the golem was asking about someone. I'm not saying who.
+reply | news | feel=shaken tone=anxious | Nothing worrying. Please don't worry me.
+reply | news | feel=shaken tone=anxious | I don't think I should talk. Is that okay?
+reply | news | feel=shaken tone=curt | Not much. Excuse me.
+reply | news | feel=shaken tone=anxious | Well... the village has been quiet. Too quiet. Don't look at me like that.
+reply | news | feel=shaken tone=anxious | I'd rather not gossip. Right now.
+reply | news | feel=shaken tone=anxious | The baker's fine. The cat's fine. Everything's fine.
+reply | news | feel=shaken tone=anxious | I know a few things. But not now. Later.
+reply | news | feel=shaken tone=anxious | Happy news only today. Please.
+reply | news | feel=thawing tone=earnest | News? There's some. I'm glad you asked.
+reply | news | feel=thawing tone=warm | Well, the baker's bread is rising. That's a good one.
+reply | news | feel=thawing tone=earnest | I'll tell you. Since we're friends again.
+reply | news | feel=thawing tone=wry | Gossip. Yes. A fine way to patch things up.
+reply | news | feel=thawing tone=warm | There's lots to tell. Pull up a seat.
+reply | news | feel=thawing tone=earnest | I heard something nice, actually. For a change.
+reply | news | feel=thawing tone=playful | Oh, the best gossip comes after an apology.
+reply | news | feel=thawing tone=wistful | I'd missed telling you things.
+reply | news | feel=thawing tone=earnest | I'll start with the happy bits.
+reply | news | feel=thawing tone=warm | Alright. Here's one for you.
+reply | news | feel=warm tone=warm | Oh, I'd love to tell you! Come closer.
+reply | news | feel=warm tone=playful | Gossip! My favourite thing! Sit!
+reply | news | feel=warm tone=warm | I saved the juiciest bits for you.
+reply | news | feel=warm tone=earnest | Funny you ask. I've been saving something.
+reply | news | feel=warm tone=playful | News? Where do I even start?
+reply | news | feel=warm tone=warm | Of course I'll tell you. We're friends.
+reply | news | feel=warm tone=earnest | I'll share. But keep it between us.
+reply | news | feel=warm tone=playful | Ooh, I have one. It's good.
+reply | news | feel=warm tone=warm | All the best news starts with a friend.
+reply | news | feel=warm tone=wistful | It's nice to have someone to tell.
+reply | night_chat | feel=sore tone=curt | Night talk? Fine. I'm still annoyed.
+reply | night_chat | feel=sore tone=gruff | Dark out. Still bright in my head: what you did.
+reply | night_chat | feel=sore tone=wry | Good night to be cross.
+reply | night_chat | feel=sore tone=curt | Go to bed. I'll stay mad.
+reply | night_chat | feel=sore tone=gruff | I'm not up for chatting. It's late.
+reply | night_chat | feel=sore tone=wry | Moonlight doesn't improve manners.
+reply | night_chat | feel=sore tone=curt | Keep it short. It's dark.
+reply | night_chat | feel=sore tone=gruff | The night's quiet. Keep it that way.
+reply | night_chat | feel=sore tone=wry | Cold night. Colder company.
+reply | night_chat | feel=sore tone=curt | Mm. Night.
+reply | night_chat | feel=shaken tone=anxious | It's so dark. I don't want to be alone.
+reply | night_chat | feel=shaken tone=anxious | I'm jumpy at night. More so now.
+reply | night_chat | feel=shaken tone=anxious | Stay close. But not too close.
+reply | night_chat | feel=shaken tone=anxious | Every sound is you. Or something worse.
+reply | night_chat | feel=shaken tone=anxious | I'm glad you're talking. The quiet is worse.
+reply | night_chat | feel=shaken tone=curt | Quiet. Keep your voice down.
+reply | night_chat | feel=shaken tone=anxious | Are we safe out here? Honestly?
+reply | night_chat | feel=shaken tone=anxious | Night's bad. Tonight is worse.
+reply | night_chat | feel=shaken tone=anxious | I'll stay by the lantern. Please stay too.
+reply | night_chat | feel=shaken tone=anxious | I'm scared of the dark. I'm scared of the day too.
+reply | night_chat | feel=thawing tone=earnest | A good night for making up.
+reply | night_chat | feel=thawing tone=warm | Stars are out. Let's call it a truce.
+reply | night_chat | feel=thawing tone=wistful | Nights are kinder when we're not arguing.
+reply | night_chat | feel=thawing tone=earnest | I'm glad we fixed it before dark.
+reply | night_chat | feel=thawing tone=warm | Come sit. The lantern's warm.
+reply | night_chat | feel=thawing tone=wry | Peace by moonlight. Lovely.
+reply | night_chat | feel=thawing tone=earnest | It's easier to be honest at night.
+reply | night_chat | feel=thawing tone=warm | Thank you for the apology. Under the stars.
+reply | night_chat | feel=thawing tone=wistful | Night's long. Better with company.
+reply | night_chat | feel=thawing tone=playful | Look at us. Night owls. Friends again.
+reply | night_chat | feel=warm tone=warm | Nothing like a night walk with a friend.
+reply | night_chat | feel=warm tone=wistful | Stars out, friends near. I'm content.
+reply | night_chat | feel=warm tone=warm | Stay a while. The night's good with you.
+reply | night_chat | feel=warm tone=earnest | I trust you. Even in the dark.
+reply | night_chat | feel=warm tone=playful | Moonlit chat! How romantic. How platonic.
+reply | night_chat | feel=warm tone=warm | I feel safer when you're around.
+reply | night_chat | feel=warm tone=wistful | Nights like this are why I stay.
+reply | night_chat | feel=warm tone=earnest | Good company, quiet night. That's all.
+reply | night_chat | feel=warm tone=playful | Midnight friend! I love it!
+reply | night_chat | feel=warm tone=warm | The best conversations happen after dark.
+reply | compliment | feel=sore tone=curt | Flattery won't fix it.
+reply | compliment | feel=sore tone=gruff | Nice words. Shame about earlier.
+reply | compliment | feel=sore tone=wry | Oh, now you're sweet. Convenient timing.
+reply | compliment | feel=sore tone=curt | Mm. Thanks. I suppose.
+reply | compliment | feel=sore tone=gruff | I'm still cross, but... thank you.
+reply | compliment | feel=sore tone=wry | Compliments after insults. Bold strategy.
+reply | compliment | feel=sore tone=curt | Save the sugar. Still annoyed.
+reply | compliment | feel=sore tone=gruff | Hrmm. That helped. A bit.
+reply | compliment | feel=shaken tone=anxious | O-oh. Thank you. I wasn't expecting that.
+reply | compliment | feel=shaken tone=anxious | That's kind. I needed kind.
+reply | compliment | feel=shaken tone=anxious | You mean that? Okay. Okay. Thank you.
+reply | compliment | feel=shaken tone=anxious | My nerves are better. A little. Thanks.
+reply | compliment | feel=shaken tone=curt | Thanks. Please keep being nice.
+reply | compliment | feel=shaken tone=anxious | I... think I'll be okay. Thank you.
+reply | compliment | feel=shaken tone=anxious | Kind words help. Keep going. Please.
+reply | compliment | feel=shaken tone=anxious | You're being kind. I'm choosing to trust it.
+reply | compliment | feel=thawing tone=warm | Thank you. That means a lot, after earlier.
+reply | compliment | feel=thawing tone=earnest | That's generous. Thanks.
+reply | compliment | feel=thawing tone=wry | Flattery and an apology. I'm spoiled.
+reply | compliment | feel=thawing tone=warm | You're making this easy to forgive.
+reply | compliment | feel=thawing tone=earnest | I'll take it. And I'll take the apology too.
+reply | compliment | feel=thawing tone=wistful | That's the kind of thing I'll remember.
+reply | compliment | feel=thawing tone=warm | Oh. That's lovely. Thank you.
+reply | compliment | feel=thawing tone=playful | You're good at this. Making up. Keep it up.
+reply | compliment | feel=warm tone=warm | Stop it, you'll make me blush!
+reply | compliment | feel=warm tone=playful | More of that. Please. Don't stop.
+reply | compliment | feel=warm tone=warm | You're too kind. Really.
+reply | compliment | feel=warm tone=earnest | I mean it, you've brightened my day.
+reply | compliment | feel=warm tone=playful | I'm taking that and framing it.
+reply | compliment | feel=warm tone=warm | Back at you. Truly.
+reply | compliment | feel=warm tone=earnest | That's very nice of you. Thank you.
+reply | compliment | feel=warm tone=wistful | Nobody says that often. Thank you.
+reply | offer_food | feel=sore tone=curt | Food? Not a fix. But thanks.
+reply | offer_food | feel=sore tone=gruff | I'll take it. I'm still annoyed.
+reply | offer_food | feel=sore tone=wry | Bribery. Okay, I'll take it.
+reply | offer_food | feel=sore tone=curt | Fine. Put it there.
+reply | offer_food | feel=sore tone=gruff | Hrmm. That's... fine. Thank you.
+reply | offer_food | feel=sore tone=wry | A snack after an insult. Interesting move.
+reply | offer_food | feel=sore tone=curt | I'm hungry. That's all this is.
+reply | offer_food | feel=sore tone=gruff | Good bread. Still annoyed.
+reply | offer_food | feel=shaken tone=anxious | F-food? For me? Thank you.
+reply | offer_food | feel=shaken tone=anxious | You're not going to... no. Thank you.
+reply | offer_food | feel=shaken tone=anxious | That's kind. I'll eat when my hands stop shaking.
+reply | offer_food | feel=shaken tone=anxious | Thank you. That actually helps.
+reply | offer_food | feel=shaken tone=curt | Thanks. Please sit. Over there.
+reply | offer_food | feel=shaken tone=anxious | Is it safe? Of course. Sorry. Thank you.
+reply | offer_food | feel=shaken tone=anxious | I haven't eaten. I was too nervous.
+reply | offer_food | feel=shaken tone=anxious | A kind gesture. I needed one.
+reply | offer_food | feel=thawing tone=warm | That's lovely. I accept. Both the food and the apology.
+reply | offer_food | feel=thawing tone=earnest | Thank you. We're good.
+reply | offer_food | feel=thawing tone=wry | Breaking bread. Literally. Nice.
+reply | offer_food | feel=thawing tone=warm | That's very decent of you.
+reply | offer_food | feel=thawing tone=earnest | I'll share it with you.
+reply | offer_food | feel=thawing tone=wistful | Sharing food. That's how it should be.
+reply | offer_food | feel=thawing tone=warm | Mmm. It's perfect. Thank you.
+reply | offer_food | feel=thawing tone=playful | Food and forgiveness. I'm winning today.
+reply | offer_food | feel=warm tone=warm | You always know what I need!
+reply | offer_food | feel=warm tone=playful | Is that for me?! You shouldn't have! Give it here!
+reply | offer_food | feel=warm tone=warm | Oh, delicious. You're a gem.
+reply | offer_food | feel=warm tone=earnest | Thank you. It's very kind of you.
+reply | offer_food | feel=warm tone=playful | Another gift! I'll have to repay you.
+reply | offer_food | feel=warm tone=warm | You spoil me. Thank you.
+reply | offer_food | feel=warm tone=earnest | Perfect timing. I was just hungry.
+reply | offer_food | feel=warm tone=wistful | Nobody feeds me like this anymore.
+reply | apology | feel=thawing tone=warm | Thank you for saying that. It helps.
+reply | apology | feel=thawing tone=earnest | Apology accepted. Let's move on.
+reply | apology | feel=thawing tone=gruff | Fine. Thank you. Don't repeat it.
+reply | apology | feel=thawing tone=wry | Look at that. Manners. Accepted.
+reply | apology | feel=thawing tone=warm | That took courage. I'm glad you said it.
+reply | apology | feel=thawing tone=earnest | It's okay. We all slip up.
+reply | apology | feel=thawing tone=wistful | I appreciate it. More than you know.
+reply | apology | feel=thawing tone=earnest | I forgive you. Let's go forward.
+reply | apology | feel=thawing tone=playful | Apology received. Mood fixed. Mostly.
+reply | apology | feel=thawing tone=warm | Thank you. Truly.
+reply | apology | feel=thawing tone=earnest | I know you meant it. That's enough.
+reply | apology | feel=thawing tone=gruff | Hrmm. Alright. Done and dusted.
+reply | apology | feel=sore tone=gruff | Sorry's a start. It's not everything.
+reply | apology | feel=sore tone=curt | I'll think about it.
+reply | apology | feel=sore tone=wry | Sorry. Nice word. Let's see actions.
+reply | apology | feel=sore tone=gruff | Hrmm. Not yet. Soon.
+reply | apology | feel=sore tone=curt | Accepted. Barely.
+reply | apology | feel=sore tone=wry | You apologised. Wonders never cease.
+reply | apology | feel=sore tone=gruff | I heard it. I'm still mad.
+reply | apology | feel=sore tone=curt | Give it time.
+reply | apology | feel=shaken tone=anxious | Thank you. I... thank you. I was really scared.
+reply | apology | feel=shaken tone=anxious | Okay. Okay. Just... don't do it again.
+reply | apology | feel=shaken tone=anxious | I accept. My heart doesn't yet.
+reply | apology | feel=shaken tone=anxious | That helps. I'll be fine. Soon.
+reply | apology | feel=shaken tone=curt | Fine. Let's drop it.
+reply | apology | feel=shaken tone=anxious | You apologised. Thank you.
+reply | goodbye | feel=sore tone=curt | Bye. Finally.
+reply | goodbye | feel=sore tone=gruff | Go. Think about what you did.
+reply | goodbye | feel=sore tone=wry | Goodbye. Don't let the door hit you. There's no door. Imagine one.
+reply | goodbye | feel=sore tone=curt | Mm. Bye.
+reply | goodbye | feel=sore tone=gruff | Don't hurry back.
+reply | goodbye | feel=sore tone=wry | Farewell. I'll forgive you eventually. Possibly.
+reply | goodbye | feel=sore tone=curt | Go.
+reply | goodbye | feel=sore tone=gruff | Good riddance. ...Mostly.
+reply | goodbye | feel=shaken tone=anxious | B-bye. Please be careful.
+reply | goodbye | feel=shaken tone=anxious | Goodbye. I'll be here. Hiding.
+reply | goodbye | feel=shaken tone=anxious | Bye. Don't come back. I mean, do. Maybe.
+reply | goodbye | feel=shaken tone=anxious | Go. Please. Safely.
+reply | goodbye | feel=shaken tone=curt | Bye. Quick, now.
+reply | goodbye | feel=shaken tone=anxious | I'll lock the door. Metaphorically. Bye.
+reply | goodbye | feel=shaken tone=anxious | Goodbye. That was... a lot.
+reply | goodbye | feel=shaken tone=anxious | Bye. I need a nap.
+reply | goodbye | feel=thawing tone=warm | Goodbye. I'm glad we talked.
+reply | goodbye | feel=thawing tone=earnest | Bye. We're fine.
+reply | goodbye | feel=thawing tone=wry | See you. Try not to ruin it.
+reply | goodbye | feel=thawing tone=warm | Take care. Come back soon.
+reply | goodbye | feel=thawing tone=earnest | Bye. That went better than expected.
+reply | goodbye | feel=thawing tone=wistful | Goodbye. I'd forgotten how good this is.
+reply | goodbye | feel=thawing tone=playful | Off you go! No more insults!
+reply | goodbye | feel=thawing tone=warm | See you. Mean it.
+reply | goodbye | feel=warm tone=warm | Bye! Come back soon!
+reply | goodbye | feel=warm tone=playful | Goodbye! I'll miss you! A little!
+reply | goodbye | feel=warm tone=warm | Take care, friend.
+reply | goodbye | feel=warm tone=earnest | Goodbye. It's been a pleasure.
+reply | goodbye | feel=warm tone=playful | Go on, go! But come back!
+reply | goodbye | feel=warm tone=warm | See you soon. Really.
+reply | goodbye | feel=warm tone=wistful | Bye. It's nice when you visit.
+reply | goodbye | feel=warm tone=earnest | Safe travels. I mean it.
+reply | jab | feel=shaken tone=anxious | Please. I don't want any trouble.
+reply | jab | feel=shaken tone=anxious | I... I'm just trying to get through the day.
+reply | jab | feel=shaken tone=anxious | Don't. Please. I'm already shaking.
+reply | jab | feel=shaken tone=anxious | That's... that's not fair. But okay. Okay.
+reply | jab | feel=shaken tone=anxious | I won't argue. Just don't hurt me.
+reply | jab | feel=shaken tone=anxious | I'd say something back. My legs say no.
+reply | jab | feel=shaken tone=anxious | If I stay quiet, will you stop?
+reply | show_off | feel=shaken tone=anxious | Y-yes. Very impressive. Please don't show me again.
+reply | show_off | feel=shaken tone=anxious | It's... shiny. Very shiny. Please go.
+reply | show_off | feel=shaken tone=anxious | Wow. Okay. Great. I'm scared.
+reply | show_off | feel=shaken tone=anxious | I'm sure you're very good. Please stop.
+reply | show_off | feel=shaken tone=anxious | That's... that's a lot of... stuff. Wow.
+reply | show_off | feel=shaken tone=anxious | Impressive. I'm impressed. Please don't.
+reply | mock_voice | feel=shaken tone=anxious | That's... that's not what I sound like. Is it?
+reply | mock_voice | feel=shaken tone=anxious | Please. Not now. I'm not in the mood.
+reply | mock_voice | feel=shaken tone=anxious | Ha. Ha. Very funny. Please stop.
+reply | mock_voice | feel=shaken tone=anxious | I... don't think my voice is funny. Please.
+reply | mock_voice | feel=shaken tone=anxious | Okay. You win. I'm done being mocked.
+reply | mock_voice | feel=shaken tone=anxious | Is that supposed to be funny? Because I'm shaking.
+reply | tease_food | feel=shaken tone=anxious | Please. I'm not hungry. Just... please.
+reply | tease_food | feel=shaken tone=anxious | Don't. I can't take it today.
+reply | tease_food | feel=shaken tone=anxious | That's cruel. And I'm already upset.
+reply | tease_food | feel=shaken tone=anxious | I know it's not good. Please leave it.
+reply | tease_food | feel=shaken tone=anxious | Okay. I'll eat later. Quietly.
+reply | tease_food | feel=shaken tone=anxious | My stomach's in knots anyway.
+reply | night_taunt | feel=shaken tone=anxious | Please don't. It's dark enough already.
+reply | night_taunt | feel=shaken tone=anxious | Stop. You're scaring me more.
+reply | night_taunt | feel=shaken tone=anxious | I know it's night. I know. Please stop.
+reply | night_taunt | feel=shaken tone=anxious | It's already scary out here. Please.
+reply | night_taunt | feel=shaken tone=anxious | Don't say that. It might hear.
+reply | night_taunt | feel=shaken tone=anxious | I'll stay inside. You win.
+reply | insult_looks | feel=shaken tone=anxious | Please. That's... I know. I know.
+reply | insult_looks | feel=shaken tone=anxious | I... didn't think I looked that bad.
+reply | insult_looks | feel=shaken tone=anxious | That hurts. Please stop.
+reply | insult_looks | feel=shaken tone=anxious | Is it that obvious? I'm already shaking.
+reply | insult_looks | feel=shaken tone=anxious | I'll go. I'll hide. Is that better?
+reply | insult_looks | feel=shaken tone=anxious | That's unkind. And I'm scared.
+reply | insult_smell | feel=shaken tone=anxious | I... I washed. I swear I washed.
+reply | insult_smell | feel=shaken tone=anxious | Please. That's hurtful. I'm frightened enough.
+reply | insult_smell | feel=shaken tone=anxious | I'll bathe. Twice. Please stop.
+reply | insult_smell | feel=shaken tone=anxious | It's the nerves. I sweat when I'm scared.
+reply | insult_smell | feel=shaken tone=anxious | Is it that bad? Please don't say more.
+reply | insult_smell | feel=shaken tone=anxious | Okay. Okay. I'll move away.
+reply | insult_prices | feel=shaken tone=anxious | The prices are fair. Please. I swear.
+reply | insult_prices | feel=shaken tone=anxious | I'll lower them. Whatever you want.
+reply | insult_prices | feel=shaken tone=anxious | Please. Take it at half. Just don't.
+reply | insult_prices | feel=shaken tone=anxious | I'm just trying to make a living. Please.
+reply | insult_prices | feel=shaken tone=anxious | Fine. A discount. Just please stop.
+reply | insult_prices | feel=shaken tone=anxious | I'll give you a deal. Anything. Please.
+reply | insult_brains | feel=shaken tone=anxious | I'm not... I'm trying. Please stop.
+reply | insult_brains | feel=shaken tone=anxious | Maybe I am. I'm not arguing. Please.
+reply | insult_brains | feel=shaken tone=anxious | I know. I know. I'm sorry.
+reply | insult_brains | feel=shaken tone=anxious | That's cruel. Please stop.
+reply | insult_brains | feel=shaken tone=anxious | I'll do better. I will. Just stop.
+reply | insult_brains | feel=shaken tone=anxious | I... I can't think when I'm scared.
+reply | insult_village | feel=shaken tone=anxious | Please. We're doing our best.
+reply | insult_village | feel=shaken tone=anxious | This is our home. Please don't.
+reply | insult_village | feel=shaken tone=anxious | The village is trying. Please.
+reply | insult_village | feel=shaken tone=anxious | We're not looking for trouble. Please.
+reply | insult_village | feel=shaken tone=anxious | I'll tell the others. Please go.
+reply | insult_village | feel=shaken tone=anxious | Don't say that where the golem can hear. Please.
+reply | threat | feel=sore tone=gruff | You really want to go there? After earlier?
+reply | threat | feel=sore tone=curt | Threats now. Wonderful.
+reply | threat | feel=sore tone=wry | Escalating. How creative.
+reply | threat | feel=sore tone=gruff | I'm already cross. Don't make me angrier.
+reply | threat | feel=sore tone=curt | Try it. I dare you.
+reply | threat | feel=sore tone=wry | First insults, now threats. You're consistent.
+reply | threat | feel=sore tone=gruff | Careful. My patience is thin.
+reply | threat | feel=sore tone=curt | Walk away. Right now.
+reply | threat | feel=shaken tone=anxious | No. No, please. I mean it. Please.
+reply | threat | feel=shaken tone=anxious | I'm not going to say anything. I promise.
+reply | threat | feel=shaken tone=anxious | I'll do whatever you want. Just stop.
+reply | threat | feel=shaken tone=anxious | Please. I'm begging you.
+reply | threat | feel=shaken tone=anxious | My knees. They don't work. Please.
+reply | threat | feel=shaken tone=anxious | I'll tell nobody. Please just go.
+reply | threat | feel=shaken tone=anxious | I... I can't breathe. Please.
+reply | threat | feel=shaken tone=anxious | Okay, okay, okay. Calm down. Let's talk.
+reply | threat | feel=warm tone=curt | Wait, what? We were getting along.
+reply | threat | feel=warm tone=anxious | That's... that's not funny. I thought we were friends.
+reply | threat | feel=warm tone=earnest | I don't think you mean that. Do you?
+reply | threat | feel=warm tone=gruff | That's not a joke. Not a good one.
+reply | threat | feel=warm tone=anxious | That hurts. After everything. Why?
+reply | threat | feel=warm tone=wistful | I thought you were different.
+reply | beat | feel=sore tone=curt | ...Anyway.
+reply | beat | feel=sore tone=gruff | Don't think I've forgotten.
+reply | beat | feel=sore tone=wry | Mm-hm.
+reply | beat | feel=sore tone=curt | That's all.
+reply | beat | feel=sore tone=gruff | I'm still watching you.
+reply | beat | feel=sore tone=wry | Let's not make a habit of this.
+reply | beat | feel=sore tone=curt | Hrmm.
+reply | beat | feel=sore tone=gruff | I'm not smiling. Notice that.
+reply | beat | feel=sore tone=wry | Some of us have long memories.
+reply | beat | feel=sore tone=curt | Keep your hands where I can see them.
+reply | beat | feel=sore tone=gruff | We're not friends. Yet.
+reply | beat | feel=sore tone=wry | Go on. Surprise me.
+reply | beat | feel=sore tone=curt | Is there anything else?
+reply | beat | feel=sore tone=gruff | I'll be over there. Not smiling.
+reply | beat | feel=sore tone=wry | Brave of you to stay.
+reply | beat | feel=sore tone=curt | Watch it.
+reply | beat | feel=sore tone=gruff | One more word. Just try.
+reply | beat | feel=sore tone=wry | Good thing I'm patient.
+reply | beat | feel=sore tone=curt | Mind your manners.
+reply | beat | feel=sore tone=gruff | Don't push your luck.
+reply | beat | feel=sore held=sword,sword_diamond,sword_netherite,bow,axe,pickaxe,pickaxe_diamond,book,enchanted_book,emerald,diamond,bread,cake,flower,map,fishing_rod,potion,golden_apple,shears,torch tone=gruff | And keep that {item} away from me.
+reply | beat | feel=sore held=sword,sword_diamond,sword_netherite,bow,axe,pickaxe,pickaxe_diamond,book,enchanted_book,emerald,diamond,bread,cake,flower,map,fishing_rod,potion,golden_apple,shears,torch tone=curt | Put that {item} away.
+reply | beat | feel=sore held=sword,sword_diamond,sword_netherite,bow,axe,pickaxe,pickaxe_diamond,book,enchanted_book,emerald,diamond,bread,cake,flower,map,fishing_rod,potion,golden_apple,shears,torch tone=wry | Nice {item}. Doesn't make you nicer.
+reply | beat | feel=sore held=sword,sword_diamond,sword_netherite,bow,axe,pickaxe,pickaxe_diamond,book,enchanted_book,emerald,diamond,bread,cake,flower,map,fishing_rod,potion,golden_apple,shears,torch tone=gruff | I'm watching that {item}.
+reply | beat | feel=sore held=sword,sword_diamond,sword_netherite,bow,axe,pickaxe,pickaxe_diamond,book,enchanted_book,emerald,diamond,bread,cake,flower,map,fishing_rod,potion,golden_apple,shears,torch tone=wry | Is that {item} supposed to impress me?
+reply | beat | feel=sore held=sword,sword_diamond,sword_netherite,bow,axe,pickaxe,pickaxe_diamond,book,enchanted_book,emerald,diamond,bread,cake,flower,map,fishing_rod,potion,golden_apple,shears,torch tone=curt | Keep the {item} down.
+reply | beat | feel=shaken tone=anxious | ...Sorry. I'm still a bit shaky.
+reply | beat | feel=shaken tone=anxious | Excuse me. I need a moment.
+reply | beat | feel=shaken tone=anxious | I keep looking over my shoulder.
+reply | beat | feel=shaken tone=anxious | Is the golem nearby? ...Never mind.
+reply | beat | feel=shaken tone=anxious | Sorry. I don't mean to flinch.
+reply | beat | feel=shaken tone=anxious | I just need to sit down.
+reply | beat | feel=shaken tone=anxious | Don't mind my hands.
+reply | beat | feel=shaken tone=anxious | ...Are you leaving soon? Not rude. Just asking.
+reply | beat | feel=shaken tone=curt | I should go.
+reply | beat | feel=shaken tone=anxious | Talk quietly. Please.
+reply | beat | feel=shaken tone=anxious | Sorry. Sorry. I'm sorry.
+reply | beat | feel=shaken tone=anxious | My heart is going to burst.
+reply | beat | feel=shaken tone=anxious | I'm okay. I'm okay.
+reply | beat | feel=shaken tone=anxious | Could you step back? Just a little.
+reply | beat | feel=shaken tone=anxious | I think I'll go inside after this.
+reply | beat | feel=shaken tone=anxious | Phew. Okay.
+reply | beat | feel=shaken tone=anxious | This is fine. Everything's fine.
+reply | beat | feel=shaken tone=anxious | Give me a second.
+reply | beat | feel=shaken tone=anxious | I'm trying to be brave.
+reply | beat | feel=shaken tone=anxious | Don't look at me like that.
+reply | beat | feel=shaken held=sword,sword_diamond,sword_netherite,bow,axe,pickaxe,pickaxe_diamond,book,enchanted_book,emerald,diamond,bread,cake,flower,map,fishing_rod,potion,golden_apple,shears,torch tone=anxious | And could you... put the {item} down?
+reply | beat | feel=shaken held=sword,sword_diamond,sword_netherite,bow,axe,pickaxe,pickaxe_diamond,book,enchanted_book,emerald,diamond,bread,cake,flower,map,fishing_rod,potion,golden_apple,shears,torch tone=anxious | That {item}. It makes me nervous.
+reply | beat | feel=shaken held=sword,sword_diamond,sword_netherite,bow,axe,pickaxe,pickaxe_diamond,book,enchanted_book,emerald,diamond,bread,cake,flower,map,fishing_rod,potion,golden_apple,shears,torch tone=anxious | Is that {item} necessary?
+reply | beat | feel=shaken held=sword,sword_diamond,sword_netherite,bow,axe,pickaxe,pickaxe_diamond,book,enchanted_book,emerald,diamond,bread,cake,flower,map,fishing_rod,potion,golden_apple,shears,torch tone=anxious | Please keep the {item} away.
+reply | beat | feel=shaken held=sword,sword_diamond,sword_netherite,bow,axe,pickaxe,pickaxe_diamond,book,enchanted_book,emerald,diamond,bread,cake,flower,map,fishing_rod,potion,golden_apple,shears,torch tone=anxious | I'm not comfortable with the {item}.
+reply | beat | feel=shaken held=sword,sword_diamond,sword_netherite,bow,axe,pickaxe,pickaxe_diamond,book,enchanted_book,emerald,diamond,bread,cake,flower,map,fishing_rod,potion,golden_apple,shears,torch tone=curt | The {item}. Out of sight. Please.
+reply | beat | feel=thawing tone=earnest | Thanks. I mean that.
+reply | beat | feel=thawing tone=warm | I'm glad we talked.
+reply | beat | feel=thawing tone=wry | Look at us. Adults.
+reply | beat | feel=thawing tone=earnest | I should've said something sooner.
+reply | beat | feel=thawing tone=warm | It's nice, isn't it? Peace.
+reply | beat | feel=thawing tone=wistful | I didn't like being angry.
+reply | beat | feel=thawing tone=earnest | Let's keep it this way.
+reply | beat | feel=thawing tone=warm | You're all right, you know.
+reply | beat | feel=thawing tone=playful | Don't let it go to your head.
+reply | beat | feel=thawing tone=earnest | We both said things.
+reply | beat | feel=thawing tone=warm | That's the nicest thing today.
+reply | beat | feel=thawing tone=wistful | I'd rather be friends.
+reply | beat | feel=thawing tone=earnest | A fresh start. I like that.
+reply | beat | feel=thawing tone=warm | Come back tomorrow. I'll make tea.
+reply | beat | feel=thawing tone=wry | I'll admit it. I missed this.
+reply | beat | feel=thawing tone=earnest | I appreciate you, honestly.
+reply | beat | feel=thawing tone=warm | Thank you.
+reply | beat | feel=thawing tone=playful | Now we're even. Mostly.
+reply | beat | feel=thawing tone=earnest | It's easier like this.
+reply | beat | feel=thawing tone=warm | Lovely.
+reply | beat | feel=thawing held=sword,sword_diamond,sword_netherite,bow,axe,pickaxe,pickaxe_diamond,book,enchanted_book,emerald,diamond,bread,cake,flower,map,fishing_rod,potion,golden_apple,shears,torch tone=warm | And that {item} suits you, by the way.
+reply | beat | feel=thawing held=sword,sword_diamond,sword_netherite,bow,axe,pickaxe,pickaxe_diamond,book,enchanted_book,emerald,diamond,bread,cake,flower,map,fishing_rod,potion,golden_apple,shears,torch tone=earnest | I like your {item}. I'm glad I said it.
+reply | beat | feel=thawing held=sword,sword_diamond,sword_netherite,bow,axe,pickaxe,pickaxe_diamond,book,enchanted_book,emerald,diamond,bread,cake,flower,map,fishing_rod,potion,golden_apple,shears,torch tone=playful | Nice {item}. See? I can be nice.
+reply | beat | feel=thawing held=sword,sword_diamond,sword_netherite,bow,axe,pickaxe,pickaxe_diamond,book,enchanted_book,emerald,diamond,bread,cake,flower,map,fishing_rod,potion,golden_apple,shears,torch tone=warm | That's a fine {item}. Truly.
+reply | beat | feel=thawing held=sword,sword_diamond,sword_netherite,bow,axe,pickaxe,pickaxe_diamond,book,enchanted_book,emerald,diamond,bread,cake,flower,map,fishing_rod,potion,golden_apple,shears,torch tone=wry | The {item}. Yes. Good choice.
+reply | beat | feel=thawing held=sword,sword_diamond,sword_netherite,bow,axe,pickaxe,pickaxe_diamond,book,enchanted_book,emerald,diamond,bread,cake,flower,map,fishing_rod,potion,golden_apple,shears,torch tone=earnest | Good {item}. Take care of it.
+reply | beat | feel=warm tone=warm | You know, you're good company.
+reply | beat | feel=warm tone=playful | Don't tell anyone. I like you.
+reply | beat | feel=warm tone=warm | I'm glad you're here.
+reply | beat | feel=warm tone=earnest | I mean it. Thank you.
+reply | beat | feel=warm tone=playful | You should visit more often.
+reply | beat | feel=warm tone=warm | It's nice to have a friend.
+reply | beat | feel=warm tone=wistful | I'll remember this.
+reply | beat | feel=warm tone=earnest | Come by again. Any time.
+reply | beat | feel=warm tone=playful | You're my favourite. Shh.
+reply | beat | feel=warm tone=warm | That put a smile on my face.
+reply | beat | feel=warm tone=wistful | I wish more people were like you.
+reply | beat | feel=warm tone=earnest | I'll save you a seat.
+reply | beat | feel=warm tone=playful | Careful. I might start baking.
+reply | beat | feel=warm tone=warm | You've made my day.
+reply | beat | feel=warm tone=earnest | We should do this again.
+reply | beat | feel=warm tone=warm | Honestly, thank you.
+reply | beat | feel=warm held=sword,sword_diamond,sword_netherite,bow,axe,pickaxe,pickaxe_diamond,book,enchanted_book,emerald,diamond,bread,cake,flower,map,fishing_rod,potion,golden_apple,shears,torch tone=warm | Is that a {item}? I love it.
+reply | beat | feel=warm held=sword,sword_diamond,sword_netherite,bow,axe,pickaxe,pickaxe_diamond,book,enchanted_book,emerald,diamond,bread,cake,flower,map,fishing_rod,potion,golden_apple,shears,torch tone=playful | A {item}! Show me!
+reply | beat | feel=warm held=sword,sword_diamond,sword_netherite,bow,axe,pickaxe,pickaxe_diamond,book,enchanted_book,emerald,diamond,bread,cake,flower,map,fishing_rod,potion,golden_apple,shears,torch tone=warm | Nice {item}. You've got taste.
+reply | beat | feel=warm held=sword,sword_diamond,sword_netherite,bow,axe,pickaxe,pickaxe_diamond,book,enchanted_book,emerald,diamond,bread,cake,flower,map,fishing_rod,potion,golden_apple,shears,torch tone=earnest | That {item} looks well loved.
+reply | beat | feel=warm held=sword,sword_diamond,sword_netherite,bow,axe,pickaxe,pickaxe_diamond,book,enchanted_book,emerald,diamond,bread,cake,flower,map,fishing_rod,potion,golden_apple,shears,torch tone=playful | You and your {item}. I approve.
+reply | beat | feel=warm tone=warm | Thanks for the nice company.
+reply | beat | feel=warm tone=earnest | That's what neighbours are for.
+reply | beat | tone=earnest | Anyway.
+reply | beat | tone=wry | Well. That's that.
+reply | beat | tone=earnest | Hm. Where was I?
+reply | beat | tone=playful | Right. What else?
+reply | beat | tone=earnest | Mm.
+reply | beat | tone=wry | Fascinating. Truly.
+reply | beat | tone=earnest | I should get back to it.
+reply | beat | tone=playful | Funny how that goes.
+reply | beat | tone=curt | Right.
+reply | beat | tone=earnest | Is there something else?
+reply | beat | tone=wistful | It's been a long day.
+reply | beat | tone=earnest | Well, there you have it.
+reply | beat | tone=wry | Life in the village.
+reply | beat | tone=playful | Oh, and mind the cat.
+reply | beat | tone=earnest | I'll be around.
+reply | beat | tone=wry | Don't mind me.
+reply | beat | tone=earnest | Take your time.
+reply | beat | tone=playful | Nothing like a good chat.
+reply | beat | tone=earnest | Right, then.
+reply | beat | tone=wistful | Funny, the things you notice.
+reply | beat | held=sword,sword_diamond,sword_netherite,bow,axe,pickaxe,pickaxe_diamond,book,enchanted_book,emerald,diamond,bread,cake,flower,map,fishing_rod,potion,golden_apple,shears,torch tone=warm | Nice {item}, by the way.
+reply | beat | held=sword,sword_diamond,sword_netherite,bow,axe,pickaxe,pickaxe_diamond,book,enchanted_book,emerald,diamond,bread,cake,flower,map,fishing_rod,potion,golden_apple,shears,torch tone=playful | Is that a {item}? Where'd you get it?
+reply | beat | held=sword,sword_diamond,sword_netherite,bow,axe,pickaxe,pickaxe_diamond,book,enchanted_book,emerald,diamond,bread,cake,flower,map,fishing_rod,potion,golden_apple,shears,torch tone=earnest | I've always liked a good {item}.
+reply | beat | held=sword,sword_diamond,sword_netherite,bow,axe,pickaxe,pickaxe_diamond,book,enchanted_book,emerald,diamond,bread,cake,flower,map,fishing_rod,potion,golden_apple,shears,torch tone=wry | A {item}. Of course.
+reply | beat | held=sword,sword_diamond,sword_netherite,bow,axe,pickaxe,pickaxe_diamond,book,enchanted_book,emerald,diamond,bread,cake,flower,map,fishing_rod,potion,golden_apple,shears,torch tone=earnest | That {item} looks useful.
+reply | beat | held=sword,sword_diamond,sword_netherite,bow,axe,pickaxe,pickaxe_diamond,book,enchanted_book,emerald,diamond,bread,cake,flower,map,fishing_rod,potion,golden_apple,shears,torch tone=playful | A {item}! I'm jealous.
+reply | beat | held=sword,sword_diamond,sword_netherite,bow,axe,pickaxe,pickaxe_diamond,book,enchanted_book,emerald,diamond,bread,cake,flower,map,fishing_rod,potion,golden_apple,shears,torch tone=earnest | You take care of that {item}.

@@ -23,12 +23,26 @@ public final class Intent {
     public float goodwill;
     /** They asked something and the player's next line wasn't an answer to it. */
     public boolean unanswered;
+    /**
+     * The one word for what's pending, used as the feel= tag: shaken (fear after a threat), sore (a grievance),
+     * thawing (just apologised to), warm (a kindness), or null when nothing is.
+     */
+    public String feel() {
+        if (fear >= 1) return "shaken";
+        if (grievance >= 1) return "sore";
+        if (thaw > 0) return "thawing";
+        if (goodwill >= 1) return "warm";
+        return null;
+    }
+
     /** The player just apologised (cleared by the next exchange). */
     public boolean apologised;
     /** The tone of the villager's last reply, or null. */
     public String lastTone;
     public long at = Long.MIN_VALUE / 2;
     private boolean cooling;
+    /** Exchanges left in which they're still thawing after an apology. */
+    private int thaw;
 
     public void copyFrom(Intent o) {
         grievance = o.grievance;
@@ -38,6 +52,7 @@ public final class Intent {
         apologised = o.apologised;
         lastTone = o.lastTone;
         at = o.at;
+        thaw = o.thaw;
     }
 
     public void clear() {
@@ -47,6 +62,7 @@ public final class Intent {
         unanswered = false;
         apologised = false;
         lastTone = null;
+        thaw = 0;
     }
 
     private static boolean hostile(String topic) {
@@ -79,10 +95,14 @@ public final class Intent {
             goodwill = Math.max(0, goodwill - 1);
         } else if (t.equals("apology")) {
             apologised = grievance > 0;
+            if (apologised) {
+                thaw = 3;
+            }
             grievance = Math.max(0, grievance - 2);
-            fear = Math.max(0, fear - 1);
+            fear = Math.max(0, fear - 2); // "sorry" is what a shaken villager is waiting for
         } else if (kind(t)) {
             grievance = Math.max(0, grievance - 1);
+            fear = Math.max(0, fear - 0.5F);
             goodwill = Math.min(2, goodwill + 1);
         } else if (t.equals("goodbye")) {
             // leaving doesn't change how they feel
@@ -96,6 +116,9 @@ public final class Intent {
 
     /** The villager answered: remember how, and whether they put a question back to the player. */
     public void afterReply(DialogueLine reply) {
+        if (thaw > 0) {
+            thaw--;
+        }
         if (cooling) {
             grievance = Math.max(0, grievance - 0.5F);
             fear = Math.max(0, fear - 0.5F);

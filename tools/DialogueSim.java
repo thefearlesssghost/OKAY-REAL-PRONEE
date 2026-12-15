@@ -1106,6 +1106,12 @@ public final class DialogueSim {
                 asks.add(line.sets.get("ask"));
             }
         }
+        for (DialogueLine line : bank.lines) {
+            String slot = com.pronemod.dialogue.Slots.check(line);
+            if (slot != null) {
+                problems.add("line " + line.sourceLine + ": " + slot);
+            }
+        }
         VOCAB.put("story", stories);
         VOCAB.put("ask", asks);
         VOCAB.put("thread", threads);

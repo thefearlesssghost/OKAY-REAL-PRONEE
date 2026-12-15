@@ -41,6 +41,7 @@ their personality, wit, mood and wording; the rest were read and tagged by hand.
 - `choice`: a, b
 - `dealer`: showman, smooth, twitchy
 - `event`: comedy, danger, drama, mystery, nature, requests, trade
+- `feel`: shaken, sore, thawing, warm
 - `group`: pair, quad, trio
 - `held`: axe, bacon, bone_meal, book, bow, bread, burger, cake, chestplate, clay, coal, compass, composter, diamond, dragon_egg, egg, emerald, enchanted_book, ender_pearl, explosive, fish, fishing_rod, flint, flower, gold, golden_apple, hoe, iron, knife, leather, lectern, map, marshmallow, marshmallow_burnt, marshmallow_golden, meat_cooked, meat_raw, milk, none, other, pickaxe, pickaxe_diamond, potion, pumpkin, rotten_flesh, saddle, shears, stick, stone_bricks, sweets, sword, sword_diamond, sword_netherite, torch, wheat, wool
 - `history`: first_meeting, heard_bad, heard_good, regular, rude, shopped, witnessed
@@ -78,3 +79,16 @@ existing topic is picked by shared words. Review the comments before keeping a f
 
 Command line, same code: `java -cp out ImportTool in.txt out.txt lines.txt import_rules.txt [--loose]`
 (compile with `javac -d out src/main/java/com/pronemod/dialogue/*.java tools/ImportTool.java`).
+
+## What's still pending (feel), second thoughts (beat) and blanks
+
+A villager remembers, for about two minutes, how the last few things you said landed. The game boils that down to
+one tag, `feel=`: **shaken** (after a threat), **sore** (after rudeness), **thawing** (just apologised to) or
+**warm** (after a kindness). A reply with `feel=sore` is only used while they're sore, and beats a general answer.
+Tones lean the same way without being rules (see Tone tags).
+
+Sometimes a villager adds a second thought after their reply: a `reply` row with the topic `beat`, e.g.
+`reply | beat | feel=thawing tone=warm | Thank you. I mean that.` A beat with no `feel=` fits any state.
+
+`{item}` in a line becomes what the player is holding ("diamond sword", "loaf of bread") and `{job}` the villager's
+trade. A line using `{item}` must have a `held=` condition naming real items, or it's skipped with a message.
