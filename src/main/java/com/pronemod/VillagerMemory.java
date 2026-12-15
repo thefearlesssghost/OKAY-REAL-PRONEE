@@ -154,6 +154,8 @@ public class VillagerMemory {
         /** Greetings in a row (no insult or goodbye between), across conversations; it gets weird after a few. */
         public int greetStreak;
         public long greetStreakAt = Long.MIN_VALUE / 2;
+        /** What's still pending between you (a grievance, fear, an unanswered question); it fades by itself. */
+        public final com.pronemod.dialogue.Intent intent = new com.pronemod.dialogue.Intent();
 
         /** "mild" from the 4th greeting in a row, "very" from the 6th, or null. Forgotten after a minute. */
         public String awkward(long now) {
@@ -175,6 +177,7 @@ public class VillagerMemory {
             ignoreUntil = c.ignoreUntil;
             greetStreak = c.greetStreak;
             greetStreakAt = c.greetStreakAt;
+            intent.copyFrom(c.intent);
         }
 
         public boolean active(long now) {

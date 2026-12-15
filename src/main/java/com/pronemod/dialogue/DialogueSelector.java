@@ -152,6 +152,19 @@ public final class DialogueSelector {
         return pickPlayerLine(facts, dir, rand, recent, null);
     }
 
+    /** What you say, leaning on what's pending (an apology is likelier after you were rude). */
+    public DialogueLine pickPlayerLine(Facts facts, String dir, Random rand, Collection<Integer> recent,
+                                       String onlyTopic, Intent intent) {
+        this.pending = intent;
+        try {
+            return pickPlayerLine(facts, dir, rand, recent, onlyTopic);
+        } finally {
+            this.pending = null;
+        }
+    }
+
+    private Intent pending;
+
     /** As above, but only lines about one topic if there are any (Interrupt, to a group). */
     public DialogueLine pickPlayerLine(Facts facts, String dir, Random rand, Collection<Integer> recent,
                                        String onlyTopic) {
@@ -227,6 +240,9 @@ public final class DialogueSelector {
         for (int i = 0; i < pool.size(); i++) {
             DialogueLine line = pool.get(i);
             double w = 1 + tuning.specificityBias * Math.max(0, line.conditions.size() - 1);
+            if (pending != null) {
+                w *= pending.playerWeight(line);
+            }
             if (recent != null && recent.contains(line.id)) {
                 w *= tuning.recentPenalty;
             }
@@ -250,7 +266,12 @@ public final class DialogueSelector {
 
     /** The villager's answer to what the player said, or null if nothing fits. */
     public DialogueLine pickReply(Facts facts, DialogueLine said, Random rand, Collection<Integer> recent) {
-        List<Option> options = options(facts, said, recent);
+        return pickReply(facts, said, rand, recent, null);
+    }
+
+    /** As above, leaning on what's still pending between them (see {@link Intent}); null for none. */
+    public DialogueLine pickReply(Facts facts, DialogueLine said, Random rand, Collection<Integer> recent, Intent intent) {
+        List<Option> options = options(facts, said, recent, intent);
         if (options.isEmpty()) {
             return null;
         }
@@ -263,6 +284,10 @@ public final class DialogueSelector {
 
     /** Every reply that could be said back, with its weight (they don't need to add up to 1). */
     public List<Option> options(Facts facts, DialogueLine said, Collection<Integer> recent) {
+        return options(facts, said, recent, null);
+    }
+
+    public List<Option> options(Facts facts, DialogueLine said, Collection<Integer> recent, Intent intent) {
         List<DialogueLine> candidates = new ArrayList<DialogueLine>();
         List<Integer> scores = new ArrayList<Integer>();
         boolean open = bank.openTopics.contains(said.topic());
@@ -272,6 +297,9 @@ public final class DialogueSelector {
             int score = score(line, facts, said);
             if (score < 0) {
                 continue;
+            }
+            if (intent != null && !isUrgentLine(line)) {
+                score = Math.max(0, score + intent.bias(line, said));
             }
             candidates.add(line);
             scores.add(score);

@@ -438,7 +438,7 @@ public class VillagerChat {
         // What you say depends on how they felt about you before you said it (that's when you'd apologize)
         Facts facts = facts(player, villager, look(party, player, now), firstMeeting, now, personality, convo);
         String dir = goodbye ? "goodbye" : antagonize ? "antagonize" : "greet";
-        DialogueLine said = selector.pickPlayerLine(facts, dir, RAND, mine, interrupt ? "interrupt" : null);
+        DialogueLine said = selector.pickPlayerLine(facts, dir, RAND, mine, interrupt ? "interrupt" : null, convo.intent);
         if (said == null) {
             return null;
         }
@@ -500,17 +500,19 @@ public class VillagerChat {
             facts.add(e.getKey(), e.getValue());
         }
 
+        convo.intent.afterPlayer(said, now);
         DialogueLine reply = respected ? selector.pickTopic(facts, "wit_respect", RAND, memory.recentLines) : null;
         if (reply != null) {
             com.pronemod.events.EventAdvancements.award(player, "worth_a_laugh", "done");
         }
         if (reply == null) {
-            reply = selector.pickReply(facts, said, RAND, memory.recentLines);
+            reply = selector.pickReply(facts, said, RAND, memory.recentLines, convo.intent);
         }
         if (reply == null) {
             return null;
         }
         memory.remember(reply.id);
+        convo.intent.afterReply(reply);
 
         say(level, player, player.getDisplayName(), fill(said.text, player));
         for (Villager m : party) {
