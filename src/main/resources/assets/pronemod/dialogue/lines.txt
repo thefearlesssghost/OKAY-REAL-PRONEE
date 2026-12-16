@@ -5808,11 +5808,11 @@ reply | weather | weather=thunder mood=annoyed tone=gruff | Storm's bad enough w
 reply | weather | weather=thunder mood=annoyed tone=curt | Thunder. Go home.
 reply | weather | weather=thunder mood=annoyed tone=wry | Lightning picks tall things. You might want to stand up straight.
 reply | weather | weather=thunder mood=annoyed tone=gruff | Not now. Can't you hear the sky?
-reply | weather | age=baby tone=playful | Rain makes puddles! Puddles are the best!
+reply | weather | age=baby weather=rain tone=playful | Rain makes puddles! Puddles are the best!
 reply | weather | age=baby tone=playful | The sky is so big today!
-reply | weather | age=baby tone=anxious | Is the thunder angry at me?
-reply | weather | age=baby tone=playful | I tried to catch a cloud. It didn't work.
-reply | weather | age=baby tone=warm | Mama says sunny days are for playing!
+reply | weather | age=baby weather=thunder tone=anxious | Is the thunder angry at me?
+reply | weather | age=baby weather=clear,rain tone=playful | I tried to catch a cloud. It didn't work.
+reply | weather | age=baby weather=clear tone=warm | Mama says sunny days are for playing!
 reply | weather | age=baby tone=playful | I like weather. All of it. Except the loud kind.
 reply | insult_looks | mood=friendly tone=wry | Ouch. And I thought we were friends.
 reply | insult_looks | mood=friendly tone=playful | Says you, with that face. I'm joking. Mostly.

@@ -137,9 +137,42 @@ public class VillagerChat {
      * Queues a line. A group's lines are lined up in the order they were queued, each starting after the one before
      * has been on screen long enough to read, plus a beat.
      */
+    private static UUID queueKey(Villager v) {
+        List<Villager> party = VillagerGroups.liveParty(v);
+        return party.size() > 1 ? GroupRule.lead(party).getUUID() : v.getUUID();
+    }
+
+    /** Topics that only add colour to an exchange: once the player has moved on, an unsaid one is dropped. */
+    private static final Set<String> EXTRAS = Set.of("chime", "backup", "g_interrupt", "g_bye", "straight", "aside");
+
+    /**
+     * The player has said something new to this party: lines still waiting that only added to the last exchange
+     * (a group chiming in, a second thought) would now answer the wrong thing, so they're dropped, and the party's
+     * queue closes up.
+     */
+    private static void dropStale(List<Villager> party, ServerPlayer player) {
+        boolean dropped = pending.removeIf(p -> p.extra && p.player == player && party.contains(p.villager));
+        if (!dropped) {
+            return;
+        }
+        long now = player.level().getGameTime();
+        Set<UUID> keys = new HashSet<>();
+        for (Villager m : party) {
+            keys.add(queueKey(m));
+        }
+        for (UUID key : keys) {
+            freeAt.remove(key);
+        }
+        for (Pending p : pending) {
+            UUID key = queueKey(p.villager);
+            if (keys.contains(key)) {
+                freeAt.merge(key, now + p.ticks + 12L + p.text.length() * 2L / 3L, Math::max);
+            }
+        }
+    }
+
     private static void queue(Pending p) {
-        List<Villager> party = VillagerGroups.liveParty(p.villager);
-        UUID key = party.size() > 1 ? GroupRule.lead(party).getUUID() : p.villager.getUUID();
+        UUID key = queueKey(p.villager);
         long now = p.villager.level().getGameTime();
         long start = Math.max(now + p.ticks, freeAt.getOrDefault(key, 0L) + 10L);
         p.ticks = (int) (start - now);
@@ -208,6 +241,8 @@ public class VillagerChat {
         final boolean antagonized;
         /** Said among themselves (you only overhear it): softer, shorter range, nobody turns to you. */
         boolean overheard;
+        /** Only colour (a chorus line, a second thought): dropped if the player says something new first. */
+        boolean extra;
         int ticks;
 
         Pending(Villager villager, ServerPlayer player, String text, String mood, boolean antagonized, int delay) {
@@ -221,6 +256,11 @@ public class VillagerChat {
 
         Pending overheard() {
             this.overheard = true;
+            return this;
+        }
+
+        Pending extra() {
+            this.extra = true;
             return this;
         }
     }
@@ -392,6 +432,7 @@ public class VillagerChat {
         boolean group = party.size() > 1;
         ArrayDeque<Integer> mine = playerLines.computeIfAbsent(player.getUUID(), k -> new ArrayDeque<>());
 
+        dropStale(party, player);
         VillagerMemory memory = VillagerMemory.get(villager);
         boolean firstMeeting = true;
         for (Villager m : party) {
@@ -644,10 +685,13 @@ public class VillagerChat {
                     facts.add("did", d);
                 }
                 DialogueLine extra = selector.pickTopic(facts, "beat", RAND, memory.recentLines);
-                if (extra != null) {
+                if (extra != null && convo.intent.jars(extra)) {
+                    extra = selector.pickTopic(facts, "beat", RAND, memory.recentLines); // one more try
+                }
+                if (extra != null && !convo.intent.jars(extra)) {
                     memory.remember(extra.id);
                     queue(new Pending(villager, player, fill(com.pronemod.dialogue.Slots.fill(extra.text, facts), player),
-                            mood, false, REPLY_DELAY + beat(reply) + 38));
+                            mood, false, REPLY_DELAY + beat(reply) + 38).extra());
                 }
             }
         }
@@ -941,6 +985,9 @@ public class VillagerChat {
         raw = com.pronemod.dialogue.Slots.fill(raw, f);
         String text = player != null ? fill(raw, player) : raw.replace("{player}", "that one");
         Pending p = new Pending(v, overheard ? null : player, text, mood, false, delay + beat(line));
+        if (!overheard && EXTRAS.contains(topic)) {
+            p.extra();
+        }
         queue(overheard ? p.overheard() : p);
         return line;
     }

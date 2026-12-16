@@ -300,6 +300,23 @@ public final class SelfTest {
                 toldFirst++;
             }
         }
+        // villagers meet around the village over a day; here, one walks over to whoever has the news
+        Villager teller = null;
+        for (Villager v : vs) {
+            Gossip.News n = Gossip.news(VillagerMemory.get(v).opinionOf(me), now);
+            if (n != null && n.hops() == 0) {
+                teller = v;
+                break;
+            }
+        }
+        if (teller != null) {
+            for (Villager v : vs) {
+                if (v != teller) {
+                    v.moveTo(teller.getX() + 1.0D, teller.getY(), teller.getZ(), 0.0F, 0.0F);
+                    break;
+                }
+            }
+        }
         transcript.add("");
         transcript.add("> gossip rounds");
         for (int i = 0; i < 20; i++) {

@@ -310,6 +310,12 @@ public final class Intent {
         return Math.max(-3, Math.min(4, b));
     }
 
+    /** Whether this line's tone would jar right after the villager's last line (a cheery beat after a cold reply). */
+    public boolean jars(DialogueLine line) {
+        int tones = line.toneMask();
+        return lastTone != 0 && (tones & lastTone) == 0 && (tones & clashes(lastTone)) != 0;
+    }
+
     /** Tones that jar right after this one. */
     private static int clashes(int last) {
         switch (last) {

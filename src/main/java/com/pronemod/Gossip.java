@@ -27,7 +27,7 @@ public final class Gossip {
     public static final long FRESH = 24000L;
     private static final int MAX_HOPS = 2;
     private static final int EVERY = 200;
-    private static final double HEAR = 10.0D;
+    private static final double HEAR = 16.0D;
     private static final Random RAND = new Random();
 
     private Gossip() {
