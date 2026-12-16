@@ -133,10 +133,7 @@ public class VillagerChat {
     /** When each group's last queued line will be done, so its members speak one at a time, never over each other. */
     private static final Map<UUID, Long> freeAt = new HashMap<>();
 
-    /**
-     * Queues a line. A group's lines are lined up in the order they were queued, each starting after the one before
-     * has been on screen long enough to read, plus a beat.
-     */
+    /** Lines from one group share a queue (keyed by its lead); a villager alone has its own. */
     private static UUID queueKey(Villager v) {
         List<Villager> party = VillagerGroups.liveParty(v);
         return party.size() > 1 ? GroupRule.lead(party).getUUID() : v.getUUID();
@@ -171,6 +168,10 @@ public class VillagerChat {
         }
     }
 
+    /**
+     * Queues a line. A group's lines are lined up in the order they were queued, each starting after the one before
+     * has been on screen long enough to read, plus a beat.
+     */
     private static void queue(Pending p) {
         UUID key = queueKey(p.villager);
         long now = p.villager.level().getGameTime();
@@ -577,7 +578,10 @@ public class VillagerChat {
                 : (said.topic().equals("compliment") || said.topic().equals("offer_food")) && mood.equals("friendly")
                 ? "kind" : null;
         if (told != null) {
-            Gossip.record(villager, player, told, now);
+            // the rest of a group heard it too
+            List<Villager> heard = new ArrayList<>(party);
+            heard.remove(villager);
+            Gossip.alreadyKnow(Gossip.record(villager, player, told, now), player, heard, now);
         }
 
         say(level, player, player.getDisplayName(), fill(com.pronemod.dialogue.Slots.fill(said.text, facts), player));
@@ -898,7 +902,7 @@ public class VillagerChat {
      */
     public static boolean approach(Villager v, ServerPlayer player, long now) {
         VillagerMemory.Conversation convo = VillagerMemory.get(v).conversation(player, now);
-        if (convo.active(now) || convo.ignoring(now) || holding.containsKey(v.getUUID())) {
+        if (convo.active(now) || convo.ignoring(now) || holding.containsKey(v.getUUID()) || busy(player)) {
             return false;
         }
         DialogueLine line = speak(v, player, "approach", Map.of(), 0, false);
@@ -919,6 +923,16 @@ public class VillagerChat {
         }
         holding.put(v.getUUID(), new Hold(v, player, false));
         return true;
+    }
+
+    /** Whether the player is in a conversation with anyone right now (a villager is holding still for them). */
+    static boolean busy(ServerPlayer player) {
+        for (Hold h : holding.values()) {
+            if (h.player == player) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /** A villager says something to a player, unprompted (a curious walker coming over to look). */
@@ -1250,14 +1264,14 @@ public class VillagerChat {
     /** How far (blocks) overheard chatter carries. */
     public static final double OVERHEAR_RANGE = 16.0D;
 
+    /** If set, every line said anywhere is also passed here as "Name: text" (the self-test's transcript). */
+    public static java.util.function.Consumer<String> transcript;
+
     /**
      * A line for everyone within earshot. Players with the mod get it as a {@link LinePayload} (their own setting
      * decides subtitle, chat or both); players without it get the usual "<Name> text" chat line. Overheard chatter
      * only reaches those close by, and never clutters the chat of players without the mod.
      */
-    /** If set, every line said anywhere is also passed here as "Name: text" (the self-test's transcript). */
-    public static java.util.function.Consumer<String> transcript;
-
     private static void say(Level level, Entity speaker, Component name, String text, int flags) {
         if (transcript != null) {
             transcript.accept("(t" + level.getServer().getTickCount() + ") " + name.getString() + " #" + speaker.getId() + ((flags & LinePayload.OVERHEARD) != 0 ? " (overheard)" : "") + ": " + text);
@@ -1600,7 +1614,14 @@ public class VillagerChat {
                 callGolem(v, sp, memory, facts(player, v, o, false, now, VillagerMemory.personality(v), null), now);
             }
         }
-        Gossip.record(victim, player, "hit", now);
+        Gossip.News hit = Gossip.record(victim, player, "hit", now);
+        List<Villager> saw = new ArrayList<>(VillagerGroups.mates(victim));
+        for (Villager v : victim.level().getEntitiesOfClass(Villager.class, around, Entity::isAlive)) {
+            if (v != victim && v.hasLineOfSight(victim)) {
+                saw.add(v);
+            }
+        }
+        Gossip.alreadyKnow(hit, player, saw, now);
         if (player instanceof ServerPlayer sp) {
             VillagerGroups.gossip(victim, player, -5, true, now);
             VillagerGroups.decide(victim, sp, "player", true, now);

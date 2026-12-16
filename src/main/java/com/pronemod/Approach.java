@@ -30,7 +30,8 @@ public final class Approach {
         ServerLevel level = server.overworld();
         long now = level.getGameTime();
         for (ServerPlayer p : level.players()) {
-            if (p.isSpectator() || p.isShiftKeyDown() || p.isSleeping() || p.getLastHurtByMobTimestamp() + 200 > p.tickCount) {
+            if (p.isSpectator() || p.isShiftKeyDown() || p.isSleeping() || p.getLastHurtByMobTimestamp() + 200 > p.tickCount
+                    || p.getLastHurtMobTimestamp() + 200 > p.tickCount) {
                 continue;
             }
             Long pLast = lastFor.get(p.getStringUUID());

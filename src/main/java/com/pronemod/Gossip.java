@@ -77,12 +77,45 @@ public final class Gossip {
         return n != null && n.hops > 0 ? n : null;
     }
 
-    /** Something happened between the player and this villager that's worth telling. */
-    public static void record(Villager victim, Player player, String kind, long now) {
+    /** The same kind of news isn't news again this soon (so complimenting someone ten times doesn't win the village). */
+    private static final long REPEAT = 6000L;
+
+    /**
+     * Something happened between the player and this villager that's worth telling. Returns the news, or null if
+     * it isn't new (the same thing happened lately) or the villager isn't part of the village.
+     */
+    public static News record(Villager victim, Player player, String kind, long now) {
+        if (victim instanceof ShadyVillager) {
+            return null; // the dealer keeps to himself
+        }
         VillagerMemory.Opinion o = VillagerMemory.get(victim).opinion(player, now);
+        News old = news(o, now);
+        if (old != null && old.hops == 0 && old.kind.equals(kind) && now - old.at < REPEAT) {
+            return null;
+        }
         String job = com.pronemod.dialogue.Slots.job(jobFacts(victim));
-        o.news = new News(kind, job, 0, player.getGameProfile().getName(), now).encode();
+        News n = new News(kind, job, 0, player.getGameProfile().getName(), now);
+        o.news = n.encode();
         o.newsAt = now;
+        return n;
+    }
+
+    /**
+     * Villagers who saw it happen (or were standing right there) already know: they're marked as having heard, so
+     * nobody tells them later and counts it against you twice.
+     */
+    public static void alreadyKnow(News n, Player player, Iterable<Villager> who, long now) {
+        if (n == null) {
+            return;
+        }
+        String hearer = n.kind + ":" + n.victim + ":1:" + n.name;
+        for (Villager v : who) {
+            VillagerMemory.Opinion o = VillagerMemory.get(v).opinion(player, now);
+            if (o.newsAt < n.at) {
+                o.news = hearer;
+                o.newsAt = n.at;
+            }
+        }
     }
 
     private static com.pronemod.dialogue.Facts jobFacts(Villager v) {
