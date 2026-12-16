@@ -68,6 +68,7 @@
   "config.pronemod.routes": "Villager Routes",
   "config.pronemod.walkPace": "Walking Pace",
   "config.pronemod.overheard": "Overheard Chatter",
+  "config.pronemod.villagersApproach": "Villagers Start Conversations",
   "config.pronemod.activeRange": "Active Range",
   "config.pronemod.maxHangouts": "Max Hangouts",
   "config.pronemod.villagerSpawnRate": "Villager Spawn Rate",

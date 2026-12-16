@@ -27,6 +27,7 @@ import net.minecraft.world.entity.ai.village.poi.PoiManager;
 import net.minecraft.world.entity.ai.village.poi.PoiTypes;
 import net.minecraft.world.entity.npc.Villager;
 import net.minecraft.world.level.chunk.status.ChunkStatus;
+import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.BuiltinStructures;
 import net.minecraft.world.level.levelgen.structure.Structure;
@@ -45,7 +46,7 @@ import net.minecraft.world.level.levelgen.structure.StructureStart;
  */
 public final class SelfTest {
     private static final int TALKS = 80;
-    private static final int TALK_EVERY = 45;
+    private static final int TALK_EVERY = 90;
     private static final Random RAND = new Random(42);
 
     private static final List<String> report = new ArrayList<>();
@@ -59,6 +60,8 @@ public final class SelfTest {
     private static FakePlayer player;
     private static int talks;
     private static int talkErrors;
+    private static Villager current;
+    private static int streak;
 
     private SelfTest() {
     }
@@ -192,7 +195,11 @@ public final class SelfTest {
                     + " with " + s.getPieces().size() + " pieces spanning " + box.getXSpan() + " x " + box.getZSpan()
                     + " blocks (" + (System.currentTimeMillis() - start) + " ms)");
             if (village == null) {
-                village = new BlockPos(box.getCenter().getX(), pos.getY(), box.getCenter().getZ());
+                // the start's y is 0; the village is on the surface
+                int x = box.getCenter().getX();
+                int z = box.getCenter().getZ();
+                level.getChunk(SectionPos.blockToSectionCoord(x), SectionPos.blockToSectionCoord(z), ChunkStatus.FULL, true);
+                village = new BlockPos(x, level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z), z);
             }
         }
         if (found == 0) {
@@ -240,12 +247,17 @@ public final class SelfTest {
             talks = TALKS;
             return;
         }
-        Villager v = vs.get(RAND.nextInt(vs.size()));
+        if (current == null || !current.isAlive() || streak >= 4 + RAND.nextInt(3)) {
+            current = vs.get(RAND.nextInt(vs.size()));
+            streak = 0;
+        }
+        streak++;
+        Villager v = current;
         player.moveTo(v.getX() + 1.5D, v.getY(), v.getZ() + 0.5D, 0.0F, 0.0F);
         int r = RAND.nextInt(100);
-        int action = r < 50 ? TalkPayload.GREET : r < 85 ? TalkPayload.ANTAGONIZE : TalkPayload.GOODBYE;
+        int action = r < 65 ? TalkPayload.GREET : r < 88 ? TalkPayload.ANTAGONIZE : TalkPayload.GOODBYE;
         transcript.add("");
-        transcript.add("> " + (action == TalkPayload.GREET ? "Greet" : action == TalkPayload.ANTAGONIZE ? "Antagonize"
+        transcript.add("> (t" + level.getServer().getTickCount() + ") " + (action == TalkPayload.GREET ? "Greet" : action == TalkPayload.ANTAGONIZE ? "Antagonize"
                 : "Goodbye") + " " + v.getVillagerData().getProfession() + " #" + v.getId());
         try {
             VillagerChat.talk(player, v, action);

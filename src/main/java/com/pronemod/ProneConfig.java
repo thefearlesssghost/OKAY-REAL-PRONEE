@@ -57,6 +57,8 @@ public final class ProneConfig {
     public int maxHangouts = 4;
     /** Percent chance per check (every 10 s, per player) that a village with spare beds gets a new villager. 0 = vanilla. */
     public int villagerSpawnRate = 15;
+    /** Villagers who like you sometimes start a conversation. */
+    public boolean villagersApproach = true;
     /** Random events: a beggar, a lost keepsake, a villager in a mood. How many at once, and minutes between them. */
     public boolean events = true;
     /** Read your own dialogue files from config/pronemod/dialogue/ (restart or /prone reload to pick up changes). */

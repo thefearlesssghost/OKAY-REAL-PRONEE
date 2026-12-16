@@ -99,6 +99,7 @@ public class ConfigScreen extends Screen {
         toggle("lookPull", () -> cfg.lookPull, v -> cfg.lookPull = v);
         slider("pullStrength", 25, 200, "%", () -> cfg.pullStrength, v -> cfg.pullStrength = v);
         toggle("talkPrompt", () -> cfg.talkPrompt, v -> cfg.talkPrompt = v);
+        toggle("villagersApproach", () -> cfg.villagersApproach, v -> cfg.villagersApproach = v);
         slider("holdTicks", 6, 40, " ticks", () -> cfg.holdTicks, v -> cfg.holdTicks = v);
         toggle("tickSounds", () -> cfg.tickSounds, v -> cfg.tickSounds = v);
         toggle("reduceMotion", () -> cfg.reduceMotion, v -> cfg.reduceMotion = v);

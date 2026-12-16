@@ -38,6 +38,14 @@ public final class Intent {
     private boolean cooling;
     /** How they felt just before the player's latest line (a feel word, or null). */
     private String before;
+    /** What the player's latest line was (a did= word), or null. */
+    private String did;
+    /** The nameable item the player has been holding, and for how many exchanges in a row. */
+    private String lastItem;
+    private int itemStreak;
+
+    /** How long what's left of a conversation's feelings lasts into the next one (a Minecraft day). */
+    public static final long DAY = 24000L;
 
     // ---- tones as bits, so scoring hundreds of candidate replies doesn't touch strings ----
     private static final int WARM = 1, EARNEST = 2, PLAYFUL = 4, WRY = 8, SLY = 16, GRUFF = 32, PROUD = 64,
@@ -122,6 +130,9 @@ public final class Intent {
         thaw = o.thaw;
         cooling = o.cooling;
         before = o.before;
+        did = o.did;
+        lastItem = o.lastItem;
+        itemStreak = o.itemStreak;
     }
 
     public void clear() {
@@ -134,6 +145,47 @@ public final class Intent {
         thaw = 0;
         cooling = false;
         before = null;
+        did = null;
+        lastItem = null;
+        itemStreak = 0;
+    }
+
+    /**
+     * Starts a new conversation from what was left of the last one: a grudge or a fright saved then, faded by how
+     * long ago that was (gone after a day). So someone you threatened this morning is still a bit sore at noon.
+     */
+    public void resume(float grudge, float fright, long feltAt, long now) {
+        clear();
+        long gone = now - feltAt;
+        if (gone >= 0 && gone < DAY) {
+            float k = 0.6F * (1.0F - (float) gone / DAY);
+            grievance = Math.min(3, grudge * k);
+            fear = Math.min(2, fright * k * 0.5F);
+        }
+        at = now;
+    }
+
+    /** Whether the last exchange was long enough ago that this is a fresh conversation. */
+    public boolean stale(long now) {
+        return now - at > FORGET;
+    }
+
+    /** The item the player is holding this exchange (null for nothing nameable). */
+    public void noteItem(String item) {
+        itemStreak = item != null && item.equals(lastItem) ? itemStreak + 1 : item != null ? 1 : 0;
+        lastItem = item;
+    }
+
+    /** What the player just did, for did= tags: their latest line's kind, and kept_item if they're still holding it. */
+    public java.util.List<String> did() {
+        java.util.List<String> out = new java.util.ArrayList<>(2);
+        if (did != null) {
+            out.add(did);
+        }
+        if (itemStreak >= 2) {
+            out.add("kept_item");
+        }
+        return out;
     }
 
     /** The player said something: update what's pending before the reply is chosen. */
@@ -148,6 +200,8 @@ public final class Intent {
         apologised = false;
         unanswered = false;
         cooling = false;
+        did = t.equals("threat") ? "threat" : hostile(t) ? "rude" : t.equals("excuse") ? "excuse"
+                : t.equals("compliment") ? "kind" : t.equals("offer_food") ? "food" : null;
         if (t.equals("threat")) {
             grievance = Math.min(3, grievance + 2);
             fear = Math.min(2, fear + 1.5F);
@@ -159,6 +213,7 @@ public final class Intent {
             apologised = grievance > 0 || fear > 0;
             if (apologised) {
                 thaw = THAW_EXCHANGES;
+                did = "apology";
             }
             grievance = Math.max(0, grievance - 2);
             fear = Math.max(0, fear - 2); // "sorry" is what a shaken villager is waiting for

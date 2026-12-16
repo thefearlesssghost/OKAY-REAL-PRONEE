@@ -47,7 +47,7 @@
 topics greet      | excuse hello* how_are_you compliment weather business news offer_food night_chat apology followup chase_call chase_back
 topics antagonize | jab* insult_looks insult_smell insult_prices insult_brains insult_village mock_voice threat show_off tease_food night_taunt followup chase_taunt chase_shoo interrupt
 topics goodbye    | goodbye
-topics villager   | beat dismiss ignoring help chased following chime backup g_interrupt g_bye g_dismiss g_standup g_standup_reply g_backdown g_backdown_reply g_run g_run_reply g_rally g_rally_reply hangout hangout_reply overheard overheard_you overheard_reply overheard_end route_start route_blocked route_rain route_danger route_curious duet duet_reply duet_end aside straight wit_respect joke_gossip joke_gossip_reply beg_call beg_ask beg_thanks beg_tip beg_refused beg_bye beg_giveup rude_insult rude_reply rude_you rude_greet rude_back rude_bye rude_end ev_ask ev_yes ev_no ev_nudge ev_hint ev_wait ev_done ev_receive ev_late ev_after
+topics villager   | beat approach gossip_tell gossip_reply dismiss ignoring help chased following chime backup g_interrupt g_bye g_dismiss g_standup g_standup_reply g_backdown g_backdown_reply g_run g_run_reply g_rally g_rally_reply hangout hangout_reply overheard overheard_you overheard_reply overheard_end route_start route_blocked route_rain route_danger route_curious duet duet_reply duet_end aside straight wit_respect joke_gossip joke_gossip_reply beg_call beg_ask beg_thanks beg_tip beg_refused beg_bye beg_giveup rude_insult rude_reply rude_you rude_greet rude_back rude_bye rude_end ev_ask ev_yes ev_no ev_nudge ev_hint ev_wait ev_done ev_receive ev_late ev_after
 
 # =====================================================================================================
 # WHAT YOU SAY: GREET
@@ -5625,3 +5625,148 @@ reply | goodbye | route=cat_chaser tone=warm | Wish me luck. Bye!
 reply | dismiss | route=cat_chaser mood=friendly,neutral tone=playful | The cat's escaped again! Sorry! Bye!
 reply | dismiss | route=cat_chaser mood=friendly,neutral tone=anxious | I must follow that cat. Goodbye!
 reply | excuse | route=cat_chaser tone=playful | Ha! Excuses. I'm chasing a cat. I can't judge.
+
+# ================= batch: gossip, villagers who start conversations, beats that refer back =================
+reply | approach | tone=warm | Oh! {player}! I was hoping I'd run into you.
+reply | approach | tone=playful | There you are! I've been saving something to tell you.
+reply | approach | tone=warm | {player}! Come here a moment, would you?
+reply | approach | tone=earnest | Got a minute? I've been meaning to say hello properly.
+reply | approach | tone=playful | Psst. {player}. Yes, you. Hello.
+reply | approach | tone=warm | I saw you coming and thought I'd say hello first, for once.
+reply | approach | tone=earnest | Hello! I don't usually do this, but you seemed friendly.
+reply | approach | tone=playful | Don't mind me, I'm just ambushing you with kindness.
+reply | approach | time=day tone=warm | Lovely day for a chat, isn't it? I thought so too.
+reply | approach | time=day tone=playful | Morning! Or afternoon. Whatever it is, hello!
+reply | approach | time=night tone=wistful | Couldn't sleep. Glad to see a friendly face out here.
+reply | approach | time=night tone=anxious | Oh, it's you. Good. I'd rather stand near someone I know tonight.
+reply | approach | weather=rain tone=wry | Come stand under here. It's only half as wet.
+reply | approach | weather=rain tone=warm | Soggy, isn't it? Come on, keep me company.
+reply | approach | history=regular tone=warm | My favourite visitor! I was wondering when you'd come by.
+reply | approach | history=regular tone=playful | Back again! You're practically a villager now.
+reply | approach | history=regular tone=earnest | You know, the village is better when you're around.
+reply | approach | history=shopped tone=earnest | How's that thing you bought? Holding up?
+reply | approach | history=shopped tone=warm | Thanks again for the business. It means a lot here.
+reply | approach | gossip=kind,apology tone=warm | You're the one {victim} won't stop talking about. In a good way.
+reply | approach | gossip=kind,apology tone=earnest | I heard you were kind to our {victim}. I wanted to say thank you.
+reply | approach | gossip=kind,apology tone=playful | So you're the famous {player}. The {victim} told me all about you.
+reply | approach | gossip=kind,apology tone=warm | Word is you've got a good heart. I wanted to see for myself.
+reply | approach | held=bread,cake,golden_apple,meat_cooked tone=playful | That {item} smells wonderful. I'm only saying hello. Mostly.
+reply | approach | held=bread,cake,golden_apple,meat_cooked tone=warm | Is that {item} for anyone in particular? Just asking. Hello!
+reply | approach | held=flower tone=warm | What a pretty {item}. I had to come over and see it.
+reply | approach | route=evening_stroll,long_way_home,riverside_walk,garden_admirer tone=wistful | Walk with me a moment? It's nicer with company.
+reply | approach | route=evening_stroll,long_way_home,riverside_walk,garden_admirer tone=warm | I was on my walk and saw you. Hello!
+reply | approach | route=gossip_circuit,busybody tone=sly | Oh good, someone new to tell. Have you heard about the baker?
+reply | approach | route=gossip_circuit,busybody tone=sly | Come here, come here. You'll want to hear this.
+reply | approach | personality=chatty tone=playful | I have three things to tell you and I've forgotten two of them. Hello!
+reply | approach | personality=chatty tone=playful | Oh, perfect timing! I was just about to talk to myself.
+reply | approach | personality=shy tone=anxious | Um. Hello. I... wanted to say hello. That's all. Hello.
+reply | approach | personality=shy tone=wistful | I don't usually come over. But you're nice. So. Hi.
+reply | approach | personality=proud tone=proud | Ah, {player}. I thought you'd appreciate a word from me.
+reply | approach | personality=proud tone=proud | You may consider this a personal greeting. They're rare.
+reply | approach | personality=grumpy tone=gruff | Hrmm. You're one of the decent ones. Hello. Don't tell anyone.
+reply | approach | personality=grumpy tone=gruff | I don't do this. But hello.
+reply | approach | personality=cheerful tone=warm | Hi hi hi! I saw you and my whole day got better!
+reply | approach | personality=cheerful tone=playful | Surprise! It's me! Hello!
+reply | approach | job=farmer tone=earnest | The wheat's coming up nicely. I wanted someone to tell.
+reply | approach | job=librarian tone=earnest | I found a book I think you'd like. Well, I think I'd like you to like it.
+reply | approach | job=fisherman tone=earnest | Caught a big one this morning. You should've seen it. Hello, by the way.
+reply | approach | job=cleric tone=earnest | Bless you. No reason. I just felt like saying it.
+reply | approach | job=shepherd tone=earnest | The sheep are well. I thought you'd want to know.
+reply | approach | job=cartographer tone=earnest | I drew you on a map once. Tiny little dot. Hello!
+reply | approach | job=armorer tone=earnest | You keep yourself safe out there? Good. Just checking.
+reply | approach | job=butcher tone=earnest | Fresh cuts today. But I came over to say hello, honest.
+reply | hello | gossip=threat tone=gruff | You're the one who threatened our {victim}. I'm watching you.
+reply | hello | gossip=threat tone=anxious | I heard what you said to the {victim}. Please don't say it to me.
+reply | hello | gossip=threat tone=curt | Word gets around. Threats especially.
+reply | hello | gossip=threat tone=gruff | Our {victim} hasn't slept right since you came by.
+reply | hello | gossip=threat tone=anxious | Are you the one the {victim} warned us about?
+reply | hello | gossip=threat tone=wry | Ah, the famous threatener. Our {victim} described you perfectly.
+reply | hello | gossip=hit tone=gruff | I know you hit our {victim}. Keep your hands to yourself.
+reply | hello | gossip=hit tone=anxious | You hurt the {victim}. Everyone knows. Stay back.
+reply | hello | gossip=hit tone=curt | Hit one of us, and the rest hear about it.
+reply | hello | gossip=hit tone=gruff | The {victim} showed me the bruise. You should be ashamed.
+reply | hello | gossip=rude tone=wry | I hear you've been charming the {victim}. Do go on.
+reply | hello | gossip=rude tone=curt | The {victim} says you've got a mouth on you.
+reply | hello | gossip=rude tone=gruff | Heard you've been rude to our {victim}. Try that here and see.
+reply | hello | gossip=rude tone=wry | Oh, you're the one. The {victim} did an impression of you. It wasn't flattering.
+reply | hello | gossip=kind tone=warm | The {victim} told me you were lovely. I see it now.
+reply | hello | gossip=kind tone=earnest | I heard you were kind to our {victim}. Thank you for that.
+reply | hello | gossip=kind tone=playful | So you're the nice one! The {victim} wouldn't stop talking about you.
+reply | hello | gossip=kind tone=warm | Any friend of the {victim}'s is a friend of mine.
+reply | hello | gossip=apology tone=earnest | I heard you made things right with the {victim}. That takes something.
+reply | hello | gossip=apology tone=wry | Word is you said sorry to the {victim}. Rare. Respect.
+reply | hello | gossip=apology tone=warm | The {victim} says you apologised. Good. We all have bad days.
+reply | hello | gossip=apology tone=earnest | I'd heard bad things, then I heard you apologised. I'll judge for myself.
+reply | how_are_you | gossip=threat tone=anxious | Fine. Nervous. You know why.
+reply | how_are_you | gossip=threat tone=gruff | Better before I heard about you.
+reply | how_are_you | gossip=hit tone=gruff | Better than our {victim}, after what you did.
+reply | how_are_you | gossip=rude tone=wry | Fine. Expecting an insult any moment, from what I hear.
+reply | how_are_you | gossip=kind tone=warm | Good! And better now. The {victim} says you're kind.
+reply | how_are_you | gossip=apology tone=earnest | Well, thank you. And well done with the {victim}.
+reply | business | gossip=threat tone=anxious | I'll trade. Quickly. The {victim} told me about you.
+reply | business | gossip=threat tone=curt | Business only. I've heard enough.
+reply | business | gossip=hit tone=gruff | Trade, and that's all. I know what you did.
+reply | business | gossip=rude tone=wry | Prices go up for people the {victim} complains about.
+reply | business | gossip=kind tone=warm | For a friend of the {victim}'s, a good price.
+reply | business | gossip=apology tone=earnest | Clean slate. Let's trade.
+reply | news | gossip=threat tone=sly | The news is you, frankly. The {victim} is still shaking.
+reply | news | gossip=hit tone=gruff | The news is what you did to our {victim}.
+reply | news | gossip=rude tone=wry | News? The {victim} has been complaining about someone. Guess who.
+reply | news | gossip=kind tone=playful | The news is how nice you were to our {victim}! Everyone's heard.
+reply | news | gossip=apology tone=earnest | Biggest news is you apologising to the {victim}. Who knew.
+reply | gossip_tell | gossip=threat tone=sly | Did you hear? {name} threatened the {victim}. To their face.
+reply | gossip_tell | gossip=threat tone=anxious | That {name} threatened our {victim}. Lock your door tonight.
+reply | gossip_tell | gossip=threat tone=earnest | The {victim} told me {name} said awful things. Threats.
+reply | gossip_tell | gossip=threat tone=sly | Keep an eye out for {name}. The {victim}'s still rattled.
+reply | gossip_tell | gossip=threat tone=anxious | I heard {name} scared the {victim} half to death.
+reply | gossip_tell | gossip=hit tone=anxious | {name} hit the {victim}! Right there in the street!
+reply | gossip_tell | gossip=hit tone=gruff | {name} raised a hand to our {victim}. Remember that face.
+reply | gossip_tell | gossip=hit tone=sly | Don't let {name} near you. Ask the {victim} why.
+reply | gossip_tell | gossip=rude tone=wry | {name} called the {victim} something I won't repeat. I'll repeat it later.
+reply | gossip_tell | gossip=rude tone=sly | Apparently {name} has opinions about our {victim}. Loud ones.
+reply | gossip_tell | gossip=rude tone=curt | {name} was rude to the {victim} again.
+reply | gossip_tell | gossip=rude tone=wry | The {victim} says {name} has the manners of a pig. The pigs object.
+reply | gossip_tell | gossip=kind tone=warm | {name} was so kind to our {victim}. Isn't that nice?
+reply | gossip_tell | gossip=kind tone=earnest | The {victim} says {name} is one of the good ones.
+reply | gossip_tell | gossip=kind tone=playful | Guess who brought the {victim} a present? {name}!
+reply | gossip_tell | gossip=kind tone=warm | I like that {name}. The {victim} does too.
+reply | gossip_tell | gossip=apology tone=earnest | {name} apologised to the {victim}. Properly, too.
+reply | gossip_tell | gossip=apology tone=wry | Would you believe it, {name} said sorry to the {victim}.
+reply | gossip_tell | gossip=apology tone=warm | The {victim} and {name} made up. I'm glad.
+reply | gossip_reply | gossip=threat,hit,rude tone=anxious | No! The poor {victim}.
+reply | gossip_reply | gossip=threat,hit,rude tone=gruff | I'll be telling the golem.
+reply | gossip_reply | gossip=threat,hit,rude tone=wry | Charming. Truly.
+reply | gossip_reply | gossip=threat,hit,rude tone=curt | I'll stay out of their way.
+reply | gossip_reply | gossip=threat,hit,rude tone=anxious | Should we tell the others?
+reply | gossip_reply | gossip=threat,hit,rude tone=gruff | Not in my village, they won't.
+reply | gossip_reply | gossip=threat,hit,rude tone=sly | Interesting. Tell me everything.
+reply | gossip_reply | gossip=threat,hit,rude tone=earnest | I'll keep my distance, then.
+reply | gossip_reply | gossip=kind,apology tone=warm | Oh, that's nice to hear.
+reply | gossip_reply | gossip=kind,apology tone=earnest | Good. We could use more of that.
+reply | gossip_reply | gossip=kind,apology tone=playful | Maybe they'll come say hi to me next!
+reply | gossip_reply | gossip=kind,apology tone=warm | I always thought they seemed decent.
+reply | gossip_reply | gossip=kind,apology tone=wry | Well. People can surprise you.
+reply | gossip_reply | gossip=kind,apology tone=earnest | I'll be friendlier, then.
+reply | beat | did=threat tone=anxious | I'm going to remember you said that.
+reply | beat | did=threat tone=gruff | Don't think I won't tell the others.
+reply | beat | did=threat tone=curt | Noted. Everyone will know.
+reply | beat | did=rude tone=wry | I'll be repeating that to my neighbours. Word for word.
+reply | beat | did=rude tone=gruff | Said like that, in front of everyone.
+reply | beat | did=rude tone=curt | You'll want to watch that mouth.
+reply | beat | did=apology tone=earnest | You apologised. I noticed. Thank you.
+reply | beat | did=apology tone=warm | It takes a lot to say sorry. I won't forget it.
+reply | beat | did=apology tone=wry | I'll tell the others you've gone soft.
+reply | beat | did=apology tone=earnest | I'll let the others know you made it right.
+reply | beat | did=excuse tone=wry | Excuses. But at least you made one.
+reply | beat | did=excuse tone=earnest | I'll take an explanation over nothing.
+reply | beat | did=excuse tone=curt | Still not an apology.
+reply | beat | did=kind tone=warm | That was a kind thing to say. I'll tell everyone.
+reply | beat | did=kind tone=playful | Careful. Keep that up and I'll start liking you.
+reply | beat | did=kind tone=earnest | Not many people bother to say that.
+reply | beat | did=food tone=warm | I'll think of you when I eat it.
+reply | beat | did=food tone=playful | Bribery works on me. Just so you know.
+reply | beat | did=food tone=earnest | Thank you for the food. Truly.
+reply | beat | did=kept_item held=sword,sword_diamond,sword_netherite,bow,axe,pickaxe,pickaxe_diamond,book,enchanted_book,emerald,diamond,bread,cake,flower,map,fishing_rod,potion,golden_apple,shears,torch tone=wry | Still holding that {item}, I see.
+reply | beat | did=kept_item held=sword,sword_diamond,sword_netherite,bow,axe,pickaxe,pickaxe_diamond,book,enchanted_book,emerald,diamond,bread,cake,flower,map,fishing_rod,potion,golden_apple,shears,torch tone=anxious | You haven't put that {item} down once.
+reply | beat | did=kept_item held=sword,sword_diamond,sword_netherite,bow,axe,pickaxe,pickaxe_diamond,book,enchanted_book,emerald,diamond,bread,cake,flower,map,fishing_rod,potion,golden_apple,shears,torch tone=playful | Attached to that {item}, are we?
+reply | beat | did=kept_item held=sword,sword_diamond,sword_netherite,bow,axe,pickaxe,pickaxe_diamond,book,enchanted_book,emerald,diamond,bread,cake,flower,map,fishing_rod,potion,golden_apple,shears,torch tone=curt | The {item}. Still. Interesting.

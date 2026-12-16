@@ -55,6 +55,16 @@ public class VillagerMemory {
         String lastEvent;
         String lastOutcome;
         long lastEventAt = Long.MIN_VALUE / 2;
+        /**
+         * The latest news about you this villager has, first or second hand (saved): "kind:victim:hops:name",
+         * e.g. "threat:librarian:1:Steve", and when it happened. See Gossip.
+         */
+        public String news;
+        public long newsAt = Long.MIN_VALUE / 2;
+        /** What's left of the last conversation's feelings, for the next one (saved; see Intent.residue). */
+        public float grudge;
+        public float fright;
+        public long feltAt = Long.MIN_VALUE / 2;
 
         /** A copy of this opinion with another score: how a group sees you (everyone's average) for what it says. */
         public Opinion view(int withScore) {
@@ -74,6 +84,11 @@ public class VillagerMemory {
             o.lastEvent = lastEvent;
             o.lastOutcome = lastOutcome;
             o.lastEventAt = lastEventAt;
+            o.news = news;
+            o.newsAt = newsAt;
+            o.grudge = grudge;
+            o.fright = fright;
+            o.feltAt = feltAt;
             return o;
         }
 
@@ -90,9 +105,11 @@ public class VillagerMemory {
                 Codec.LONG.optionalFieldOf("callbackAt", Long.MIN_VALUE / 2).forGetter(o -> o.callbackAt),
                 Codec.STRING.optionalFieldOf("lastEvent", "").forGetter(o -> o.lastEvent == null ? "" : o.lastEvent),
                 Codec.STRING.optionalFieldOf("lastOutcome", "").forGetter(o -> o.lastOutcome == null ? "" : o.lastOutcome),
-                Codec.LONG.optionalFieldOf("lastEventAt", Long.MIN_VALUE / 2).forGetter(o -> o.lastEventAt)
+                Codec.LONG.optionalFieldOf("lastEventAt", Long.MIN_VALUE / 2).forGetter(o -> o.lastEventAt),
+                Extra.CODEC.optionalFieldOf("extra", new Extra("", Long.MIN_VALUE / 2, 0F, 0F, Long.MIN_VALUE / 2))
+                        .forGetter(o -> new Extra(o.news == null ? "" : o.news, o.newsAt, o.grudge, o.fright, o.feltAt))
         ).apply(i, (score, updated, shopped, witnessed, insults, kindness, heardBad, heardGood, callback, callbackAt,
-                    lastEvent, lastOutcome, lastEventAt) -> {
+                    lastEvent, lastOutcome, lastEventAt, extra) -> {
             Opinion o = new Opinion();
             o.score = score;
             o.updated = updated;
@@ -107,8 +124,24 @@ public class VillagerMemory {
             o.lastEvent = lastEvent.isEmpty() ? null : lastEvent;
             o.lastOutcome = lastOutcome.isEmpty() ? null : lastOutcome;
             o.lastEventAt = lastEventAt;
+            o.news = extra.news().isEmpty() ? null : extra.news();
+            o.newsAt = extra.newsAt();
+            o.grudge = extra.grudge();
+            o.fright = extra.fright();
+            o.feltAt = extra.feltAt();
             return o;
         }));
+    }
+
+    /** Newer saved fields, kept together. */
+    record Extra(String news, long newsAt, float grudge, float fright, long feltAt) {
+        static final Codec<Extra> CODEC = RecordCodecBuilder.create(i -> i.group(
+                Codec.STRING.optionalFieldOf("news", "").forGetter(Extra::news),
+                Codec.LONG.optionalFieldOf("newsAt", Long.MIN_VALUE / 2).forGetter(Extra::newsAt),
+                Codec.FLOAT.optionalFieldOf("grudge", 0F).forGetter(Extra::grudge),
+                Codec.FLOAT.optionalFieldOf("fright", 0F).forGetter(Extra::fright),
+                Codec.LONG.optionalFieldOf("feltAt", Long.MIN_VALUE / 2).forGetter(Extra::feltAt)
+        ).apply(i, Extra::new));
     }
 
     /** Opinions by player UUID (as text, so it saves cleanly). */
@@ -306,6 +339,27 @@ public class VillagerMemory {
 
     public static VillagerMemory get(Villager villager) {
         return villager.getAttachedOrCreate(TYPE);
+    }
+
+    /** The opinion held of a player by UUID, or null if they've never met (or heard of) them. */
+    public Opinion opinionOf(String uuid) {
+        return opinions.get(uuid);
+    }
+
+    /** Every player this villager has an opinion of, by UUID. */
+    public Map<String, Opinion> opinions() {
+        return java.util.Collections.unmodifiableMap(opinions);
+    }
+
+    /** As {@link #opinion(Player, long)}, by UUID (for news about someone who isn't here). */
+    public Opinion opinionOf(String uuid, long now) {
+        Opinion o = opinions.get(uuid);
+        if (o == null) {
+            o = new Opinion();
+            o.updated = now;
+            opinions.put(uuid, o);
+        }
+        return o;
     }
 
     public boolean knows(Player player) {

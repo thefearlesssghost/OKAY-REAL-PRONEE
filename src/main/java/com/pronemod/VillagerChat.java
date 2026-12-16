@@ -500,6 +500,12 @@ public class VillagerChat {
             facts.add(e.getKey(), e.getValue());
         }
 
+        if (convo.intent.stale(now)) {
+            // a new conversation picks up what was left of the last one (a grudge fades over a day)
+            VillagerMemory.Opinion own = memory.opinion(player, now);
+            convo.intent.resume(own.grudge, own.fright, own.feltAt, now);
+        }
+        convo.intent.noteItem(com.pronemod.dialogue.Slots.item(facts));
         convo.intent.afterPlayer(said, now);
         String feel = convo.intent.replyFeel(said);
         if (feel != null) {
@@ -517,6 +523,19 @@ public class VillagerChat {
         }
         memory.remember(reply.id);
         convo.intent.afterReply(reply);
+        VillagerMemory.Opinion own = memory.opinion(player, now);
+        own.grudge = convo.intent.grievance;
+        own.fright = convo.intent.fear;
+        own.feltAt = now;
+        // worth telling the neighbours about?
+        String told = said.topic().equals("threat") ? "threat"
+                : convo.intent.apologised ? "apology"
+                : antagonize && convo.intent.grievance >= 2 ? "rude"
+                : (said.topic().equals("compliment") || said.topic().equals("offer_food")) && mood.equals("friendly")
+                ? "kind" : null;
+        if (told != null) {
+            Gossip.record(villager, player, told, now);
+        }
 
         say(level, player, player.getDisplayName(), fill(com.pronemod.dialogue.Slots.fill(said.text, facts), player));
         for (Villager m : party) {
@@ -619,6 +638,9 @@ public class VillagerChat {
         if (!ended && !group) {
             int chance = feel == null ? 18 : feel.equals("thawing") ? 55 : 42;
             if (RAND.nextInt(100) < chance) {
+                for (String d : convo.intent.did()) {
+                    facts.add("did", d);
+                }
                 DialogueLine extra = selector.pickTopic(facts, "beat", RAND, memory.recentLines);
                 if (extra != null) {
                     memory.remember(extra.id);
@@ -824,6 +846,35 @@ public class VillagerChat {
         return speak(v, about, topic, extra, delay, true);
     }
 
+    /**
+     * A villager who likes you starts the conversation: it stops what it's doing, turns to you, says something
+     * (which can open a story, so your greeting asks about it), and waits for you, as if you'd spoken first.
+     */
+    public static boolean approach(Villager v, ServerPlayer player, long now) {
+        VillagerMemory.Conversation convo = VillagerMemory.get(v).conversation(player, now);
+        if (convo.active(now) || convo.ignoring(now) || holding.containsKey(v.getUUID())) {
+            return false;
+        }
+        DialogueLine line = speak(v, player, "approach", Map.of(), 0, false);
+        if (line == null) {
+            return false;
+        }
+        halt(v, now);
+        lookAt(v, player);
+        convo.exchanges = 1;
+        convo.lastAt = now;
+        convo.last = "greet";
+        convo.goodbyeUntil = now + 1800L;
+        String story = line.sets.get("story");
+        if (story != null) {
+            convo.story = story;
+            convo.followUps = 0;
+            convo.storyUntil = now + REPLY_DELAY + STORY_TICKS;
+        }
+        holding.put(v.getUUID(), new Hold(v, player, false));
+        return true;
+    }
+
     /** A villager says something to a player, unprompted (a curious walker coming over to look). */
     public static DialogueLine murmurTo(Villager v, ServerPlayer player, String topic, Map<String, String> extra,
                                         int delay) {
@@ -885,6 +936,7 @@ public class VillagerChat {
         for (Map.Entry<String, String> e : subs.entrySet()) {
             raw = raw.replace("{" + e.getKey() + "}", e.getValue());
         }
+        raw = com.pronemod.dialogue.Slots.fill(raw, f);
         String text = player != null ? fill(raw, player) : raw.replace("{player}", "that one");
         Pending p = new Pending(v, overheard ? null : player, text, mood, false, delay + beat(line));
         queue(overheard ? p.overheard() : p);
@@ -1036,6 +1088,8 @@ public class VillagerChat {
     private static void onServerTick(MinecraftServer server) {
         ShadySpawner.tick(server);
         VillagerBoost.tick(server);
+        Gossip.tick(server);
+        Approach.tick(server);
         VillagerGroups.tick(server);
         com.pronemod.routes.VillagerRoutes.tick(server);
         Overheard.tick(server);
@@ -1157,7 +1211,7 @@ public class VillagerChat {
 
     private static void say(Level level, Entity speaker, Component name, String text, int flags) {
         if (transcript != null) {
-            transcript.accept(name.getString() + ((flags & LinePayload.OVERHEARD) != 0 ? " (overheard)" : "") + ": " + text);
+            transcript.accept("(t" + level.getServer().getTickCount() + ") " + name.getString() + " #" + speaker.getId() + ((flags & LinePayload.OVERHEARD) != 0 ? " (overheard)" : "") + ": " + text);
         }
         boolean overheard = (flags & LinePayload.OVERHEARD) != 0;
         double range = overheard ? OVERHEAR_RANGE : ProneConfig.get().chatRange;
@@ -1497,6 +1551,7 @@ public class VillagerChat {
                 callGolem(v, sp, memory, facts(player, v, o, false, now, VillagerMemory.personality(v), null), now);
             }
         }
+        Gossip.record(victim, player, "hit", now);
         if (player instanceof ServerPlayer sp) {
             VillagerGroups.gossip(victim, player, -5, true, now);
             VillagerGroups.decide(victim, sp, "player", true, now);
@@ -1626,6 +1681,12 @@ public class VillagerChat {
         }
         if (VillagerMemory.witnessedRecently(opinion, now)) {
             f.add("history", "witnessed");
+        }
+        // what the neighbours have been saying about you
+        Gossip.News heard = Gossip.heard(opinion, now);
+        if (heard != null) {
+            f.add("gossip", heard.kind());
+            f.add("victim", heard.victim());
         }
         return f;
     }

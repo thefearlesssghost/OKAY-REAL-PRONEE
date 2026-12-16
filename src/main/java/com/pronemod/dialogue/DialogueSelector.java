@@ -516,6 +516,8 @@ public final class DialogueSelector {
             } else if (key.equals("awkward") || key.equals("dealer") || key.equals("chase")
                     || key.equals("group") || key.equals("cause")) {
                 score += 3;
+            } else if (key.equals("gossip") || key.equals("did")) {
+                score += 3; // news about you, or what you just did: more to the point than a general line
             } else if (key.equals("route")) {
                 score += 3; // what they're in the middle of
             } else if (key.equals("feel")) {

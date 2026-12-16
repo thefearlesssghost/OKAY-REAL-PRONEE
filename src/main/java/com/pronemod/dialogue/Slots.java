@@ -65,6 +65,9 @@ public final class Slots {
                 return "{item} needs a held= condition naming real items";
             }
         }
+        if (line.text.contains("{victim}") && !line.conditions.containsKey("gossip")) {
+            return "{victim} needs a gossip= condition";
+        }
         return null;
     }
 
@@ -82,6 +85,10 @@ public final class Slots {
                 text = A_ITEM.matcher(text).replaceAll("$1n {item}"); // "an emerald", "an axe"
             }
             text = text.replace("{item}", item);
+        }
+        if (text.contains("{victim}")) {
+            String v = f.one("victim");
+            text = text.replace("{victim}", v == null || v.equals("villager") ? "neighbour" : v);
         }
         return text.contains("{job}") ? text.replace("{job}", job(f)) : text;
     }
