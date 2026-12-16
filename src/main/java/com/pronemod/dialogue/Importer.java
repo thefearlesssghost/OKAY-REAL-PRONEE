@@ -162,7 +162,8 @@ public final class Importer {
                 Affinity a = e.getValue();
                 boolean apply = a.precision() >= APPLY && (!WEAK.contains(e.getKey()) || loose);
                 String why = String.format("'%s' is in %d of %d lines with it", a.word(), a.hits(), a.total());
-                if (apply || (loose && a.precision() >= SUGGEST)) {
+                // a wrong tone does more harm than none (it steers replies), so tone is only ever suggested
+                if (!e.getKey().equals("tone") && (apply || (loose && a.precision() >= SUGGEST))) {
                     cond.computeIfAbsent(e.getKey(), k -> new TreeSet<String>()).add(a.tag().substring(e.getKey().length() + 1));
                     notes.add(a.tag() + " (learned: " + why + ")");
                 } else {
@@ -178,7 +179,7 @@ public final class Importer {
                     continue;
                 }
                 boolean already = cond.containsKey(r.key) && cond.get(r.key).contains(r.value);
-                if (r.high || loose) {
+                if ((r.high || loose) && !r.key.equals("tone")) {
                     if (!already && (!cond.containsKey(r.key) || !WEAK.contains(r.key))) {
                         cond.computeIfAbsent(r.key, k -> new TreeSet<String>()).add(r.value);
                         notes.add(r.key + "=" + r.value + " (rule)");

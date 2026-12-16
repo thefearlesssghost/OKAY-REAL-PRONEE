@@ -17,6 +17,12 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@v4
 
+      - name: Dialogue check (lint and reachability)
+        run: |
+          mkdir -p /tmp/dsim
+          javac -d /tmp/dsim src/main/java/com/pronemod/dialogue/*.java tools/*.java
+          java -cp /tmp/dsim DialogueSim --quick
+
       - name: Build
         run: chmod +x gradlew && ./gradlew build --stacktrace
 

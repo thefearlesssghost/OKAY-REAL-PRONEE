@@ -704,7 +704,10 @@ public final class DialogueSim {
         return bank;
     }
 
-    public static void main(String[] args) throws IOException {
+    public static void main(String[] argv) throws IOException {
+        // --quick: lint and reachability only (a few seconds), exit 1 on problems; for everyday checks
+        boolean quick = java.util.Arrays.asList(argv).contains("--quick");
+        String[] args = java.util.Arrays.stream(argv).filter(a -> !a.equals("--quick")).toArray(String[]::new);
         String path = args.length > 0 ? args[0] : "src/main/resources/assets/pronemod/dialogue/lines.txt";
         int generations = args.length > 1 ? Integer.parseInt(args[1]) : 1000;
         String reportPath = args.length > 2 ? args[2] : "tools/sim_report.md";
@@ -748,6 +751,9 @@ public final class DialogueSim {
         System.out.println("Lint problems: " + problems.size());
         for (String p : problems) {
             System.out.println("  " + p);
+        }
+        if (quick) {
+            System.exit(problems.isEmpty() ? 0 : 1);
         }
 
         // 2. Tune.

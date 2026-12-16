@@ -123,6 +123,11 @@ public final class SelfTest {
                     waitUntil = tick + TALK_EVERY;
                 }
                 case 3 -> {
+                    gossipAndApproach(level);
+                    phase = 4;
+                    waitUntil = tick + 120;
+                }
+                case 4 -> {
                     VillagerChat.transcript = null;
                     report.add("");
                     report.add("## Talk");
@@ -212,6 +217,19 @@ public final class SelfTest {
     private static void boost(ServerLevel level) {
         report.add("");
         report.add("## Spawn boost");
+        // three new beds nobody has claimed yet, so there's room to grow
+        BlockPos base = village.above();
+        for (int i = 0; i < 3; i++) {
+            BlockPos head = base.offset(-4 + 4 * i, 0, 3);
+            level.setBlock(head.below(), net.minecraft.world.level.block.Blocks.STONE.defaultBlockState(), 3);
+            level.setBlock(head.south().below(), net.minecraft.world.level.block.Blocks.STONE.defaultBlockState(), 3);
+            level.setBlock(head.south(), net.minecraft.world.level.block.Blocks.RED_BED.defaultBlockState()
+                    .setValue(net.minecraft.world.level.block.BedBlock.FACING, net.minecraft.core.Direction.NORTH)
+                    .setValue(net.minecraft.world.level.block.BedBlock.PART, net.minecraft.world.level.block.state.properties.BedPart.FOOT), 3);
+            level.setBlock(head, net.minecraft.world.level.block.Blocks.RED_BED.defaultBlockState()
+                    .setValue(net.minecraft.world.level.block.BedBlock.FACING, net.minecraft.core.Direction.NORTH)
+                    .setValue(net.minecraft.world.level.block.BedBlock.PART, net.minecraft.world.level.block.state.properties.BedPart.HEAD), 3);
+        }
         PoiManager poi = level.getPoiManager();
         long beds = poi.getCountInRange(h -> h.is(PoiTypes.HOME), village, 48, PoiManager.Occupancy.ANY);
         long free = poi.getCountInRange(h -> h.is(PoiTypes.HOME), village, 48, PoiManager.Occupancy.HAS_SPACE);
@@ -267,6 +285,50 @@ public final class SelfTest {
             transcript.add("!! " + t);
         }
         talks++;
+    }
+
+    // ---- 4. gossip and a villager talking first ----
+
+    private static void gossipAndApproach(ServerLevel level) {
+        long now = level.getGameTime();
+        List<Villager> vs = villagers(level);
+        String me = player.getStringUUID();
+        int toldFirst = 0;
+        for (Villager v : vs) {
+            VillagerMemory.Opinion o = VillagerMemory.get(v).opinionOf(me);
+            if (o != null && Gossip.news(o, now) != null && Gossip.news(o, now).hops() == 0) {
+                toldFirst++;
+            }
+        }
+        transcript.add("");
+        transcript.add("> gossip rounds");
+        for (int i = 0; i < 20; i++) {
+            Gossip.spreadNear(level, village, now);
+        }
+        int heard = 0;
+        for (Villager v : vs) {
+            if (Gossip.heard(VillagerMemory.get(v).opinionOf(me), now) != null) {
+                heard++;
+            }
+        }
+        report.add("");
+        report.add("## Gossip and approach");
+        report.add(toldFirst + " villagers had first-hand news about the test player; after 20 rounds " + heard
+                + " of " + vs.size() + " had heard it second hand.");
+        if (toldFirst > 0 && vs.size() > 2 && heard == 0) {
+            fail("gossip never spread");
+        }
+        // someone who hasn't been talked to comes over
+        for (Villager v : vs) {
+            if (VillagerMemory.get(v).opinionOf(me) == null) {
+                player.moveTo(v.getX() + 1.5D, v.getY(), v.getZ() + 0.5D, 0.0F, 0.0F);
+                transcript.add("");
+                transcript.add("> approach by " + v.getVillagerData().getProfession() + " #" + v.getId());
+                boolean ok = VillagerChat.approach(v, player, now);
+                report.add("A villager who hadn't met the player " + (ok ? "started a conversation." : "had nothing to say (no line fit)."));
+                break;
+            }
+        }
     }
 
     // ---- end ----

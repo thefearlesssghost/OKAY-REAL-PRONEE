@@ -106,6 +106,14 @@ public final class Gossip {
         }
     }
 
+    /** One round of telling among the villagers around a spot (the self-test uses it; no player needs to be there). */
+    public static void spreadNear(ServerLevel level, net.minecraft.core.BlockPos at, long now) {
+        for (Villager v : level.getEntitiesOfClass(Villager.class, new net.minecraft.world.phys.AABB(at).inflate(48.0D, 24.0D, 48.0D),
+                x -> x.isAlive() && !(x instanceof ShadyVillager))) {
+            spread(level, v, now);
+        }
+    }
+
     private static void spread(ServerLevel level, Villager teller, long now) {
         VillagerMemory memory = VillagerMemory.get(teller);
         for (Map.Entry<String, VillagerMemory.Opinion> e : new ArrayList<>(memory.opinions().entrySet())) {

@@ -221,6 +221,15 @@ public class VillagerMemory {
             return now < ignoreUntil;
         }
 
+        private long lastIgnored = Long.MIN_VALUE / 2;
+
+        /** Whether they already brushed you off during this same silence (and notes that they're doing it now). */
+        public boolean ignoredAgain(long now) {
+            boolean again = now - lastIgnored < 400L;
+            lastIgnored = now;
+            return again;
+        }
+
         public void end() {
             exchanges = 0;
             last = null;

@@ -27,7 +27,7 @@ A bad row never stops the rest of the file, and a bad file never stops the game.
 being used. One or two per line. The ten tones: **warm** (kind, glad to see you), **earnest** (plain and sincere),
 **playful** (light, teasing, upbeat), **wry** (dry, sarcastic, deadpan), **sly** (scheming, knowing), **gruff**
 (grumpy, rough-edged), **proud** (boastful), **anxious** (nervous, hushed), **wistful** (nostalgic, a little sad),
-**curt** (short, dismissive). A line with no tone is just unrated. Existing lines were tagged by a first pass from
+Imported lines never get a tone automatically (a wrong one steers replies the wrong way); the import notes suggest one. **curt** (short, dismissive). A line with no tone is just unrated. Existing lines were tagged by a first pass from
 their personality, wit, mood and wording; the rest were read and tagged by hand.
 
 ## Condition keys and their values
@@ -42,6 +42,8 @@ their personality, wit, mood and wording; the rest were read and tagged by hand.
 - `dealer`: showman, smooth, twitchy
 - `event`: comedy, danger, drama, mystery, nature, requests, trade
 - `feel`: shaken, sore, thawing, warm
+- `gossip`: threat, hit, rude, kind, apology (what the neighbours told them about you)
+- `did`: threat, rude, apology, excuse, kind, food, kept_item (what you just did; for beats)
 - `group`: pair, quad, trio
 - `held`: axe, bacon, bone_meal, book, bow, bread, burger, cake, chestplate, clay, coal, compass, composter, diamond, dragon_egg, egg, emerald, enchanted_book, ender_pearl, explosive, fish, fishing_rod, flint, flower, gold, golden_apple, hoe, iron, knife, leather, lectern, map, marshmallow, marshmallow_burnt, marshmallow_golden, meat_cooked, meat_raw, milk, none, other, pickaxe, pickaxe_diamond, potion, pumpkin, rotten_flesh, saddle, shears, stick, stone_bricks, sweets, sword, sword_diamond, sword_netherite, torch, wheat, wool
 - `history`: first_meeting, heard_bad, heard_good, regular, rude, shopped, witnessed
@@ -102,3 +104,19 @@ goodbyes can be about what they were on their way to do ("Go check those fields.
 
 `tools/BankAudit.java` plays random conversations and reports how repetitive the bank is and which lines are
 never said (`java BankAudit 1000 1 1` lists unused lines by topic; `... 2` lists lines that can never come up).
+
+## Gossip, villagers who talk first, and grudges that last
+
+What you do to a villager gets around. Threats, hits, repeated rudeness, apologies and kindness to a friend become
+news that neighbours pass along (two hands at most, within a day). Someone who heard it greets you knowing it: a
+line with `gossip=threat` is used by a villager who heard you threatened someone, and `{victim}` in the text is
+that someone's trade ("Heard you scared our librarian"). Overheard telling uses the topics `gossip_tell` and
+`gossip_reply`, where `{name}` is your name.
+
+A villager who likes you (or heard good things) sometimes starts the conversation: topic `approach`. It can open a
+story with `sets=story:...` like any reply. There's a setting to turn this off.
+
+A grudge or a fright doesn't vanish when you walk away: the next conversation starts with what's left of it, fading
+over a Minecraft day. Beats can answer what you just did with `did=` ("You apologised. I noticed.").
+
+`java DialogueSim --quick` runs just the lint and reachability check in a few seconds (CI runs it on every push).

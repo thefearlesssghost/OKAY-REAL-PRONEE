@@ -5770,3 +5770,201 @@ reply | beat | did=kept_item held=sword,sword_diamond,sword_netherite,bow,axe,pi
 reply | beat | did=kept_item held=sword,sword_diamond,sword_netherite,bow,axe,pickaxe,pickaxe_diamond,book,enchanted_book,emerald,diamond,bread,cake,flower,map,fishing_rod,potion,golden_apple,shears,torch tone=anxious | You haven't put that {item} down once.
 reply | beat | did=kept_item held=sword,sword_diamond,sword_netherite,bow,axe,pickaxe,pickaxe_diamond,book,enchanted_book,emerald,diamond,bread,cake,flower,map,fishing_rod,potion,golden_apple,shears,torch tone=playful | Attached to that {item}, are we?
 reply | beat | did=kept_item held=sword,sword_diamond,sword_netherite,bow,axe,pickaxe,pickaxe_diamond,book,enchanted_book,emerald,diamond,bread,cake,flower,map,fishing_rod,potion,golden_apple,shears,torch tone=curt | The {item}. Still. Interesting.
+
+# ================= batch: more choices where the audit found too few =================
+reply | weather | weather=clear mood=friendly tone=warm | Clear as anything. Perfect for a chat with you.
+reply | weather | weather=clear mood=friendly tone=playful | Not a cloud! I ordered it specially.
+reply | weather | weather=clear mood=friendly tone=warm | Sun's out, and so are the nice people.
+reply | weather | weather=clear mood=friendly tone=earnest | Lovely, isn't it? Days like this, the whole village smiles.
+reply | weather | weather=clear mood=neutral tone=earnest | Clear skies. Can't complain. Well, I can, but I won't.
+reply | weather | weather=clear mood=neutral tone=wry | Sunny. The crops are thrilled. I'm mildly pleased.
+reply | weather | weather=clear mood=neutral tone=curt | Yes. Clear. Very clear.
+reply | weather | weather=clear mood=neutral tone=earnest | Good drying weather. My washing agrees.
+reply | weather | weather=clear mood=annoyed tone=gruff | Sunny. Shame about the company.
+reply | weather | weather=clear mood=annoyed tone=curt | It's clear. So is my opinion of you.
+reply | weather | weather=clear mood=annoyed tone=wry | Lovely day. You're doing your best to ruin it.
+reply | weather | weather=clear mood=annoyed tone=gruff | The sky's fine. Leave it out of this.
+reply | weather | weather=rain mood=friendly tone=warm | Rain's not so bad with a friend around.
+reply | weather | weather=rain mood=friendly tone=playful | Splashing weather! Don't tell the farmer I said that.
+reply | weather | weather=rain mood=friendly tone=warm | Come stand by me, there's a dry bit here.
+reply | weather | weather=rain mood=friendly tone=earnest | The fields needed this. So did I, honestly.
+reply | weather | weather=rain mood=neutral tone=wry | Wet. Wetter by the minute.
+reply | weather | weather=rain mood=neutral tone=earnest | Rain again. Good for the wheat, bad for my boots.
+reply | weather | weather=rain mood=neutral tone=curt | Raining. Yes. I noticed.
+reply | weather | weather=rain mood=neutral tone=wry | I've given up trying to stay dry.
+reply | weather | weather=rain mood=annoyed tone=gruff | I'm wet and you're here. Wonderful.
+reply | weather | weather=rain mood=annoyed tone=curt | It's raining. Go stand in it somewhere else.
+reply | weather | weather=rain mood=annoyed tone=wry | Rain and you. Two things I didn't ask for.
+reply | weather | weather=rain mood=annoyed tone=gruff | Don't drip on me.
+reply | weather | weather=thunder mood=friendly tone=anxious | Stay close? That thunder's making me jumpy.
+reply | weather | weather=thunder mood=friendly tone=warm | I'm glad you're here. Storms are less scary with company.
+reply | weather | weather=thunder mood=friendly tone=playful | Loud, isn't it? I'm counting the seconds. And failing.
+reply | weather | weather=thunder mood=friendly tone=earnest | Mind the tall trees. I'd hate for you to get struck.
+reply | weather | weather=thunder mood=neutral tone=anxious | Did you hear that one? Rattled my teeth.
+reply | weather | weather=thunder mood=neutral tone=earnest | Storm's right on top of us. Best keep under a roof.
+reply | weather | weather=thunder mood=neutral tone=wry | Nature's shouting. I'd shout back, but it's winning.
+reply | weather | weather=thunder mood=neutral tone=curt | Thunder. Inside soon.
+reply | weather | weather=thunder mood=annoyed tone=gruff | Storm's bad enough without you.
+reply | weather | weather=thunder mood=annoyed tone=curt | Thunder. Go home.
+reply | weather | weather=thunder mood=annoyed tone=wry | Lightning picks tall things. You might want to stand up straight.
+reply | weather | weather=thunder mood=annoyed tone=gruff | Not now. Can't you hear the sky?
+reply | weather | age=baby tone=playful | Rain makes puddles! Puddles are the best!
+reply | weather | age=baby tone=playful | The sky is so big today!
+reply | weather | age=baby tone=anxious | Is the thunder angry at me?
+reply | weather | age=baby tone=playful | I tried to catch a cloud. It didn't work.
+reply | weather | age=baby tone=warm | Mama says sunny days are for playing!
+reply | weather | age=baby tone=playful | I like weather. All of it. Except the loud kind.
+reply | insult_looks | mood=friendly tone=wry | Ouch. And I thought we were friends.
+reply | insult_looks | mood=friendly tone=playful | Says you, with that face. I'm joking. Mostly.
+reply | insult_looks | mood=friendly tone=earnest | That stung a bit, you know.
+reply | insult_looks | mood=neutral tone=wry | I've seen your reflection. I'd keep quiet.
+reply | insult_looks | mood=neutral tone=curt | My face is fine. Yours is the problem.
+reply | insult_looks | mood=neutral tone=gruff | Nobody asked for your opinion on my nose.
+reply | insult_looks | mood=annoyed tone=gruff | Insult my looks again. I dare you.
+reply | insult_looks | mood=annoyed tone=curt | Walk away. Now.
+reply | insult_looks | mood=annoyed tone=wry | Charming. Did you practise that?
+reply | insult_looks | age=baby tone=anxious | That's mean! I'm telling!
+reply | insult_looks | age=baby tone=playful | Nuh-uh! You are!
+reply | insult_smell | mood=friendly tone=playful | I'll have you know I bathed last week!
+reply | insult_smell | mood=friendly tone=wry | Rude. Accurate, maybe. But rude.
+reply | insult_smell | mood=friendly tone=earnest | Hey, I've been working all day.
+reply | insult_smell | mood=neutral tone=curt | You don't exactly smell of roses yourself.
+reply | insult_smell | mood=neutral tone=wry | Have you sniffed yourself lately?
+reply | insult_smell | mood=neutral tone=gruff | Honest work smells like this. You wouldn't know.
+reply | insult_smell | mood=annoyed tone=gruff | Keep sniffing and see what happens.
+reply | insult_smell | mood=annoyed tone=curt | Say that again. Closer.
+reply | insult_smell | mood=annoyed tone=wry | You smell of trouble. Strongly.
+reply | insult_smell | age=baby tone=anxious | That's mean! I'm telling!
+reply | insult_smell | age=baby tone=playful | Nuh-uh! You are!
+reply | insult_prices | mood=friendly tone=earnest | They're fair! I've checked them twice!
+reply | insult_prices | mood=friendly tone=playful | For you? Slightly less fair. Kidding.
+reply | insult_prices | mood=friendly tone=wry | Inflation. It's not my fault. It's emeralds.
+reply | insult_prices | mood=neutral tone=curt | Then don't buy.
+reply | insult_prices | mood=neutral tone=wry | My prices are fine. Your purse is the problem.
+reply | insult_prices | mood=neutral tone=gruff | Haggle somewhere else.
+reply | insult_prices | mood=annoyed tone=gruff | Prices just went up. For you.
+reply | insult_prices | mood=annoyed tone=curt | No trade. Not today.
+reply | insult_prices | mood=annoyed tone=wry | Keep talking. Watch the prices climb.
+reply | insult_prices | age=baby tone=anxious | That's mean! I'm telling!
+reply | insult_prices | age=baby tone=playful | Nuh-uh! You are!
+reply | insult_brains | mood=friendly tone=playful | Hey! I'm clever. I counted to forty once.
+reply | insult_brains | mood=friendly tone=wry | Maybe. But I'm smart enough not to say that.
+reply | insult_brains | mood=friendly tone=earnest | That's not very nice. I know things.
+reply | insult_brains | mood=neutral tone=wry | Says the one who walks into lava.
+reply | insult_brains | mood=neutral tone=curt | I know enough to ignore you.
+reply | insult_brains | mood=neutral tone=gruff | Brains? You first.
+reply | insult_brains | mood=annoyed tone=gruff | Clever enough to call the golem.
+reply | insult_brains | mood=annoyed tone=curt | Smart enough to stop talking to you.
+reply | insult_brains | mood=annoyed tone=wry | Brains enough to know you're trouble.
+reply | insult_brains | age=baby tone=anxious | That's mean! I'm telling!
+reply | insult_brains | age=baby tone=playful | Nuh-uh! You are!
+reply | insult_village | mood=friendly tone=earnest | Hey, it's a good village. You like it really.
+reply | insult_village | mood=friendly tone=playful | It's not perfect. But it's ours. And now partly yours.
+reply | insult_village | mood=friendly tone=wry | You keep visiting, though.
+reply | insult_village | mood=neutral tone=curt | Then leave.
+reply | insult_village | mood=neutral tone=gruff | We built this. What have you built?
+reply | insult_village | mood=neutral tone=wry | Nobody's forcing you to stay.
+reply | insult_village | mood=annoyed tone=gruff | Insult our home again. Go on.
+reply | insult_village | mood=annoyed tone=curt | You're not welcome here.
+reply | insult_village | mood=annoyed tone=wry | The village has an opinion of you too.
+reply | insult_village | age=baby tone=anxious | That's mean! I'm telling!
+reply | insult_village | age=baby tone=playful | Nuh-uh! You are!
+reply | mock_voice | mood=friendly tone=playful | I don't sound like that! Do I? Hmmm.
+reply | mock_voice | mood=friendly tone=wry | Very good. Now do the golem.
+reply | mock_voice | mood=friendly tone=warm | Ha! Okay, that was a bit funny.
+reply | mock_voice | mood=neutral tone=curt | Very mature.
+reply | mock_voice | mood=neutral tone=wry | That's a terrible impression. Hrmm. Wait.
+reply | mock_voice | mood=neutral tone=gruff | Do it again and I'll do you.
+reply | mock_voice | mood=annoyed tone=gruff | Mock me once more.
+reply | mock_voice | mood=annoyed tone=curt | Not funny.
+reply | mock_voice | mood=annoyed tone=wry | Keep practising. Somewhere far away.
+reply | mock_voice | age=baby tone=anxious | That's mean! I'm telling!
+reply | mock_voice | age=baby tone=playful | Nuh-uh! You are!
+reply | tease_food | mood=friendly tone=playful | My cooking's an acquired taste! Acquire it!
+reply | tease_food | mood=friendly tone=wry | You ate it, though.
+reply | tease_food | mood=friendly tone=earnest | I'll try a new recipe. For you.
+reply | tease_food | mood=neutral tone=curt | Cook your own, then.
+reply | tease_food | mood=neutral tone=wry | Says the one who eats raw potatoes.
+reply | tease_food | mood=neutral tone=gruff | Nobody's making you eat it.
+reply | tease_food | mood=annoyed tone=gruff | You'll get nothing from my kitchen now.
+reply | tease_food | mood=annoyed tone=curt | Starve, then.
+reply | tease_food | mood=annoyed tone=wry | More for me.
+reply | tease_food | age=baby tone=anxious | That's mean! I'm telling!
+reply | tease_food | age=baby tone=playful | Nuh-uh! You are!
+reply | show_off | mood=friendly tone=warm | Very impressive! You've done well.
+reply | show_off | mood=friendly tone=playful | Ooh, shiny. Can I touch it? No? Fair.
+reply | show_off | mood=friendly tone=earnest | That must have taken ages to get.
+reply | show_off | mood=neutral tone=wry | Lovely. Do you want a medal?
+reply | show_off | mood=neutral tone=curt | Mm. Nice.
+reply | show_off | mood=neutral tone=earnest | Good for you. Mind you don't lose it.
+reply | show_off | mood=annoyed tone=gruff | Put it away.
+reply | show_off | mood=annoyed tone=curt | Not impressed.
+reply | show_off | mood=annoyed tone=wry | Fancy. Still rude, though.
+reply | show_off | age=baby tone=anxious | That's mean! I'm telling!
+reply | show_off | age=baby tone=playful | Nuh-uh! You are!
+reply | night_taunt | mood=friendly tone=anxious | Don't say that! Not at night!
+reply | night_taunt | mood=friendly tone=playful | Ha. Ha. Very spooky. Please stop.
+reply | night_taunt | mood=friendly tone=wry | Scary stories at midnight. Thanks a lot.
+reply | night_taunt | mood=neutral tone=anxious | I'm going inside. Thanks for that.
+reply | night_taunt | mood=neutral tone=curt | Not funny after dark.
+reply | night_taunt | mood=neutral tone=gruff | Keep that up and the zombies can have you.
+reply | night_taunt | mood=annoyed tone=gruff | Go on, wander off into the dark. See who's laughing.
+reply | night_taunt | mood=annoyed tone=curt | I hope something hears you.
+reply | night_taunt | mood=annoyed tone=wry | The night's dangerous. So's my temper.
+reply | night_taunt | age=baby tone=anxious | That's mean! I'm telling!
+reply | night_taunt | age=baby tone=playful | Nuh-uh! You are!
+reply | goodbye | mood=annoyed tone=curt | Good.
+reply | goodbye | mood=annoyed tone=gruff | Took your time.
+reply | goodbye | mood=annoyed tone=wry | Leaving already? What a shame. Not.
+reply | goodbye | mood=annoyed tone=curt | Off you go.
+reply | goodbye | mood=annoyed tone=gruff | And don't come back angry.
+reply | goodbye | mood=annoyed tone=wry | Bye. I'll try to contain my grief.
+reply | goodbye | age=baby tone=playful | Bye bye! Come play again!
+reply | goodbye | age=baby tone=warm | Bye! I'll wave until you're gone!
+reply | goodbye | age=baby tone=playful | Byeeee!
+reply | night_chat | mood=neutral tone=earnest | Quiet night. Let's keep it that way.
+reply | night_chat | mood=neutral tone=wistful | I like the stars. They don't talk back.
+reply | night_chat | mood=neutral tone=curt | Late. Should be inside.
+reply | night_chat | mood=neutral tone=wry | Night chats. Where all the good secrets come out.
+reply | night_chat | mood=annoyed tone=gruff | It's late and I'm cross. Bad combination.
+reply | night_chat | mood=annoyed tone=curt | Not now. It's dark.
+reply | night_chat | mood=annoyed tone=wry | Lovely night. Ruined, but lovely.
+reply | apology | mood=annoyed tone=gruff | An apology. Hm. I'll think about it.
+reply | apology | mood=annoyed tone=curt | Words are cheap.
+reply | apology | mood=annoyed tone=earnest | Alright. I hear you. Give it time.
+reply | apology | mood=annoyed tone=wry | Sorry? We'll see if it sticks.
+reply | apology | mood=annoyed tone=gruff | Start with that. Keep going.
+reply | how_are_you | mood=annoyed tone=curt | Fine. No thanks to you.
+reply | how_are_you | mood=annoyed tone=gruff | Better before you came.
+reply | how_are_you | mood=annoyed tone=wry | Never better. Can you tell?
+reply | news | mood=annoyed tone=curt | Nothing for you.
+reply | news | mood=annoyed tone=gruff | Go find your own gossip.
+reply | news | mood=annoyed tone=wry | The news is I'm busy.
+reply | hello | age=baby tone=playful | Hi! Are you a grown-up? You're so tall!
+reply | hello | age=baby tone=playful | Hello! Wanna race?
+reply | hello | age=baby tone=warm | Hi hi! I like your face!
+reply | hello | age=baby tone=anxious | Hi. Mama says not to talk to strangers. Are you a stranger?
+reply | jab | age=baby tone=anxious | That's not nice!
+reply | jab | age=baby tone=playful | I know you are, but what am I?
+reply | jab | age=baby tone=anxious | I'm gonna tell the golem!
+reply | jab | age=baby tone=playful | Meanie! Meanie meanie!
+
+# ================= batch: more ways of ignoring you (the self-test caught one line on repeat) =================
+reply | ignoring | age=baby tone=playful | La la la, I can't hear you!
+reply | ignoring | age=baby tone=playful | I'm a statue. Statues don't talk.
+reply | ignoring | age=baby tone=anxious | Mama said I don't have to talk to you.
+reply | ignoring | age=baby tone=playful | Nope. Not talking. Still not talking.
+reply | ignoring | age=baby tone=playful | *covers ears*
+reply | ignoring | age=baby tone=curt | Go away. I'm busy. Playing.
+reply | ignoring | mood=friendly,neutral tone=curt | Not now.
+reply | ignoring | mood=friendly,neutral tone=wry | I'm on a break. From you, specifically.
+reply | ignoring | mood=friendly,neutral tone=earnest | Give me a minute, would you?
+reply | ignoring | mood=friendly,neutral tone=curt | Later.
+reply | ignoring | mood=friendly,neutral tone=wry | Talked out. Come back after lunch.
+reply | ignoring | mood=annoyed tone=gruff | I said I'm done.
+reply | ignoring | mood=annoyed tone=curt | ...
+reply | ignoring | mood=annoyed tone=wry | Still not talking. Impressive persistence, though.
+reply | ignoring | mood=annoyed tone=gruff | Keep going and I'll fetch the golem.
+reply | ignoring | personality=chatty mood=friendly,neutral tone=playful | I'm resting my voice. It's very hard for me. Shh.
+reply | ignoring | personality=cheerful mood=friendly,neutral tone=warm | Sorry! Need a quiet minute. Nothing personal!
+reply | ignoring | personality=shy mood=friendly,neutral,annoyed tone=anxious | ...

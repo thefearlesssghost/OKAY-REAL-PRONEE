@@ -81,6 +81,7 @@ public class BankAudit {
         }
 
         Random r = new Random(seed);
+        Map<String, Integer> thin = new HashMap<>();
         int[] used = new int[bank.lines.size()];
         int[] everPositive = new int[bank.lines.size()];
         int[] over10 = new int[bank.lines.size()];
@@ -126,6 +127,12 @@ public class BankAudit {
                 if (measure) {
                     scenarios++;
                     double eff = 1.0 / sq;
+                    if (eff < 6) {
+                        String cell = said.topic() + " | mood=" + after.one("mood") + (feel != null ? " feel=" + feel : "")
+                                + (after.has("humor", "dry") ? " humor=dry" : "")
+                                + (after.has("age", "baby") ? " age=baby" : "");
+                        thin.merge(cell, 1, Integer::sum);
+                    }
                     sumEff += eff;
                     tally[eff < 3 ? 0 : eff < 5 ? 1 : eff < 10 ? 2 : eff < 20 ? 3 : 4]++;
                     if (opts.size() == 1) oneOption++;
@@ -191,6 +198,13 @@ public class BankAudit {
         System.out.println("Sampled lines never said in " + n + " scenarios: " + unusedSampled + " of " + sampledLines
                 + " (" + (100 * unusedSampled / Math.max(1, sampledLines)) + "%)");
         System.out.println("  ...of those, never even possible in any scenario (probability zero throughout): " + neverEligible);
+        if (a.length > 2 && a[2].equals("3")) {
+            List<Map.Entry<String, Integer>> es = new ArrayList<>(thin.entrySet());
+            es.sort((x, y) -> y.getValue() - x.getValue());
+            System.out.println();
+            System.out.println("Thinnest situations (under 6 real choices), by what you said and how they feel:");
+            for (int i = 0; i < Math.min(60, es.size()); i++) System.out.println("  " + es.get(i).getValue() + "  " + es.get(i).getKey());
+        }
         if (a.length > 2 && a[2].equals("2")) {
             System.out.println();
             System.out.println("Lines that were never possible:");
