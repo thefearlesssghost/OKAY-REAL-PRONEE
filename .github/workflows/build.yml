@@ -24,3 +24,25 @@ jobs:
         with:
           name: pronemod
           path: build/libs/*.jar
+
+      # Starts a real server with the mod: checks the village overrides, runs the spawn boost in a village and
+      # talks to villagers through the real code (see SelfTest.java). Writes run/selftest-report.md.
+      - name: Self-test on a server
+        timeout-minutes: 25
+        env:
+          PRONE_SELFTEST: "1"
+        run: |
+          mkdir -p run
+          echo "eula=true" > run/eula.txt
+          printf 'level-seed=20261216\nonline-mode=false\nspawn-protection=0\nmax-tick-time=-1\nsync-chunk-writes=false\n' > run/server.properties
+          ./gradlew runServer --stacktrace || true
+          test -f run/selftest-report.md || { echo "no report: the server didn't get through the test"; exit 1; }
+          cat run/selftest-report.md
+          grep -q "RESULT: PASS" run/selftest-report.md
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: selftest-report
+          path: run/selftest-report.md
+          if-no-files-found: ignore

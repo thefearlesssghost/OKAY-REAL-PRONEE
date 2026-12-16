@@ -35,6 +35,9 @@ public class ProneMod implements ModInitializer {
         ShadyDialogue.load(LOG);
         ShadyDeals.load(LOG);
         ShadySpawner.register();
+        if (SelfTest.enabled()) {
+            SelfTest.register();
+        }
         net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback.EVENT.register((dispatcher, registry, env) ->
                 dispatcher.register(net.minecraft.commands.Commands.literal("prone")
                         .requires(src -> src.hasPermission(2))

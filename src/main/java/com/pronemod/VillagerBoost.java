@@ -15,7 +15,7 @@ import net.minecraft.world.entity.npc.Villager;
 /**
  * More villagers: villages are bigger now (see the worldgen overrides), so a village that has beds nobody sleeps
  * in slowly fills them with new arrivals, whether or not anyone breeds. Rate is the "Villager Spawn Rate" setting
- * (percent chance per check, 0 = vanilla). Never goes past one villager per bed, or 48 villagers in an area.
+ * (percent chance per check, 0 = vanilla). Only fills unclaimed beds, never past one villager per bed or 48 in an area.
  */
 public final class VillagerBoost {
     private static final Random RAND = new Random();
@@ -34,41 +34,52 @@ public final class VillagerBoost {
         ServerLevel level = server.overworld();
         for (ServerPlayer player : level.players()) {
             if (!player.isSpectator() && RAND.nextInt(100) < rate) {
-                grow(level, player);
+                grow(level, player.blockPosition(), player.blockPosition());
             }
         }
     }
 
-    private static void grow(ServerLevel level, ServerPlayer player) {
+    /**
+     * One check around a spot: if it's a village with unclaimed beds, a newcomer turns up beside a villager (not
+     * within 10 blocks of {@code avoid}, so nobody sees them pop in). Beds villagers have already claimed don't
+     * count, so iron farms and trading halls (every bed taken, or few beds) are left alone, and it never competes
+     * with a village that's already full. Returns the newcomer, or null.
+     */
+    public static Villager grow(ServerLevel level, BlockPos center, BlockPos avoid) {
         List<Villager> villagers = level.getEntitiesOfClass(Villager.class,
-                player.getBoundingBox().inflate(RANGE, 24.0D, RANGE), v -> v.isAlive() && !(v instanceof ShadyVillager));
+                new net.minecraft.world.phys.AABB(center).inflate(RANGE, 24.0D, RANGE),
+                v -> v.isAlive() && !(v instanceof ShadyVillager));
         if (villagers.size() < 2 || villagers.size() >= AREA_CAP) {
-            return; // not a village (or already crowded)
+            return null; // not a village (or already crowded)
         }
-        long beds = level.getPoiManager().getCountInRange(h -> h.is(PoiTypes.HOME), player.blockPosition(), RANGE,
-                PoiManager.Occupancy.ANY);
-        if (villagers.size() >= beds) {
-            return;
+        PoiManager poi = level.getPoiManager();
+        long beds = poi.getCountInRange(h -> h.is(PoiTypes.HOME), center, RANGE, PoiManager.Occupancy.ANY);
+        long free = poi.getCountInRange(h -> h.is(PoiTypes.HOME), center, RANGE, PoiManager.Occupancy.HAS_SPACE);
+        long babies = villagers.stream().filter(Villager::isBaby).count();
+        // Each baby is already on its way to a bed of its own.
+        if (villagers.size() >= beds || free - babies <= 0) {
+            return null;
         }
         // Arrive next to an existing villager, so it's always inside the village.
         Villager anchor = villagers.get(RAND.nextInt(villagers.size()));
         for (int attempt = 0; attempt < 8; attempt++) {
             BlockPos pos = anchor.blockPosition().offset(RAND.nextInt(7) - 3, 0, RAND.nextInt(7) - 3);
-            if (pos.distSqr(player.blockPosition()) < 100.0D || !level.isEmptyBlock(pos) || !level.isEmptyBlock(pos.above())
-                    || level.isEmptyBlock(pos.below())) {
+            if ((avoid != null && pos.distSqr(avoid) < 100.0D) || !level.isEmptyBlock(pos)
+                    || !level.isEmptyBlock(pos.above()) || level.isEmptyBlock(pos.below())) {
                 continue;
             }
-            Villager baby = EntityType.VILLAGER.create(level);
-            if (baby == null) {
-                return;
+            Villager newcomer = EntityType.VILLAGER.create(level);
+            if (newcomer == null) {
+                return null;
             }
-            baby.moveTo(pos.getX() + 0.5D, pos.getY(), pos.getZ() + 0.5D, RAND.nextFloat() * 360.0F, 0.0F);
-            baby.finalizeSpawn(level, level.getCurrentDifficultyAt(pos), MobSpawnType.BREEDING, null);
+            newcomer.moveTo(pos.getX() + 0.5D, pos.getY(), pos.getZ() + 0.5D, RAND.nextFloat() * 360.0F, 0.0F);
+            newcomer.finalizeSpawn(level, level.getCurrentDifficultyAt(pos), MobSpawnType.BREEDING, null);
             if (RAND.nextInt(4) == 0) {
-                baby.setAge(-24000);
+                newcomer.setAge(-24000);
             }
-            level.addFreshEntity(baby);
-            return;
+            level.addFreshEntity(newcomer);
+            return newcomer;
         }
+        return null;
     }
 }

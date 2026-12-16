@@ -1152,7 +1152,13 @@ public class VillagerChat {
      * decides subtitle, chat or both); players without it get the usual "<Name> text" chat line. Overheard chatter
      * only reaches those close by, and never clutters the chat of players without the mod.
      */
+    /** If set, every line said anywhere is also passed here as "Name: text" (the self-test's transcript). */
+    public static java.util.function.Consumer<String> transcript;
+
     private static void say(Level level, Entity speaker, Component name, String text, int flags) {
+        if (transcript != null) {
+            transcript.accept(name.getString() + ((flags & LinePayload.OVERHEARD) != 0 ? " (overheard)" : "") + ": " + text);
+        }
         boolean overheard = (flags & LinePayload.OVERHEARD) != 0;
         double range = overheard ? OVERHEAR_RANGE : ProneConfig.get().chatRange;
         Component line = Component.translatable("chat.type.text", name, Component.literal(text));
@@ -1175,6 +1181,9 @@ public class VillagerChat {
 
     /** A villager says something to one player only (refusing to trade). */
     private static void sayToOne(ServerPlayer sp, Villager v, String text, int flags) {
+        if (transcript != null) {
+            transcript.accept(v.getDisplayName().getString() + " (to you): " + text);
+        }
         Component name = v.getDisplayName().copy().withStyle(ChatFormatting.GREEN);
         sayTo(sp, new LinePayload(v.getId(), name.getString(), 0x55FF55, text, flags),
                 Component.translatable("chat.type.text", name, Component.literal(text)));
