@@ -77,7 +77,7 @@ public final class Intent {
 
     private static final Set<String> HOSTILE = Set.of("insult_looks", "insult_smell", "insult_prices",
             "insult_brains", "insult_village", "jab", "mock_voice", "tease_food", "night_taunt", "chase_taunt",
-            "chase_shoo", "show_off");
+            "chase_shoo", "show_off", "retort");
     private static final Set<String> KIND = Set.of("compliment", "offer_food", "chase_back");
 
     private static boolean hostile(String topic) {

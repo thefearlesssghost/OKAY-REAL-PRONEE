@@ -44,8 +44,8 @@
 # Replies without a mood are never used by a furious villager (they only run). {player} is your name.
 # The picker and its scoring are in DialogueSelector.java; tools/DialogueSim.java tests this file.
 
-topics greet      | excuse hello* how_are_you compliment weather business news offer_food night_chat apology followup chase_call chase_back
-topics antagonize | jab* insult_looks insult_smell insult_prices insult_brains insult_village mock_voice threat show_off tease_food night_taunt followup chase_taunt chase_shoo interrupt
+topics greet      | answer excuse hello* how_are_you compliment weather business news offer_food night_chat apology followup chase_call chase_back
+topics antagonize | retort jab* insult_looks insult_smell insult_prices insult_brains insult_village mock_voice threat show_off tease_food night_taunt followup chase_taunt chase_shoo interrupt
 topics goodbye    | goodbye
 topics villager   | beat approach gossip_tell gossip_reply dismiss ignoring help chased following chime backup g_interrupt g_bye g_dismiss g_standup g_standup_reply g_backdown g_backdown_reply g_run g_run_reply g_rally g_rally_reply hangout hangout_reply overheard overheard_you overheard_reply overheard_end route_start route_blocked route_rain route_danger route_curious duet duet_reply duet_end aside straight wit_respect joke_gossip joke_gossip_reply beg_call beg_ask beg_thanks beg_tip beg_refused beg_bye beg_giveup rude_insult rude_reply rude_you rude_greet rude_back rude_bye rude_end ev_ask ev_yes ev_no ev_nudge ev_hint ev_wait ev_done ev_receive ev_late ev_after
 
@@ -540,7 +540,7 @@ reply | hello | held=meat_cooked mood=friendly,neutral tone=earnest | Wow, that 
 reply | hello | held=meat_cooked mood=friendly tone=playful | Hey, what are you eating? Can I have some?
 reply | hello jab | held=meat_cooked tone=wry | Eating in front of people. Bold.
 reply | hello jab | held=meat_raw tone=wry | You planning to cook that, or just carry it around for company?
-reply | hello jab | held=meat_raw tone=earnest | Hrmm. That's raw. You know that's raw, right?
+reply | hello jab | held=meat_raw tone=earnest sets=asked:rhetorical | Hrmm. That's raw. You know that's raw, right?
 reply | hello jab | held=meat_raw tone=gruff | Put that on a fire before it starts smelling. Before it starts smelling more.
 reply | hello jab | held=burger tone=earnest | What in the Nether is that? Bread with a... meat roof?
 reply | hello | held=burger mood=friendly,neutral tone=earnest | Hrmm! Is that one of those "burgers"? The butcher's been talking about them.
@@ -600,7 +600,7 @@ reply | hello | held=sweets mood=friendly,neutral tone=sly | Sweets! Hrmm. Don't
 reply | hello jab | held=sweets tone=gruff | Too much sugar will rot that grin right off.
 reply | hello | held=sweets mood=friendly tone=playful | Is that a cookie? I would sell a cousin for a cookie.
 reply | hello | held=book mood=friendly,neutral tone=warm | A reader! Finally, someone around here who doesn't just stare at crops.
-reply | hello jab | held=book tone=wry | Hrmm. Can you actually read, or do you just carry it around?
+reply | hello jab | held=book tone=wry sets=asked:rhetorical | Hrmm. Can you actually read, or do you just carry it around?
 reply | hello | held=book job=librarian mood=friendly,neutral tone=playful | Ooh! Let me see the cover. Is it a good one?
 reply | hello jab | held=fishing_rod tone=wry | Catch anything? Besides boots, I mean.
 reply | hello | held=fishing_rod mood=friendly,neutral tone=wry | Going fishing? Bring me back something. Not a boot.
@@ -1827,7 +1827,7 @@ reply | jab @antagonize | personality=proud mood=friendly,neutral,annoyed tone=p
 reply | jab @antagonize | personality=proud mood=friendly,neutral,annoyed tone=proud | I shall pretend a creeper said that. A very small, very stupid creeper.
 
 reply | @open | mood=friendly,neutral tone=wry | Go on, then. I've got all day. Well, most of it.
-reply | @open | mood=friendly,neutral tone=earnest | Right, what's next on your list?
+reply | @open | mood=friendly,neutral tone=earnest sets=asked:open | Right, what's next on your list?
 reply | @open | mood=friendly,neutral tone=wry | Keep talking, I'm listening. Mostly.
 reply | @open | mood=friendly,neutral,annoyed tone=proud | You've got my attention. Don't waste it.
 reply | @open | mood=friendly,neutral tone=earnest | Mm. Anything else on your mind?
@@ -1854,7 +1854,7 @@ reply | @greet | mood=friendly,neutral tone=warm | Pleasant company. Don't tell 
 reply | @greet | mood=friendly tone=warm | Glad you dropped by. Stay as long as you like.
 reply | @greet | mood=neutral tone=curt | Right. And?
 reply | @greet | mood=neutral tone=curt | Mm-hm. Anything else?
-reply | @greet | mood=annoyed tone=gruff | Yes, yes, hello. What do you want?
+reply | @greet | mood=annoyed tone=gruff sets=asked:open | Yes, yes, hello. What do you want?
 reply | @greet | mood=annoyed tone=wry | You greeted me. Congratulations. Now go away.
 reply | @antagonize | mood=friendly,neutral tone=wry | Ouch. Was that meant as a joke? I'll decide.
 reply | @antagonize | mood=friendly,neutral tone=wry | Well, that's one way to start a conversation.
@@ -1874,13 +1874,13 @@ reply | * | mood=friendly,neutral tone=playful | Oh? Go on, I'm curious now.
 reply | * | mood=friendly tone=warm | I like where this is going. Keep talking.
 reply | * | mood=neutral,annoyed tone=wry | I suppose that's one way of looking at it.
 reply | * | mood=annoyed tone=wry | Hm. Still don't care, but go on.
-reply | * | mood=friendly,neutral tone=wry | You always have something to say, don't you?
+reply | * | mood=friendly,neutral tone=wry sets=asked:agree | You always have something to say, don't you?
 reply | * | mood=friendly,neutral tone=playful | And then what happened?
 reply | * | mood=friendly,neutral tone=earnest | You know, I think you might be right about that.
 reply | * | mood=neutral tone=wry | That's a lot to take in before breakfast.
 reply | * | mood=friendly,neutral tone=earnest | I'd never have guessed. Honestly.
 reply | * | mood=friendly,neutral tone=earnest | Now that's a fair point. I'll give you that one.
-reply | * | mood=annoyed tone=earnest | Fine, you've said your piece. Anything else?
+reply | * | mood=annoyed tone=earnest sets=asked:open | Fine, you've said your piece. Anything else?
 reply | how_are_you | mood=friendly,neutral tone=earnest | Doing fine. Busy, but fine. And you?
 reply | how_are_you | mood=friendly tone=wry | Better now that you asked. Nobody asks around here.
 reply | how_are_you | mood=neutral tone=wry | Same as always. Tired, hungry, and bored. The usual.
@@ -2160,7 +2160,7 @@ reply | * | held=emerald mood=friendly,neutral tone=earnest | Emeralds! Don't ju
 reply | * | state=prone mood=neutral tone=earnest | Lying in the dirt again? Get up, you'll ruin your clothes.
 reply | * | state=wet mood=annoyed tone=wry | Get out of the water, you're dripping everywhere.
 reply | * | state=pumpkin_head mood=annoyed tone=wry | Take that pumpkin off your head. It's unsettling.
-reply | * | time=night mood=neutral tone=earnest | Dark's coming. Let's keep this short, shall we?
+reply | * | time=night mood=neutral tone=earnest sets=asked:agree | Dark's coming. Let's keep this short, shall we?
 reply | * | time=day mood=neutral tone=earnest | Daytime. The crops won't tend themselves, you know.
 reply | * | weather=thunder mood=annoyed tone=anxious | Stop that! The thunder's bad enough without you adding to it.
 reply | * | weather=clear mood=friendly,neutral tone=earnest | Clear weather for once. Enjoy it while it lasts.
@@ -2175,7 +2175,7 @@ reply | * | personality=cheerful mood=neutral tone=warm | Oh, I'm sure that's in
 reply | * | personality=chatty mood=neutral tone=playful | Ooh, and then? Keep going!
 reply | @open | mood=friendly,neutral tone=earnest | Oh, I don't think I've told you this before. Want to hear it?
 reply | @open | mood=friendly,neutral tone=earnest | Right, you've got me thinking now. Keep going.
-reply | @open | mood=friendly,neutral tone=earnest | Fair enough. So, what's the next thing you want to say?
+reply | @open | mood=friendly,neutral tone=earnest sets=asked:open | Fair enough. So, what's the next thing you want to say?
 reply | @open | mood=friendly tone=warm | I could talk to you all day. Don't tempt me to.
 reply | @open | mood=neutral tone=wry | Hm. Interesting. Anything more, or was that the lot?
 reply | @open | mood=neutral,annoyed tone=gruff | Get to the point. I've heard enough preamble for one day.
@@ -2206,7 +2206,7 @@ reply | * | personality=proud mood=neutral tone=proud | A reasonable opinion. Fo
 reply | * | personality=grumpy mood=friendly tone=wry | Hm. That's not terrible. Don't get used to me saying that.
 reply | how_are_you | mood=friendly,neutral tone=earnest | Not bad at all, actually. You?
 reply | how_are_you | mood=friendly tone=earnest | Pretty good today. Things are looking up in the village.
-reply | how_are_you | mood=neutral tone=earnest | Could use a good sleep. Don't we all?
+reply | how_are_you | mood=neutral tone=earnest sets=asked:agree | Could use a good sleep. Don't we all?
 reply | how_are_you | mood=annoyed tone=gruff | Don't ask me that. You don't actually care.
 reply | how_are_you | personality=shy mood=neutral tone=anxious | I'm all right, I think. Thanks for asking.
 reply | how_are_you | personality=grumpy mood=annoyed tone=wry | Oh, lovely, thank you, I'm absolutely delighted, can't you tell?
@@ -2258,7 +2258,7 @@ reply | @open | state=diamond_armor mood=friendly tone=warm | That diamond armor
 reply | @open | time=day mood=neutral tone=curt | I've got work to do soon, so make it quick.
 reply | @open | weather=rain mood=friendly tone=earnest | Rainy days are nice for talking. Keep it going.
 reply | @greet | personality=cheerful mood=neutral tone=warm | Oh, it's you! You're always full of surprises, aren't you?
-reply | @greet | personality=shy mood=neutral tone=anxious | Oh. Hi. Um, do you want to say something?
+reply | @greet | personality=shy mood=neutral tone=anxious sets=asked:open | Oh. Hi. Um, do you want to say something?
 reply | @greet | weather=clear mood=friendly tone=warm | Lovely clear day to say hello, isn't it?
 reply | @greet | time=night mood=neutral tone=earnest | Hello, but it's late. What's the matter?
 reply | @antagonize | personality=cheerful mood=friendly tone=playful,warm | Oh, you're funny! I'll allow it this time.
@@ -2470,7 +2470,7 @@ reply | hello @greet | awkward=mild mood=friendly,neutral tone=wry | Hello again
 reply | hello @greet | awkward=mild mood=friendly tone=wry | Hi! Again! Okay! I'm still happy to see you. Slightly less each time.
 reply | hello @greet | awkward=mild mood=friendly tone=wry | Hello, yes. I'm still here. I live here.
 reply | hello @greet | awkward=mild mood=neutral tone=wry | Hm. Hello. ...Hello. Was there more?
-reply | hello @greet | awkward=mild mood=neutral tone=wry | Is this how they greet people where you're from? Repeatedly?
+reply | hello @greet | awkward=mild mood=neutral tone=wry sets=asked:rhetorical | Is this how they greet people where you're from? Repeatedly?
 reply | hello @greet | awkward=mild mood=annoyed tone=wry | Stop saying hello. Say something else. Or nothing. Nothing is good.
 reply | hello @greet | awkward=mild mood=annoyed tone=wry | Every hello makes me like you a little less. Just so you know.
 reply | hello @greet | awkward=very mood=friendly,neutral tone=anxious | Okay. This is getting strange.
@@ -2478,7 +2478,7 @@ reply | hello @greet | awkward=very mood=friendly,neutral tone=wry | Hrmm. Are y
 reply | hello @greet | awkward=very mood=friendly,neutral tone=wry | ...Hello. Please say literally anything else.
 reply | hello @greet | awkward=very mood=friendly,neutral tone=wry | I'm starting to think you don't know any other words.
 reply | hello @greet | awkward=very mood=friendly,neutral tone=wry | You've said hello more times today than my wife has in a year.
-reply | hello @greet | awkward=very mood=friendly,neutral tone=wry | Hello. Hello. There, now we're even. Can we stop?
+reply | hello @greet | awkward=very mood=friendly,neutral tone=wry sets=asked:rhetorical | Hello. Hello. There, now we're even. Can we stop?
 reply | hello @greet | awkward=very mood=friendly,neutral tone=wry | I'm going to need you to take three steps back and think about this.
 reply | hello @greet | awkward=very mood=friendly,neutral tone=wry | Is this a prank? Is there a villager hiding in a bush somewhere laughing?
 reply | hello @greet | awkward=very mood=friendly tone=wry | I like you. I do. But this is a lot of hello.
@@ -2641,7 +2641,7 @@ reply | hello @greet | job=shady dealer=twitchy mood=friendly tone=sly | You cam
 reply | hello @greet | job=shady dealer=twitchy mood=neutral tone=sly | Hello? Is this a trap? You can say if it's a trap.
 reply | hello @greet | job=shady dealer=twitchy mood=annoyed tone=curt,sly | Not now! I'm on edge! Don't greet me! Don't do anything!
 reply | @open | job=shady dealer=twitchy mood=friendly,neutral tone=sly | Mm-hm. Quiet. Keep going. Watch the bushes.
-reply | @open | job=shady dealer=twitchy mood=friendly,neutral tone=sly | Yes, yes. Look, I need to leave soon. Do you want something or not?
+reply | @open | job=shady dealer=twitchy mood=friendly,neutral tone=sly sets=asked:offer | Yes, yes. Look, I need to leave soon. Do you want something or not?
 reply | @open | job=shady dealer=twitchy mood=annoyed tone=sly | Stop making noise. Please. For the love of everything.
 reply | how_are_you | job=shady dealer=twitchy mood=friendly,neutral tone=anxious | Me? Fine. Totally fine. Not nervous. Why, do I seem nervous?
 reply | how_are_you | job=shady dealer=twitchy mood=friendly,neutral tone=sly | I'm great! Slightly terrified, mostly great. Mostly.
@@ -3596,7 +3596,7 @@ reply | route_start | route=evening_stroll tone=wry | Nothing like an evening st
 reply | route_start | route=morning_rounds tone=earnest | Morning rounds. Work, bell, home. Same as always.
 reply | route_start | route=market_run tone=playful | Market run! If I'm quick I'll beat the farmer.
 reply | route_start | route=well_visit tone=earnest | Just popping to the well.
-reply | route_start | route=gossip_circuit tone=earnest | Right. Who's got news today?
+reply | route_start | route=gossip_circuit tone=earnest sets=asked:none | Right. Who's got news today?
 reply | route_start | route=long_way_home tone=wry | I'll take the long way home. The short way's boring.
 reply | route_start | route=field_check tone=earnest | Off to check the fields. They won't check themselves.
 reply | route_start | route=fence_inspection tone=earnest | Time to check the fences. Somebody has to.
@@ -4033,7 +4033,7 @@ reply | rude_you | tone=curt | Oh, it's {player}. Keep walking.
 reply | rude_you | tone=gruff | You, with the face. Move along.
 reply | rude_you | tone=wry | {player}. Wonderful. My day was too quiet.
 reply | rude_you | tone=gruff | Don't stare. It's rude. I should know.
-reply | rude_you | tone=wry | Nice outfit, {player}. Did you dress in the dark?
+reply | rude_you | tone=wry sets=asked:rhetorical | Nice outfit, {player}. Did you dress in the dark?
 reply | rude_you | tone=gruff | Got a problem? I've got three. Pick one.
 reply | rude_you | tone=wry | I'd tell you what I think, but you'd cry.
 reply | rude_you | tone=wry | Look at you. Standing there. Like a lamp post with opinions.
@@ -4208,7 +4208,7 @@ reply | offer_food | mood=friendly,neutral tone=warm | You shouldn't have! ...Th
 reply | offer_food | mood=friendly,neutral tone=playful | For me? Does it come with conditions? I accept them anyway.
 reply | offer_food | mood=annoyed tone=gruff | Hmph. Fine. I'll eat. I'm not forgiving you.
 reply | offer_food | mood=friendly,neutral tone=earnest | That's generous. I haven't eaten since morning.
-reply | offer_food | mood=friendly,neutral humor=dry tone=wry | Free food from a stranger. What could go wrong?
+reply | offer_food | mood=friendly,neutral humor=dry tone=wry sets=asked:rhetorical | Free food from a stranger. What could go wrong?
 reply | tease_food | mood=annoyed tone=gruff | Eat it in your own house.
 reply | tease_food | mood=friendly,neutral tone=earnest | Smells wonderful. Mean of you, but wonderful.
 reply | tease_food | mood=friendly,neutral humor=dry tone=wry | Bold, eating in front of a hungry man.
@@ -4851,7 +4851,7 @@ reply | weather | feel=thawing tone=warm | It's a lovely day, isn't it? Better, 
 reply | weather | feel=thawing tone=earnest | Yes, the sky's lovely. Better than a minute ago.
 reply | weather | feel=thawing tone=wry | Back to the weather. Civilised.
 reply | weather | feel=thawing tone=warm | Weather's nice. The company's improving.
-reply | weather | feel=thawing tone=earnest | I'd rather talk weather than argue. Wouldn't you?
+reply | weather | feel=thawing tone=earnest sets=asked:agree | I'd rather talk weather than argue. Wouldn't you?
 reply | weather | feel=thawing tone=wistful | Rain or shine, it's easier when we're talking.
 reply | weather | feel=thawing tone=warm | Isn't it nice out? It feels nicer.
 reply | weather | feel=thawing tone=earnest | Mm. Fair weather. Fair enough.
@@ -4980,7 +4980,7 @@ reply | news | feel=warm tone=warm | Oh, I'd love to tell you! Come closer.
 reply | news | feel=warm tone=playful | Gossip! My favourite thing! Sit!
 reply | news | feel=warm tone=warm | I saved the juiciest bits for you.
 reply | news | feel=warm tone=earnest | Funny you ask. I've been saving something.
-reply | news | feel=warm tone=playful | News? Where do I even start?
+reply | news | feel=warm tone=playful sets=asked:none | News? Where do I even start?
 reply | news | feel=warm tone=warm | Of course I'll tell you. We're friends.
 reply | news | feel=warm tone=earnest | I'll share. But keep it between us.
 reply | news | feel=warm tone=playful | Ooh, I have one. It's good.
@@ -5243,7 +5243,7 @@ reply | beat | feel=sore tone=wry | Some of us have long memories.
 reply | beat | feel=sore tone=curt | Keep your hands where I can see them.
 reply | beat | feel=sore tone=gruff | We're not friends. Yet.
 reply | beat | feel=sore tone=wry | Go on. Surprise me.
-reply | beat | feel=sore tone=curt | Is there anything else?
+reply | beat | feel=sore tone=curt sets=asked:open | Is there anything else?
 reply | beat | feel=sore tone=gruff | I'll be over there. Not smiling.
 reply | beat | feel=sore tone=wry | Brave of you to stay.
 reply | beat | feel=sore tone=curt | Watch it.
@@ -5334,7 +5334,7 @@ reply | beat | feel=warm tone=warm | Thanks for the nice company.
 reply | beat | feel=warm tone=earnest | That's what neighbours are for.
 reply | beat | tone=earnest | Anyway.
 reply | beat | tone=wry | Well. That's that.
-reply | beat | tone=earnest | Hm. Where was I?
+reply | beat | tone=earnest sets=asked:none | Hm. Where was I?
 reply | beat | tone=playful | Right. What else?
 reply | beat | tone=earnest | Mm.
 reply | beat | tone=wry | Fascinating. Truly.
@@ -5968,3 +5968,190 @@ reply | ignoring | mood=annoyed tone=gruff | Keep going and I'll fetch the golem
 reply | ignoring | personality=chatty mood=friendly,neutral tone=playful | I'm resting my voice. It's very hard for me. Shh.
 reply | ignoring | personality=cheerful mood=friendly,neutral tone=warm | Sorry! Need a quiet minute. Nothing personal!
 reply | ignoring | personality=shy mood=friendly,neutral,annoyed tone=anxious | ...
+
+# ================= batch: answering their questions (asked=) and retorting =================
+greet | answer | asked=how_you tone=warm | I'm good, thanks for asking.
+greet | answer | asked=how_you tone=earnest | Not bad. Better for the chat.
+greet | answer | asked=how_you tone=playful | Still alive, which out here is a win.
+greet | answer | asked=how_you tone=earnest | Tired, but in a good way.
+greet | answer | asked=how_you tone=wry | Could be worse. I've seen worse. I've been worse.
+greet | answer | asked=how_you tone=warm | Honestly? Pretty great today.
+greet | answer | asked=how_you tone=earnest | Busy. Same as you, I think.
+greet | answer | asked=how_you tone=playful | Fantastic. Mostly because nothing has exploded yet.
+greet | answer | asked=offer tone=warm | Go on then, show me.
+greet | answer | asked=offer tone=playful | Ooh. Yes. Absolutely yes.
+greet | answer | asked=offer tone=earnest | Maybe later, if that's all right.
+greet | answer | asked=offer tone=wry | Tempting. Very tempting. Let me think.
+greet | answer | asked=offer tone=earnest | Not today, thanks. But thank you.
+greet | answer | asked=offer tone=warm | Sure, why not?
+greet | answer | asked=offer tone=playful | You had me at the start. Yes.
+greet | answer | asked=offer tone=earnest | I'll take a look, no promises.
+greet | answer | asked=agree tone=warm | It really is.
+greet | answer | asked=agree tone=earnest | You're not wrong.
+greet | answer | asked=agree tone=playful | Couldn't agree more.
+greet | answer | asked=agree tone=wry | I suppose so, yes.
+greet | answer | asked=agree tone=earnest | Mm. That's true.
+greet | answer | asked=agree tone=warm | Absolutely.
+greet | answer | asked=agree tone=playful | Ha, yes. Definitely.
+greet | answer | asked=agree tone=earnest | I was thinking the same thing.
+greet | answer | asked=request tone=warm | Of course. Happy to.
+greet | answer | asked=request tone=earnest | I'll see what I can do.
+greet | answer | asked=request tone=wry | Fine, fine. Just this once.
+greet | answer | asked=request tone=earnest | Sorry, not right now.
+greet | answer | asked=request tone=playful | For you? Sure.
+greet | answer | asked=request tone=earnest | Can it wait a bit? I'll come back.
+greet | answer | asked=request tone=warm | Sure. What do you need, exactly?
+greet | answer | asked=open tone=earnest | Oh, you know. A bit of everything.
+greet | answer | asked=open tone=earnest | Just passing through, honestly.
+greet | answer | asked=open tone=playful | Long story. Short version: adventure.
+greet | answer | asked=open tone=wry | Nothing much. Which is suspicious in itself.
+greet | answer | asked=open tone=earnest | Looking for somewhere quiet. Found you instead.
+greet | answer | asked=open tone=warm | Mostly I wanted to say hello.
+greet | answer | asked=open tone=playful | Big plans. Very big. I haven't decided what yet.
+greet | answer | asked=open tone=earnest | Good question. I'm still working it out.
+greet | answer | asked=open tone=wry | Wandering. Getting lost. The usual.
+greet | answer | asked=open tone=earnest | A bit of mining, a bit of trading. You?
+greet | answer | asked=yesno tone=earnest | Yes, actually.
+greet | answer | asked=yesno tone=earnest | No, not really.
+greet | answer | asked=yesno tone=playful | Maybe! Depends who's asking.
+greet | answer | asked=yesno tone=wry | Something like that.
+greet | answer | asked=yesno tone=earnest | Hm. A little, I suppose.
+greet | answer | asked=yesno tone=playful | Yes! Well. Mostly yes.
+greet | answer | asked=yesno tone=earnest | Not that I know of.
+greet | answer | asked=yesno tone=wry | I'd rather not say. So, yes.
+greet | answer | asked=yesno tone=earnest | Honestly? I'm not sure.
+greet | answer | asked=yesno tone=playful | Nope. Definitely not. ...Probably not.
+greet | answer | asked=rhetorical tone=earnest | ...Fair point.
+greet | answer | asked=rhetorical tone=earnest | You're right. Sorry.
+greet | answer | asked=rhetorical tone=wry | Was that a real question?
+greet | answer | asked=rhetorical tone=playful | I'm going to pretend that was a real question. Yes.
+greet | answer | asked=rhetorical tone=earnest | I'll take that as a no.
+greet | answer | asked=rhetorical tone=wry | Point taken.
+greet | answer | asked=rhetorical tone=earnest | Okay, okay. I hear you.
+antagonize | retort | asked=how_you tone=wry | Didn't ask. Well, I did. Regretting it.
+antagonize | retort | asked=how_you tone=gruff | Worse now that you're talking.
+antagonize | retort | asked=how_you tone=wry | Fine. Couldn't be better if you weren't here.
+antagonize | retort | asked=offer tone=wry | I'd rather eat a raw potato.
+antagonize | retort | asked=offer tone=gruff | Not in a hundred years.
+antagonize | retort | asked=offer tone=wry | Is it cursed? It looks cursed.
+antagonize | retort | asked=offer tone=curt | Pass.
+antagonize | retort | asked=agree tone=wry | No. It isn't. Next question.
+antagonize | retort | asked=agree tone=curt | Not really.
+antagonize | retort | asked=agree tone=wry | If you say so. You do say a lot of things.
+antagonize | retort | asked=request tone=gruff | Do it yourself.
+antagonize | retort | asked=request tone=wry | Sure. Right after never.
+antagonize | retort | asked=request tone=curt | No.
+antagonize | retort | asked=request tone=wry | What's in it for me? Nothing? Then no.
+antagonize | retort | asked=open tone=wry | Wouldn't you like to know.
+antagonize | retort | asked=open tone=curt | None of your business.
+antagonize | retort | asked=open tone=gruff | Nothing that concerns you.
+antagonize | retort | asked=open tone=wry | I'd tell you, but you'd only repeat it badly.
+antagonize | retort | asked=yesno tone=wry | Wouldn't you like to know.
+antagonize | retort | asked=yesno tone=curt | Maybe. Maybe not. Guess.
+antagonize | retort | asked=yesno tone=wry | Yes. No. Which one annoys you more?
+antagonize | retort | asked=yesno tone=gruff | Why would I tell you?
+antagonize | retort | asked=rhetorical tone=wry | Yes. Yes it is.
+antagonize | retort | asked=rhetorical tone=curt | Apparently.
+antagonize | retort | asked=rhetorical tone=wry | Do you want an answer, or was that for the audience?
+antagonize | retort | asked=rhetorical tone=gruff | Since you asked so nicely: yes.
+antagonize | retort | asked=rhetorical tone=wry | Rhetorical questions. Bold choice.
+reply | answer | asked=how_you mood=friendly,neutral tone=warm | Good! Glad to hear it.
+reply | answer | asked=how_you mood=friendly,neutral tone=earnest | That's good to hear. Truly.
+reply | answer | asked=how_you mood=friendly,neutral tone=playful | Alive is a good start. Keep it up.
+reply | answer | asked=how_you mood=friendly,neutral tone=wry | Well, look at us. Two people doing fine. Rare.
+reply | answer | asked=how_you mood=friendly,neutral tone=earnest | Mm. Take care of yourself, then.
+reply | answer | asked=how_you mood=friendly,neutral tone=warm | Then we're both having a decent day.
+reply | answer | asked=how_you mood=annoyed tone=curt | Hm. Good for you.
+reply | answer | asked=how_you mood=annoyed tone=gruff | Lucky you.
+reply | answer | asked=how_you mood=annoyed tone=wry | How nice. For you.
+reply | answer | asked=offer mood=friendly,neutral tone=warm | Wonderful! You won't regret it. Probably.
+reply | answer | asked=offer mood=friendly,neutral tone=playful | Yes! Finally, someone with taste.
+reply | answer | asked=offer mood=friendly,neutral tone=earnest | Later's fine. The offer stands.
+reply | answer | asked=offer mood=friendly,neutral tone=wry | Think quickly. I'm not getting any younger.
+reply | answer | asked=offer mood=friendly,neutral tone=earnest | That's all right. Maybe next time.
+reply | answer | asked=offer mood=friendly,neutral tone=warm | Lovely. Come, come.
+reply | answer | asked=offer mood=annoyed tone=curt | Fine. Your loss.
+reply | answer | asked=offer mood=annoyed tone=gruff | Then stop wasting my time.
+reply | answer | asked=offer mood=annoyed tone=wry | The offer's withdrawn. It was never that good anyway.
+reply | answer | asked=agree mood=friendly,neutral tone=warm | See? We think alike.
+reply | answer | asked=agree mood=friendly,neutral tone=playful | Ha! Knew you'd say that.
+reply | answer | asked=agree mood=friendly,neutral tone=earnest | Glad it's not just me.
+reply | answer | asked=agree mood=friendly,neutral tone=wry | Excellent. Agreement. Write it down.
+reply | answer | asked=agree mood=friendly,neutral tone=warm | I like talking to you.
+reply | answer | asked=agree mood=friendly,neutral tone=earnest | Mm. It's the little things.
+reply | answer | asked=agree mood=annoyed tone=curt | Hm. At least we agree on something.
+reply | answer | asked=agree mood=annoyed tone=wry | Don't get used to agreeing with me.
+reply | answer | asked=request mood=friendly,neutral tone=warm | Thank you! You're a lifesaver.
+reply | answer | asked=request mood=friendly,neutral tone=earnest | I appreciate it. Really.
+reply | answer | asked=request mood=friendly,neutral tone=wry | Just this once is all I ask. This once, and maybe next time.
+reply | answer | asked=request mood=friendly,neutral tone=earnest | No, it's fine. I understand.
+reply | answer | asked=request mood=friendly,neutral tone=playful | I knew I liked you.
+reply | answer | asked=request mood=friendly,neutral tone=earnest | Whenever you can. I'll be here.
+reply | answer | asked=request mood=annoyed tone=gruff | Hrmm. Fine. I'll manage.
+reply | answer | asked=request mood=annoyed tone=curt | Figures.
+reply | answer | asked=request mood=annoyed tone=wry | Oh, the generosity.
+reply | answer | asked=open mood=friendly,neutral tone=earnest | A bit of everything. That's the best kind of day.
+reply | answer | asked=open mood=friendly,neutral tone=playful | Adventure! I'd love to hear about it sometime.
+reply | answer | asked=open mood=friendly,neutral tone=wry | Suspicious, you say. I'll keep an eye on you.
+reply | answer | asked=open mood=friendly,neutral tone=warm | Well, I'm glad you found me instead.
+reply | answer | asked=open mood=friendly,neutral tone=earnest | Passing through. Most good people are.
+reply | answer | asked=open mood=friendly,neutral tone=playful | Big plans, no details. My favourite kind.
+reply | answer | asked=open mood=friendly,neutral tone=earnest | Take your time working it out. No rush here.
+reply | answer | asked=open mood=friendly,neutral tone=wry | Lost and wandering. A true adventurer.
+reply | answer | asked=open mood=friendly,neutral tone=warm | Just to say hello? That's nice of you.
+reply | answer | asked=open mood=annoyed tone=curt | Hm. Fascinating.
+reply | answer | asked=open mood=annoyed tone=gruff | Is that so.
+reply | answer | asked=open mood=annoyed tone=wry | Thrilling. Truly.
+reply | answer | asked=yesno mood=friendly,neutral tone=earnest | Is that right? Well, good.
+reply | answer | asked=yesno mood=friendly,neutral tone=playful | I thought so! I'm good at guessing.
+reply | answer | asked=yesno mood=friendly,neutral tone=wry | Hm. Mysterious. I like it.
+reply | answer | asked=yesno mood=friendly,neutral tone=earnest | Ah. Fair enough.
+reply | answer | asked=yesno mood=friendly,neutral tone=warm | Good to know.
+reply | answer | asked=yesno mood=friendly,neutral tone=playful | Ooh, 'mostly'. There's a story there.
+reply | answer | asked=yesno mood=friendly,neutral tone=earnest | No? Huh. Could've sworn.
+reply | answer | asked=yesno mood=friendly,neutral tone=wry | That's the vaguest answer I've had all week. Well done.
+reply | answer | asked=yesno mood=annoyed tone=curt | Hm.
+reply | answer | asked=yesno mood=annoyed tone=gruff | Figures.
+reply | answer | asked=yesno mood=annoyed tone=wry | How informative.
+reply | answer | asked=rhetorical mood=friendly,neutral,annoyed tone=earnest | Thank you. That's all I wanted.
+reply | answer | asked=rhetorical mood=friendly,neutral,annoyed tone=wry | It was not a real question. But thank you.
+reply | answer | asked=rhetorical mood=friendly,neutral,annoyed tone=warm | Apology noted. We're fine.
+reply | answer | asked=rhetorical mood=friendly,neutral,annoyed tone=earnest | Good. Glad we understand each other.
+reply | answer | asked=rhetorical mood=friendly,neutral,annoyed tone=wry | Look at that. Listening. Remarkable.
+reply | answer | asked=rhetorical mood=friendly,neutral,annoyed tone=playful | Ha! At least you're honest.
+reply | answer | asked=rhetorical personality=shy tone=anxious | Okay. Okay. Thank you.
+reply | answer | asked=rhetorical personality=shy tone=wistful | I just needed to hear that.
+reply | answer | asked=rhetorical personality=proud tone=proud | Naturally. I usually am right.
+reply | answer | asked=rhetorical personality=grumpy tone=gruff | Hrmm. Good.
+reply | answer | personality=cheerful mood=friendly,neutral tone=warm | Oh, that's lovely to hear!
+reply | answer | personality=cheerful mood=friendly,neutral tone=playful | Ha! You're great, you know that? Rhetorically.
+reply | answer | personality=chatty mood=friendly,neutral tone=playful | Oh! That reminds me of something. Never mind. Go on.
+reply | answer | personality=chatty mood=friendly,neutral tone=earnest | Tell me more! Next time. I mean it.
+reply | answer | personality=shy mood=friendly,neutral tone=anxious | Oh. Okay. Thank you for answering.
+reply | answer | personality=shy mood=friendly,neutral tone=wistful | That's nice. I like hearing that.
+reply | answer | personality=grumpy mood=friendly,neutral tone=gruff | Hrmm. Fine answer.
+reply | answer | personality=grumpy mood=friendly,neutral tone=curt | Mm. Noted.
+reply | answer | personality=proud mood=friendly,neutral tone=proud | As I expected. I'm rarely wrong.
+reply | answer | personality=proud mood=friendly,neutral tone=proud | A good answer. I'll allow it.
+reply | retort | asked=rhetorical tone=gruff | Lovely. You're unbearable.
+reply | retort | asked=rhetorical tone=wry | Wonderful. A comedian.
+reply | retort | asked=rhetorical tone=curt | Clearly.
+reply | retort | asked=rhetorical tone=gruff | Keep it up and see what happens.
+reply | retort | asked=open tone=wry | Fine. Keep your secrets. They're probably dull.
+reply | retort | asked=open tone=curt | Suit yourself.
+reply | retort | asked=open tone=gruff | Then why are you standing here?
+reply | retort | asked=yesno tone=wry | Neither. You annoy me equally.
+reply | retort | asked=yesno tone=curt | Forget I asked.
+reply | retort | asked=yesno tone=gruff | Hrmm. Never mind.
+reply | retort | asked=offer tone=wry | Your loss. It was a lovely sponge.
+reply | retort | asked=offer tone=curt | Then don't.
+reply | retort | asked=offer tone=gruff | Fine. More for someone polite.
+reply | retort | asked=request tone=gruff | I'll remember that.
+reply | retort | asked=request tone=curt | Typical.
+reply | retort | asked=request tone=wry | Generous as ever.
+reply | retort | asked=how_you tone=gruff | Then go away and be fine somewhere else.
+reply | retort | asked=how_you tone=wry | Charming.
+reply | retort | asked=agree tone=wry | Contrary for the sake of it. Impressive.
+reply | retort | asked=agree tone=curt | Fine. It's not.
+reply | retort | asked=rhetorical personality=shy tone=anxious | I... okay. I'll stop asking.
+reply | retort | asked=rhetorical personality=shy tone=anxious | Sorry I asked.

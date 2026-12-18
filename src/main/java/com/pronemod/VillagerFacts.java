@@ -120,6 +120,9 @@ final class VillagerFacts {
             if (convo.story != null && now < convo.storyUntil) {
                 f.add("story", convo.story);
             }
+            if (convo.asked != null && now < convo.askedUntil) {
+                f.add("asked", convo.asked);
+            }
         }
         f.add("age", villager.isBaby() ? "baby" : "adult");
         f.add("job", job(villager));

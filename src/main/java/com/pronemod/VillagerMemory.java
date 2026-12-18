@@ -179,6 +179,9 @@ public class VillagerMemory {
         /** A story they just told you, open for follow-up questions until storyUntil. */
         public String story;
         public long storyUntil = Long.MIN_VALUE / 2;
+        /** A question they just put to you (a Questions kind) and until when your answer still counts. */
+        public String asked;
+        public long askedUntil = Long.MIN_VALUE / 2;
         public int followUps;
         /** You can say goodbye until then (a minute and a half to two minutes after the conversation began). */
         public long goodbyeUntil = Long.MIN_VALUE / 2;
@@ -204,6 +207,8 @@ public class VillagerMemory {
             exchanges = c.exchanges;
             last = c.last;
             story = c.story;
+            asked = c.asked;
+            askedUntil = c.askedUntil;
             storyUntil = c.storyUntil;
             followUps = c.followUps;
             goodbyeUntil = c.goodbyeUntil;
@@ -235,6 +240,13 @@ public class VillagerMemory {
             last = null;
             story = null;
             followUps = 0;
+            asked = null;
+        }
+
+        /** They asked you something (or didn't): your next line can answer it for the next half minute. */
+        public void ask(com.pronemod.dialogue.DialogueLine line, long now) {
+            asked = com.pronemod.dialogue.Questions.kind(line);
+            askedUntil = now + 600L;
         }
     }
 

@@ -102,6 +102,9 @@ public final class DialogueBank {
             if (problem == null) {
                 problem = Slots.check(line);
             }
+            if (problem == null) {
+                problem = Questions.check(line);
+            }
             if (problem == null && line.text.length() > MAX_TEXT) {
                 problem = "text is longer than " + MAX_TEXT + " characters";
             }

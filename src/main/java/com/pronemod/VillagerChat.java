@@ -482,7 +482,12 @@ public class VillagerChat {
         // What you say depends on how they felt about you before you said it (that's when you'd apologize)
         Facts facts = facts(player, villager, look(party, player, now), firstMeeting, now, personality, convo);
         String dir = goodbye ? "goodbye" : antagonize ? "antagonize" : "greet";
-        DialogueLine said = selector.pickPlayerLine(facts, dir, RAND, mine, interrupt ? "interrupt" : null, convo.intent);
+        // They asked you something: most of the time you answer it (kindly, or with a retort if you're being rude).
+        String onlyTopic = interrupt ? "interrupt" : null;
+        if (!interrupt && !goodbye && facts.has("asked", facts.one("asked")) && RAND.nextInt(100) < 80) {
+            onlyTopic = antagonize ? "retort" : "answer";
+        }
+        DialogueLine said = selector.pickPlayerLine(facts, dir, RAND, mine, onlyTopic, convo.intent);
         if (said == null) {
             return null;
         }
@@ -567,6 +572,7 @@ public class VillagerChat {
         }
         memory.remember(reply.id);
         convo.intent.afterReply(reply);
+        convo.ask(reply, now);
         VillagerMemory.Opinion own = memory.opinion(player, now);
         own.grudge = convo.intent.grievance;
         own.fright = convo.intent.fear;
@@ -694,6 +700,9 @@ public class VillagerChat {
                 }
                 if (extra != null && !convo.intent.jars(extra)) {
                     memory.remember(extra.id);
+                    if (com.pronemod.dialogue.Questions.kind(extra) != null) {
+                        convo.ask(extra, now); // the second thought is the question now
+                    }
                     queue(new Pending(villager, player, fill(com.pronemod.dialogue.Slots.fill(extra.text, facts), player),
                             mood, false, REPLY_DELAY + beat(reply) + 38).extra());
                 }
@@ -914,6 +923,7 @@ public class VillagerChat {
         convo.exchanges = 1;
         convo.lastAt = now;
         convo.last = "greet";
+        convo.ask(line, now);
         convo.goodbyeUntil = now + 1800L;
         String story = line.sets.get("story");
         if (story != null) {
