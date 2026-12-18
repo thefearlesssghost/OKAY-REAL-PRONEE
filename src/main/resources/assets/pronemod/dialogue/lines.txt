@@ -6025,7 +6025,6 @@ greet | answer | asked=rhetorical tone=earnest | ...Fair point.
 greet | answer | asked=rhetorical tone=earnest | You're right. Sorry.
 greet | answer | asked=rhetorical tone=wry | Was that a real question?
 greet | answer | asked=rhetorical tone=playful | I'm going to pretend that was a real question. Yes.
-greet | answer | asked=rhetorical tone=earnest | I'll take that as a no.
 greet | answer | asked=rhetorical tone=wry | Point taken.
 greet | answer | asked=rhetorical tone=earnest | Okay, okay. I hear you.
 antagonize | retort | asked=how_you tone=wry | Didn't ask. Well, I did. Regretting it.
